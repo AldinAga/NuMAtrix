@@ -22,9 +22,15 @@
     "Validator derives the arithmetic independently"
   ],
   "risk": "HIGH",
-  "status": "REVIEW",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: financial-reconciliation-specialist: accept; 0 differences from the legacy procedure on about 900 pairs per seed, both sets",
+    "2026-12-23: Planted defects: test_planted_stock_defects_are_found_and_nothing_else"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",
-  "known_limitations": []
+  "known_limitations": [
+    "Last prices and margins are not compared",
+    "Above about 9 billion an average can differ by 0.0001"
+  ]
 }

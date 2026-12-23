@@ -43,8 +43,8 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 
 | Task | Title | Agent | Reviewer | Validator | Risk | Status |
 |---|---|---|---|---|---|---|
-| [TASK-0007-001](BATCH-0007/TASK-0007-001.json) | Kit, guards and guide for the administrator | firebird-reverse-engineer | cybersecurity-specialist | independent-code-reviewer | HIGH | REVIEW |
-| [TASK-0007-002](BATCH-0007/TASK-0007-002.json) | Structure, configuration, usage and ERR_* checks | data-integrity-specialist | independent-code-reviewer |  | MEDIUM | REVIEW |
-| [TASK-0007-003](BATCH-0007/TASK-0007-003.json) | Stock balances against document lines | data-integrity-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | REVIEW |
-| [TASK-0007-004](BATCH-0007/TASK-0007-004.json) | First benchmark round | firebird-reverse-engineer | independent-code-reviewer |  | MEDIUM | REVIEW |
-| [TASK-0007-005](BATCH-0007/TASK-0007-005.json) | Rehearsal and continuous integration | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0007-001](BATCH-0007/TASK-0007-001.json) | Kit, guards and guide for the administrator | firebird-reverse-engineer | cybersecurity-specialist | independent-code-reviewer | HIGH | ACCEPTED |
+| [TASK-0007-002](BATCH-0007/TASK-0007-002.json) | Structure, configuration, usage and ERR_* checks | data-integrity-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0007-003](BATCH-0007/TASK-0007-003.json) | Stock balances against document lines | data-integrity-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0007-004](BATCH-0007/TASK-0007-004.json) | First benchmark round | firebird-reverse-engineer | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0007-005](BATCH-0007/TASK-0007-005.json) | Rehearsal and continuous integration | automated-testing-specialist | independent-code-reviewer |  | LOW | ACCEPTED |

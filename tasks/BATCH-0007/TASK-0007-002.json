@@ -30,9 +30,14 @@
     "tests/rehearsal.py on the full schema"
   ],
   "risk": "MEDIUM",
-  "status": "REVIEW",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: Rehearsal on the full schema with invented data: structure differs only in 55 procedures shortened for the test and one trigger with a garbled comment; 106 of 106 count queries measured",
+    "2026-12-23: independent-code-reviewer: findings fixed"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "Key for untransferred documents is HYPOTHESIS; the same number in two years is not told apart"
+  ]
 }

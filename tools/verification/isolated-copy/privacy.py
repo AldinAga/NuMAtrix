@@ -34,7 +34,7 @@ STRICT = (
     re.compile(r"(?:^|\s)/\w+/|\b(?:srv|server|host|desktop|laptop)\b", re.I),
 )
 # "Zaključni", "isključen", "priključak" and "uključi" have nothing to do with a key.
-SENSITIVE_WORD = re.compile(r"lozink|[šs]ifr|parol|\bkod\b|\bcode\b|autoriz|supervizor|pristup|secret|\bpass|\bpwd|\bpin\b|token|(?<!za)(?<!is)(?<!pri)(?<!u)klju[čc]|\bapi\b|sertifikat|licenc|jmbg|mati[čc]n|"
+SENSITIVE_WORD = re.compile(r"lozink|[šs]ifr|parol|k[oô]d|\bcode\b|autoriz|supervizor|pristup|secret|\bpass|\bpwd|\bpin\b|token|(?<!za)(?<!is)(?<!pri)(?<!u)klju[čc]|\bapi\b|sertifikat|licenc|jmbg|mati[čc]n|"
                             r"\bpib\b|\bmb\b|\blk\b|ra[čc]un\s*\d|\btel", re.I)
 # Words after which the secret itself can follow without any digit or sign: "lozinka masterkey".
 SECRET_WORD = re.compile(r"lozink|\bpass\b|pass(?:word|wd)|pwd|secret|token|(?<!za)(?<!is)(?<!pri)(?<!u)klju[čc]", re.I)

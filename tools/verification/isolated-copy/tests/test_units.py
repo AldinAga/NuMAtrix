@@ -150,7 +150,7 @@ class SettingsTest(unittest.TestCase):
 
     def test_a_number_that_opens_something_stays_closed(self):
         for name in ("Kod za brisanje", "Parola supervizora", "Autorizacioni kod", "Supervizor", "Korisnicki kod", "ZaKljuc pristupa",
-                     "PIN za storno", "Sifra supervizora", "SEF secret"):
+                     "PIN za storno", "Sifra supervizora", "SEF secret", "Kodovi za storno", "Kôd za storno", "PINkod"):
             self.assertEqual(settings_export.secret_parameters([{"ID": "7", "NAZIV": name}]), {"7"}, name)
         self.assertEqual(settings_export.secret_parameters([{"ID": "7", "NAZIV": "Broj decimala"}]), set())
 

@@ -64,7 +64,7 @@ KORAK 4. PREDAJTE REZULTATE I OBRIŠITE KOPIJE
 
  1. Otvorite folder rezultati\ZA-PREDAJU\podesavanja i svaki fajl preletite u programu Notepad (desni klik,
     Open with, Notepad). Napomene, opisi, lozinke i duži brojevi su sakriveni, ali skripta ne može da prepozna
-    ime osobe ili firme, ni lozinku ili kratak brojčani kod upisan bez ikakve oznake.
+    ime osobe ili firme, ni svaku lozinku ili kratak brojčani kod.
     Ako nešto ne sme da izađe, ne šaljite arhivu, nego javite vlasniku koji je to fajl. Na kraju zatvorite Notepad.
  2. Na drugi, prazan USB disk prekopirajte samo REZULTATI-ZA-PREDAJU.zip i dajte ga vlasniku.
     Vlasnik ga dodaje u privatni razgovor projekta ili ga čuva na svom računaru, van foldera sa kodom.

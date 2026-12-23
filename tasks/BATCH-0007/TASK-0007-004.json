@@ -22,9 +22,14 @@
     "tests/test_kit.py"
   ],
   "risk": "MEDIUM",
-  "status": "REVIEW",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: Rehearsal: 3 of 3 measurements and 3 of 3 numbering runs; results saved after every measurement",
+    "2026-12-23: independent-code-reviewer: findings fixed"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "No network and no legacy client in the measured times"
+  ]
 }

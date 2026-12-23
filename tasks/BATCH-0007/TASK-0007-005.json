@@ -22,9 +22,13 @@
     "Workflow isolated-copy"
   ],
   "risk": "LOW",
-  "status": "REVIEW",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: Workflow isolated-copy: linux and windows jobs green; the delivered kit refused the connected build machine"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "Invented data only"
+  ]
 }
