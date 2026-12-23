@@ -3,7 +3,7 @@
   "title": "Hard-coded parameters and document types",
   "batch": "BATCH-0002",
   "parent": "BATCH-0002",
-  "agent": "sql-business-logic-specialist",
+  "agent": "master-orchestrator",
   "objective": "List every literal parameter and document type ID used in the code, with routine and effect.",
   "business_context": "Prepares the exact export that the administrator must deliver (U-02).",
   "inputs": [
@@ -11,7 +11,10 @@
     "UNKNOWN-DATA.md"
   ],
   "allowed_files": [
-    "docs/database/hard-coded-ids.md"
+    "docs/database/hard-coded-ids.md",
+    "tools/metadata/hard_coded_ids.py",
+    "tools/metadata/tests/test_hard_coded_ids.py",
+    "data/catalog/hard_coded_ids.csv"
   ],
   "dependencies": [],
   "expected_output": "List and the export request",
@@ -22,13 +25,17 @@
     "Extraction is repeatable with the stated command"
   ],
   "risk": "MEDIUM",
-  "status": "READY",
+  "status": "ACCEPTED",
   "evidence": [
-    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A"
+    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A",
+    "2026-12-23: docs/database/hard-coded-ids.md, data/catalog/hard_coded_ids.csv, tools/metadata/hard_coded_ids.py with unit tests",
+    "2026-12-23: 94 parameters confirmed, 49 document kinds corrected to 68, 57 document types; an independent extraction found two missed kinds, now included",
+    "2026-12-23: done by the main session, because the tool and the CSV are outside the scope of sql-business-logic-specialist"
   ],
-  "reviewer": "firebird-reverse-engineer",
+  "reviewer": "data-integrity-specialist",
   "validator": null,
   "known_limitations": [
-    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy",
+    "The effect of about 60 of 94 parameters was checked independently, mostly at first use"
   ]
 }

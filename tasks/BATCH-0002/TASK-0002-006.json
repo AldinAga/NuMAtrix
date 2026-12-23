@@ -23,13 +23,17 @@
     "Validator recomputes one example per book"
   ],
   "risk": "HIGH",
-  "status": "READY",
+  "status": "ACCEPTED",
   "evidence": [
-    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A"
+    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A",
+    "2026-12-23: docs/business-rules/statutory-books: 30 cards, 53 suspected defects, questions for the accountant",
+    "2026-12-23: Validated by financial-reconciliation-specialist: KIR and KPR 12,000 random postings each, KEPU and trade book 10,000, advance reversals 6,000, 0 differences in the final run",
+    "2026-12-23: BR-FIN-002 point 4 accepted on cc29324"
   ],
   "reviewer": "sql-business-logic-specialist",
   "validator": "financial-reconciliation-specialist",
   "known_limitations": [
-    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy",
+    "The database has no caller of the posting procedures, so the client may restrict what the cards allow"
   ]
 }

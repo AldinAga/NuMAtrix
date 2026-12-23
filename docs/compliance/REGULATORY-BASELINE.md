@@ -4,6 +4,8 @@ Provjereno **23.12.2026.** Ovo je tehnički pregled, ne pravni savjet. Prije imp
 
 ## Hitno: PDV od 1.1.2027.
 
+**Dopuna 23.12.2026:** odredbe su pročitane u tekstovima propisa. Važi [VAT-2027.md](VAT-2027.md); tačke ispod su raniji kratak pregled.
+
 - Od poreskog perioda januar 2027. (odnosno januar–mart 2027.) uvodi se **preliminarna poreska prijava PDV**, koja se sačinjava u SEF-u na osnovu podataka iz SEF-a. Mijenjaju se obrazac PP PDV i PDV evidencije (Sl. glasnik RS 71/2026). Sekundarno: [KPMG](https://kpmg.com/rs/sr/analize-i-istrazivanja/poreske-vesti/2026/09/usvojene-su-izmene-i-dopune-pravilnika-o-porezu-na-dodatu-vrednost.html).
 - Prema medijima se obrazac POPDV ukida, a udruženje proizvođača softvera traži odlaganje od 12 mjeseci. Odluka o odlaganju nije pronađena. Sekundarno: [Biznis i Finansije, 17.12.2026.](https://bif.rs/2026/12/udruzenje-proizvodjaca-softvera-traze-odlaganje-novog-sistema-za-prijavu-pdv/)
 - ACIS popunjava POPDV oznake na nivou dokumenta (`OBRAZAC_POPDV_RED_KIR`, `OBRAZAC_POPDV_RED_KPR`), pa ga promjena direktno pogađa.

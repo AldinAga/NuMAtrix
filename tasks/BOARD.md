@@ -23,15 +23,15 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 
 | Task | Title | Agent | Reviewer | Validator | Risk | Status |
 |---|---|---|---|---|---|---|
-| [TASK-0002-001](BATCH-0002/TASK-0002-001.json) | Line calculation decision table | sql-business-logic-specialist | inventory-warehouse-specialist | financial-reconciliation-specialist | HIGH | IN_PROGRESS |
-| [TASK-0002-002](BATCH-0002/TASK-0002-002.json) | Differences between initial and final twins | firebird-reverse-engineer | sql-business-logic-specialist | financial-accounting-specialist | HIGH | READY |
-| [TASK-0002-003](BATCH-0002/TASK-0002-003.json) | Price selection priority | pricing-promotions-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | IN_PROGRESS |
-| [TASK-0002-004](BATCH-0002/TASK-0002-004.json) | Stock balance and average price | inventory-warehouse-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | IN_PROGRESS |
-| [TASK-0002-005](BATCH-0002/TASK-0002-005.json) | Document numbering | firebird-reverse-engineer | data-integrity-specialist |  | MEDIUM | READY |
-| [TASK-0002-006](BATCH-0002/TASK-0002-006.json) | Statutory books posting map | financial-accounting-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | READY |
-| [TASK-0002-007](BATCH-0002/TASK-0002-007.json) | Meaning of the ERR_* check views | data-integrity-specialist | firebird-reverse-engineer |  | MEDIUM | READY |
-| [TASK-0002-008](BATCH-0002/TASK-0002-008.json) | Hard-coded parameters and document types | sql-business-logic-specialist | firebird-reverse-engineer |  | MEDIUM | READY |
-| [TASK-0002-009](BATCH-0002/TASK-0002-009.json) | Primary sources for the 2027 VAT regime | legal-compliance-specialist | sef-api-specialist | owner | HIGH | REVIEW |
+| [TASK-0002-001](BATCH-0002/TASK-0002-001.json) | Line calculation decision table | sql-business-logic-specialist | inventory-warehouse-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0002-002](BATCH-0002/TASK-0002-002.json) | Differences between initial and final twins | firebird-reverse-engineer | sql-business-logic-specialist | financial-accounting-specialist | HIGH | ACCEPTED |
+| [TASK-0002-003](BATCH-0002/TASK-0002-003.json) | Price selection priority | pricing-promotions-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0002-004](BATCH-0002/TASK-0002-004.json) | Stock balance and average price | inventory-warehouse-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0002-005](BATCH-0002/TASK-0002-005.json) | Document numbering | firebird-reverse-engineer | data-integrity-specialist |  | MEDIUM | ACCEPTED |
+| [TASK-0002-006](BATCH-0002/TASK-0002-006.json) | Statutory books posting map | financial-accounting-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0002-007](BATCH-0002/TASK-0002-007.json) | Meaning of the ERR_* check views | data-integrity-specialist | sql-business-logic-specialist |  | MEDIUM | ACCEPTED |
+| [TASK-0002-008](BATCH-0002/TASK-0002-008.json) | Hard-coded parameters and document types | master-orchestrator | data-integrity-specialist |  | MEDIUM | ACCEPTED |
+| [TASK-0002-009](BATCH-0002/TASK-0002-009.json) | Primary sources for the 2027 VAT regime | legal-compliance-specialist | sef-api-specialist | owner | HIGH | TESTING |
 | [TASK-0002-010](BATCH-0002/TASK-0002-010.json) | Catalogue against RDB$ tables | firebird-reverse-engineer | data-integrity-specialist |  | MEDIUM | BLOCKED |
 | [TASK-0002-011](BATCH-0002/TASK-0002-011.json) | Export of configuration tables | data-integrity-specialist | sql-business-logic-specialist |  | MEDIUM | BLOCKED |
 | [TASK-0002-012](BATCH-0002/TASK-0002-012.json) | Table usage and data errors | data-integrity-specialist | firebird-reverse-engineer |  | MEDIUM | BLOCKED |

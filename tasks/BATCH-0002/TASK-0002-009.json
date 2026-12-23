@@ -22,10 +22,12 @@
     "Reviewer opens each cited source"
   ],
   "risk": "HIGH",
-  "status": "REVIEW",
+  "status": "TESTING",
   "evidence": [
     "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A",
-    "Result kept in its own file: BATCH-0003 is editing REGULATORY-BASELINE.md in parallel; the baseline is updated afterwards"
+    "Result kept in its own file: BATCH-0003 is editing REGULATORY-BASELINE.md in parallel; the baseline is updated afterwards",
+    "2026-12-23: docs/compliance/VAT-2027.md; independent review applied in 8bbbd79",
+    "2026-12-23: Waits for the interpretation of the owner and the accountant"
   ],
   "reviewer": "sef-api-specialist",
   "validator": "owner",

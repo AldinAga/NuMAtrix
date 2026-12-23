@@ -7,7 +7,7 @@
 | ID | Pitanje | Zašto je važno | Kako dobiti |
 |---|---|---|---|
 | U-01 | Izolovana kopija baza (backup vraćen na mašinu bez veze sa produkcijom) | Bez nje nema provjere, mjerenja ni testova | Administrator pravi backup i vraća ga na testnu mašinu |
-| U-02 | Sadržaj tabela `PARAMETAR`, `PARAMETAR_OBJEKAT`, `VRSTA_DOKUMENTA`, `TIP_DOKUMENTA`, `VRSTA_DOKUMENTA_POC_KON` | Kod koristi 94 parametra i 49 vrsta dokumenata kao gole brojeve | CSV izvoz iz kopije |
+| U-02 | Sadržaj tabela `PARAMETAR`, `PARAMETAR_OBJEKAT`, `VRSTA_DOKUMENTA`, `TIP_DOKUMENTA`, `VRSTA_DOKUMENTA_POC_KON` | Kod koristi 94 parametra, 68 vrsta i 57 tipova dokumenata kao gole brojeve ([spisak i zahtev za izvoz](docs/database/hard-coded-ids.md)) | CSV izvoz iz kopije |
 | U-03 | Sadržaj `KNJIZENJE_*`, `FIN_NALOG_GRUPA`, `KONTO` | To su pravila automatskog knjiženja | CSV izvoz iz kopije |
 | U-04 | Šta tačno znače početna i konačna knjiženja u firmi, i koja dokumenta ne prelaze u konačna | Cijela baza je podijeljena na ta dva skupa | Razgovor sa računovođom, uz primjere |
 | U-05 | Verzija ACIS-a, spisak programa i servisa (glavni klijent, kasa, AcisSEF, DataSnap server, API) | Dio logike se izvršava tu | Snimci ekrana "O programu", spisak servisa |

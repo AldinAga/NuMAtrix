@@ -236,7 +236,7 @@ Uključuje uslov iz stanja partnera (marža i rok) u trigerima cene:
 
 ### R-14 Privremeni dokumenti, ponude i planovi
 
-Čitanje, osim gde piše „izvršeno“. Pretpostavka (`HYPOTHESIS`) je da se ne knjiže; procedure za zbir dokumenta ih ipak čitaju: `P_IZRACUNAJ_UK_VREDNOSTI_DOK` obe tabele, a `P_IZRAC_VRED_OPSTA_STOPA_DOK` samo `RM_DNEVNIK_PRIV`. Daju cenu koju kupac vidi.
+Čitanje, osim gde piše „izvršeno“. Pretpostavka (`HYPOTHESIS`) je da se ne knjiže; procedure za zbir dokumenta ih ipak čitaju: `P_IZRACUNAJ_UK_VREDNOSTI_DOK` čita sve tri vrste, konačne i početne; `P_IZRAC_VRED_OPSTA_STOPA_DOK` planove i ponude u oba skupa, a od privremenih samo `RM_DNEVNIK_PRIV`. Daju cenu koju kupac vidi.
 
 | Mesto | Konačni | Početni | Efekat |
 |---|---|---|---|
@@ -281,7 +281,7 @@ Već opisano u [BR-DOC-007](../business-rules/line-calculation/BR-DOC-007.md) (t
 | `RADNIK_OPERACIJA_DNEV_BIU0` K 5–10, P 11–126 | samo količina × vrednost operacije, pri izmeni količine | širi obračun učinka |
 | `POREZ_UMANJENJE_BI0` | stopa, umanjenje i osnovice po obračunskom periodu; vrsta radnog odnosa uvek 1 | po datumu isplate; vrsta radnog odnosa iz zaglavlja |
 
-Primer za poresku amortizaciju: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %. Ako je nabavna vrednost izabrana kao osnova samo na grupi, oba skupa daju 4.000. Ako je izabrana kod artikla, konačni daje 4.000, a početni 10.000. Izvršeno. Pun iznos važi kada je od poslednje promene prošlo najmanje 360 dana; inače se računa srazmerno (P 315). Ako je zadat najmanji broj godina, amortizacija se računa tek kada se taj broj premaši.
+Primer za poresku amortizaciju: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %. Ako je nabavna vrednost izabrana kao osnova samo na grupi, oba skupa daju 4.000. Ako je izabrana kod artikla, konačni daje 4.000, a početni 10.000. Izvršeno. Pun iznos važi kada je od poslednje promene prošlo najmanje 360 dana; inače se računa srazmerno (P 315). Ako je zadat najmanji broj godina, amortizacija se računa tek kada se taj broj premaši, i tada u punom iznosu, bez srazmere (P 277).
 
 Primer za podelu troška: račun 1.000 / 1.200, podela 500 / 600, iznos bez PDV se menja na 300. Konačni ostaje 300 / 600, početni daje 300 / 360.
 

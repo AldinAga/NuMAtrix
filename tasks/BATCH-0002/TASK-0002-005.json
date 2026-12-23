@@ -24,13 +24,17 @@
     "Query and concurrency test run on an empty Firebird database"
   ],
   "risk": "MEDIUM",
-  "status": "READY",
+  "status": "ACCEPTED",
   "evidence": [
-    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A"
+    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A",
+    "2026-12-23: docs/database/document-numbering.md, tools/verification/numbering_check.py and duplicate_numbers.sql",
+    "2026-12-23: Two open transactions both received number 1 on an empty Firebird 3.0.11 database",
+    "2026-12-23: Reviewed by data-integrity-specialist, who reproduced D-1 to D-3 and D-5 to D-7; the corrected SQL was confirmed on 735602f"
   ],
   "reviewer": "data-integrity-specialist",
   "validator": null,
   "known_limitations": [
-    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy",
+    "D-4 was read, not executed"
   ]
 }
