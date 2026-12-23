@@ -30,13 +30,15 @@ Uz `PDV_SE_MOZE_ODBITI` = 1 osnovica ostaje **+**, a PDV i `PDV_ODBITI` su 0.
 | strani, `PDV_SE_PLACA` = 0 | isti račun; osnovica i PDV su 0 |
 | dobavljač van PDV | račun negativan; `PDV_NE_ODBITI` **pozitivan** u konačnom, negativan u početnom |
 
+Dobavljač sa `U_PDVU` = 0 uz 343 = 1 dobija i negativne `OSLOBODJENE_NABAVKE`. Uz napomenu `STORNIRANJE PDV-A` znak se menja dva puta (BR-TAX-012).
+
 KPD za isti dokument menja znak svuda (BR-FIN-014).
 
 ## Zaokruživanje
 Iznosi ostaju na 4 decimale (`DN_IZNOS`). Nema zaokruživanja na 2 decimale ni na nivou dokumenta.
 
 ## Parametri
-357 (strani dobavljač, ponovno knjiženje; BR-TAX-011).
+343 (BR-TAX-009, 011); 357 (strani dobavljač, ponovno knjiženje; BR-TAX-011).
 
 ## Primer
 1.000 bez PDV, 20 %:
@@ -60,8 +62,10 @@ Isti dokument u KPR, ostali slučajevi (carinska osnovica 1.100):
 | van PDV, konačni | −1.000 / −1.200 | 0 | **200** | 0 / 0 | 0 / 0 |
 | van PDV, početni | −1.000 / −1.200 | 0 | −200 | 0 / 0 | 0 / 0 |
 
+Dobavljač van PDV, 2.000 bez PDV, 343 = 1: račun −2.000 / −2.400, `OSLOBODJENE_NABAVKE` −2.400.
+
 ## Dokazi
-`P_UPIS_U_KPR` 239–247 (kopije), 343–361 (promena znaka), 588 i 668 (upisuju se kopije), 459–479 (ne može se odbiti), 539–551 (strani, novo kopiranje), 603 i 683 (van PDV), 635 i 716 (račun stranog); početni deo 870–890, gde 879 menja i `PDV_ODBITI`.
+`P_UPIS_U_KPR` 239–247 (kopije), 343–361 (promena znaka), 363–369 (343, posle promene znaka), 588 i 668 (upisuju se kopije), 459–479 (ne može se odbiti), 539–551 (strani, novo kopiranje), 603 i 683 (van PDV), 635 i 716 (račun stranog); početni deo 870–890, gde 879 menja i `PDV_ODBITI`.
 
 ## Test na kopiji
 Naći vrste dokumenata sa tipom 55 i njihove redove u KPR, razdvojeno po vrsti dobavljača i oznakama za odbitak. Ako postoje, izračunati uticaj na odbitak po periodu.

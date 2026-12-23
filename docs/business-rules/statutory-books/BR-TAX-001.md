@@ -19,15 +19,16 @@ Redosled cele procedure:
 7. Upis po prvoj grani koja važi:
    - a) region 3, 134 = 1 i `PDV_SE_MOZE_ODBITI` = 0: pun iznos sa PDV;
    - b) strani ili oslobođeni kupac i `PDV_SE_PLACA` ≠ 1: BR-TAX-002;
-   - c) inače pun iznos. Ako je `PDV_SE_MOZE_ODBITI` = 1, **PDV se upisuje kao 0**, a osnovica i naknada sa PDV ostaju.
+   - c) inače pun iznos: domaći obveznik, ali i strani ili oslobođeni kupac uz `PDV_SE_PLACA` = 1. Ako je `PDV_SE_MOZE_ODBITI` = 1, **PDV se upisuje kao 0**, a osnovica i naknada sa PDV ostaju.
+   Grane a) i c) ne gledaju da li je kupac oslobođen, a korak 5 je, kada nema posebne napomene, već izračunao ceo promet kao oslobođen. Zato oslobođeni domaći kupac u tim granama ima **isti promet i kao oporeziv i kao oslobođen** (S-42).
 8. Usluge u poseban red (BR-TAX-003), pa eventualni red u KPR.
 
-| Kolona | Vrednost u grani c |
+| Kolona | Vrednost u granama a i c |
 |---|---|
 | `UK_NAKNADA_BEZ_P` | Σ prodajna vrednost posle rabata, bez PDV |
 | `UK_NAKNADA_SA_P` | Σ prodajna vrednost posle rabata, sa PDV |
 | `OSNOVICA_*`, `PDV_*` | po stopama |
-| `OSLOB_PROMETA_SA_PRAVOM_NA_ODB` | osnovica nulte stope |
+| `OSLOB_PROMETA_SA_PRAVOM_NA_ODB` | osnovica nulte stope; kod oslobođenog domaćeg kupca **cela** `UK_NAKNADA_BEZ_P`; uz napomenu iz BR-TAX-005 ili 006 iznos iz te kartice |
 | `UK_PROMET_SA_PRAVOM_NA_ODBITAK` | uvek `UK_NAKNADA_BEZ_P` |
 
 `OSLOB_PROMETA_BEZ_PRAVA_NA_ODB`, `INO_NE_POSEDUJE_PRAVO` i `UK_PROMET_BEZ_PRAVA_NA_ODBITAK` ova procedura nikada ne puni. Sav promet sa nultom stopom zato izgleda kao promet sa pravom na odbitak.
@@ -46,8 +47,10 @@ bez PDV 1.500, sa PDV 1.730, osnovice 900 i 500, PDV 180 i 50, oslobođeno 100. 
 
 Roba 1.000 po 20 %, `PDV_SE_MOZE_ODBITI` = 1: 1.000 / 1.200, osnovica 1.000, PDV **0**.
 
+Oslobođeni domaći kupac, roba 2.000 po 20 %, `PDV_SE_PLACA` = 1: 2.000 / 2.400, osnovica 2.000, PDV 400, a oslobođeno je takođe **2.000**.
+
 ## Dokazi
-`P_UPIS_U_KIR` 163–211, 346–349, 417, 441, 511–520 (izmena), 542, 556, 604–613 (unos), 1099 (usluge). Početni deo 625–1091. Opis polja: komentar kolone `ZAGLAVLJE.PDV_SE_MOZE_ODBITI`.
+`P_UPIS_U_KIR` 163–211, 339–351 (oslobođeno, pre izbora grane), 417, 441, 511–520 (izmena), 542, 556, 604–613 (unos), 1099 (usluge). Početni deo 625–1091. Opis polja: komentar kolone `ZAGLAVLJE.PDV_SE_MOZE_ODBITI`.
 
 ## Test na kopiji
 Za mesec na kopiji: osnovica + PDV + oslobođeno + ino uporediti sa `UK_NAKNADA_SA_P` po dokumentu. Izlistati redove gde je `PDV_SE_MOZE_ODBITI` = 1 na izlaznom dokumentu.

@@ -27,6 +27,8 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | Q-10 | Knjiži li firma elektronske dopune? Ako da, kako treba da izgledaju osnovica i PDV? Bez parametra 486 red ima osnovicu 1.000 i PDV 33,33. | [BR-TAX-005](BR-TAX-005.md) |
 | Q-11 | Primenjuje li firma oporezivanje razlike u ceni za bilo koju robu ili uslugu? | [BR-TAX-006](BR-TAX-006.md) |
 | Q-12 | Šta znači region 3 i kako se tretira taj promet kada je parametar 134 uključen? Baza ne daje objašnjenje u procedurama. | [BR-TAX-001](BR-TAX-001.md) |
+| Q-41 | Avans za usluge: vidite li u KIR više storno redova za isti dokument? Koliko storno redova treba da postoji i kako se višak danas uklanja? Svaki novi poziv dodaje još jedan red, a poziv za brisanje ga ne uklanja. | [BR-TAX-004](BR-TAX-004.md) |
+| Q-42 | Kada se oslobođenom domaćem kupcu ipak obračuna PDV (`PDV_SE_PLACA`)? Isti iznos je tada u KIR i u osnovici i u oslobođenom prometu. Koji treba da ostane? | [BR-TAX-002](BR-TAX-002.md) |
 
 ## Povraćaji i ispravke
 
@@ -46,9 +48,10 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | Q-19 | Treba li neodbitni PDV da ostane vidljiv sa osnovicom i stopom? | [BR-TAX-008](BR-TAX-008.md) |
 | Q-20 | Avans dobavljaču: osnovica 0 ili puna (parametar 229)? | [BR-TAX-012](BR-TAX-012.md) |
 | Q-21 | Uvoz: koji iznos je račun u KPR, carinska osnovica ili faktura (parametar 357)? Gde se vodi PDV plaćen carini? | [BR-TAX-011](BR-TAX-011.md) |
-| Q-22 | Dobavljač van PDV: treba li nabavka da ide i u kolonu oslobođenih nabavki (parametar 343)? | [BR-TAX-009](BR-TAX-009.md) |
-| Q-23 | Otkupljuje li firma od poljoprivrednika? Knjiži li se PDV nadoknada posebnim dokumentom pri isplati (parametar 246)? | [BR-TAX-010](BR-TAX-010.md) |
+| Q-22 | Dobavljač van PDV: treba li nabavka da ide i u kolonu oslobođenih nabavki (parametar 343)? Treba li to da važi i za strane dobavljače? Kod sada ne pravi razliku. | [BR-TAX-009](BR-TAX-009.md) |
+| Q-23 | Otkupljuje li firma od poljoprivrednika? Knjiži li se PDV nadoknada posebnim dokumentom pri isplati (parametar 246)? Koje se napomene tada upisuju i imaju li te stavke i običan PDV? | [BR-TAX-010](BR-TAX-010.md) |
 | Q-24 | Kada je kupac poreski dužnik, kako se nabavka i obračunati PDV danas knjiže u obe knjige? | [BR-TAX-015](BR-TAX-015.md) |
+| Q-40 | Robni ulaz sa zavisnim troškom (npr. prevoz): vidite li u KPR više redova istog dokumenta sa istim iznosima? Kako se to danas primećuje i ispravlja? Ponovno knjiženje robe prepisuje i red troška. | [BR-TAX-015](BR-TAX-015.md) |
 
 ## KEPU, trgovačka knjiga, KID i KPD
 

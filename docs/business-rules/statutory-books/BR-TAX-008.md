@@ -30,6 +30,8 @@ Odbitak određuju **dva** polja zaglavlja:
 | `PDV_SE_NE_MOZE_ODBITI` | osnovice i PDV prelaze u kolone `*_NE_ODBITI`, a ukupan PDV u `PDV_NE_ODBITI` |
 | `PDV_SE_MOZE_ODBITI` | PDV se upisuje kao 0 u `PDV_ODBITI` i po stopama. Osnovice ostaju. PDV nije ni u `PDV_NE_ODBITI`; vidi se samo kroz račun sa PDV |
 
+Kada su oba polja 1, važi samo prvo: PDV je u kolonama `*_NE_ODBITI` i u `PDV_NE_ODBITI`. `PDV_SE_PLACA` i parametri 244 i 343 kod ovog dobavljača nemaju efekta. Druge napomene: BR-TAX-012.
+
 Drugi red tabele je suprotan imenu polja i opisu u bazi, koji kaže da polje označava da se PDV može odbiti.
 
 ## Zaokruživanje
@@ -46,6 +48,7 @@ Ulaz 1.000 − 100 rabat po 20 % i 500 po 10 %; plaćeni PDV 180 + 50:
 | obično | 1.400 / 1.630 | 230 | 0 | 900 / 180 i 500 / 50 |
 | `PDV_SE_NE_MOZE_ODBITI` = 1 | 1.400 / 1.630 | 0 | 230 | u kolonama `*_NE_ODBITI` |
 | `PDV_SE_MOZE_ODBITI` = 1 | 1.400 / 1.630 | 0 | 0 | 900 / 0 i 500 / 0 |
+| oba polja = 1 | 1.400 / 1.630 | 0 | 230 | u kolonama `*_NE_ODBITI` |
 
 ## Dokazi
 `P_UPIS_U_KPR` 210–218, 227–247, 459–479, 573–588 (izmena), 653–668 (unos); upis `P_UPIS_REDA_U_KPR`. Početni deo 731–1236.

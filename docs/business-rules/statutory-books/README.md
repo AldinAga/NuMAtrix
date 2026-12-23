@@ -7,7 +7,7 @@ Zadatak: TASK-0002-006. Izvor: tela deset procedura `P_UPIS_U_*`, njihovih zbiro
 1. U bazi nema odluke koji dokument ide u koju knjigu, ni poziva procedura. Pretpostavka: to radi klijent. KIR, KPR, KID i KPD primaju svaki tip dokumenta; samo KEPU i trgovačka imaju spisak tipova.
 2. Ponovno knjiženje menja postojeći red i ne pravi duplikat. Ali prepisuje i druge redove istog dokumenta: storno avansa, zavisne troškove i uplate iz naloga u KEPU.
 3. Znak dolazi sa stavki. Procedure ga menjaju samo u posebnim slučajevima.
-4. Nađena je 41 sumnja na greške ([SUMNJE](SUMNJE.md)). Trinaest direktno menja iznose za PDV. Storno avansa za robu u KIR se ne upisuje ako je avans već u knjizi (S-13).
+4. Nađene su 52 sumnje na greške ([SUMNJE](SUMNJE.md)). Devetnaest direktno menja iznose za PDV. Storno avansa za robu u KIR se ne upisuje ako je avans već u knjizi (S-13). Izuzetak je kupac iz regiona 3 uz parametar 134 = 1: tada se storno upisuje.
 5. Knjige nemaju kategoriju PDV ni šifru oslobođenja, pa same nisu dovoljne za novu prijavu od 2027.
 
 - Pitanja: [PITANJA-ZA-RACUNOVODJU](PITANJA-ZA-RACUNOVODJU.md)
@@ -43,7 +43,7 @@ Nazivi tipova su iz komentara kolone u bazi, a za 26 i 63 iz komentara u trigeru
 | 26 | odobrenje, izlaz (triger) | – | – | razduženje N |
 | 28, 37, 48, 57 | ? | – | – | razduženje B; uz 251 = 1 zaduženje −B; 37 i uz 384 = 1 |
 | 40 | izveštaj o knjiženju, samo novac | – | – | zaduženje B; −PDV uz `STORNIRANJE PDV-A`, osim KEPU robe |
-| 55 | ? | – | promenjen znak; u KPR zavisi od dobavljača (BR-TAX-013, S-03) | razduženje B; uz 251 = 1 zaduženje −B |
+| 55 | ? | – | promenjen znak; u KPR zavisi od dobavljača (BR-TAX-013, S-03) | razduženje B; uz 251 = 1 zaduženje −B; na objektu sa drugim redom uvek i drugi red (BR-FIN-007, S-48) |
 | 56 | ? | – | – | razduženje N; uz 384 = 1 zaduženje B |
 | 58 | ? | – | – | zaduženje B |
 | 62 | ?, u kodu avansni račun | – | PDV bez osnovice, osim uz 229 = 1 | nema reda |
@@ -84,7 +84,8 @@ Nazivi tipova su iz komentara kolone u bazi, a za 26 i 63 iz komentara u trigeru
 
 | ID | Efekat | Kartica |
 |---|---|---|
-| 134 | region 3: grana sa punim PDV u KIR | BR-TAX-001 |
+| 134 | region 3: grana sa punim PDV u KIR, i za strane i oslobođene kupce; storno avansa | BR-TAX-001, 002, 004 |
+| 136 | bez efekta na prazan red KEPU, jer se čita posle uslova | BR-FIN-002 |
 | 144 | KEPU broj iz početnog dokumenta | BR-FIN-002 |
 | 178 | osnovica za strane partnere; `UVOZ_*` u KPR | BR-TAX-002, 011 |
 | 223 | KEPU: razduženje posle rabata | BR-FIN-005 |
@@ -93,7 +94,8 @@ Nazivi tipova su iz komentara kolone u bazi, a za 26 i 63 iz komentara u trigeru
 | 228, 229 | osnovica avansa u KIR, odnosno KPR | BR-TAX-004, 012 |
 | 234, 240 | otpis na strani zaduženja i znak | BR-FIN-008 |
 | 237 | usluge se ne knjiže u trgovačku knjigu | BR-FIN-010 |
-| 244, 343 | dobavljač van PDV | BR-TAX-009 |
+| 244 | dobavljač van PDV: osnovice po stopama | BR-TAX-009 |
+| 343 | oslobođene nabavke za svakog partnera sa `U_PDVU` = 0: domaćeg dobavljača, **i stranog dobavljača**, i kupca pri povraćaju u KPR | BR-TAX-009, 011, 012, 007 |
 | 246 | poljoprivrednik | BR-TAX-010 |
 | 251, 384 | interni izlaz i povraćaj na strani zaduženja | BR-FIN-008 |
 | 357 | carinska osnovica pri ponovnom knjiženju | BR-TAX-011 |
@@ -144,7 +146,7 @@ Zahtevi su iz [VAT-2027](../../compliance/VAT-2027.md); oznake V su odande. Spis
 | Avansi posebno (1.8, 6a.6 i susedna polja) | tip dokumenta 62 / 63 kroz zaglavlje, PDV | osnovicu kada su 228 i 229 = 0; vezu sa konačnim računom |
 | Stara pravila za promet od 1.1.2027. koji je u celini ili delom naplaćen ili plaćen do 31.12.2026. (V-17) | avans kao poseban red, bez datuma | datum i iznos naplate do 31.12.2026. u redu; vezu avansa sa računom; podelu računa na stari i novi deo. Pitanje Q-36 |
 | Smanjenja posebno (1.9, 6a.7 i susedna polja) | tip 3, 4, 24 i znak | vezu sa originalnim računom i njegovim periodom; uz 420 ili 421 = 1 smanjenje je u drugoj knjizi |
-| Posebna evidencija storniranja (V-15) | redove sa negativnim PDV | posebnu oznaku storna. Red storna za robu često i ne nastaje (S-13) |
+| Posebna evidencija storniranja (V-15) | redove sa negativnim PDV | posebnu oznaku storna. Red storna za robu često i ne nastaje (S-13), a kod usluga se ne može obrisati (S-36) |
 | Prethodni porez zbirno do 12. u mesecu. Posle toga prvo evidentiranje nije moguće, a postojeće može da se koriguje; bez evidencije ulazi nula (V-11, V-12) | `PDV_ODBITI`, `PDV_NE_ODBITI`, iznose po stopi | poreski period u redu; podatak da je evidencija poslata i sa kojim iznosom, pa se kasnija promena knjige ne vidi kao potrebna korekcija. Iznos nestaje uz `PDV_SE_MOZE_ODBITI` = 1 |
 | Maloprodaja zbirno u SEF-u, do 12. u mesecu za prethodni period (V-22). Bez nje prijava nema PDV maloprodaje | KEPU u bruto iznosu; KIR po dokumentu, ako se za njega poziva procedura | zbir po stopi i periodu za objekat; podatak da je evidencija poslata. KEPU nema osnovicu ni PDV po stopi: `PDV_UKUPNO` i `RAZLIKA_U_CENI` ove procedure ne pune |
 | Jedinstven broj evidencije (V-16) | – | broj i status u SEF-u. Postoje u posebnim `SEF_*` tabelama, koje procedure ne čitaju |
@@ -162,7 +164,7 @@ Zaključak (HYPOTHESIS): knjige mogu da posluže kao **kontrola** ukupne osnovic
 | KEPU roba i trgovačka roba | tip 40 uz storno, parametar 237, napomena pri unosu |
 | Roba i usluge u KEPU | BR-FIN-009 |
 | Roba i usluge u KIR i KID | BR-TAX-003, BR-FIN-013 |
-| Konačni i početni deo iste procedure | KID roba i KPD jednaki; ostalo S-07, S-09, S-14, S-18, S-27, S-32, S-33 |
+| Konačni i početni deo iste procedure | KID roba i KPD jednaki; ostalo S-07, S-09, S-14, S-17, S-18, S-27, S-32, S-33, S-45 |
 | Storno avansa, konačni i početni | isti iznosi u izvršenim slučajevima; razlike u BR-TAX-004, tačka 7 |
 
 ## Kako je provereno
@@ -170,7 +172,18 @@ Zaključak (HYPOTHESIS): knjige mogu da posluže kao **kontrola** ukupne osnovic
 - Tela su pročitana bez komentara, granu po granu.
 - Deset procedura, njihovih 12 zbirova, dve pomoćne procedure za upis reda, tri procedure za storno avansa i trigeri uplata iz naloga izvršeni su na privremenoj Firebird 3 bazi sa izmišljenim podacima. Napravljene su samo potrebne tabele i trigeri za KEPU broj i uplate. Predugačka imena promenljivih su skraćena, jer ih Firebird 3 odbija; drugih izmena nema.
 - Primeri u karticama sa oznakom „izvršen“ upoređeni su skriptom sa rezultatom procedura. Skripta i baza nisu u repozitorijumu.
-- Posle nezavisne provere ispravljene su kartice BR-FIN-001, 003, 007, 008, 010, 012, 013 i BR-TAX-003, 004, 007, 011, 012, 013, 015. Dodate su sumnje S-34 do S-41.
+- Pravila iz kartica su prepisana u model i upoređena sa procedurama za **sve kombinacije** uslova u tabeli ispod. Svaki dokument je knjižen dva puta, konačni i početni. Razlika nema.
+
+| Knjiga | Kombinovani uslovi | Knjiženja |
+|---|---|---|
+| KPR | 7 vrsta dobavljača; 343, 244, 246; pojedinačno 178, 229, 357, 420; `PDV_SE_PLACA`, `PDV_SE_NE_MOZE_ODBITI`, `PDV_SE_MOZE_ODBITI`; 5 napomena; tipovi 1, 3, 55, 62 | 152.320 |
+| KIR, usluge i povraćaj u KPR | 9 vrsta kupaca; 134, 178, 472; 228, 343, 421, 486, 501; `PDV_SE_PLACA`, `PDV_SE_MOZE_ODBITI`; 4 napomene; tipovi 2, 4, 63 | 50.688 |
+| KID, roba i usluge | 9 vrsta kupaca; 134, 178, 472; iste oznake; 3 napomene; tipovi 2, 4, 63 | 10.368 |
+| KEPU i trgovačka, roba i usluge | 6 vrsta objekata; 223, 225, 227, 234, 237, 240, 251, 384; partner iz 226; `SOPSTVENE_POTREBE`; 12 tipova | 113.664 |
+
+- Model je pisan uz čitanje procedura, pa ova provera potvrđuje potpunost kartica, a ne nameru koda.
+- Posle druge nezavisne provere ispravljene su kartice BR-FIN-002, 007, 008, 009 i BR-TAX-001 do 014. Dodate su sumnje S-42 do S-52.
+- Posle prve nezavisne provere ispravljene su kartice BR-FIN-001, 003, 007, 008, 010, 012, 013 i BR-TAX-003, 004, 007, 011, 012, 013, 015. Dodate su sumnje S-34 do S-41.
 
 ## Ograničenja
 
@@ -178,6 +191,7 @@ Zaključak (HYPOTHESIS): knjige mogu da posluže kao **kontrola** ukupne osnovic
 - Vrednosti parametara, vrste dokumenata i podaci firme nisu dostupni.
 - Uplate iz finansijskih naloga (`FIN_NALOG_DNEVNIK`) ispitane su samo koliko utiču na redove dokumenata. Brisanje naloga i uslov modula 9 nisu izvršeni.
 - Storno avansa je izvršen za tabelu stavki 3. Nisu izvršeni: vezani dokument vrste 233 / 234 uz oslobođenog kupca i vrste 795 i 796.
+- Matrice ne sadrže: partnera sa praznim oznakama, kombinacije više od jednog među 178, 229, 357 i 420, vrste dokumenata 793–796 i zavisne troškove.
 - `P_UPIS_TROSKA_U_KPR` je pročitana, nije izvršena.
 - Propisi nisu provereni. Pitanja su u posebnom dokumentu.
 - Oznaka `VERIFIED` traži merenje na kopiji.
