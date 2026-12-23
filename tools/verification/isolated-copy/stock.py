@@ -5,6 +5,7 @@ the legacy procedure and are repeated here as arithmetic; the procedure itself i
 """
 from __future__ import annotations
 
+import functools
 from collections import Counter, defaultdict
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
@@ -17,7 +18,9 @@ PRICES = ("FAK_CENA_BEZ_P", "FAK_CENA_SA_P", "NAB_CENA_BEZ_P", "NAB_CENA_SA_P", 
 CORRECTIONS = {p: p.replace("CENA", "VRED") for p in PRICES if not p.startswith("PROD")}
 VALUE_CORRECTION_KIND = 875
 LAST_PRICES = {p: p.replace("FAK_", "FAKTURNA_").replace("NAB_", "NABAVNA_") for p in PRICES}
-EXPECTED_LABELS = ("jednako", "nema reda, a zbir ulaza i izlaza je 0", "prazno stanje bez stavki")
+EXPECTED_LABELS = ("jednako", "nema reda, a zbir ulaza i izlaza je 0", "prazno stanje bez stavki",
+                   "samo rezervacija, stari obračun ne pravi red")
+MISSING_ROW, NO_LINES = "nema reda, a ima prometa", "stanje bez ijedne stavke"
 EXACT_LIMIT = 90_000_000_000  # an exact product keeps 8 decimals in 64 bits, so it ends at 92 billion
 MAX_LARGE_PAIRS = 300
 
@@ -26,6 +29,7 @@ def number(text: str | None) -> Decimal:
     return Decimal(text) if text else ZERO
 
 
+@functools.lru_cache(maxsize=200_000)
 def optional(text: str | None) -> Decimal | None:
     return None if text is None else Decimal(text)
 
@@ -110,7 +114,9 @@ def line_sums(context, prefix: str, pieces_enabled: bool) -> tuple[dict, set, bo
         # One absurd line overflows the exact sum. Find such pairs, so that all the others stay exact.
         context.note(prefix + "DNEVNIK zbir", error, unfinished=False)
         size = "SUM(ABS(CAST({} AS DOUBLE PRECISION) * D.{}))"
-        largest = "MAXVALUE(" + ", ".join(f"COALESCE({size.format(q, p)}, 0)" for p in PRICES for q in ("D.ULAZ", "D.IZLAZ")) + ")"
+        # Receipts and issues are added up, because their difference must fit too.
+        largest = "MAXVALUE(" + ", ".join(
+            " + ".join(f"COALESCE({size.format(q, p)}, 0)" for q in ("D.ULAZ", "D.IZLAZ")) for p in PRICES) + ")"
         large = {(r["O"], r["A"]) for r in context.engine.select(
             database, keys, source.format(extra="") + f" HAVING {largest} > {EXACT_LIMIT}")}
         skip = " ".join(f"AND NOT (Z.OBJEKAT_ID IS NOT DISTINCT FROM {o or 'NULL'} AND D.ARTIKAL_ID IS NOT DISTINCT FROM {a or 'NULL'})"
@@ -119,7 +125,7 @@ def line_sums(context, prefix: str, pieces_enabled: bool) -> tuple[dict, set, bo
             rows = context.engine.select(database, columns("{}"), source.format(extra=skip))
         except QueryError as second:
             context.note(prefix + "DNEVNIK zbir bez velikih", second, unfinished=False)
-            exact, large = False, set()
+            exact = False  # The large pairs stay out: their amounts would only blur the total.
             rows = context.engine.select(database, columns("CAST({} AS DOUBLE PRECISION)"), source.format(extra=""))
     found = {}
     for r in rows:
@@ -171,7 +177,8 @@ class Comparison:
     def __init__(self):
         self.counts, self.totals = Counter(), Counter()
         self.differences: list[tuple] = []  # pair, kind, check, label, difference, computed value or None
-        self.table_value = self.line_value = ZERO
+        self.table_value = self.line_value = self.value_differences = ZERO
+        self.wrong_quantity: set[tuple] = set()
         self.uncounted = 0  # pairs whose value could not be computed
         self.exact = True
 
@@ -179,6 +186,8 @@ class Comparison:
         self.counts[kind, check, label] += 1
         if computed is None:
             self.totals[kind, check, label] += abs(difference)
+        if label in (MISSING_ROW, NO_LINES) or check == "količina" and label != "jednako":
+            self.wrong_quantity.add(pair)
         if label not in EXPECTED_LABELS:
             self.differences.append((pair, kind, check, label, difference, computed))
 
@@ -201,6 +210,7 @@ def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: boo
         stored = sum(((r["KOLICINA"] or ZERO) * (r["PROSECNA_NAB_CENA_BEZ_P"] or ZERO) for r in rows), ZERO)
         if None in pair:
             record("red stanja", "stavke ili stanje bez artikla ili objekta")
+            result.uncounted += 1
             continue
         if pair in large:
             record("red stanja", "prevelik iznos: stari obračun može da pukne")
@@ -212,11 +222,13 @@ def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: boo
             continue
         if pair not in lines:
             for r in rows:
-                rest = [r["KOLICINA"], r["UKUPAN_ULAZ"], r["UKUPAN_IZLAZ"], (r["REZERVISANO"] or ZERO) - reserved.get(pair, ZERO)]
-                record("red stanja", "stanje bez ijedne stavke" if any(rest) else "prazno stanje bez stavki", r["KOLICINA"] or ZERO)
+                rest = [r["KOLICINA"], r["UKUPAN_ULAZ"], r["UKUPAN_IZLAZ"], (r["REZERVISANO"] or ZERO) - reserved.get(pair, ZERO),
+                        ZERO if r["RASPOLOZIVO"] is None else r["RASPOLOZIVO"] - (r["KOLICINA"] or ZERO) + (r["REZERVISANO"] or ZERO)]
+                record("red stanja", NO_LINES if any(rest) else "prazno stanje bez stavki", r["KOLICINA"] or ZERO)
             if not rows and reserved.get(pair):
-                record("red stanja", "nema reda, a ima samo rezervaciju", reserved[pair])
+                record("red stanja", "samo rezervacija, stari obračun ne pravi red", reserved[pair])
             result.table_value += stored
+            result.value_differences += abs(stored)
             continue
         sums, corrections = lines[pair]
         if sums["NULL"]:
@@ -226,10 +238,11 @@ def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: boo
             if not prefix:  # The final set creates a row only for quantities that are not 0 on two decimals.
                 received, issued = rounded(received, CENT), rounded(issued, CENT)
             if received or issued:
-                record("red stanja", "nema reda, a ima prometa", sums["KOLICINA"])
+                record("red stanja", MISSING_ROW, sums["KOLICINA"])
                 nothing = dict.fromkeys(PRICES, ZERO)
                 purchase = expected_prices(sums, corrections, nothing, False)["NAB_CENA_BEZ_P"][0]
                 result.line_value += sums["KOLICINA"] * purchase
+                result.value_differences += abs(sums["KOLICINA"] * purchase)
                 result.uncounted += sums["KOLICINA"] > 0 and purchase == 0
             else:
                 record("red stanja", "nema reda, a zbir ulaza i izlaza je 0")
@@ -253,7 +266,9 @@ def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: boo
                 computed = value if value in accepted else accepted[0]
                 record("prosek " + price, classify(value - computed), value - computed, computed)
         result.table_value += stored
-        result.line_value += sums["KOLICINA"] * prices["NAB_CENA_BEZ_P"][0]
+        value = sums["KOLICINA"] * prices["NAB_CENA_BEZ_P"][0]
+        result.line_value += value
+        result.value_differences += abs(stored - value)
     return result
 
 
@@ -292,7 +307,7 @@ def document_matrix(context) -> int:
 
 
 def percent(difference: Decimal, base: Decimal) -> str:
-    return f"{100 * difference / base:+.4f}" if base else "bez osnove"
+    return f"{100 * difference / abs(base):+.4f}" if base else "bez osnove"
 
 
 def excluded_lines(context, prefix: str) -> dict:
@@ -317,7 +332,7 @@ def run(context) -> str:
             summary.append([label, *key, count, "" if is_price else privacy.figure(f"{result.totals[key].normalize():f}")])
         for (place, item), kind, check, what, difference, computed in result.differences:
             # The difference of a price can be the price itself, so only its share leaves.
-            figure = percent(difference, computed) + " %" if computed is not None else privacy.figure(f"{difference.normalize():f}")
+            figure = percent(difference, computed) + (" %" if computed else "") if computed is not None else privacy.figure(f"{difference.normalize():f}")
             public.append([label, context.pseudonyms.label("OBJ", place or ""), kind,
                            context.pseudonyms.label("ART", item or ""), check, what, figure])
             private.append([label, place, kind, item, check, what, difference, computed])
@@ -325,16 +340,18 @@ def run(context) -> str:
         amounts.append([label, rounded(result.table_value, CENT), rounded(result.line_value, CENT), rounded(value, CENT)])
         excluded = excluded_lines(context, prefix)
         notes += [[label, "vrednost zaliha u tabeli prema stavkama, %", percent(value, result.line_value)],
+                  [label, "zbir apsolutnih razlika vrednosti po parovima, %", percent(result.value_differences, result.line_value).lstrip("+")],
                   [label, "parova čija vrednost nije uračunata", result.uncounted],
                   [label, "tačna aritmetika", "da" if result.exact else "ne, svi zbirovi su približni i male razlike nisu pouzdane"],
                   [label, "stavki koje stari obračun preskače jer je INT_OBJEKAT_ID prazan", excluded["N"]],
                   [label, "količina u tim stavkama", privacy.figure(excluded["Q"])]]
-        wrong = sum(n for (_, check, what), n in result.counts.items() if check == "količina" and what != "jednako")
-        messages.append(f"{label}: količina se razlikuje u {wrong} redova")
+        messages.append(f"{label}: količina ne odgovara stavkama za {len(result.wrong_quantity)} parova objekat i artikal, "
+                        f"vrednost nije uračunata za {result.uncounted}")
     notes += [["oba", "izlaz se deli brojem komada (parametar 22)", "da" if pieces_enabled else "ne"],
               ["oba", "artikala sa više redova pakovanja", len(several_packages(context))],
-              ["oba", "nije poređeno", "raspoloživo samo prema količini i rezervaciji; poslednje cene i marže nisu računate"],
-              ["oba", "vrlo velike vrednosti", "preko oko 11 milijardi prosek može da odstupi za 0,0001 zbog deljenja u Firebirdu"]]
+              ["oba", "nije poređeno", "raspoloživo samo prema količini i rezervaciji; poslednje cene i marže nisu računate, a red koji nedostaje "
+               "uz zbir ulaza i izlaza 0 nije greška ni kad stari obračun pravi red zbog poslednje cene"],
+              ["oba", "vrlo velike vrednosti", "preko oko 9 milijardi prosek može da odstupi za 0,0001 zbog deljenja u Firebirdu"]]
     privacy.write_csv(context.out / "zalihe-zbir.csv", ["skup", "vrsta objekta", "provera", "rezultat", "broj", "zbir razlika količine"], summary)
     header = ["skup", "objekat", "vrsta objekta", "artikal", "provera", "rezultat"]
     privacy.write_csv(context.out / "zalihe-razlike.csv", header + ["razlika"], public)

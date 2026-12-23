@@ -1,6 +1,6 @@
-"""Developer tool: derive expected/objects.csv from the DDL exports.
+"""Developer tool: derive expected/objects.csv and settings_columns.csv from the DDL exports.
 
-The file holds names, counts and one-way hashes. It contains no source text. Run it again only
+The files hold names, counts and one-way hashes. They contain no source text. Run it again only
 when the exports change:
 
     python make_expected.py --main MAIN.sql --suf SUF.sql
@@ -17,6 +17,7 @@ sys.path[:0] = [str(HERE), str(HERE.parents[1] / "metadata")]
 
 import ddl_parser  # noqa: E402
 import privacy  # noqa: E402
+import settings_export  # noqa: E402
 from schema_check import column_hash, source_hash, trigger_type  # noqa: E402
 
 HEADER = ["db", "type", "name", "table", "detail", "hash"]
@@ -87,6 +88,10 @@ def main() -> None:
     rows = objects("MAIN", args.main) + objects("SUF", args.suf)
     privacy.write_csv(HERE / "expected" / "objects.csv", HEADER, rows)
     print(f"{len(rows)} objects")
+    tables = ddl_parser.parse_file(args.main).tables
+    columns = [[table, column] for table in settings_export.TABLES for column, _ in tables[table]]
+    privacy.write_csv(HERE / "expected" / "settings_columns.csv", ["table", "column"], columns)
+    print(f"{len(columns)} settings columns")
 
 
 if __name__ == "__main__":

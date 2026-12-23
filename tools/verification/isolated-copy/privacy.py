@@ -34,17 +34,24 @@ STRICT = (
 )
 SENSITIVE_WORD = re.compile(r"lozink|[šs]ifr|\bpass|\bpwd|\bpin\b|token|klju[čc]|\bapi\b|sertifikat|licenc|jmbg|mati[čc]n|"
                             r"\bpib\b|\bmb\b|\blk\b|ra[čc]un\s*\d|\btel", re.I)
+# Words after which the secret itself can follow without any digit or sign: "lozinka masterkey".
+SECRET_WORD = re.compile(r"lozink|\bpass(?:word|wd)?\b|\bpwd\b|token|klju[čc]", re.I)
 LONG_NUMBER = re.compile(r"\d{8,}")
 
 
-def scrub(text: str | None) -> str:
-    """Text from the configuration tables. Anything suspicious is replaced as a whole."""
+def scrub(text: str | None, name_of_setting: bool = False) -> str:
+    """Text from the configuration tables. Anything suspicious is replaced as a whole.
+
+    The name of a setting may speak of a password; its value is closed elsewhere.
+    """
     if text is None:
         return ""
     text = " ".join(text.split())
     if any(p.search(text) for p in (*PATTERNS.values(), *STRICT)):
         return HIDDEN
     if SENSITIVE_WORD.search(text) and re.search(r"[\d:=]", text):
+        return HIDDEN
+    if SECRET_WORD.search(text) and not name_of_setting:
         return HIDDEN
     return text
 

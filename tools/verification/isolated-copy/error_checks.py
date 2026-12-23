@@ -61,19 +61,20 @@ def per_set(prefix: str) -> dict[str, tuple[str, str]]:
 def not_transferred(by_object: bool) -> str:
     """Numbers run per object, unless the kind of document is numbered for the whole company."""
     place = "IIF(COALESCE(V.NOMENKLATURA_NA_NIVOU_FIRME, 0) = 0, {}.OBJEKAT_ID, 0)" if by_object else "0"
-    return ("SELECT COALESCE(SUM(C), 0) AS N FROM (SELECT SUM(X) AS C FROM ("
-            f"SELECT P.KON_DOKUMENT_VRSTA_ID AS V, Z.BROJ_DOKUMENTA AS B, {place.format('Z')} AS O, 1 AS X, 0 AS Y "
+    # One kind can have several final kinds: a document counts once, and only when none of them has its pair.
+    return ("SELECT COUNT(*) AS N FROM (SELECT ID FROM (SELECT ID, MAX(Y) OVER (PARTITION BY V, B, O) AS Y FROM ("
+            f"SELECT Z.ID, P.KON_DOKUMENT_VRSTA_ID AS V, Z.BROJ_DOKUMENTA AS B, {place.format('Z')} AS O, 0 AS Y "
             "FROM RM_ZAGLAVLJE Z JOIN VRSTA_DOKUMENTA_POC_KON P ON P.POC_VRSTA_DOKUMENTA_ID = Z.VRSTA_DOKUMENTA_ID "
             "AND COALESCE(P.NE_KORISTI_SE, 0) = 0 LEFT JOIN VRSTA_DOKUMENTA V ON V.ID = P.KON_DOKUMENT_VRSTA_ID "
-            f"UNION ALL SELECT K.VRSTA_DOKUMENTA_ID, K.BROJ_DOKUMENTA, {place.format('K')}, 0, 1 "
+            f"UNION ALL SELECT NULL, K.VRSTA_DOKUMENTA_ID, K.BROJ_DOKUMENTA, {place.format('K')}, IIF(K.BROJ_DOKUMENTA IS NULL, 0, 1) "
             "FROM ZAGLAVLJE K LEFT JOIN VRSTA_DOKUMENTA V ON V.ID = K.VRSTA_DOKUMENTA_ID) "
-            "GROUP BY V, B, O HAVING SUM(X) > 0 AND SUM(Y) = 0)")
+            ") WHERE ID IS NOT NULL GROUP BY ID HAVING MAX(Y) = 0)")
 
 
 CORRECTED: dict[str, tuple[str, str]] = {
     **per_set("RM_"), **per_set(""),
     "NEPRENETI_U_KONACNE": (
-        "početnih dokumenata bez konačnog para po vrsti, broju i objektu (ključ je HYPOTHESIS)", not_transferred(True)),
+        "početnih dokumenata bez konačnog para po vrsti, broju i objektu (ključ je HYPOTHESIS; isti broj u dve godine se ne razlikuje)", not_transferred(True)),
     "NEPRENETI_BEZ_OBJEKTA": (
         "početnih dokumenata bez konačnog para po vrsti i broju u bilo kom objektu (ključ je HYPOTHESIS)",
         not_transferred(False)),

@@ -39,7 +39,8 @@ class QueryError(Exception):
 
 
 class QueryTimeout(Exception):
-    pass
+    code = "upit je trajao predugo"
+    detail = ""
 
 
 class Engine:
@@ -49,6 +50,7 @@ class Engine:
         self.databases = home / "baze"
         self.temporary = home / "tmp"
         self._scripts = 0
+        self.limit: float | None = None  # seconds for a query whose caller names no limit
 
     # Set-up -----------------------------------------------------------------------------
 
@@ -120,12 +122,12 @@ class Engine:
 
     # Queries ----------------------------------------------------------------------------
 
-    def start_script(self, database: Path, sql: str, stdout) -> tuple[subprocess.Popen, Path]:
+    def start_script(self, database: Path, sql: str, stdout, keep_going: bool = False) -> tuple[subprocess.Popen, Path]:
         guard.check_copy_path(database, self.databases)
         self._scripts += 1
         script = self.temporary / f"q{os.getpid()}_{self._scripts}.sql"
         script.write_text(sql, encoding="utf-8", newline="\n")
-        args = [self.program("isql"), "-q", "-b", "-m", "-nod", "-ch", "UTF8", "-user", USER,
+        args = [self.program("isql"), "-q", *([] if keep_going else ["-b"]), "-m", "-nod", "-ch", "UTF8", "-user", USER,
                 "-i", str(script), str(database)]
         return self.popen(args, stdout=stdout, stderr=subprocess.STDOUT), script
 
@@ -137,7 +139,7 @@ class Engine:
             with open(path, "wb") as output:
                 process, script = self.start_script(database, sql, output)
                 try:
-                    code = self.wait(process, "upit", timeout)
+                    code = self.wait(process, "upit", timeout or self.limit)
                 finally:
                     script.unlink(missing_ok=True)
             with open(path, "rb") as output:
@@ -151,6 +153,15 @@ class Engine:
     def script(self, database: Path, sql: str, timeout: float | None = None) -> str:
         with self.output_of(database, sql, timeout) as output:
             return output.read().replace("\r\n", "\n")
+
+    def attempt(self, database: Path, statements: list[str], message: str) -> None:
+        """Run every statement, also after one of them fails."""
+        with open(self.temporary / "pokusaj.log", "wb") as output:
+            process, script = self.start_script(database, "SET AUTODDL ON;\n" + ";\n".join(statements) + ";\n", output, True)
+            try:
+                self.wait(process, message)
+            finally:
+                script.unlink(missing_ok=True)
 
     def select(self, database: Path, columns: dict[str, str], source: str, *,
                timeout: float | None = None, before: str = SNAPSHOT_READ) -> list[dict[str, str | None]]:
@@ -181,7 +192,8 @@ def parse_rows(lines: Iterable[str], columns: list[str]) -> list[dict[str, str |
         if len(parts) < len(columns) and line[:31] == columns[len(parts)][:31].ljust(31):
             parts.append([line[32:]])
         elif len(parts) == len(columns) and line[:31] == "@".ljust(31) and line[32:].rstrip() == ROW:
-            values = ["\n".join(p).rstrip() for p in parts]
+            # Balances repeat the same few numbers, so equal texts share one object.
+            values = [sys.intern("\n".join(p).rstrip()) for p in parts]
             rows.append({c: None if v == "<null>" else v for c, v in zip(columns, values)})
             parts = []
         elif parts:

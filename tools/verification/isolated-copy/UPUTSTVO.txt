@@ -11,7 +11,7 @@ Vaš posao su četiri koraka: prekopirati backup, pokrenuti dva fajla, predati a
 PRE POČETKA
 
 [ ] Računar sa Windowsom 10 ili 11 (64-bitni) koji nije ACIS server i na kome ne radi Firebird.
-[ ] Slobodno mesto na lokalnom disku: bar pet puta veće od oba backup fajla zajedno.
+[ ] Slobodno mesto na lokalnom disku: bar šest puta veće od oba backup fajla zajedno.
 [ ] Računar na koji mogu samo ljudi koji i inače smeju da vide celu bazu. U kopiji su kupci, zaposleni,
     zarade, cene, lozinke i ključ za SEF. Najbolje je da disk bude zaštićen BitLockerom.
 [ ] Dva USB diska: jedan za backup, a drugi, prazan, samo za rezultate.
@@ -31,9 +31,10 @@ KORAK 1. PRIPREMITE FOLDER
  3. Prekopirane fajlove preimenujte:
        glavna baza   ->  MAIN.fbk
        baza SUF      ->  SUF.fbk
-    U folderu backup ne sme da bude ništa drugo. Ako Windows ne prikazuje nastavke, uključite ih
+    Fajl OVDE-STAVITE-BACKUP.txt može da ostane. Ništa drugo ne sme da bude u folderu backup.
+    Ako Windows ne prikazuje nastavke, uključite ih
     (View, File name extensions), da ne nastane SUF.fbk.fbk.
- 4. Formatirajte prvi USB disk. Na njemu je bila cela baza i ne sme više nigde da se priključi.
+ 4. Prvi USB disk zaključajte ili držite kod sebe dok se vraćanje ne završi (korak 2). Na njemu je cela baza.
 
 
 KORAK 2. ISKLJUČITE MREŽU I VRATITE BACKUP
@@ -42,13 +43,16 @@ KORAK 2. ISKLJUČITE MREŽU I VRATITE BACKUP
     Ako računar ima virtuelne mrežne kartice (Hyper-V, VMware, VirtualBox), i njih privremeno isključite.
  2. Pokrenite 1-PRIPREMI.cmd i ostavite ga da radi. Kod velike baze to može da traje satima. Svakog minuta
     piše da još radi. Ako stari podaci zapnu, skripta sama ponavlja vraćanje na blaži način.
- 3. Na kraju mora da piše: "Priprema je završena."
+ 3. Ako pita da upišete DA, pročitajte pitanje: javlja se kad nema baze SUF ili kad je SUF veći od glavne baze.
+ 4. Na kraju mora da piše: "Priprema je završena."
+ 5. Tek tada formatirajte prvi USB disk. Pre toga ga ne priključujte nigde drugde.
 
 
 KORAK 3. POKRENITE PROVERE
 
  1. Pokrenite 2-POKRENI.cmd i ostavite računar da radi bez drugih programa, jer se meri i brzina.
-    Svaki upit se prekida posle najviše 5 minuta. Upita ima mnogo, pa kod velike baze sve može da traje više sati.
+    Svaki upit se sam prekida posle najviše 30 minuta. Upita ima mnogo, pa kod velike baze sve može da traje
+    više sati. Dok radi, ne otvarajte fajlove iz foldera rezultati.
  2. Ako se prekine, samo ga pokrenite ponovo. Nastavlja od koraka koji nije završen.
  3. Na kraju se ispiše putanja arhive:
        C:\ACIS-KOPIJA\rezultati\REZULTATI-ZA-PREDAJU.zip
@@ -56,15 +60,16 @@ KORAK 3. POKRENITE PROVERE
 
 KORAK 4. PREDAJTE REZULTATE I OBRIŠITE KOPIJE
 
- 1. Otvorite folder rezultati\ZA-PREDAJU\podesavanja i preletite kolone NAZIV. Napomene, opisi, lozinke i duži
-    brojevi su sakriveni, ali skripta ne može da prepozna ime osobe ili firme u nazivu. Ako nešto ne sme da
-    izađe, ne šaljite arhivu, nego javite vlasniku koji je to fajl.
+ 1. Otvorite folder rezultati\ZA-PREDAJU\podesavanja i svaki fajl preletite u programu Notepad (desni klik,
+    Open with, Notepad). Napomene, opisi, lozinke i duži brojevi su sakriveni, ali skripta ne može da prepozna
+    ime osobe ili firme, ni lozinku upisanu bez ikakve oznake. Ako nešto ne sme da izađe, ne šaljite arhivu,
+    nego javite vlasniku koji je to fajl. Na kraju zatvorite Notepad.
  2. Na drugi, prazan USB disk prekopirajte samo REZULTATI-ZA-PREDAJU.zip i dajte ga vlasniku.
     Vlasnik ga dodaje u privatni razgovor projekta ili ga čuva na svom računaru, van foldera sa kodom.
     Arhiva NE SME na GitHub: repozitorijum projekta je javan.
  3. Folder rezultati\NE-IZNOSITI ostaje na ovom računaru.
- 4. Kad vlasnik potvrdi da je arhiva u redu, pokrenite 3-OBRISI.cmd, zatim obrišite backup fajlove iz ovog
-    foldera, ispraznite korpu i obrišite ceo folder C:\ACIS-KOPIJA. Mrežu uključite tek posle toga.
+ 4. Kad vlasnik potvrdi da je arhiva u redu, pokrenite 3-OBRISI.cmd i upišite DA, zatim obrišite backup fajlove
+    iz ovog foldera, ispraznite korpu i obrišite ceo folder C:\ACIS-KOPIJA. Mrežu uključite tek posle toga.
 
 
 ŠTA NE RADITI
@@ -83,16 +88,20 @@ AKO NEŠTO STANE
  "Ovaj računar je povezan na mrežu"       Isključite kabl, Wi-Fi, VPN i virtuelne kartice, pa ponovo.
  "Već radi neki server baze"              Pogrešan računar. Uzmite drugi, na kome nema Firebirda.
  "Nije backup napravljen programom gbak"  Fajl je živa baza ili arhiva. Raspakujte ga ili tražite gbak backup.
- "Oštećen ili nije ceo prekopiran"        Prekopirajte backup ponovo. Ono što je već vraćeno ostaje.
+ "Oštećen ili nije ceo prekopiran"        Prekopirajte backup ponovo sa USB diska. Ono što je već vraćeno ostaje.
+ "Novi prepis neće pomoći"                Javite vlasniku. Backup je ceo, ali ima zapis koji treba posebno rešiti.
+ "Paket već radi u drugom prozoru"        Sačekajte da se prvi prozor završi.
+ "Neki fajl paketa je otvoren"            Zatvorite Excel, Notepad i foldere paketa, pa ponovo.
  "Verovatno su MAIN.fbk i SUF.fbk         Zamenite im imena i pokrenite 1-PRIPREMI ponovo.
   zamenjeni"
  "Potrebno je bar ... GB"                 Oslobodite mesto ili prebacite folder na veći lokalni disk.
  "Prethodno vraćanje baze još radi"       Restartujte računar i pokrenite ponovo.
  "Arhiva nije napravljena"                Javite vlasniku koliko je redova i u kojim fajlovima, bez sadržaja.
+                                          Ništa ne brišite i ne menjajte dok ne dobijete odgovor.
  "Nije urađeno" ili "Urađeno delimično"   Predajte arhivu i ovako.
  Bilo šta drugo                           Pošaljite vlasniku samo poruku sa ekrana.
 
- Ako je backup bio pogrešan: pokrenite 3-OBRISI, stavite pravi backup, pa opet 1-PRIPREMI i 2-POKRENI.
+ Ako je backup bio pogrešan: pokrenite 3-OBRISI, preko USB diska stavite pravi backup, pa opet 1-PRIPREMI i 2-POKRENI.
  Rezultati prethodnog se sami sklanjaju i ne mešaju se sa novim.
 
 

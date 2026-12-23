@@ -16,9 +16,10 @@ Everything that the administrator needs to restore existing MAIN and SUF backups
 - `guard.py` refuses a machine with a network address, a Firebird server process or a listener on port 3050, a network path, and a file that is not a gbak backup.
 - `kit.py` runs only on a database that it restored itself: random marker inside the file, `MON$READ_ONLY = 1`, a plain file in the kit's folder.
 - `engine.py` starts Firebird embedded. Its configuration has no network provider and refuses files outside `baze`.
+- A lock file stops a second window. Every query has a time limit, so a stage can fail but not hang.
 - The measurements that write use a second file, deleted afterwards.
-- `privacy.py` scans the results and blocks the archive when something looks like personal data or a secret. It cannot recognise a person's name, so free texts stay closed and the guide asks for a look at the names in `podesavanja`. Names of database objects that are not in the exports leave as pseudonyms.
-- When old data do not fit, `kit.py` repeats the restore with `-fix_fss_metadata`, `-n` or `-i` and records it in the results. Results of different copies never mix.
+- `privacy.py` scans the results and blocks the archive when something looks like personal data or a secret. It cannot recognise a person's name or a bare password, so free texts stay closed and the guide asks for a look at the names in `podesavanja`. Names of database objects that are not in the exports leave as pseudonyms, and so do columns of the configuration tables that the exports do not have, without their values.
+- When old data do not fit, `kit.py` repeats the restore with `-fix_fss_data`, `-fix_fss_metadata`, `-n` or `-i` and records it in the results. After `-i` it activates every index that the data allow, also one that was inactive in production. Results of different copies never mix.
 - No switch turns a check off.
 
 Results never go into this public repository. The owner adds the archive to the private project conversation or keeps it outside the clone.
@@ -35,3 +36,5 @@ python tools/verification/isolated-copy/make_expected.py --main MAIN.sql --suf S
 The tests need Firebird 3 programs: the package `firebird3.0-server` on Linux, or a folder in `NXR_TEST_FIREBIRD`. The last two commands need the DDL exports, which are not in the repository, and `rehearsal.py` also needs `tools/verification/engine_check.py`.
 
 `expected/` holds object names, counts and one-way hashes. It holds no legacy source.
+
+Memory: 1 to 2 GB per million rows of the stock balance table. When it runs out, only that stage fails.

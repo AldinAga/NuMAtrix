@@ -1,8 +1,8 @@
 """TASK-0002-011: export the configuration tables without people, texts of unknown content and secrets.
 
 The request is in docs/database/hard-coded-ids.md. Every table is listed here with the text columns
-that may leave the machine. A text in any other column is replaced by a fixed word, so a column
-added by a newer ACIS version stays closed.
+that may leave the machine. A text in any other column is replaced by a fixed word. A column that is
+not in the exports (expected/settings_columns.csv) leaves without its name and without any value.
 """
 from __future__ import annotations
 
@@ -53,10 +53,13 @@ def columns_of(engine, database, table: str) -> dict[str, int]:
     return {r["N"]: int(r["T"]) for r in rows}
 
 
-def safe_value(table: str, column: str, value: str | None, is_text: bool, row: dict, closed: set[str]) -> str:
+def safe_value(table: str, column: str, value: str | None, is_text: bool, row: dict, closed: set[str],
+               known: bool = True) -> str:
     """`closed` holds IDs of parameters whose name says that the value is a secret or identifies somebody."""
     if value is None:
         return "NULL"
+    if not known:
+        return privacy.HIDDEN
     if table in PARAMETERS and column not in ("ID", "PARAMETAR_ID", "OBJEKAT_ID", "NAZIV", "VARIJABLA_U_KODU") \
             and row.get("PARAMETAR_ID" if table == "PARAMETAR_OBJEKAT" else "ID") in closed:
         return privacy.masked(value)
@@ -66,12 +69,13 @@ def safe_value(table: str, column: str, value: str | None, is_text: bool, row: d
         return privacy.masked(value)
     if table.startswith("KONTO") and column == "NAZIV" and not STATUTORY_ACCOUNT.fullmatch(row.get("OZNAKA") or ""):
         return privacy.masked(value)
-    return privacy.scrub(value)
+    return privacy.scrub(value, name_of_setting=table == "PARAMETAR")
 
 
 def run(context) -> str:
     database = context.databases["MAIN"]
     overview, exported, closed = [], 0, set()
+    columns = {(r["table"], r["column"]) for r in privacy.read_csv(context.expected / "settings_columns.csv")}
     for table in TABLES:
         types = {c: t for c, t in columns_of(context.engine, database, table).items()
                  if t in NUMERIC | TEXT and c not in DROPPED}
@@ -84,8 +88,9 @@ def run(context) -> str:
         if table == "PARAMETAR":  # Listed before PARAMETAR_OBJEKAT, which refers to it.
             closed = {r["ID"] for r in rows if privacy.SENSITIVE_WORD.search(" ".join(
                 (r.get(c) or "").replace("_", " ") for c in ("NAZIV", "VARIJABLA_U_KODU")))}
-        safe = [[safe_value(table, c, r[c], types[c] in TEXT, r, closed) for c in types] for r in rows]
-        privacy.write_csv(context.out / "podesavanja" / f"{table}.csv", list(types), safe)
+        safe = [[safe_value(table, c, r[c], types[c] in TEXT, r, closed, (table, c) in columns) for c in types] for r in rows]
+        privacy.write_csv(context.out / "podesavanja" / f"{table}.csv",
+                          [c if (table, c) in columns else context.pseudonyms.label("KOL", c) for c in types], safe)
         hidden = sum(value == privacy.HIDDEN for r in safe for value in r)
         overview.append([table, "izvezeno", len(rows), hidden])
         exported += 1

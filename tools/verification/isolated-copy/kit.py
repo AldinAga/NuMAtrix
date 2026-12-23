@@ -36,7 +36,7 @@ import settings_export  # noqa: E402
 import stock  # noqa: E402
 import usage  # noqa: E402
 import windows  # noqa: E402
-from engine import Engine, QueryError, QueryTimeout, literal  # noqa: E402
+from engine import Engine, QueryError, QueryTimeout, literal, quote  # noqa: E402
 
 STAGES = {
     "sema": ("Poređenje strukture baze", schema_check.run),
@@ -47,24 +47,28 @@ STAGES = {
     "brzina": ("Merenje brzine", benchmark.run),
 }
 DONE, PARTLY, FAILED = "urađeno", "urađeno delimično", "greška"
+ALMOST_FULL = 50_000_000
 DISK_FACTOR = 5  # restored file, second file for measurements, temporary files
 BACKUP_NOTE = "OVDE-STAVITE-BACKUP.txt"
 # Only these files enter the archive, whatever else somebody puts into the folder.
 ARCHIVED = re.compile(r"(okolina|pregled|sema-\w+-(zbir|razlike|prava)|podesavanja-(pregled|nedostaju-parametri)|tabele-\w+|"
                       r"err-(pogledi|zamene|razlika-u-ceni|prazne-vrednosti)|dupli-brojevi|dokumenta-u-upotrebi|"
-                      r"zalihe-(zbir|razlike|napomene)|brzina-(zbir|uzorci|planovi|numeracija)|podesavanja/\w+)\.csv")
+                      r"zalihe-(zbir|razlike|napomene)|brzina-(zbir|uzorci|planovi|numeracija)|podesavanja/(" + "|".join(settings_export.TABLES) + r"))\.csv")
 # What gbak says when old data do not fit: message, options that let the restore continue, explanation.
 REMEDIES = (
-    (re.compile("FIX_FSS_METADATA|malformed string", re.I), ["-fix_fss_metadata", "WIN1250"], "stari zapis slova u opisu baze"),
+    (re.compile("FIX_FSS_DATA", re.I), ["-fix_fss_data", "WIN1250"], "stari zapis slova u podacima"),
+    (re.compile("FIX_FSS_METADATA", re.I), ["-fix_fss_metadata", "WIN1250"], "stari zapis slova u opisu baze"),
     (re.compile("validation error", re.I), ["-n"], "podaci ne prolaze proveru"),
     (re.compile("violation of|duplicate value|cannot commit index|could not be activated|not online due to", re.I), ["-n", "-i"],
      "dupli ključevi ili pokidane veze, vraćam bez indeksa"),
 )
 FATAL = (
     (re.compile("No space left|not enough space|There is not enough", re.I), "nema mesta na disku. Oslobodite prostor i pokrenite ponovo"),
-    (re.compile("unexpected end of file|end of file|volume|expected (backup|record)|do not recognize|invalid data|"
+    (re.compile("unexpected end of file|end of file|volume|expected (backup|record)|do not recognize|"
                 "bad attribute|checksum", re.I),
      "backup fajl je oštećen ili nije ceo prekopiran. Prekopirajte ga ponovo; ako se ponovi, uzmite drugi backup"),
+    (re.compile("malformed string|transliterat", re.I),
+     "u bazi ima slova koja Firebird ne može da pročita ni posle popravke. Novi prepis neće pomoći; javite vlasniku"),
     (re.compile("unsupported|requires version|format version", re.I), "backup je iz novije verzije Firebirda od 3.0. Javite vlasniku"),
 )
 
@@ -100,7 +104,7 @@ class Context:
 
     def public_name(self, kind: str, name: str) -> str:
         """Names from the exports are public already. Any other name was given on site and can hold anything."""
-        return name if name in self.known_names or re.fullmatch(r"(RDB\$|INTEG_)\w+", name) else self.pseudonyms.label(kind, name)
+        return name if name in self.known_names or re.fullmatch(r"(RDB\$\w+|INTEG_\d+)", name) else self.pseudonyms.label(kind, name)
 
     def note(self, subject: str, error: Exception, unfinished: bool = True) -> None:
         """Full error text can hold data, so it goes only into the local log."""
@@ -157,12 +161,35 @@ def find_backups(folder: Path) -> dict[str, Path]:
                             ", ".join(sorted(others)))
     if not backups["SUF"].exists():
         guard.check_backup(backups["MAIN"])
-        if input("Nema fajla SUF.fbk. Za nastavak samo sa glavnom bazom upišite DA: ").strip().upper() != "DA":
+        if input("Nema fajla SUF.fbk. Za nastavak samo sa glavnom bazom upišite DA\n"
+                 "(ako SUF dodate kasnije, sve provere kreću iz početka): ").strip().upper() != "DA":
             raise guard.Refused("Stavite SUF.fbk u folder backup, pa pokrenite ponovo.")
         del backups["SUF"]
     for backup in backups.values():
         guard.check_backup(backup)
+    if "SUF" in backups and backups["SUF"].stat().st_size > backups["MAIN"].stat().st_size and \
+            input("SUF.fbk je veći od MAIN.fbk, pa su možda zamenjeni. Ako ste sigurni da nisu, upišite DA: ").strip().upper() != "DA":
+        raise guard.Refused("Proverite koji fajl je glavna baza. Ako su MAIN.fbk i SUF.fbk zamenjeni, zamenite im imena.")
     return backups
+
+
+def remove_partial(partial: Path) -> None:
+    """Left behind by an interrupted attempt of this kit."""
+    try:
+        partial.unlink(missing_ok=True)
+    except PermissionError:
+        raise guard.Refused("Prethodno vraćanje baze još radi. Restartujte računar i pokrenite ponovo.") from None
+
+
+def activate_indexes(engine: Engine, name: str, database: Path) -> int:
+    """After -i no index works and large tables cannot be compared. Turn on all that the data allow; return the rest."""
+    inactive = "FROM RDB$INDICES I LEFT JOIN RDB$RELATION_CONSTRAINTS C ON C.RDB$INDEX_NAME = I.RDB$INDEX_NAME " \
+               "WHERE COALESCE(I.RDB$SYSTEM_FLAG, 0) = 0 AND COALESCE(I.RDB$INDEX_INACTIVE, 0) <> 0"
+    rows = engine.select(database, {"N": "TRIM(I.RDB$INDEX_NAME)"},
+                         inactive + " ORDER BY IIF(I.RDB$FOREIGN_KEY IS NULL, 0, 1), 1")  # A foreign key needs its primary key.
+    print(f"{name}: uključujem indekse, ukupno {len(rows)}.", flush=True)
+    engine.attempt(database, [f"ALTER INDEX {quote(r['N'])} ACTIVE" for r in rows], f"{name}: indeksi")
+    return int(engine.select(database, {"N": "COUNT(*)"}, inactive)[0]["N"])
 
 
 def restore(engine: Engine, name: str, backup: Path, partial: Path) -> list[str]:
@@ -172,19 +199,17 @@ def restore(engine: Engine, name: str, backup: Path, partial: Path) -> list[str]
     """
     options: list[str] = []
     while True:
-        try:
-            partial.unlink(missing_ok=True)  # Left behind by an interrupted attempt of this kit.
-        except PermissionError:
-            raise guard.Refused("Prethodno vraćanje baze još radi. Restartujte računar i pokrenite ponovo.") from None
+        remove_partial(partial)
         try:
             # -c never overwrites an existing database, -k does not create shadow files.
             engine.tool("gbak", "-c", "-k", *options, str(backup), str(partial), message=f"{name}: vraćanje")
             return options
         except QueryError as error:
             (engine.temporary / "greska.txt").write_text(error.detail, encoding="utf-8")
-            for pattern, reason in FATAL[:1]:
-                if pattern.search(error.detail):
-                    raise guard.Refused(f"{name}: {reason}.") from None
+            full, reason = FATAL[0]
+            # On a full disk the log of gbak can stay empty.
+            if full.search(error.detail) or shutil.disk_usage(partial.parent).free < ALMOST_FULL:
+                raise guard.Refused(f"{name}: {reason}.") from None
             for pattern, extra, reason in REMEDIES:
                 if pattern.search(error.detail) and not set(extra) <= set(options):
                     options += [o for o in extra if o not in options]
@@ -200,7 +225,6 @@ def is_main_database(engine: Engine, database: Path) -> bool:
 
 
 def prepare(home: Path) -> None:
-    guard.check_folder(home)
     guard.check_machine()
     engine = Engine(home)
     entries = read_json(manifest_path(home))
@@ -217,7 +241,7 @@ def prepare(home: Path) -> None:
     if not backups:
         raise guard.Refused("Kopija je već pripremljena. Pokrenite 2-POKRENI, ili prvo 3-OBRISI ako je backup bio pogrešan.")
     for leftover in engine.databases.glob("*.deo"):
-        leftover.unlink()
+        remove_partial(leftover)
     needed = DISK_FACTOR * sum(p.stat().st_size for p in backups.values())
     free = shutil.disk_usage(home).free
     if free < needed:
@@ -234,6 +258,7 @@ def prepare(home: Path) -> None:
         if is_main_database(engine, partial) != (name == "MAIN"):
             partial.unlink()
             raise guard.Refused(f"Fajl {backup.name} nije baza {name}. Verovatno su MAIN.fbk i SUF.fbk zamenjeni.")
+        inactive = activate_indexes(engine, name, partial) if "-i" in options else 0
         marker = uuid.uuid4().hex
         engine.script(partial, f"""SET AUTODDL ON;
 CREATE TABLE {guard.MARKER_TABLE} (ID VARCHAR(32) CHARACTER SET ASCII NOT NULL);
@@ -244,7 +269,8 @@ COMMIT;
         engine.tool("gfix", "-mode", "read_only", str(partial))
         entries[name] = {"marker": marker, "backup_bytes": size,
                          "backup_file_date": f"{datetime.fromtimestamp(backup.stat().st_mtime):%Y-%m-%d}",
-                         "restore_seconds": round(time.monotonic() - started), "restore_options": options}
+                         "restore_seconds": round(time.monotonic() - started), "restore_options": options,
+                         "indexes_not_active": inactive}
         write_json(manifest_path(home), entries)
         partial.rename(final)
         verify_copy(engine, final, entries[name])
@@ -292,7 +318,8 @@ def make_archive(context: Context) -> Path:
         privacy.write_csv(context.private / "sumnjivi-redovi.csv", ["mesto"], [[f] for f in findings])
         raise guard.Refused(
             f"Arhiva nije napravljena: {len(findings)} redova liči na lične podatke ili lozinke.\n"
-            "Spisak mesta je u rezultati\\NE-IZNOSITI\\sumnjivi-redovi.csv. Javite koliko ih je i u kojim fajlovima.")
+            "Spisak mesta je u rezultati\\NE-IZNOSITI\\sumnjivi-redovi.csv. Javite vlasniku koliko ih je i u kojim fajlovima, "
+            "i sačekajte odgovor. Ništa ne brišite i ne menjajte.")
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as target:
         for path in sorted(p for p in context.out.rglob("*") if p.is_file()):
             name = path.relative_to(context.out).as_posix()
@@ -320,9 +347,9 @@ def set_aside_older_results(context: Context, markers: dict[str, str]) -> dict:
 
 
 def run(home: Path, only: str | None, again: bool, timeout: int) -> int:
-    guard.check_folder(home)
     guard.check_machine()
     engine = Engine(home)
+    engine.limit = timeout * 6
     engine.check_config()
     entries = read_json(manifest_path(home))
     if "MAIN" not in entries:
@@ -335,6 +362,7 @@ def run(home: Path, only: str | None, again: bool, timeout: int) -> int:
     context.private.mkdir(parents=True, exist_ok=True)
     state = set_aside_older_results(context, {n: e["marker"] for n, e in entries.items()})
     context.out.mkdir(parents=True, exist_ok=True)
+    write_json(context.private / "stanje.json", state)
     # "Today" of the copy: its newest entry, but never later than the real date.
     context.reference_date = engine.select(
         databases["MAIN"], {"D": "CAST(COALESCE(MAX(DATUM_RADA), CURRENT_DATE) AS DATE)"},
@@ -353,7 +381,7 @@ def run(home: Path, only: str | None, again: bool, timeout: int) -> int:
         try:
             message = stage(context)
             state[key] = {"stanje": PARTLY if context.unfinished else DONE, "rezultat": message}
-        except guard.Refused:
+        except (guard.Refused, PermissionError):  # A file open in Excel is quickly solved on site.
             raise
         except Exception as error:  # One failed stage must not cost the administrator the others.
             context.note(key, error)
@@ -375,7 +403,6 @@ def run(home: Path, only: str | None, again: bool, timeout: int) -> int:
 
 
 def delete(home: Path) -> None:
-    guard.check_folder(home)
     if input("Brišem vraćene kopije baza iz ovog paketa. Rezultati ostaju. Upišite DA za nastavak: ").strip().upper() != "DA":
         raise guard.Refused("Ništa nije obrisano.")
     # The raw configuration holds passwords and keys, so it goes together with the databases.
@@ -396,14 +423,20 @@ def main(argv: list[str] | None = None, home: Path = CODE.parent) -> int:
     commands.add_parser("obrisi")
     args = parser.parse_args(argv)
     try:
-        if args.command == "pripremi":
-            prepare(home)
-        elif args.command == "pokreni":
-            return run(home, args.samo, args.ponovo, args.najduze)
-        else:
-            delete(home)
+        guard.check_folder(home)
+        with guard.only_one(home):
+            if args.command == "pripremi":
+                prepare(home)
+            elif args.command == "pokreni":
+                return run(home, args.samo, args.ponovo, args.najduze)
+            else:
+                delete(home)
     except guard.Refused as refusal:
         print(f"\nZAUSTAVLJENO: {refusal}")
+        return 2
+    except PermissionError:
+        print("\nZAUSTAVLJENO: Neki fajl paketa je otvoren u drugom programu. Zatvorite Excel, Notepad i otvorene foldere, "
+              "pa pokrenite ponovo.")
         return 2
     except KeyboardInterrupt:
         print("\nPREKINUTO. Pokrenite isti fajl ponovo; nastavlja od poslednjeg završenog dela.")

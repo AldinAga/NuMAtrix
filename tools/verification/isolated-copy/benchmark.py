@@ -6,6 +6,7 @@ and deleted afterwards. Times are measured inside the engine: no network and no 
 from __future__ import annotations
 
 import math
+import re
 import shutil
 import statistics
 import subprocess
@@ -24,6 +25,8 @@ MIN_SAMPLE_MS = 200  # the Windows clock moves in steps of up to 16 ms
 CLIENTS = (1, 5, 20)
 DOCUMENTS_PER_CLIENT = 30
 START_DELAY_S = 10
+MEASURED_TABLES = ("RM_ZAGLAVLJE", "RM_DNEVNIK", "RM_TRENUTNO_STANJE", "ARTIKAL", "VRSTA_DOKUMENTA")
+PLAN_WORDS = {"PLAN", "JOIN", "SORT", "MERGE", "HASH", "OUTER", "NATURAL", "INDEX", "ORDER"}
 
 
 def timed_block(declare: str, operation: str, samples: int, repeats: int) -> str:
@@ -122,6 +125,12 @@ class Results:
         self.save()
 
 
+def public_plan(context, plan: str) -> str:
+    """A plan names indexes, and an index made on site can have any name."""
+    return re.sub(r'"[^"]+"|[\w$]+',
+                  lambda m: m[0] if m[0] in PLAN_WORDS or re.fullmatch(r"[A-Z]", m[0]) else context.public_name("IDX", m[0].strip('"')), plan)
+
+
 def plan_and_reads(context, database, query: str) -> tuple[str, str, str]:
     """Access plan and page counts of one execution in a new process."""
     text = context.engine.script(
@@ -129,7 +138,7 @@ def plan_and_reads(context, database, query: str) -> tuple[str, str, str]:
                   f"SELECT COUNT(*) FROM ({query});\n", context.timeout)
     plan = " ".join(line.strip() for line in text.split("\n") if line.strip().startswith(("PLAN", "JOIN", "SORT")))
     numbers = {k: v for k, _, v in (line.partition(" = ") for line in text.split("\n")) if v}
-    return plan, numbers.get("Reads", ""), numbers.get("Fetches", "")
+    return public_plan(context, plan), numbers.get("Reads", ""), numbers.get("Fetches", "")
 
 
 def concurrent_numbering(context, database, clients: int, columns: list[str], template: str) -> list:
@@ -254,9 +263,11 @@ def writing(context, database, results: Results) -> None:
 def run(context) -> str:
     results = Results(context)
     source, work = context.databases["MAIN"], context.engine.databases / "MERENJE.fdb"
-    if "-i" in context.restore_options.get("MAIN", []):
+    if "-i" in context.restore_options.get("MAIN", []) and context.engine.select(
+            source, {"N": "I.RDB$INDEX_ID"}, "FROM RDB$INDICES I WHERE COALESCE(I.RDB$INDEX_INACTIVE, 0) <> 0 "
+            f"AND TRIM(I.RDB$RELATION_NAME) IN ({', '.join(map(literal, MEASURED_TABLES))})"):
         context.unfinished += 1
-        return "preskočeno: kopija je vraćena bez indeksa, pa brzina ne bi značila ništa"
+        return "preskočeno: tabelama koje se mere nedostaje indeks, pa brzina ne bi značila ništa"
     work.unlink(missing_ok=True)  # Left behind when the computer was switched off during a measurement.
     reading(context, results)
     skipped = ""

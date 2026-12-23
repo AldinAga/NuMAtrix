@@ -5,6 +5,7 @@ There is no switch that turns a check off.
 """
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import os
 import socket
@@ -102,6 +103,23 @@ def check_folder(folder: Path) -> None:
         raise Refused("Paket je na mrežnom disku. Prekopirajte ga na lokalni disk, na primer C:\\ACIS-KOPIJA.")
     if not str(folder).isascii() or any(c in str(folder) for c in "';\"$()"):
         raise Refused("Putanja paketa sme da ima samo obična slova. Koristite C:\\ACIS-KOPIJA.")
+
+
+@contextlib.contextmanager
+def only_one(folder: Path):
+    """Two windows of the kit would delete each other's files. The system drops the lock when the program ends."""
+    with open(folder / "radi.lck", "a+b") as handle:
+        handle.seek(0)
+        try:
+            if sys.platform == "win32":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise Refused("Paket već radi u drugom prozoru. Sačekajte da taj prozor završi.") from None
+        yield
 
 
 def check_backup(path: Path) -> None:

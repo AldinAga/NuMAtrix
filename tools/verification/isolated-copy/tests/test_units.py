@@ -10,6 +10,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import guard  # noqa: E402
+import kit  # noqa: E402
 import privacy  # noqa: E402
 import schema_check  # noqa: E402
 import settings_export  # noqa: E402
@@ -85,7 +86,7 @@ class PrivacyTest(unittest.TestCase):
     SUSPICIOUS = ("ana@primer.rs", "0101990710006", "160-0000000000001-23", "server 10.20.30.40", "https://primer.rs",
                   r"D:\podaci\x", r"\\server\deo", "lozinka: abc", "zvati 061 234 5678", "+381 61 2345678", "PIB 123456789",
                   "SEF 3f2504e0-4fab-11d3-9a0c-0305e82c3301", "šifra: masterkey", "token abcDEF1234", "PIN 4711", "JMBG 0101990 710006",
-                  "PIB 123 456 789", "MB 1234567", "LK 00123 4567", "tel 011/2345-678", "063.123.456", "(063) 123 456",
+                  "PIB 123 456 789", "MB 1234567", "LK 00123 4567", "tel 011/2345-678", "lozinka masterkey", "Password Tajna", "token abcdef", "ključ za SEF abcdef", "063.123.456", "(063) 123 456",
                   "račun 160 123456 78", "srv-acis.firma.local", "firma.rs", "/opt/acis/baza.fdb", "server SRV-ACIS")
 
     def test_suspicious_texts_are_hidden_whole(self):
@@ -143,6 +144,7 @@ class SettingsTest(unittest.TestCase):
         for code, open_name in (("204", True), ("20401", False), ("", False), (None, False)):
             shown = value("KONTO", "NAZIV", "Naziv konta", True, {"OZNAKA": code})
             self.assertEqual(shown == "Naziv konta", open_name, code)
+        self.assertEqual(settings_export.safe_value("KONTO", "PIN_PETAR", "4711", False, {}, set(), False), privacy.HIDDEN)
         self.assertEqual(value("TIP_DOKUMENTA", "NAPOMENA", "bilo šta", True, {}), privacy.HIDDEN)
 
 
@@ -170,6 +172,24 @@ class StockTest(unittest.TestCase):
 
     def test_a_small_difference_is_not_called_rounding(self):
         self.assertEqual([stock.classify(Decimal(d)) for d in ("0", "0.01", "-0.02")], ["jednako", "razlika do 0,01", "razlika"])
+
+
+    def test_the_sign_of_a_share_follows_the_difference(self):
+        self.assertEqual(stock.percent(Decimal(-5), Decimal(-100)), "-5.0000")
+
+
+class RemedyTest(unittest.TestCase):
+    """Texts of gbak 3.0, checked in the source and in test_kit.py."""
+
+    def test_each_message_leads_to_its_own_option(self):
+        for text, options in (("Malformed string\nInvalid data detected. Use -FIX_FSS_DATA option.", ["-fix_fss_data", "WIN1250"]),
+                              ("Malformed string\nInvalid metadata detected. Use -FIX_FSS_METADATA option.", ["-fix_fss_metadata", "WIN1250"])):
+            self.assertEqual(next(o for p, o, _ in kit.REMEDIES if p.search(text)), options)
+        self.assertIn("Novi prepis neće pomoći", next(r for p, r in kit.FATAL if p.search("Malformed string")))
+
+    def test_only_listed_files_enter_the_archive(self):
+        self.assertTrue(kit.ARCHIVED.fullmatch("podesavanja/KONTO.csv"))
+        self.assertFalse(kit.ARCHIVED.fullmatch("podesavanja/moje.csv"))
 
 
 class SchemaTest(unittest.TestCase):
