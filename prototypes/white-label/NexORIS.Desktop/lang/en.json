@@ -161,5 +161,6 @@
   "rep.total": "Total",
   "rep.currency": "All amounts are in RSD, including VAT.",
   "rep.price": "Qty × price",
-  "br.updated": "Updated delivered profile"
+  "br.updated": "Updated delivered profile",
+  "rep.term": "Term, days"
 }

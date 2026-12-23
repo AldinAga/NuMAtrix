@@ -161,5 +161,6 @@
   "rep.total": "Ukupno",
   "rep.currency": "Svi iznosi su u RSD, sa PDV-om.",
   "rep.price": "Kol. × cena",
-  "br.updated": "Osvežen isporučeni profil"
+  "br.updated": "Osvežen isporučeni profil",
+  "rep.term": "Rok, dana"
 }

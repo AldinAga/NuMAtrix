@@ -55,27 +55,41 @@
       <DataTemplate x:Key="Contract">
         <StackPanel Margin="0,0,0,10">
           <Border Background="{Binding DataContext.PaperTint, ElementName=Page}" CornerRadius="{DynamicResource SmallCorner}" Padding="12,6">
-            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="78" /><ColumnDefinition /><ColumnDefinition Width="150" /><ColumnDefinition Width="96" /><ColumnDefinition Width="106" /></Grid.ColumnDefinitions>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="78" /><ColumnDefinition /><ColumnDefinition Width="130" /><ColumnDefinition Width="66" /><ColumnDefinition Width="92" /><ColumnDefinition Width="106" /></Grid.ColumnDefinitions>
               <TextBlock Text="{Binding Number}" Style="{StaticResource Bold}" />
               <TextBlock Grid.Column="1" Text="{Binding Buyer}" Style="{StaticResource Bold}" TextWrapping="Wrap" Margin="0,0,10,0" />
               <TextBlock Grid.Column="2" Text="{Binding Seller}" TextWrapping="Wrap" Style="{StaticResource Ink}" />
-              <TextBlock Grid.Column="3" Text="{Binding DeliveryText}" TextAlignment="Right" Style="{StaticResource Ink}" />
-              <TextBlock Grid.Column="4" Text="{Binding TotalText}" Style="{StaticResource Bold}" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Text="{Binding TermText}" TextAlignment="Right" Style="{StaticResource Ink}" />
+              <TextBlock Grid.Column="4" Text="{Binding DeliveryText}" TextAlignment="Right" Style="{StaticResource Ink}" />
+              <TextBlock Grid.Column="5" Text="{Binding TotalText}" Style="{StaticResource Bold}" TextAlignment="Right" />
             </Grid>
           </Border>
           <ItemsControl ItemsSource="{Binding Lines}" ItemTemplate="{StaticResource ReportLine}" Focusable="False" />
         </StackPanel>
       </DataTemplate>
 
+      <DataTemplate x:Key="GroupItem">
+        <Grid Margin="0,2,0,0"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="58" /><ColumnDefinition Width="92" /><ColumnDefinition Width="46" /></Grid.ColumnDefinitions>
+          <TextBlock Style="{StaticResource Caption}" Margin="0,0,6,0" TextWrapping="Wrap"><Run Text="{Binding Code, Mode=OneWay}" /> <Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
+          <TextBlock Grid.Column="1" Text="{Binding QuantityText}" TextAlignment="Right" Style="{StaticResource Caption}" Margin="0" />
+          <TextBlock Grid.Column="2" Text="{Binding ValueText}" TextAlignment="Right" Style="{StaticResource Caption}" Margin="0" />
+        </Grid>
+      </DataTemplate>
+
       <DataTemplate x:Key="Group">
         <Border Style="{StaticResource Row}" Padding="0,5">
-          <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="58" /><ColumnDefinition Width="92" /><ColumnDefinition Width="46" /></Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" Style="{StaticResource Ink}" />
-            <TextBlock Grid.Column="1" Text="{Binding CountText}" TextAlignment="Right" Style="{StaticResource Ink}" />
-            <TextBlock Grid.Column="2" Text="{Binding TotalText}" TextAlignment="Right" Style="{StaticResource Ink}" />
-            <TextBlock Grid.Column="3" Text="{Binding ShareText}" TextAlignment="Right" Style="{StaticResource Ink}" />
-          </Grid>
+          <StackPanel>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="58" /><ColumnDefinition Width="92" /><ColumnDefinition Width="46" /></Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap" Style="{StaticResource Ink}" />
+              <TextBlock Grid.Column="1" Text="{Binding CountText}" TextAlignment="Right" Style="{StaticResource Ink}" />
+              <TextBlock Grid.Column="2" Text="{Binding TotalText}" TextAlignment="Right" Style="{StaticResource Ink}" />
+              <TextBlock Grid.Column="3" Text="{Binding ShareText}" TextAlignment="Right" Style="{StaticResource Ink}" />
+            </Grid>
+            <TextBlock x:Name="Numbers" Text="{Binding Contracts}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+            <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource GroupItem}" Focusable="False" />
+          </StackPanel>
         </Border>
+        <DataTemplate.Triggers><DataTrigger Binding="{Binding Contracts}" Value=""><Setter TargetName="Numbers" Property="Visibility" Value="Collapsed" /></DataTrigger></DataTemplate.Triggers>
       </DataTemplate>
     </Border.Resources>
 
@@ -188,7 +202,7 @@
           </Grid>
         </Border>
         <Border Style="{StaticResource Rule}" BorderBrush="{Binding PaperBrush}" Padding="12,0,12,6" Margin="0,0,0,8">
-          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="78" /><ColumnDefinition /><ColumnDefinition Width="150" /><ColumnDefinition Width="96" /><ColumnDefinition Width="106" /></Grid.ColumnDefinitions>
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="78" /><ColumnDefinition /><ColumnDefinition Width="130" /><ColumnDefinition Width="66" /><ColumnDefinition Width="92" /><ColumnDefinition Width="106" /></Grid.ColumnDefinitions>
             <StackPanel>
               <TextBlock Text="{Binding [rep.contract]}" Style="{StaticResource Head}" />
               <TextBlock Text="{Binding [doc.code]}" Style="{StaticResource Caption}" Margin="0" />
@@ -198,11 +212,12 @@
               <TextBlock Text="{Binding [doc.item]}" Style="{StaticResource Caption}" Margin="0" />
             </StackPanel>
             <TextBlock Grid.Column="2" Text="{Binding [rep.seller]}" Style="{StaticResource Head}" />
-            <StackPanel Grid.Column="3">
+            <TextBlock Grid.Column="3" Text="{Binding [rep.term]}" Style="{StaticResource Head}" TextAlignment="Right" />
+            <StackPanel Grid.Column="4">
               <TextBlock Text="{Binding [rep.due]}" Style="{StaticResource Head}" TextAlignment="Right" />
               <TextBlock Text="{Binding [rep.price]}" Style="{StaticResource Caption}" Margin="0" TextAlignment="Right" />
             </StackPanel>
-            <TextBlock Grid.Column="4" Text="{Binding [doc.value]}" Style="{StaticResource Head}" TextAlignment="Right" />
+            <TextBlock Grid.Column="5" Text="{Binding [doc.value]}" Style="{StaticResource Head}" TextAlignment="Right" />
           </Grid>
         </Border>
         <ItemsControl ItemsSource="{Binding Report.Contracts}" ItemTemplate="{StaticResource Contract}" Focusable="False" />

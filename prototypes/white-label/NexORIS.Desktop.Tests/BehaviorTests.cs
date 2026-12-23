@@ -175,9 +175,14 @@ public class BehaviorTests(Ui ui)
         var shell = ui.Shell("numanovic", page: "document");
         shell.DocumentIndex = 1;
         var report = shell.Report;
-        Assert.Equal(286_800m, report.Total);
+        Assert.Equal(266_100m, report.Total);
         Assert.Equal(report.Total, report.Sellers.Sum(g => g.Total));
         Assert.Equal(report.Total, report.Suppliers.Sum(g => g.Total));
+        Assert.All(report.Suppliers, g => Assert.Equal((g.Total, g.Count), (g.Items.Sum(i => i.Value), g.Items.Sum(i => i.Quantity))));
+        // Delivery is on two contracts and must be one row.
+        Assert.Equal((2m, 5_600m), report.Suppliers.SelectMany(g => g.Items).Where(i => i.Code == "900001").Select(i => (i.Quantity, i.Value)).Single());
+        Assert.Equal(["D-0101, D-0103", "D-0102"], report.Sellers.Select(g => g.Contracts));
+        Assert.Equal(["28", "0", "30"], report.Contracts.Select(c => c.TermText));
         Assert.Equal((151_600m, 30_320m, "181.920,00"), (shell.Invoice.Base, shell.Invoice.Vat, shell.Invoice.TotalText));
 
         var window = new MainWindow(shell);
