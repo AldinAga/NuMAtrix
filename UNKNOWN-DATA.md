@@ -1,0 +1,44 @@
+# Registar nepoznatih podataka
+
+**P1** blokira kraj Discovery faze, **P2** blokira arhitekturu, **P3** može kasnije. Lozinke, ključeve i certifikate ne slati u projekat.
+
+## P1
+
+| ID | Pitanje | Zašto je važno | Kako dobiti |
+|---|---|---|---|
+| U-01 | Izolovana kopija baza (backup vraćen na mašinu bez veze sa produkcijom) | Bez nje nema provjere, mjerenja ni testova | Administrator pravi backup i vraća ga na testnu mašinu |
+| U-02 | Sadržaj tabela `PARAMETAR`, `PARAMETAR_OBJEKAT`, `VRSTA_DOKUMENTA`, `TIP_DOKUMENTA`, `VRSTA_DOKUMENTA_POC_KON` | Kod koristi 94 parametra i 49 vrsta dokumenata kao gole brojeve | CSV izvoz iz kopije |
+| U-03 | Sadržaj `KNJIZENJE_*`, `FIN_NALOG_GRUPA`, `KONTO` | To su pravila automatskog knjiženja | CSV izvoz iz kopije |
+| U-04 | Šta tačno znače početna i konačna knjiženja u firmi, i koja dokumenta ne prelaze u konačna | Cijela baza je podijeljena na ta dva skupa | Razgovor sa računovođom, uz primjere |
+| U-05 | Verzija ACIS-a, spisak programa i servisa (glavni klijent, kasa, AcisSEF, DataSnap server, API) | Dio logike se izvršava tu | Snimci ekrana "O programu", spisak servisa |
+| U-06 | Gdje je SEF baza | U MAIN bazi su svi SEF brojači 0, a treći SQL fajl je zapravo SUF baza | Spisak svih `.FDB` fajlova u ACIS direktoriju |
+| U-07 | Da li svaka godina ima svoju bazu i gdje su ranije godine | Putanja u eksportu sadrži `G_2026` | Isti spisak fajlova |
+| U-08 | Podrška ACIS-a za PDV režim od 1.1.2027. | Zakonski rok | Pisana potvrda Art Computera |
+| U-09 | Ugovor i licenca sa Art Computerom | Određuje šta je dozvoljeno analizirati | Kopija ugovora pravniku |
+
+## P2
+
+| ID | Pitanje | Kako dobiti |
+|---|---|---|
+| U-10 | Tačna verzija i build Firebirda (55 procedura sadrži nazive koje 3.0.11 odbija), arhitektura servera i `firebird.conf` | Administrator |
+| U-11 | Kako su raspoređeni CentOS 7, VirtualBox, Windows Server 2012 i R640; CPU, RAM, diskovi, RAID | Administrator |
+| U-12 | Lokacije, broj radnih stanica, broj istovremenih korisnika, VPN propusnost i kašnjenje | Administrator, mjerenje |
+| U-13 | Rade li poslovnice direktno na centralnoj bazi ili sa lokalnom kopijom; koristi li se sinhronizacija | Administrator, tabela `SINHRONIZACIJA_*` |
+| U-14 | Šta poslovnica mora moći raditi bez veze i koliko dugo | Vlasnik |
+| U-15 | Backup: učestalost, lokacija, zadnji uspješno isproban restore | Administrator |
+| U-16 | Prihvatljiv gubitak podataka (RPO) i prekid rada (RTO) | Vlasnik |
+| U-17 | Windows verzije na radnim stanicama | Administrator |
+| U-18 | Odobreni ESIR i L-PFR u upotrebi, proizvođač i verzija, broj kasa i smart kartica | Vlasnik, registar Poreske uprave |
+| U-19 | Jesu li tri SQL eksporta potpuna: nema sekcija za prava, uloge i izuzetke | RDB$ provjera |
+| U-20 | Najsporije radnje po mišljenju korisnika, sa primjerima | Razgovor sa 3 do 5 korisnika |
+
+## P3
+
+| ID | Pitanje |
+|---|---|
+| U-21 | Izvještaji koji se stvarno koriste i njihovi predlošci |
+| U-22 | Prima li firma robu ili radi promet van Srbije (baza ima polja za Crnu Goru i carinu) |
+| U-23 | Kako se vodi proizvodnja: normativi, radni nalozi, nedovršena proizvodnja |
+| U-24 | Vaga, POS štampači, PDA i ostali uređaji |
+| U-25 | Tok narudžbi sa numanovic.com danas |
+| U-26 | Rokovi čuvanja dokumentacije po vrsti; potvrđuje računovođa |

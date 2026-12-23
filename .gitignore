@@ -1,0 +1,28 @@
+# Legacy source material and anything with real data stays out of Git (ADR-0007)
+/legacy/
+*.sql.gz
+*FULL_METADATA*.sql
+SefTabele*.sql
+*.fdb
+*.fbk
+*.gbk
+*.nbk
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+appsettings.*.local.json
+
+# Tooling
+__pycache__/
+*.pyc
+.venv/
+bin/
+obj/
+.vs/
+.idea/

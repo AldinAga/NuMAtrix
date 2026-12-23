@@ -1,0 +1,63 @@
+{
+  "MAIN": {
+    "source_bytes": 9348138,
+    "sha256": "602ac48fb22355580e39db22a546d7d494c342e18fccebe32ebea4f559f1ce55",
+    "undecodable_bytes": 628,
+    "statements": 8263,
+    "domains": 47,
+    "generators": 959,
+    "generators_above_zero": 380,
+    "tables": 934,
+    "columns": 18851,
+    "views": 499,
+    "procedures": 199,
+    "triggers": 1271,
+    "inactive_triggers": 0,
+    "explicit_indices": 8,
+    "primary_keys": 916,
+    "foreign_keys": 518,
+    "unique_constraints": 34,
+    "check_constraints": 1,
+    "id_suffixed_columns": 4939,
+    "comments": {
+      "COLUMN": 1585,
+      "PROCEDURE": 3,
+      "TABLE": 122
+    },
+    "sql_lines": {
+      "procedures": 80477,
+      "views": 28778,
+      "triggers": 64508
+    },
+    "dependency_edges": 4818
+  },
+  "SUF": {
+    "source_bytes": 21946,
+    "sha256": "ae5d210095941017834c0667ddcf1ec4ac21649308b1e2efa7741bbd18af5079",
+    "undecodable_bytes": 0,
+    "statements": 97,
+    "domains": 46,
+    "generators": 5,
+    "generators_above_zero": 4,
+    "tables": 5,
+    "columns": 191,
+    "views": 0,
+    "procedures": 0,
+    "triggers": 5,
+    "inactive_triggers": 0,
+    "explicit_indices": 0,
+    "primary_keys": 5,
+    "foreign_keys": 0,
+    "unique_constraints": 0,
+    "check_constraints": 0,
+    "id_suffixed_columns": 29,
+    "comments": {
+      "COLUMN": 21
+    },
+    "sql_lines": {
+      "procedures": 0,
+      "views": 0,
+      "triggers": 35
+    }
+  }
+}
