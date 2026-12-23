@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0005-007",
+  "title": "Local mock PFR with failure tests",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "esir-pfr-specialist",
+  "objective": "Build a local mock PFR and a throwaway reference client that prove the failure matrix with invented data.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/integrations/fiscalization/PFR-PROTOCOL.md"
+  ],
+  "allowed_files": [
+    "prototypes/mock-pfr/"
+  ],
+  "dependencies": [
+    "TASK-0005-002"
+  ],
+  "expected_output": "Mock service, client and tests",
+  "acceptance_criteria": [
+    "Listens on loopback only and contains no official host name as a target",
+    "Timeout, error code, duplicate and power loss are tested",
+    "No scenario produces a lost or unnoticed duplicate receipt"
+  ],
+  "required_tests": [
+    "python -m unittest discover -s prototypes/mock-pfr"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "fiscalization-specialist",
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system"
+  ]
+}

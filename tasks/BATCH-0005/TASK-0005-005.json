@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0005-005",
+  "title": "eOtpremnica interface",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "integration-architect",
+  "objective": "Specify the eOtpremnica duties, document states and API as far as official documents describe them.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/compliance/REGULATORY-BASELINE.md",
+    "docs/adr/0009-isolated-regulatory-adapters.md",
+    "https://eotpremnica.efaktura.gov.rs/"
+  ],
+  "allowed_files": [
+    "docs/integrations/eotpremnica/"
+  ],
+  "dependencies": [],
+  "expected_output": "Scope of the duty, contract, state model, failure matrix",
+  "acceptance_criteria": [
+    "Each requirement cites an official page or document with its version and the date read; secondary sources are marked",
+    "Open points name who must confirm them: accountant, lawyer, owner or vendor",
+    "Own transfers between shops and warehouses are answered or listed as open"
+  ],
+  "required_tests": [
+    "Reviewer compares states and operations with the official instruction"
+  ],
+  "risk": "HIGH",
+  "status": "IN_PROGRESS",
+  "evidence": [],
+  "reviewer": "sef-api-specialist",
+  "validator": "legal-compliance-specialist",
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system"
+  ]
+}

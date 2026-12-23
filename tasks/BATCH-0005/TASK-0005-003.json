@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0005-003",
+  "title": "Security element and smart card",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "smart-card-specialist",
+  "objective": "Specify the card, certificate, PIN and audit duties and the reaction to each card state.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/compliance/REGULATORY-BASELINE.md",
+    "docs/adr/0009-isolated-regulatory-adapters.md",
+    "https://tap.suf.purs.gov.rs/Help/view"
+  ],
+  "allowed_files": [
+    "docs/integrations/fiscalization/SECURITY-ELEMENT.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Card states, expiry and limit handling, custody rules",
+  "acceptance_criteria": [
+    "Each requirement cites an official page or document with its version and the date read; secondary sources are marked",
+    "Open points name who must confirm them: accountant, lawyer, owner or vendor",
+    "Each card state has a message and a recovery step"
+  ],
+  "required_tests": [
+    "Security validator checks PIN, PAC and certificate handling"
+  ],
+  "risk": "HIGH",
+  "status": "IN_PROGRESS",
+  "evidence": [],
+  "reviewer": "esir-pfr-specialist",
+  "validator": "cybersecurity-specialist",
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system"
+  ]
+}

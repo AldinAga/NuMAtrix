@@ -1,0 +1,37 @@
+{
+  "id": "TASK-0005-008",
+  "title": "Local mock SEF and eOtpremnica with failure tests",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "sef-api-specialist",
+  "objective": "Build a local mock of the needed SEF and eOtpremnica operations and prove safe repetition with invented data.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/integrations/sef/",
+    "docs/integrations/eotpremnica/"
+  ],
+  "allowed_files": [
+    "prototypes/mock-sef/"
+  ],
+  "dependencies": [
+    "TASK-0005-004",
+    "TASK-0005-005"
+  ],
+  "expected_output": "Mock service, client and tests",
+  "acceptance_criteria": [
+    "Listens on loopback only and contains no official host name as a target",
+    "Repeated sending with one requestId creates one invoice",
+    "Loss before send, after send and before storing the response is tested"
+  ],
+  "required_tests": [
+    "python -m unittest discover -s prototypes/mock-sef"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "integration-architect",
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system"
+  ]
+}
