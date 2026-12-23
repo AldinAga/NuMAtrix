@@ -1,0 +1,46 @@
+{
+  "id": "TASK-0003-024",
+  "title": "Fiscal, travel, payroll, asset and statutory document samples",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Add the kinds of documents whose content is set mostly by regulations, in the same look.",
+  "business_context": "On 2026-12-23 the owner asked to cover the kinds that the first catalogue left out and said that travel orders are used a lot.",
+  "inputs": [
+    "Owner's message of 2026-12-23",
+    "Regulations listed in docs/branding/DOCUMENT-CATALOG.md",
+    "data/catalog/tables.csv"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Desktop.Tests/"
+  ],
+  "dependencies": [
+    "TASK-0003-022"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/SampleDocuments.Office.cs",
+  "acceptance_criteria": [
+    "The sample receipt cannot be taken for a fiscal one and carries no code that can be scanned",
+    "Every kind is readable in both brands, themes and languages and fits on one A4 page",
+    "Totals are added up from the lines"
+  ],
+  "required_tests": [
+    "ScreenTests",
+    "BehaviorTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "62 behavior and 14 screen tests pass (Wine)",
+    "Independent review by a separate read-only subagent on 2026-12-23: CHANGES REQUESTED. It recomputed all totals and found no error; the wording, one unit and the names of kinds were fixed",
+    "Independent legal check by a separate subagent on 2026-12-23: accept after corrections; the missing invoice date, employer's account, place of issue and document dates were added",
+    "The author checked the corrections; there was no second review round"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "Samples of a layout with invented data; no payroll, tax or depreciation engine and no connection to PFR, SEF or eOtpremnica",
+    "The order of lines on the receipt is approximate; the fiscal processor sets it"
+  ]
+}

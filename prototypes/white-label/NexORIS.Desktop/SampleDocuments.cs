@@ -1,7 +1,7 @@
 namespace NexORIS.Desktop;
 
 /// <summary>Invented data for one document of each kind. Amounts are added up from the lines. The tax rate and the periods belong to the samples; they are not rules of the program.</summary>
-internal sealed class SampleDocuments(Func<string, string> t)
+internal sealed partial class SampleDocuments(Func<string, string> t)
 {
     private const decimal VatRate = 0.20m;
     private static readonly string VatRateText = Written.Whole(VatRate * 100) + "%";
@@ -25,10 +25,15 @@ internal sealed class SampleDocuments(Func<string, string> t)
     public IReadOnlyList<SampleDocument> All() =>
     [
         Quote(), Contract(), Invoice(), Advance(), Dispatch(), CreditNote(), new("report", t("grp.sales"), t("rep.title"), Internal: true) { Subtitle = $"{SampleReport.Demo.Shop}, {SampleReport.Demo.DayText}" },
+        FiscalReceipt(), ElectronicInvoice(), ElectronicDispatch(),
         PurchaseOrder(), SupplierReturn(), Costing(),
         Transfer(), PriceChange(), Stocktake(),
         Complaint(), ServiceOrder(), ProductionOrder(), ProductionReceipt(),
-        OpenItems(), Offset(), Assignment(), Posting(), Cash(), Travel(),
+        OpenItems(), Offset(), Assignment(), Posting(), Cash(),
+        TravelOrder(), TravelCosts(), VehicleOrder(),
+        Payslip(), Payroll(),
+        AssetInUse(), AssetCard(), Depreciation(), AssetWriteOff(),
+        IssuedInvoices(), ReceivedInvoices(), TradeBook(),
     ];
 
     // Sales
@@ -396,30 +401,6 @@ internal sealed class SampleDocuments(Func<string, string> t)
             Notes = [new(t("d.inwords"), t("d.words"))],
             Main = new(t("d.payout"), Written.Money(lines.Sum(l => l.Amount))),
             Signatures = [t("d.approved"), t("d.cashier"), t("d.moneyreceived")],
-        };
-    }
-
-    private SampleDocument Travel()
-    {
-        (string Text, string Document, decimal Amount)[] costs = [("Smeštaj", "Račun 12 (demo)", 7_800), ("Putarina", "Potvrde (demo)", 1_640), ("Dnevnica", "Obračun (demo)", 3_000)];
-        const decimal paid = 10_000;
-        var total = costs.Sum(c => c.Amount);
-        return new("travel", t("grp.finance"), t("d.travel"), Internal: true)
-        {
-            Subtitle = "PN-0019/26, " + Written.Date(Today.AddDays(-5)),
-            Facts =
-            [
-                new(t("d.traveller"), "Zaposleni 1 (demo)"), new(t("d.destination"), "[Mesto]"), new(t("d.vehicle"), t("d.plate")), new(t("d.duration"), "2 dana"),
-                new(t("d.departure"), "21.12.2026. 07:00"), new(t("d.arrival"), "22.12.2026. 18:00"), new(t("d.settledon"), Written.Date(Today)),
-            ],
-            Sections =
-            [
-                new TextSection(t("d.task"), "Obilazak dobavljača i preuzimanje uzoraka."),
-                TableSection.Of(t("d.costs"), [No, new(t("d.description")), new(t("d.document"), 180), Value], costs.Select((c, i) => new[] { $"{i + 1}", c.Text, c.Document, Written.Money(c.Amount) })),
-            ],
-            Sums = [new(t("d.costtotal"), Written.Money(total)), new(t("d.advancepaid"), Written.Money(paid))],
-            Main = new(t("d.topay"), Written.Money(total - paid)),
-            Signatures = [t("d.approved"), t("d.traveller"), t("d.calculated")],
         };
     }
 

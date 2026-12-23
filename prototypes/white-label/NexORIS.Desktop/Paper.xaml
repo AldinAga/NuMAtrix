@@ -5,7 +5,7 @@
              xmlns:t="clr-namespace:NexORIS.Desktop.Theme"
              Focusable="False" UseLayoutRounding="True">
   <!-- An A4 page at 96 dots per inch. Paper is always white, so it uses fixed ink colors in both themes. -->
-  <Border x:Name="Page" Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Width="794" Height="1123" Padding="52,44" TextElement.FontSize="12">
+  <Border x:Name="Page" Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Width="{Binding Document.PageWidth}" Height="{Binding Document.PageHeight}" Padding="52,44" TextElement.FontSize="12">
     <Border.Resources>
       <!-- One ink. The softer tones are the same ink made lighter: 0.72 keeps a contrast above 6:1 on white and on the tone. -->
       <SolidColorBrush x:Key="SoftInk" Color="#1C1A20" Opacity="0.72" />
@@ -75,6 +75,18 @@
           <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" />
           <TextBlock Text="{Binding Text}" Style="{StaticResource Ink}" TextWrapping="Wrap" />
         </StackPanel>
+      </DataTemplate>
+
+      <DataTemplate DataType="{x:Type local:SlipSection}">
+        <Border Width="340" Margin="0,16,0,18" Padding="14" BorderBrush="{StaticResource HairLine}" BorderThickness="1" HorizontalAlignment="Center" TextElement.FontFamily="Consolas, Courier New, DejaVu Sans Mono">
+          <StackPanel>
+            <TextBlock Text="{Binding Top}" Style="{StaticResource Ink}" FontSize="11" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Mark}" Style="{StaticResource Ink}" FontSize="23" FontWeight="Bold" TextAlignment="Center" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Rest}" Style="{StaticResource Ink}" FontSize="11" HorizontalAlignment="Center" />
+            <Border Width="152" Height="152" Margin="0,6" BorderBrush="{StaticResource SoftInk}" BorderThickness="1"><TextBlock Text="{Binding Code}" Style="{StaticResource Ink}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="6" /></Border>
+            <TextBlock Text="{Binding Bottom}" Style="{StaticResource Ink}" FontSize="11" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
       </DataTemplate>
 
       <DataTemplate x:Key="ReportLine">
@@ -214,7 +226,7 @@
             </Border>
           </StackPanel>
         </Grid>
-        <ItemsControl ItemsSource="{Binding Document.Signatures}" Focusable="False" Margin="0,64,0,0">
+        <ItemsControl ItemsSource="{Binding Document.Signatures}" Focusable="False" Visibility="{Binding Document.SignaturesVisibility}" Margin="{Binding Document.SignatureSpace}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate><Border BorderBrush="{StaticResource SoftInk}" BorderThickness="0,1,0,0" Padding="0,6,0,0" Margin="12,0" MaxWidth="210"><TextBlock Text="{Binding Mode=OneWay}" Style="{StaticResource Caption}" TextAlignment="Center" /></Border></DataTemplate>

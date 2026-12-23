@@ -57,4 +57,4 @@ Ne blokira Discovery. Dodato u BATCH-0003.
 | U-32 | Poslovni model: naplata, podrška, ponašanje po isteku licence | Licenciranje se ne razvija |
 | U-33 | Moduli potrebni firmi NUMANOVIĆ i njihov redosled | Prototip prikazuje sve |
 | U-34 | Šta novi Zakon o zaštiti potrošača, koji se prema Paragrafu primenjuje od 2.8.2026, traži od programa i od teksta ugovora | Primer reklamacionog lista, bez dizajna modula |
-| U-35 | Koje od [23 vrste dokumenata](docs/branding/DOCUMENT-CATALOG.md) firma stvarno koristi i šta na njima nedostaje | Spisak je izveden iz ACIS šeme |
+| U-35 | Koje od [37 vrsta dokumenata](docs/branding/DOCUMENT-CATALOG.md) firma stvarno koristi i šta na njima nedostaje. Putni nalozi se koriste (vlasnik, 23.12.2026) | Spisak je izveden iz ACIS šeme |

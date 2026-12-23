@@ -202,7 +202,18 @@ public class BehaviorTests(Ui ui)
     [InlineData("offset", "120.000,00")]
     [InlineData("assignment", "90.000,00")]
     [InlineData("cash", "8.650,00")]
-    [InlineData("travel", "12.440,00 10.000,00 2.440,00")]
+    [InlineData("einvoice", "151.600,00 30.320,00 181.920,00")]
+    [InlineData("travel", "10.000,00")]
+    [InlineData("travelcosts", "14.646,50 10.000,00 4.646,50")]
+    [InlineData("payslip", "84.407,23 5.000,00 79.407,23")]
+    [InlineData("payroll", "356.528,00 54.013,99 410.541,99")]
+    [InlineData("assetinuse", "1.200.000,00")]
+    [InlineData("assetcard", "1.800.000,00")]
+    [InlineData("depreciation", "948.000,00")]
+    [InlineData("assetwriteoff", "240.000,00 216.000,00 24.000,00")]
+    [InlineData("kir", "36.806,67")]
+    [InlineData("kpr", "27.300,00")]
+    [InlineData("kep", "2.583.110,00")]
     public void Totals_of_the_sample_documents_are_right(string id, string amounts) => ui.Run(() =>
     {
         var document = ui.Shell("numanovic").Documents.Single(d => d.Id == id);
@@ -216,6 +227,17 @@ public class BehaviorTests(Ui ui)
         string[] Sums(string id, int last) => [.. documents.Single(d => d.Id == id).Sections.OfType<TableSection>().SelectMany(t => t.Sum.TakeLast(last)).Select(c => c.Text)];
         Assert.Equal(["181.920,00", "181.920,00"], Sums("posting", 2));
         Assert.Equal(["120.000,00", "120.000,00"], Sums("offset", 1));
+    });
+
+    [Fact]
+    public void Sample_receipt_says_that_it_is_not_fiscal_and_every_line_has_the_width_of_the_strip() => ui.Run(() =>
+    {
+        var slip = ui.Shell("numanovic").Documents.Single(d => d.Id == "receipt").Sections.OfType<SlipSection>().Single();
+        Assert.Contains("ОВО НИЈЕ ФИСКАЛНИ РАЧУН", slip.Top);
+        Assert.Contains("ОВО НИЈЕ ФИСКАЛНИ РАЧУН", slip.Bottom);
+        Assert.Equal("ОВО НИЈЕ ФИСКАЛНИ РАЧУН", slip.Mark.Replace('\n', ' '));
+        Assert.Contains("2.266,67", slip.Rest);
+        Assert.All(slip.Top.Split('\n').Concat(slip.Rest.Split('\n')).Append(slip.Bottom), l => Assert.True(l.Length <= 40, l));
     });
 
     [Theory]
@@ -267,7 +289,7 @@ public class BehaviorTests(Ui ui)
         });
     });
 
-    private static Border Paper(Window window) => Ui.Visible<Border>(window).Single(b => b.Width == 794);
+    private static Border Paper(Window window) => Ui.Visible<Border>(window).Single(b => b.Name == "Page");
 
     /// <summary>Every finding must have words in every language, or the screen fails when it is needed most.</summary>
     [Theory]

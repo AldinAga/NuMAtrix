@@ -23,16 +23,20 @@ public abstract record Section(string Title);
 
 public sealed record TextSection(string Title, string Text) : Section(Title);
 
+/// <summary>A narrow strip that a device prints. Its text and code come from that device, so the program shows them as they are.</summary>
+/// <param name="Code">Says what belongs in the place of the code; a sample never carries a code that can be scanned.</param>
+public sealed record SlipSection(string Top, string Mark, string Rest, string Code, string Bottom) : Section("");
+
 public sealed record TableSection(string Title, IReadOnlyList<Cell> Head, IReadOnlyList<IReadOnlyList<Cell>> Rows, IReadOnlyList<Cell> Sum) : Section(Title)
 {
-    /// <summary>The page is 794 wide; margins, its border and the padding of the table take the rest.</summary>
-    private const double Space = 656;
+    /// <summary>Margins, the border of the page and the padding of the table take the rest.</summary>
+    private const double Around = 138;
     public const double Gap = 8;
 
     /// <param name="rows">One text for each column. A line break separates the name from the note under it.</param>
-    public static TableSection Of(string title, Column[] columns, IEnumerable<string[]> rows, string[]? sum = null)
+    public static TableSection Of(string title, Column[] columns, IEnumerable<string[]> rows, string[]? sum = null, bool wide = false)
     {
-        var rest = Space - columns.Sum(c => c.Width);
+        var rest = (wide ? SampleDocument.LongSide : SampleDocument.ShortSide) - Around - columns.Sum(c => c.Width);
         IReadOnlyList<Cell> Cells(string[] texts) => [.. columns.Zip(texts, (c, text) =>
         {
             var parts = text.Split('\n', 2);
@@ -43,15 +47,20 @@ public sealed record TableSection(string Title, IReadOnlyList<Cell> Head, IReadO
 }
 
 /// <param name="Internal">Stays in the company: small logo and more room. Everything else carries the full letterhead.</param>
-/// <param name="Main">The one amount that the reader looks for.</param>
-public sealed record SampleDocument(string Id, string Group, string Title, bool Internal = false)
+/// <param name="Wide">The page lies on its side, for tables with many amounts.</param>
+public sealed record SampleDocument(string Id, string Group, string Title, bool Internal = false, bool Wide = false)
 {
+    /// <summary>A4 at 96 dots per inch.</summary>
+    public const double ShortSide = 794, LongSide = 1123;
+    public double PageWidth => Wide ? LongSide : ShortSide;
+    public double PageHeight => Wide ? ShortSide : LongSide;
     public string Subtitle { get; init; } = "";
     public IReadOnlyList<Fact> Facts { get; init; } = [];
     public IReadOnlyList<Party> Parties { get; init; } = [];
     public IReadOnlyList<Section> Sections { get; init; } = [];
     public IReadOnlyList<Fact> Notes { get; init; } = [];
     public IReadOnlyList<Fact> Sums { get; init; } = [];
+    /// <summary>The one amount that the reader looks for.</summary>
     public Fact? Main { get; init; }
     public string Remark { get; init; } = "";
     public IReadOnlyList<string> Signatures { get; init; } = [];
@@ -61,6 +70,9 @@ public sealed record SampleDocument(string Id, string Group, string Title, bool 
     public Visibility TotalsVisibility => Show(Main is not null || Notes.Count > 0 || Remark.Length > 0);
     public Visibility MainVisibility => Show(Main is not null);
     public Visibility RemarkVisibility => Show(Remark.Length > 0);
+    public Visibility SignaturesVisibility => Show(Signatures.Count > 0);
+    /// <summary>Room to sign; a page on its side is shorter.</summary>
+    public Thickness SignatureSpace => new(0, Wide ? 40 : 64, 0, 0);
     /// <summary>Screen readers announce a row of a list by this text.</summary>
     public override string ToString() => Title;
     private static Visibility Show(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
