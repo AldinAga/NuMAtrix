@@ -27,7 +27,9 @@ def source_hash(text: str | None) -> str:
 
 
 def column_hash(columns: list[tuple[str, str, bool]]) -> str:
-    return digest("|".join(f"{name}:{domain}:{int(required)}" for name, domain, required in columns))
+    """Two hashes: with and without NOT NULL, because a restore without the validity check drops it."""
+    return (digest("|".join(f"{name}:{domain}:{int(required)}" for name, domain, required in columns)) + "/" +
+            digest("|".join(f"{name}:{domain}" for name, domain, _ in columns)))
 
 
 def trigger_type(event: str) -> int:
@@ -99,7 +101,20 @@ def clean_blob(text: str | None) -> str:
     return re.sub(r"^\s*[0-9a-f]+:[0-9a-f]+[ ]*(\n|$)", "", text or "")
 
 
-def compare(expected: list[dict], live: dict[tuple[str, str], tuple]) -> tuple[list[list], list[list]]:
+def without_restore_effects(objects: dict, options: list[str]) -> dict:
+    """Leave out what a restore without checks or without indexes changes by itself."""
+    result = {}
+    for key, (table, detail, content) in objects.items():
+        if key[0] == "TABLE" and "-n" in options:
+            content = content.partition("/")[2]
+        if key[0] == "INDEX" and "-i" in options:
+            detail = detail.split()[0]
+        result[key] = (table, detail, content)
+    return result
+
+
+def compare(expected: list[dict], live: dict[tuple[str, str], tuple],
+            options: list[str] = ()) -> tuple[list[list], list[list]]:
     """Return a summary per object type and a list of differences."""
     known, unnamed = {}, defaultdict(int)
     for e in expected:
@@ -107,6 +122,7 @@ def compare(expected: list[dict], live: dict[tuple[str, str], tuple]) -> tuple[l
             known[e["type"], e["name"]] = (e["table"], e["detail"], e["hash"])
         else:
             unnamed[e["type"], e["table"]] += 1
+    known, live = without_restore_effects(known, options), without_restore_effects(live, options)
     differences = []
     for key in sorted(known.keys() | live.keys()):
         kind, name = key
@@ -134,12 +150,14 @@ def run(context) -> str:
     expected = privacy.read_csv(context.expected / "objects.csv")
     for db, database in context.databases.items():
         live = live_objects(context.engine, database)
-        summary, differences = compare([e for e in expected if e["db"] == db], live)
+        summary, differences = compare([e for e in expected if e["db"] == db], live, context.restore_options.get(db, []))
+        differences = [[kind, context.public_name(kind, name), context.public_name("TABELA", table), what]
+                       for kind, name, table, what in differences]
         privacy.write_csv(context.out / f"sema-{db}-zbir.csv", ["vrsta", "u izvozu", "u kopiji", "razlika"], summary)
         privacy.write_csv(context.out / f"sema-{db}-razlike.csv", ["vrsta", "ime", "tabela", "razlika"], differences)
         privacy.write_csv(context.out / f"sema-{db}-prava.csv", ["ko", "pravo", "objekata"], [
             # Database users can be people, so only the roles of the system keep their name.
-            [who if who in ("SYSDBA", "PUBLIC") else context.pseudonyms.label("KORISNIK", who), p, n]
+            [who if who in ("SYSDBA", "PUBLIC") else context.public_name("KORISNIK", who), p, n]
             for who, p, n in ((r["U"], r["P"], r["N"]) for r in context.engine.select(
                 database, {"U": "TRIM(P.RDB$USER)", "P": "TRIM(P.RDB$PRIVILEGE)",
                            "N": "COUNT(DISTINCT P.RDB$RELATION_NAME)"},

@@ -5,19 +5,20 @@ Everything that the administrator needs to restore existing MAIN and SUF backups
 | Stage | Module | Task | Leaves the machine |
 |---|---|---|---|
 | `sema` | `schema_check.py` | 0002-010 | Names and differences of database objects |
-| `podesavanja` | `settings_export.py` | 0002-011 | 19 configuration tables, unlisted texts replaced by their length |
+| `podesavanja` | `settings_export.py` | 0002-011 | 19 configuration tables; notes, descriptions, secrets and own account names closed |
 | `tabele` | `usage.py` | 0002-012 | Rows, last month with a new row |
-| `kontrole` | `error_checks.py` | 0002-012 | Counts from 69 `ERR_*` views and 23 corrected queries |
-| `zalihe` | `stock.py` | 0002-013 | Differences under pseudonyms, shares of turnover |
+| `kontrole` | `error_checks.py` | 0002-012 | Counts from 69 `ERR_*` views and 24 corrected queries |
+| `zalihe` | `stock.py` | 0002-013 | Differences under pseudonyms, prices and values only as percentages |
 | `brzina` | `benchmark.py` | 0002-015 | Times and plans of B-01, B-03, B-04, B-06 |
 
 ## Safety
 
-- `guard.py` refuses a machine with a network address or with a listener on port 3050, a network path, and a file that is not a gbak backup.
+- `guard.py` refuses a machine with a network address, a Firebird server process or a listener on port 3050, a network path, and a file that is not a gbak backup.
 - `kit.py` runs only on a database that it restored itself: random marker inside the file, `MON$READ_ONLY = 1`, a plain file in the kit's folder.
 - `engine.py` starts Firebird embedded. Its configuration has no network provider and refuses files outside `baze`.
 - The measurements that write use a second file, deleted afterwards.
-- `privacy.py` scans the results and blocks the archive when something looks like personal data or a secret. It cannot recognise a person's name in a free text, so the guide asks for a look at `podesavanja`.
+- `privacy.py` scans the results and blocks the archive when something looks like personal data or a secret. It cannot recognise a person's name, so free texts stay closed and the guide asks for a look at the names in `podesavanja`. Names of database objects that are not in the exports leave as pseudonyms.
+- When old data do not fit, `kit.py` repeats the restore with `-fix_fss_metadata`, `-n` or `-i` and records it in the results. Results of different copies never mix.
 - No switch turns a check off.
 
 Results never go into this public repository. The owner adds the archive to the private project conversation or keeps it outside the clone.

@@ -8,6 +8,7 @@ from __future__ import annotations
 import ctypes
 import os
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -57,6 +58,22 @@ def port_in_use(port: int = FIREBIRD_PORT) -> bool:
     return False
 
 
+def server_running() -> bool:
+    """True when a Firebird server process exists, whatever port it uses."""
+    servers = ("firebird", "fbserver", "fb_inet_server", "fb_smp_server")
+    if sys.platform == "win32":
+        done = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace")
+        names = [line.split(",")[0].strip('"').lower() for line in done.stdout.splitlines()]
+    else:
+        names = []
+        for path in Path("/proc").glob("[0-9]*/comm"):
+            try:
+                names.append(path.read_text().strip().lower())
+            except OSError:  # The process has just ended.
+                pass
+    return any(name.removesuffix(".exe") in servers for name in names)
+
+
 def is_remote_path(path: Path) -> bool:
     """True for UNC paths and mapped network drives."""
     text = str(path)
@@ -74,9 +91,9 @@ def check_machine() -> None:
         raise Refused(
             "Ovaj računar je povezan na mrežu. Isključite mrežni kabl, Wi-Fi i VPN, pa pokrenite ponovo.\n"
             "Broj aktivnih mrežnih adresa: " + str(len(addresses)))
-    if port_in_use():
+    if port_in_use() or server_running():
         raise Refused(
-            f"Na ovom računaru već radi neki server baze (port {FIREBIRD_PORT}). "
+            "Na ovom računaru već radi neki server baze. "
             "To može biti pravi ACIS server. Koristite drugi, prazan računar.")
 
 

@@ -3,6 +3,7 @@ import socket
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -11,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import guard  # noqa: E402
 import privacy  # noqa: E402
 import schema_check  # noqa: E402
+import settings_export  # noqa: E402
+import stock  # noqa: E402
 from engine import QueryError, check_output, parse_rows  # noqa: E402
 
 
@@ -32,7 +35,8 @@ class GuardTest(unittest.TestCase):
             server.listen()
             self.assertTrue(guard.port_in_use(server.getsockname()[1]))
         with mock.patch.object(guard, "network_addresses", return_value=[]), \
-                mock.patch.object(guard, "port_in_use", return_value=True), self.assertRaises(guard.Refused):
+                mock.patch.object(guard, "port_in_use", return_value=False), \
+                mock.patch.object(guard, "server_running", return_value=True), self.assertRaises(guard.Refused):
             guard.check_machine()
 
     def test_local_addresses(self):
@@ -79,13 +83,27 @@ class GuardTest(unittest.TestCase):
 
 class PrivacyTest(unittest.TestCase):
     SUSPICIOUS = ("ana@primer.rs", "0101990710006", "160-0000000000001-23", "server 10.20.30.40", "https://primer.rs",
-                  r"D:\podaci\x", r"\\server\deo", "lozinka: abc", "zvati 061 234 5678", "+381 61 2345678", "PIB 123456789")
+                  r"D:\podaci\x", r"\\server\deo", "lozinka: abc", "zvati 061 234 5678", "+381 61 2345678", "PIB 123456789",
+                  "SEF 3f2504e0-4fab-11d3-9a0c-0305e82c3301", "šifra: masterkey", "token abcDEF1234", "PIN 4711", "JMBG 0101990 710006",
+                  "PIB 123 456 789", "MB 1234567", "LK 00123 4567", "tel 011/2345-678", "063.123.456", "(063) 123 456",
+                  "račun 160 123456 78", "srv-acis.firma.local", "firma.rs", "/opt/acis/baza.fdb", "server SRV-ACIS")
 
     def test_suspicious_texts_are_hidden_whole(self):
         for text in self.SUSPICIOUS:
-            self.assertEqual(privacy.scrub(text), f"<sakriveno, dužina {len(text)}>")
-        for text in ("Kupci u zemlji", "Kurs 1.2", "Rabat 10-20%", "20401", ""):
+            self.assertEqual(privacy.scrub(text), privacy.HIDDEN, text)
+        for text in ("Kupci u zemlji", "Šifra artikla", "Kurs 1.2", "Rabat 10-20%", "20401", ""):
             self.assertEqual(privacy.scrub(text), text)
+
+    def test_labels_never_stop_the_archive(self):
+        with tempfile.TemporaryDirectory() as folder:
+            labels = privacy.Pseudonyms(Path(folder))
+            for number in range(50_000):
+                label = labels.label("ART", str(number))
+                self.assertFalse(any(p.search(label) for p in privacy.PATTERNS.values()), label)
+
+    def test_a_barcode_typed_as_a_quantity_does_not_leave(self):
+        self.assertEqual(privacy.figure("8606012345678"), "preko 9999999")
+        self.assertEqual(privacy.figure("-12.5"), "-12.5")
 
     def test_the_last_scan_names_the_place_but_not_the_value(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -103,15 +121,55 @@ class PrivacyTest(unittest.TestCase):
 class OutputTest(unittest.TestCase):
     def test_rows_with_line_breaks_and_null(self):
         text = "\n".join(["C0".ljust(32) + "prvi", "@ nije kraj", "C1".ljust(32) + "<null>", "@".ljust(32) + "@@ROW", ""])
-        self.assertEqual(parse_rows(text, ["C0", "C1"]), [{"C0": "prvi\n@ nije kraj", "C1": None}])
+        self.assertEqual(parse_rows(text.split("\n"), ["C0", "C1"]), [{"C0": "prvi\n@ nije kraj", "C1": None}])
         with self.assertRaises(QueryError):
-            parse_rows("C0".ljust(32) + "prekinuto", ["C0", "C1"])
+            parse_rows(["C0".ljust(32) + "prekinuto"], ["C0", "C1"])
 
     def test_an_error_exports_only_its_code(self):
         with self.assertRaises(QueryError) as caught:
             check_output("Statement failed, SQLSTATE = 22018\nconversion error from string \"tajna\"", 1)
         self.assertEqual(str(caught.exception), "SQLSTATE 22018")
         self.assertIn("tajna", caught.exception.detail)
+
+
+class SettingsTest(unittest.TestCase):
+    def test_values_of_secret_parameters_and_names_in_own_accounts_stay_closed(self):
+        row = {"ID": "500", "NAZIV": "Lozinka za otključavanje", "NUM_VREDNOST": "4711"}
+        value = lambda *arguments: settings_export.safe_value(*arguments, {"500"})  # noqa: E731
+        self.assertEqual(value("PARAMETAR", "NUM_VREDNOST", "4711", False, row), privacy.HIDDEN)
+        self.assertEqual(value("PARAMETAR", "NAZIV", row["NAZIV"], True, row), row["NAZIV"])
+        self.assertEqual(value("PARAMETAR_OBJEKAT", "NUM_VREDNOST", "1", False, {"ID": "1", "PARAMETAR_ID": "500"}), privacy.HIDDEN)
+        self.assertEqual(value("PARAMETAR_OBJEKAT", "NUM_VREDNOST", "1", False, {"ID": "500", "PARAMETAR_ID": "2"}), "1")
+        for code, open_name in (("204", True), ("20401", False), ("", False), (None, False)):
+            shown = value("KONTO", "NAZIV", "Naziv konta", True, {"OZNAKA": code})
+            self.assertEqual(shown == "Naziv konta", open_name, code)
+        self.assertEqual(value("TIP_DOKUMENTA", "NAPOMENA", "bilo šta", True, {}), privacy.HIDDEN)
+
+
+class StockTest(unittest.TestCase):
+    """Cases that the validator checked against the legacy procedure."""
+
+    def prices(self, received, issued, balance, bought, sold, last=100, initial=True, correction=0, quantity=None):
+        D = Decimal
+        sums = {"ULAZ": D(received), "IZLAZ": D(issued), "KOLICINA": D(received) - D(issued) if quantity is None else D(quantity)}
+        for p in stock.PRICES:
+            sums["S_" + p], sums["D_" + p] = (None if v is None else D(v) for v in (balance, bought))
+            sums["P_" + p] = None if sold is None else D(sold)
+        result = stock.expected_prices(sums, dict.fromkeys(stock.CORRECTIONS, D(correction)), dict.fromkeys(stock.PRICES, D(last)), initial)
+        return result["NAB_CENA_BEZ_P"], result["FAK_CENA_BEZ_P"], result["PROD_CENA_BEZ_P"]
+
+    def test_negative_average_takes_the_last_price(self):  # in 10 x 100, out 9 x 200
+        self.assertEqual(self.prices(10, 9, -800, 1000, 1800), ((100,), (100,), (100,)))
+
+    def test_all_prices_null(self):
+        self.assertEqual(self.prices(10, 0, None, None, None, correction=50), ((0,), (100,), (0,)))
+
+    def test_sales_average_when_issues_cancel_out(self):  # in -5, out 5 x 300 and -5 x 200
+        self.assertEqual(self.prices(-5, 0, 0, 0, 500)[2], (-100, 0))
+        self.assertEqual(self.prices(-5, 0, 0, 0, 500, initial=False)[2], (0,))
+
+    def test_a_small_difference_is_not_called_rounding(self):
+        self.assertEqual([stock.classify(Decimal(d)) for d in ("0", "0.01", "-0.02")], ["jednako", "razlika do 0,01", "razlika"])
 
 
 class SchemaTest(unittest.TestCase):

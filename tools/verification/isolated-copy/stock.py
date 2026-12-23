@@ -16,11 +16,18 @@ CENT, UNIT = Decimal("0.01"), Decimal("0.0001")
 PRICES = ("FAK_CENA_BEZ_P", "FAK_CENA_SA_P", "NAB_CENA_BEZ_P", "NAB_CENA_SA_P", "PROD_CENA_BEZ_P", "PROD_CENA_SA_P")
 CORRECTIONS = {p: p.replace("CENA", "VRED") for p in PRICES if not p.startswith("PROD")}
 VALUE_CORRECTION_KIND = 875
-ROUNDING_LIMIT = CENT
+LAST_PRICES = {p: p.replace("FAK_", "FAKTURNA_").replace("NAB_", "NABAVNA_") for p in PRICES}
+EXPECTED_LABELS = ("jednako", "nema reda, a zbir ulaza i izlaza je 0", "prazno stanje bez stavki")
+EXACT_LIMIT = 90_000_000_000  # an exact product keeps 8 decimals in 64 bits, so it ends at 92 billion
+MAX_LARGE_PAIRS = 300
 
 
 def number(text: str | None) -> Decimal:
     return Decimal(text) if text else ZERO
+
+
+def optional(text: str | None) -> Decimal | None:
+    return None if text is None else Decimal(text)
 
 
 def rounded(value: Decimal, step: Decimal) -> Decimal:
@@ -32,40 +39,56 @@ def divided(numerator: Decimal, denominator: Decimal, scale: int) -> Decimal:
     return rounded((numerator / denominator).quantize(Decimal(1).scaleb(-scale), ROUND_DOWN), UNIT)
 
 
-def expected_prices(sums: dict[str, Decimal], corrections: dict[str, Decimal]) -> dict[str, Decimal | None]:
-    """Average prices by BR-INV-002, 003 and 005. None: the legacy code takes the last price instead."""
+def expected_prices(sums: dict[str, Decimal | None], corrections: dict[str, Decimal], last: dict[str, Decimal],
+                    initial: bool) -> dict[str, tuple[Decimal, ...]]:
+    """Accepted average prices by BR-INV-002, 003 and 005. `last` holds the last prices stored in the same row."""
     quantity, received, issued = sums["KOLICINA"], sums["ULAZ"], sums["IZLAZ"]
-    result: dict[str, Decimal | None] = {}
+    result = {}
     for price in PRICES:
         correction = corrections.get(price, ZERO)
-        value = ZERO
+        value: Decimal | None = ZERO
         if rounded(quantity, CENT) > 0:
-            balance = rounded(rounded(sums["S_" + price], CENT) + correction, CENT)
-            value = divided(balance, quantity, 6)
+            value = sums["S_" + price]
+            if value is not None:
+                value = divided(rounded(rounded(value, CENT) + correction, CENT), quantity, 6)
         elif price.startswith("PROD"):
+            sold = sums["P_" + price]
             if rounded(issued, CENT) != 0:
-                value = divided(rounded(sums["P_" + price], CENT), issued, 6)
+                value = None if sold is None else divided(rounded(sold, CENT), issued, 6)
+            elif initial and issued == 0 and rounded(received, CENT) != 0 and sold:
+                # Only the update of an existing row in the initial set divides sales by receipts.
+                result[price] = (divided(rounded(sold, CENT), received, 6), ZERO)
+                continue
         elif rounded(received, CENT) != 0:
-            total = rounded(rounded(sums["D_" + price], CENT) + correction, CENT) - correction
-            value = divided(total, received, 8)
-        result[price] = None if value < 0 else value
+            value = sums["D_" + price]
+            if value is not None:
+                value = divided(rounded(rounded(value, CENT) + correction, CENT) - correction, received, 8)
+        if value is None:  # Every price is NULL: only the invoice average falls back to the last price.
+            value = last[price] if price.startswith("FAK") else ZERO
+        result[price] = (last[price] if value < 0 else value,)
     return result
 
 
 def classify(difference: Decimal) -> str:
+    """The legacy arithmetic is repeated to the last digit, so even a small difference is a real one."""
     if difference == 0:
         return "jednako"
-    return "zaokruživanje" if abs(difference) <= ROUNDING_LIMIT else "razlika"
+    return "razlika do 0,01" if abs(difference) <= CENT else "razlika"
 
 
-def line_sums(context, prefix: str, pieces_enabled: bool) -> tuple[dict, bool]:
-    """Sums per object and item. Returns also whether exact arithmetic was possible."""
-    pieces = ("LEFT JOIN (SELECT ARTIKAL_ID, MAX(CAST(U_JEDINICI_MERE AS INTEGER)) AS N FROM ARTIKAL_PAKOVANJA "
-              "GROUP BY ARTIKAL_ID) K ON K.ARTIKAL_ID = D.ARTIKAL_ID AND O.VRSTA_OBJEKTA_ID = 1 AND K.N > 1"
-              if pieces_enabled else "")
-    per_unit = "COALESCE(K.N, 1)" if pieces_enabled else "1"
+def pieces_join(enabled: bool) -> tuple[str, str]:
+    """Join and divisor for issues that are recorded in pieces (BR-INV-001)."""
+    if not enabled:
+        return "", "1"
+    return ("LEFT JOIN (SELECT ARTIKAL_ID, MAX(CAST(U_JEDINICI_MERE AS INTEGER)) AS N FROM ARTIKAL_PAKOVANJA "
+            "GROUP BY ARTIKAL_ID) K ON K.ARTIKAL_ID = D.ARTIKAL_ID AND O.VRSTA_OBJEKTA_ID = 1 AND K.N > 1", "COALESCE(K.N, 1)")
+
+
+def line_sums(context, prefix: str, pieces_enabled: bool) -> tuple[dict, set, bool]:
+    """Sums per object and item, pairs too large for exact arithmetic, and whether the rest is exact."""
+    pieces, per_unit = pieces_join(pieces_enabled)
     source = (f"FROM {prefix}DNEVNIK D JOIN {prefix}ZAGLAVLJE Z ON Z.ID = D.ZAGLAVLJE_ID "
-              f"JOIN OBJEKAT O ON O.ID = Z.OBJEKAT_ID {pieces} "
+              f"LEFT JOIN OBJEKAT O ON O.ID = Z.OBJEKAT_ID {pieces} "
               "WHERE (COALESCE(O.OBJEKAT_ID_01_ZA_REZERVACIJE, 0) <= 0 "
               "OR Z.INT_OBJEKAT_ID <> O.OBJEKAT_ID_01_ZA_REZERVACIJE) {extra} GROUP BY 1, 2")
     keys = {"O": "Z.OBJEKAT_ID", "A": "D.ARTIKAL_ID"}
@@ -80,31 +103,42 @@ def line_sums(context, prefix: str, pieces_enabled: bool) -> tuple[dict, bool]:
                 result["P_" + p] = f"SUM({outgoing})"
         return result
 
-    database, exact = context.databases["MAIN"], True
+    database, exact, large = context.databases["MAIN"], True, set()
     try:
         rows = context.engine.select(database, columns("{}"), source.format(extra=""))
     except QueryError as error:
-        # One absurd line can overflow the exact sum of a whole database.
-        context.note(prefix + "DNEVNIK zbir", error)
-        exact = False
-        rows = context.engine.select(database, columns("CAST({} AS DOUBLE PRECISION)"), source.format(extra=""))
+        # One absurd line overflows the exact sum. Find such pairs, so that all the others stay exact.
+        context.note(prefix + "DNEVNIK zbir", error, unfinished=False)
+        size = "SUM(ABS(CAST({} AS DOUBLE PRECISION) * D.{}))"
+        largest = "MAXVALUE(" + ", ".join(f"COALESCE({size.format(q, p)}, 0)" for p in PRICES for q in ("D.ULAZ", "D.IZLAZ")) + ")"
+        large = {(r["O"], r["A"]) for r in context.engine.select(
+            database, keys, source.format(extra="") + f" HAVING {largest} > {EXACT_LIMIT}")}
+        skip = " ".join(f"AND NOT (Z.OBJEKAT_ID IS NOT DISTINCT FROM {o or 'NULL'} AND D.ARTIKAL_ID IS NOT DISTINCT FROM {a or 'NULL'})"
+                        for o, a in sorted(large, key=str)[:MAX_LARGE_PAIRS])
+        try:
+            rows = context.engine.select(database, columns("{}"), source.format(extra=skip))
+        except QueryError as second:
+            context.note(prefix + "DNEVNIK zbir bez velikih", second, unfinished=False)
+            exact, large = False, set()
+            rows = context.engine.select(database, columns("CAST({} AS DOUBLE PRECISION)"), source.format(extra=""))
     found = {}
     for r in rows:
-        sums = {k: number(v) for k, v in r.items() if k not in keys}
-        sums["KOLICINA"] = sums["ULAZ"] - sums["IZLAZ"]
+        sums = {k: optional(v) for k, v in r.items() if k not in keys}
+        # The legacy code sets a missing sum to 0, and the quantity too when either sum is missing.
+        sums["NULL"] = sums["ULAZ"] is None or sums["IZLAZ"] is None
+        sums["KOLICINA"] = ZERO if sums["NULL"] else sums["ULAZ"] - sums["IZLAZ"]
+        sums["ULAZ"], sums["IZLAZ"] = sums["ULAZ"] or ZERO, sums["IZLAZ"] or ZERO
         found[r["O"], r["A"]] = (sums, {})
     extra = f"AND D.ULAZ = 0 AND D.IZLAZ = 0 AND Z.VRSTA_DOKUMENTA_ID = {VALUE_CORRECTION_KIND}"
     for r in context.engine.select(database, dict(keys, **{p: f"SUM(D.{c})" for p, c in CORRECTIONS.items()}),
                                    source.format(extra=extra)):
-        found[r["O"], r["A"]][1].update({p: number(r[p]) for p in CORRECTIONS})
-    return found, exact
+        if (r["O"], r["A"]) in found:
+            found[r["O"], r["A"]][1].update({p: number(r[p]) for p in CORRECTIONS})
+    return found, large, exact
 
 
 def reservations(context, prefix: str, pieces_enabled: bool) -> dict:
-    pieces = ("LEFT JOIN (SELECT ARTIKAL_ID, MAX(CAST(U_JEDINICI_MERE AS INTEGER)) AS N FROM ARTIKAL_PAKOVANJA "
-              "GROUP BY ARTIKAL_ID) K ON K.ARTIKAL_ID = D.ARTIKAL_ID AND O.VRSTA_OBJEKTA_ID = 1 AND K.N > 1"
-              if pieces_enabled else "")
-    per_unit = "COALESCE(K.N, 1)" if pieces_enabled else "1"
+    pieces, per_unit = pieces_join(pieces_enabled)
     rows = context.engine.select(
         context.databases["MAIN"],
         {"O": "O.ID", "A": "D.ARTIKAL_ID", "Q": f"SUM(D.ULAZ) - SUM(D.IZLAZ / {per_unit})"},
@@ -115,70 +149,112 @@ def reservations(context, prefix: str, pieces_enabled: bool) -> dict:
 
 
 def balances(context, prefix: str) -> dict:
-    fields = ["KOLICINA", "UKUPAN_ULAZ", "UKUPAN_IZLAZ", "REZERVISANO"] + ["PROSECNA_" + p for p in PRICES]
+    fields = ["KOLICINA", "UKUPAN_ULAZ", "UKUPAN_IZLAZ", "REZERVISANO", "RASPOLOZIVO"] + \
+        ["PROSECNA_" + p for p in PRICES] + list(LAST_PRICES.values())
     rows = context.engine.select(
         context.databases["MAIN"], dict({"O": "OBJEKAT_ID", "A": "ARTIKAL_ID"}, **{f: f for f in fields}),
         f"FROM {prefix}TRENUTNO_STANJE ORDER BY ID")
     found = defaultdict(list)
     for r in rows:
-        found[r["O"], r["A"]].append({f: number(r[f]) for f in fields})
+        found[r["O"], r["A"]].append({f: optional(r[f]) for f in fields})
     return found
 
 
-def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: bool):
-    """Return (summary counter, sum of differences, difference rows, value difference, exact)."""
-    lines, exact = line_sums(context, prefix, pieces_enabled)
+def several_packages(context) -> set[str | None]:
+    return {r["A"] for r in context.engine.select(
+        context.databases["MAIN"], {"A": "ARTIKAL_ID"}, "FROM ARTIKAL_PAKOVANJA GROUP BY 1 HAVING COUNT(*) > 1")}
+
+
+class Comparison:
+    """Result of one set of documents. Amounts of money are kept apart: they do not leave the machine."""
+
+    def __init__(self):
+        self.counts, self.totals = Counter(), Counter()
+        self.differences: list[tuple] = []  # pair, kind, check, label, difference, computed value or None
+        self.table_value = self.line_value = ZERO
+        self.uncounted = 0  # pairs whose value could not be computed
+        self.exact = True
+
+    def record(self, pair, kind: str, check: str, label: str, difference: Decimal = ZERO, computed: Decimal | None = None):
+        self.counts[kind, check, label] += 1
+        if computed is None:
+            self.totals[kind, check, label] += abs(difference)
+        if label not in EXPECTED_LABELS:
+            self.differences.append((pair, kind, check, label, difference, computed))
+
+
+def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: bool) -> Comparison:
+    lines, large, exact = line_sums(context, prefix, pieces_enabled)
     reserved, table = reservations(context, prefix, pieces_enabled), balances(context, prefix)
-    counts, totals, differences, value = Counter(), Counter(), [], ZERO
+    packages = several_packages(context) if pieces_enabled else set()
+    result = Comparison()
+    result.exact = exact
 
-    def record(pair, check: str, label: str, difference: Decimal = ZERO) -> None:
-        kind = kinds.get(pair[0], "nema objekta")
-        counts[kind, check, label] += 1
-        totals[kind, check, label] += abs(difference)
-        if label not in ("jednako", "nema reda, a nema ni količine"):
-            differences.append([context.pseudonyms.label("OBJ", pair[0] or ""), kind,
-                                context.pseudonyms.label("ART", pair[1] or ""), check, label,
-                                f"{difference.normalize():f}"])
+    for pair in sorted(lines.keys() | table.keys() | large | reserved.keys(), key=str):
+        kind, rows = kinds.get(pair[0], "nema objekta"), table.get(pair, [])
 
-    for pair in sorted(lines.keys() | table.keys(), key=str):
-        rows = table.get(pair, [])
+        def record(check, label, difference=ZERO, computed=None):
+            result.record(pair, kind, check, label, difference, computed)
+
         if len(rows) > 1:
-            record(pair, "red stanja", "više redova za isti par", Decimal(len(rows) - 1))
+            record("red stanja", "više redova za isti par", Decimal(len(rows) - 1))
+        stored = sum(((r["KOLICINA"] or ZERO) * (r["PROSECNA_NAB_CENA_BEZ_P"] or ZERO) for r in rows), ZERO)
+        if None in pair:
+            record("red stanja", "stavke ili stanje bez artikla ili objekta")
+            continue
+        if pair in large:
+            record("red stanja", "prevelik iznos: stari obračun može da pukne")
+            result.uncounted += 1
+            continue
+        if pair in lines and kind == "1" and pair[1] in packages:
+            record("red stanja", "više pakovanja: stari obračun puca")
+            result.uncounted += 1
+            continue
         if pair not in lines:
-            quantity = sum((r["KOLICINA"] for r in rows), ZERO)
-            record(pair, "red stanja", "stanje bez ijedne stavke" if quantity else "prazno stanje bez stavki", quantity)
-            value += sum((r["KOLICINA"] * r["PROSECNA_NAB_CENA_BEZ_P"] for r in rows), ZERO)
+            for r in rows:
+                rest = [r["KOLICINA"], r["UKUPAN_ULAZ"], r["UKUPAN_IZLAZ"], (r["REZERVISANO"] or ZERO) - reserved.get(pair, ZERO)]
+                record("red stanja", "stanje bez ijedne stavke" if any(rest) else "prazno stanje bez stavki", r["KOLICINA"] or ZERO)
+            if not rows and reserved.get(pair):
+                record("red stanja", "nema reda, a ima samo rezervaciju", reserved[pair])
+            result.table_value += stored
             continue
         sums, corrections = lines[pair]
-        prices = expected_prices(sums, corrections)
-        purchase = prices["NAB_CENA_BEZ_P"]
+        if sums["NULL"]:
+            record("stavke", "svi ulazi ili svi izlazi su NULL, stari obračun daje količinu 0")
         if not rows:
-            quantity = sums["KOLICINA"]
-            moved = sums["ULAZ"] != 0 or sums["IZLAZ"] != 0
-            record(pair, "red stanja", "nema reda, a ima prometa" if moved else "nema reda, a nema ni količine", quantity)
-            value -= quantity * (purchase or ZERO)
+            received, issued = sums["ULAZ"], sums["IZLAZ"]
+            if not prefix:  # The final set creates a row only for quantities that are not 0 on two decimals.
+                received, issued = rounded(received, CENT), rounded(issued, CENT)
+            if received or issued:
+                record("red stanja", "nema reda, a ima prometa", sums["KOLICINA"])
+                nothing = dict.fromkeys(PRICES, ZERO)
+                purchase = expected_prices(sums, corrections, nothing, False)["NAB_CENA_BEZ_P"][0]
+                result.line_value += sums["KOLICINA"] * purchase
+                result.uncounted += sums["KOLICINA"] > 0 and purchase == 0
+            else:
+                record("red stanja", "nema reda, a zbir ulaza i izlaza je 0")
             continue
         # Every row of a duplicated pair is checked: the legacy procedure writes them all.
         for row in rows:
-            pairs = {"količina": (row["KOLICINA"], sums["KOLICINA"]),
-                     "ukupan ulaz": (row["UKUPAN_ULAZ"], sums["ULAZ"]),
-                     "ukupan izlaz": (row["UKUPAN_IZLAZ"], sums["IZLAZ"]),
-                     "rezervisano": (row["REZERVISANO"], reserved.get(pair, ZERO))}
-            for check, (stored, computed) in pairs.items():
-                difference = stored - computed
-                record(pair, check, classify(difference), difference)
-            for price, computed in prices.items():
-                check = "prosek " + price
-                if computed is None:
-                    record(pair, check, "nije poređeno: negativan prosek se menja poslednjom cenom")
-                else:
-                    difference = row["PROSECNA_" + price] - computed
-                    record(pair, check, classify(difference), difference)
-            if purchase is not None:
-                value += row["KOLICINA"] * row["PROSECNA_NAB_CENA_BEZ_P"]
-        if purchase is not None:
-            value -= sums["KOLICINA"] * purchase
-    return counts, totals, differences, value, exact
+            if row["KOLICINA"] is None:
+                record("količina", "količina u tabeli je NULL")
+            quantity, booked = row["KOLICINA"] or ZERO, row["REZERVISANO"] or ZERO
+            if row["RASPOLOZIVO"] is not None and row["RASPOLOZIVO"] != quantity - booked:
+                record("red stanja", "red nije potpuno preračunat (raspoloživo nije količina minus rezervisano)")
+            for check, value, computed in (("količina", quantity, sums["KOLICINA"]),
+                                           ("ukupan ulaz", row["UKUPAN_ULAZ"] or ZERO, sums["ULAZ"]),
+                                           ("ukupan izlaz", row["UKUPAN_IZLAZ"] or ZERO, sums["IZLAZ"]),
+                                           ("rezervisano", booked, reserved.get(pair, ZERO))):
+                record(check, classify(value - computed), value - computed)
+            last = {p: row[LAST_PRICES[p]] or ZERO for p in PRICES}
+            prices = expected_prices(sums, corrections, last, bool(prefix))
+            for price, accepted in prices.items():
+                value = row["PROSECNA_" + price] or ZERO
+                computed = value if value in accepted else accepted[0]
+                record("prosek " + price, classify(value - computed), value - computed, computed)
+        result.table_value += stored
+        result.line_value += sums["KOLICINA"] * prices["NAB_CENA_BEZ_P"][0]
+    return result
 
 
 def document_matrix(context) -> int:
@@ -215,32 +291,54 @@ def document_matrix(context) -> int:
     return len(public)
 
 
+def percent(difference: Decimal, base: Decimal) -> str:
+    return f"{100 * difference / base:+.4f}" if base else "bez osnove"
+
+
+def excluded_lines(context, prefix: str) -> dict:
+    """Lines that neither the legacy code nor this comparison sees, because INT_OBJEKAT_ID is NULL."""
+    return context.engine.select(
+        context.databases["MAIN"], {"N": "COUNT(*)", "Q": "COALESCE(SUM(D.ULAZ), 0) - COALESCE(SUM(D.IZLAZ), 0)"},
+        f"FROM {prefix}DNEVNIK D JOIN {prefix}ZAGLAVLJE Z ON Z.ID = D.ZAGLAVLJE_ID JOIN OBJEKAT O ON O.ID = Z.OBJEKAT_ID "
+        "WHERE O.OBJEKAT_ID_01_ZA_REZERVACIJE > 0 AND Z.INT_OBJEKAT_ID IS NULL")[0]
+
+
 def run(context) -> str:
     database = context.databases["MAIN"]
     documents = document_matrix(context)
     kinds = {r["ID"]: r["V"] or "" for r in context.engine.select(database, {"ID": "ID", "V": "VRSTA_OBJEKTA_ID"}, "FROM OBJEKAT")}
     parameter = context.engine.select(database, {"V": "VREDNOST"}, "FROM PARAMETAR WHERE ID = 22")
     pieces_enabled = bool(parameter) and parameter[0]["V"] == "1"
-    packages = context.engine.select(database, {"N": "COUNT(*)"},
-                                     "FROM (SELECT ARTIKAL_ID FROM ARTIKAL_PAKOVANJA GROUP BY 1 HAVING COUNT(*) > 1)")[0]["N"]
-    summary, differences, notes, messages = [], [], [], []
+    summary, public, private, notes, amounts, messages = [], [], [], [], [], []
     for label, prefix in (("početni", "RM_"), ("konačni", "")):
-        counts, totals, rows, value, exact = compare_set(context, prefix, kinds, pieces_enabled)
-        summary += [[label, *key, n, f"{totals[key].normalize():f}"] for key, n in sorted(counts.items())]
-        differences += [[label, *row] for row in rows]
-        wrong = counts_where(counts, "količina", "razlika")
-        notes.append([label, "razlika vrednosti zalihe, tabela minus stavke", f"{rounded(value, CENT):f}"])
-        notes.append([label, "tačna aritmetika", "da" if exact else "ne, zbog prekoračenja je korišćen približan zbir"])
+        result = compare_set(context, prefix, kinds, pieces_enabled)
+        for key, count in sorted(result.counts.items()):
+            is_price = key[1].startswith("prosek")
+            summary.append([label, *key, count, "" if is_price else privacy.figure(f"{result.totals[key].normalize():f}")])
+        for (place, item), kind, check, what, difference, computed in result.differences:
+            # The difference of a price can be the price itself, so only its share leaves.
+            figure = percent(difference, computed) + " %" if computed is not None else privacy.figure(f"{difference.normalize():f}")
+            public.append([label, context.pseudonyms.label("OBJ", place or ""), kind,
+                           context.pseudonyms.label("ART", item or ""), check, what, figure])
+            private.append([label, place, kind, item, check, what, difference, computed])
+        value = result.table_value - result.line_value
+        amounts.append([label, rounded(result.table_value, CENT), rounded(result.line_value, CENT), rounded(value, CENT)])
+        excluded = excluded_lines(context, prefix)
+        notes += [[label, "vrednost zaliha u tabeli prema stavkama, %", percent(value, result.line_value)],
+                  [label, "parova čija vrednost nije uračunata", result.uncounted],
+                  [label, "tačna aritmetika", "da" if result.exact else "ne, svi zbirovi su približni i male razlike nisu pouzdane"],
+                  [label, "stavki koje stari obračun preskače jer je INT_OBJEKAT_ID prazan", excluded["N"]],
+                  [label, "količina u tim stavkama", privacy.figure(excluded["Q"])]]
+        wrong = sum(n for (_, check, what), n in result.counts.items() if check == "količina" and what != "jednako")
         messages.append(f"{label}: količina se razlikuje u {wrong} redova")
-    notes.append(["oba", "izlaz se deli brojem komada (parametar 22)", "da" if pieces_enabled else "ne"])
-    notes.append(["oba", "artikala sa više redova pakovanja", packages])
-    privacy.write_csv(context.out / "zalihe-zbir.csv", ["skup", "vrsta objekta", "provera", "rezultat", "broj", "zbir razlika"], summary)
-    privacy.write_csv(context.out / "zalihe-razlike.csv",
-                      ["skup", "objekat", "vrsta objekta", "artikal", "provera", "rezultat", "razlika"], differences)
+    notes += [["oba", "izlaz se deli brojem komada (parametar 22)", "da" if pieces_enabled else "ne"],
+              ["oba", "artikala sa više redova pakovanja", len(several_packages(context))],
+              ["oba", "nije poređeno", "raspoloživo samo prema količini i rezervaciji; poslednje cene i marže nisu računate"],
+              ["oba", "vrlo velike vrednosti", "preko oko 11 milijardi prosek može da odstupi za 0,0001 zbog deljenja u Firebirdu"]]
+    privacy.write_csv(context.out / "zalihe-zbir.csv", ["skup", "vrsta objekta", "provera", "rezultat", "broj", "zbir razlika količine"], summary)
+    header = ["skup", "objekat", "vrsta objekta", "artikal", "provera", "rezultat"]
+    privacy.write_csv(context.out / "zalihe-razlike.csv", header + ["razlika"], public)
+    privacy.write_csv(context.private / "zalihe-razlike-iznosi.csv", header + ["razlika", "obračunata vrednost"], private)
+    privacy.write_csv(context.private / "zalihe-vrednost.csv", ["skup", "u tabeli", "po stavkama", "razlika"], amounts)
     privacy.write_csv(context.out / "zalihe-napomene.csv", ["skup", "stavka", "vrednost"], notes)
-    context.pseudonyms.save("oznake.csv")
     return f"vrsta dokumenata u {context.reference_date[:4]}. godini: {documents}; " + "; ".join(messages)
-
-
-def counts_where(counts: Counter, check: str, label: str) -> int:
-    return sum(n for (_, c, l), n in counts.items() if (c, l) == (check, label))

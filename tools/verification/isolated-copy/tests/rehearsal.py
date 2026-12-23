@@ -80,8 +80,11 @@ def fixture_data() -> str:
             sql.append(f"INSERT INTO RM_DNEVNIK (ID, ZAGLAVLJE_ID, ARTIKAL_ID, ULAZ, IZLAZ, {PRICE_COLUMNS}) VALUES "
                        f"({line}, {header}, {item}, {incoming}, {outgoing}, " + ", ".join([str(price)] * 6 + [str(value)] * 5) + ")")
     for ident, ((place, item), (quantity, received, issued, reserved, buy, sell)) in enumerate(BALANCES.items(), 1):
-        sql.append(f"INSERT INTO RM_TRENUTNO_STANJE VALUES ({ident}, {place}, {item}, {quantity}, {received}, {issued}, "
-                   f"{reserved}, {buy}, {buy}, {buy}, {buy}, {sell}, {sell}, {sell})")
+        sql.append(f"INSERT INTO RM_TRENUTNO_STANJE (ID, OBJEKAT_ID, ARTIKAL_ID, KOLICINA, UKUPAN_ULAZ, UKUPAN_IZLAZ, "
+                   "REZERVISANO, PROSECNA_FAK_CENA_BEZ_P, PROSECNA_FAK_CENA_SA_P, PROSECNA_NAB_CENA_BEZ_P, PROSECNA_NAB_CENA_SA_P, "
+                   "PROSECNA_PROD_CENA_BEZ_P, PROSECNA_PROD_CENA_SA_P, PROD_CENA_SA_P, FAKTURNA_CENA_BEZ_P, FAKTURNA_CENA_SA_P, "
+                   f"NABAVNA_CENA_BEZ_P, NABAVNA_CENA_SA_P, PROD_CENA_BEZ_P) VALUES ({ident}, {place}, {item}, {quantity}, {received}, {issued}, "
+                   f"{reserved}, {buy}, {buy}, {buy}, {buy}, {sell}, {sell}, 100, 100, 100, 100, 100, 100)")
     # The kinds of the initial set also exist in the final one, but nothing was moved there.
     sql.append("UPDATE RM_ZAGLAVLJE SET BROJ_DOKUMENTA = 1 WHERE ID = 2")
     return ";\n".join(sql) + ";\nCOMMIT;\n"
@@ -153,7 +156,7 @@ def fixture_script(defects: bool) -> str:
 def isolated(function, *args):
     """Run with the machine checks replaced."""
     original = guard.network_addresses, guard.port_in_use
-    guard.network_addresses, guard.port_in_use = (lambda: []), (lambda: False)
+    guard.network_addresses, guard.port_in_use = (lambda: []), (lambda *_: False)
     try:
         return function(*args)
     finally:

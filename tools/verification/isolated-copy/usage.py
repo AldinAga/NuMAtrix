@@ -19,6 +19,11 @@ def state(rows: int, dated: int, recent: int) -> str:
     return "neaktivna" if dated == rows else "nepoznato"
 
 
+def coarse(count: int) -> str:
+    """A handful of rows in a table such as sick leaves says something about one person."""
+    return "1-9" if 0 < count < 10 else str(count)
+
+
 def run(context) -> str:
     totals = []
     for db, database in context.databases.items():
@@ -43,13 +48,13 @@ def run(context) -> str:
                 r = context.engine.select(database, columns, f"FROM {quote(table)}", timeout=context.timeout)[0]
             except (QueryError, QueryTimeout) as error:
                 context.note(f"{db}.{table}", error)
-                result.append([table, "", "", "", "nije izmereno"])
+                result.append([context.public_name("TABELA", table), "", "", "", "nije izmereno"])
                 states["nije izmereno"] += 1
                 continue
             rows, dated, recent = int(r["N"]), int(r.get("D") or 0), int(r.get("R") or 0)
             label = state(rows, dated, recent)
             states[label] += 1
-            result.append([table, rows, recent if table in dated_tables else "", r.get("L") or "", label])
+            result.append([context.public_name("TABELA", table), coarse(rows), coarse(recent) if table in dated_tables else "", r.get("L") or "", label])
         privacy.write_csv(context.out / f"tabele-{db}.csv",
                           ["tabela", "redova", f"dodato u poslednjih {RECENT_DAYS} dana", "poslednji mesec", "stanje"],
                           result)

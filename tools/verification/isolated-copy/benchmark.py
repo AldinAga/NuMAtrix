@@ -18,6 +18,7 @@ from engine import ROW, QueryError, QueryTimeout, check_output, literal, parse_r
 
 SAMPLES = 30
 ROUNDS = 2
+COLD_STARTS = 5
 SPREAD_LIMIT = 10  # percent, from the acceptance criteria of BENCHMARK-PLAN.md
 MIN_SAMPLE_MS = 200  # the Windows clock moves in steps of up to 16 ms
 CLIENTS = (1, 5, 20)
@@ -58,27 +59,67 @@ def run_block(context, database, declare: str, operation: str, samples: int, rep
         "SET TRANSACTION READ ONLY ISOLATION LEVEL SNAPSHOT;\n"
     block = timed_block(declare, operation, samples, repeats)
     text = context.engine.script(database, start + "SET LIST ON;\n" + block + "ROLLBACK;\n", context.timeout * 6)
-    return parse_rows(text, ["MS", "N"])
+    return parse_rows(text.split("\n"), ["MS", "N"])
 
 
-def measure(context, database, scenario: str, declare: str, operation: str, writes: bool, raw: list, summary: list) -> None:
-    try:
-        first = run_block(context, database, declare, operation, 1, 1, writes)[0]
-        warm = float(run_block(context, database, declare, operation, 3, 1, writes)[-1]["MS"])
-        repeats = max(1, math.ceil(MIN_SAMPLE_MS / max(warm, 0.5)))
-        medians = []
-        for round_number in range(1, ROUNDS + 1):
-            values = [float(r["MS"]) for r in
-                      run_block(context, database, declare, operation, SAMPLES, repeats, writes)]
-            raw += [[scenario, round_number, i, repeats, v] for i, v in enumerate(values, 1)]
-            medians.append(statistics.median(values))
-            summary.append([scenario, round_number, len(values), repeats, first["N"], first["MS"], f"{medians[-1]:.3f}",
-                            f"{percentile(values, 95):.3f}", f"{percentile(values, 99):.3f}", f"{max(values):.3f}", ""])
-        spread = 100 * abs(medians[0] - medians[1]) / max(min(medians), 0.001)
-        summary[-1][-1] = f"{spread:.1f}" + ("" if spread < SPREAD_LIMIT else " (previše, ponoviti)")
-    except (QueryError, QueryTimeout, IndexError) as error:
-        context.note(scenario, error)
-        summary.append([scenario, "", "", "", "", "", "nije izmereno", "", "", "", ""])
+class Results:
+    """Every finished measurement is written at once, so a later failure cannot lose it."""
+
+    def __init__(self, context):
+        self.context, self.raw, self.summary, self.plans, self.numbering = context, [], [], [], []
+
+    def save(self) -> None:
+        out = self.context.out
+        privacy.write_csv(out / "brzina-zbir.csv",
+                          ["scenario", "krug", "uzoraka", "operacija po uzorku", "redova",
+                           f"prvo izvršenje ms, medijana {COLD_STARTS} novih procesa (keš Windowsa nije prazan)",
+                           "p50 ms", "p95 ms (proseci uzoraka)", "p99 ms (proseci uzoraka)", "najduže ms",
+                           "razlika p50 između krugova %", "napomena"], self.summary)
+        privacy.write_csv(out / "brzina-uzorci.csv", ["scenario", "krug", "uzorak", "operacija po uzorku", "ms"], self.raw)
+        privacy.write_csv(out / "brzina-planovi.csv", ["scenario", "plan", "stranica sa diska", "pristupa stranici"], self.plans)
+        privacy.write_csv(out / "brzina-numeracija.csv",
+                          ["klijenata", "pokušaja", "sačuvano", "odbijeno", "kodovi grešaka", "p50 ms", "p95 ms",
+                           "najduže ms (korak sata do 16 ms)", "ponovljenih brojeva", "napomena"], self.numbering)
+
+    def measure(self, database, scenario: str, declare: str, operation: str, writes: bool) -> None:
+        context, cold, rows, warm = self.context, [], "", None
+        try:
+            for _ in range(COLD_STARTS):
+                first = run_block(context, database, declare, operation, 1, 1, writes)[0]
+                cold.append(float(first["MS"]))
+                rows = first["N"]
+                if sum(cold) > context.timeout * 1000:
+                    break  # A slow operation is worth fewer repetitions, not a lost result.
+            warm = float(run_block(context, database, declare, operation, 3, 1, writes)[-1]["MS"])
+            repeats = max(1, math.ceil(MIN_SAMPLE_MS / max(warm, 0.5)))
+            # The whole block must fit in its time limit with room to spare.
+            samples = max(3, min(SAMPLES, int(context.timeout * 3000 / max(warm * repeats, 1))))
+            medians = []
+            for round_number in range(1, ROUNDS + 1):
+                values = [float(r["MS"]) for r in run_block(context, database, declare, operation, samples, repeats, writes)]
+                self.raw += [[scenario, round_number, i, repeats, v] for i, v in enumerate(values, 1)]
+                medians.append(statistics.median(values))
+                spread = 100 * abs(medians[0] - medians[-1]) / max(min(medians), 0.001)
+                note = "" if samples == SAMPLES else "spora operacija, manje uzoraka"
+                if spread >= SPREAD_LIMIT:
+                    note = "previše razlike između krugova, ponoviti"
+                self.summary.append([scenario, round_number, samples, repeats, rows, f"{statistics.median(cold):.3f}",
+                                     f"{medians[-1]:.3f}", f"{percentile(values, 95):.3f}", f"{percentile(values, 99):.3f}",
+                                     f"{max(values):.3f}", f"{spread:.1f}" if round_number > 1 else "", note])
+        except (QueryError, QueryTimeout, IndexError) as error:
+            context.note(scenario, error)
+            self.summary.append([scenario, "", "", "", rows, f"{statistics.median(cold):.3f}" if cold else "",
+                                 "" if warm is None else f"{warm:.3f}", "", "", "", "",
+                                 "nije izmereno do kraja" if cold else f"nije izmereno, duže od {context.timeout * 6} s ili greška"])
+        self.save()
+
+    def plan(self, database, scenario: str, query: str) -> None:
+        try:
+            self.plans.append([scenario, *plan_and_reads(self.context, database, query)])
+        except (QueryError, QueryTimeout) as error:
+            self.context.note(scenario + " plan", error)
+            self.plans.append([scenario, "nije izmereno", "", ""])
+        self.save()
 
 
 def plan_and_reads(context, database, query: str) -> tuple[str, str, str]:
@@ -123,13 +164,15 @@ SET TERM ;^
             output = open(context.engine.temporary / f"klijent{number}.txt", "w+b")
             running.append((*context.engine.start_script(database, script, output), output))
         deadline = time.monotonic() + START_DELAY_S + context.timeout * 2
-        rows = []
+        rows, starts = [], []
         for process, _, output in running:
             process.wait(timeout=max(1, deadline - time.monotonic()))
             output.seek(0)
             text = output.read().decode("utf-8", errors="replace").replace("\r\n", "\n")
             check_output(text, process.returncode)
-            rows += parse_rows(text, ["MS", "G", "B", "E"])
+            own = parse_rows(text.split("\n"), ["MS", "G", "B", "E"])
+            starts.append(min(r["B"] for r in own))
+            rows += own
     except subprocess.TimeoutExpired:
         raise QueryTimeout() from None
     finally:
@@ -139,7 +182,7 @@ SET TERM ;^
                 process.wait()
             output.close()
             path.unlink(missing_ok=True)
-    late = min(r["B"] for r in rows)[:19] > f"{begin + timedelta(seconds=1):%Y-%m-%d %H:%M:%S}"
+    late = max(starts)[:19] > f"{begin + timedelta(seconds=1):%Y-%m-%d %H:%M:%S}"
     saved = [float(r["MS"]) for r in rows if r["G"] == "0"]
     repeated = context.engine.select(
         database, {"N": "COUNT(*)", "D": "COALESCE(SUM(C - 1), 0)"},
@@ -147,10 +190,10 @@ SET TERM ;^
     times = [f"{statistics.median(saved):.0f}", f"{percentile(saved, 95):.0f}", f"{max(saved):.0f}"] if saved else ["", "", ""]
     errors = sorted({r["G"] for r in rows} - {"0"})
     return [clients, len(rows), len(saved), len(rows) - len(saved), " ".join(errors), *times, repeated["D"],
-            "klijenti nisu krenuli istovremeno" if late else ""]
+            "nisu svi klijenti krenuli istovremeno" if late else ""]
 
 
-def reading(context, raw, summary) -> None:
+def reading(context, results: Results) -> None:
     database, select = context.databases["MAIN"], context.engine.select
     busiest = select(database, {"O": "OBJEKAT_ID", "Y": "EXTRACT(YEAR FROM DATUM_DOKUMENTA)",
                                 "M": "EXTRACT(MONTH FROM DATUM_DOKUMENTA)", "N": "COUNT(*)"},
@@ -158,7 +201,6 @@ def reading(context, raw, summary) -> None:
                      "GROUP BY 1, 2, 3 ORDER BY 4 DESC ROWS 1")
     stock = select(database, {"O": "OBJEKAT_ID", "N": "COUNT(*)"},
                    "FROM RM_TRENUTNO_STANJE WHERE OBJEKAT_ID > 0 GROUP BY 1 ORDER BY 2 DESC ROWS 1")
-    plans = []
     if busiest:
         b = busiest[0]
         first = f"DATE '{int(b['Y']):04d}-{int(b['M']):02d}-01'"
@@ -166,72 +208,69 @@ def reading(context, raw, summary) -> None:
                  "LEFT JOIN VRSTA_DOKUMENTA V ON V.ID = Z.VRSTA_DOKUMENTA_ID "
                  f"WHERE Z.OBJEKAT_ID = {b['O']} AND Z.DATUM_DOKUMENTA >= {first} "
                  f"AND Z.DATUM_DOKUMENTA < DATEADD(1 MONTH TO {first}) ORDER BY Z.DATUM_DOKUMENTA, Z.ID")
-        measure(context, database, "B-01 lista dokumenata, objekat i mesec sa najviše dokumenata",
+        results.measure(database, "B-01 lista dokumenata, objekat i mesec sa najviše dokumenata",
                 "DECLARE A1 INTEGER; DECLARE A2 INTEGER; DECLARE A3 DATE; DECLARE A4 VARCHAR(100); DECLARE A5 INTEGER;",
-                f"FOR {query} INTO A1, A2, A3, A4, A5 DO N = N + 1;", False, raw, summary)
-        plans.append(["B-01", *plan_and_reads(context, database, query)])
+                f"FOR {query} INTO A1, A2, A3, A4, A5 DO N = N + 1;", False)
+        results.plan(database, "B-01", query)
     if stock:
         query = ("SELECT A.SIFRA, A.NAZIV, S.KOLICINA, S.PROSECNA_NAB_CENA_BEZ_P, S.PROD_CENA_SA_P FROM RM_TRENUTNO_STANJE S "
                  f"JOIN ARTIKAL A ON A.ID = S.ARTIKAL_ID WHERE S.OBJEKAT_ID = {stock[0]['O']} ORDER BY A.NAZIV")
-        measure(context, database, "B-04 zalihe objekta sa najviše artikala",
+        results.measure(database, "B-04 zalihe objekta sa najviše artikala",
                 "DECLARE A1 VARCHAR(100); DECLARE A2 VARCHAR(500); DECLARE A3 NUMERIC(17,4); DECLARE A4 NUMERIC(17,4); "
                 "DECLARE A5 NUMERIC(17,4);",
-                f"FOR {query} INTO A1, A2, A3, A4, A5 DO N = N + 1;", False, raw, summary)
-        plans.append(["B-04", *plan_and_reads(context, database, query)])
-    privacy.write_csv(context.out / "brzina-planovi.csv", ["scenario", "plan", "stranica sa diska", "pristupa stranici"], plans)
+                f"FOR {query} INTO A1, A2, A3, A4, A5 DO N = N + 1;", False)
+        results.plan(database, "B-04", query)
 
 
-def writing(context, database, raw, summary) -> list:
+def writing(context, database, results: Results) -> None:
     select = context.engine.select
     busiest = select(database, {"O": "Z.OBJEKAT_ID", "A": "D.ARTIKAL_ID", "N": "COUNT(*)"},
                      "FROM RM_DNEVNIK D JOIN RM_ZAGLAVLJE Z ON Z.ID = D.ZAGLAVLJE_ID WHERE Z.OBJEKAT_ID > 0 "
                      "GROUP BY 1, 2 ORDER BY 3 DESC ROWS 1")
     if busiest:
         b = busiest[0]
-        measure(context, database, f"B-03 preračun stanja artikla sa najviše prometa ({b['N']} stavki)", "",
-                f"EXECUTE PROCEDURE P_AZURIRAJ_TRENUTNO_STANJE (1, {b['O']}, {b['A']}, 1); N = 1;", True, raw, summary)
+        results.measure(database, f"B-03 preračun stanja artikla sa najviše prometa ({b['N']} stavki)", "",
+                f"EXECUTE PROCEDURE P_AZURIRAJ_TRENUTNO_STANJE (1, {b['O']}, {b['A']}, 1); N = 1;", True)
     template = select(database, {"ID": "MAX(ID)"},
                       "FROM RM_ZAGLAVLJE WHERE OBJEKAT_ID > 0 AND BROJ_DOKUMENTA > 0 AND VRSTA_DOKUMENTA_ID = "
                       "(SELECT FIRST 1 VRSTA_DOKUMENTA_ID FROM RM_ZAGLAVLJE WHERE OBJEKAT_ID > 0 "
                       "AND BROJ_DOKUMENTA > 0 GROUP BY 1 ORDER BY COUNT(*) DESC)")[0]["ID"]
     if template is None:
-        return []
+        return
     columns = [r["N"] for r in select(
         database, {"N": "TRIM(R.RDB$FIELD_NAME)"},
         "FROM RDB$RELATION_FIELDS R JOIN RDB$FIELDS F ON F.RDB$FIELD_NAME = R.RDB$FIELD_SOURCE "
         f"WHERE R.RDB$RELATION_NAME = {literal('RM_ZAGLAVLJE')} AND F.RDB$COMPUTED_BLR IS NULL "
         "AND R.RDB$FIELD_NAME NOT IN ('ID', 'BROJ_DOKUMENTA') ORDER BY R.RDB$FIELD_POSITION")]
-    rows = []
     for clients in CLIENTS:
         try:
-            rows.append(concurrent_numbering(context, database, clients, columns, template))
+            results.numbering.append(concurrent_numbering(context, database, clients, columns, template))
         except (QueryError, QueryTimeout) as error:
             context.note(f"B-06, klijenata {clients}", error)
-            rows.append([clients, "", "", "", "", "", "", "", "", "nije izmereno"])
-    return rows
+            results.numbering.append([clients, "", "", "", "", "", "", "", "", "nije izmereno"])
+        results.save()
 
 
 def run(context) -> str:
-    raw, summary, numbering = [], [], []
+    results = Results(context)
     source, work = context.databases["MAIN"], context.engine.databases / "MERENJE.fdb"
-    reading(context, raw, summary)
+    if "-i" in context.restore_options.get("MAIN", []):
+        context.unfinished += 1
+        return "preskočeno: kopija je vraćena bez indeksa, pa brzina ne bi značila ništa"
+    work.unlink(missing_ok=True)  # Left behind when the computer was switched off during a measurement.
+    reading(context, results)
     skipped = ""
     if shutil.disk_usage(work.parent).free < source.stat().st_size * 1.5:
+        context.unfinished += 1
         skipped = "; B-03 i B-06 preskočeni, nema dovoljno mesta na disku"
     else:
         try:
             shutil.copyfile(source, work)
             guard.check_copy_path(work, work.parent)
             context.engine.tool("gfix", "-mode", "read_write", str(work))
-            numbering = writing(context, work, raw, summary)
+            writing(context, work, results)
         finally:
             work.unlink(missing_ok=True)
-    privacy.write_csv(context.out / "brzina-zbir.csv",
-                      ["scenario", "krug", "uzoraka", "operacija po uzorku", "redova", "prvo izvršenje ms", "p50 ms", "p95 ms",
-                       "p99 ms", "najduže ms", "razlika p50 između krugova %"], summary)
-    privacy.write_csv(context.out / "brzina-uzorci.csv", ["scenario", "krug", "uzorak", "operacija po uzorku", "ms"], raw)
-    privacy.write_csv(context.out / "brzina-numeracija.csv",
-                      ["klijenata", "pokušaja", "sačuvano", "odbijeno", "kodovi grešaka", "p50 ms", "p95 ms", "najduže ms",
-                       "ponovljenih brojeva", "napomena"], numbering)
-    failed = sum(row[6] == "nije izmereno" for row in summary)
-    return f"merenja {len(summary) // ROUNDS - failed}, numeracija za {len(numbering)} broja klijenata" + skipped
+    measured = len({row[0] for row in results.summary if row[1] == ROUNDS})
+    return (f"merenja {measured} od {len({row[0] for row in results.summary})}, "
+            f"numeracija za {sum(row[1] != '' for row in results.numbering)} od {len(CLIENTS)} broja klijenata") + skipped

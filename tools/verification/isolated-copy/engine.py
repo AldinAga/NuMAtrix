@@ -5,11 +5,13 @@ guard: the engine has no network provider and refuses every file outside the kit
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import subprocess
 import sys
 import time
+from collections.abc import Iterable
 from pathlib import Path
 
 import guard
@@ -82,27 +84,35 @@ class Engine:
         return env
 
     def popen(self, args: list[str], **options) -> subprocess.Popen:
-        flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
-        return subprocess.Popen(args, env=self.environment(), cwd=self.temporary, stdin=subprocess.DEVNULL,
-                                creationflags=flags, **options)
+        # Without a console gbak ends with an error on an incomplete backup instead of asking for the next volume.
+        apart = {"creationflags": subprocess.DETACHED_PROCESS} if sys.platform == "win32" else {"start_new_session": True}
+        return subprocess.Popen(args, env=self.environment(), cwd=self.temporary, stdin=subprocess.DEVNULL, **apart, **options)
+
+    def wait(self, process: subprocess.Popen, message: str, timeout: float | None = None) -> int:
+        """Wait for a program and show every minute that it is still working. On any interruption end it."""
+        started = shown = time.monotonic()
+        try:
+            while True:
+                passed = time.monotonic() - started
+                if timeout and passed >= timeout:
+                    raise QueryTimeout()
+                try:
+                    return process.wait(timeout=min(5, timeout - passed) if timeout else 5)
+                except subprocess.TimeoutExpired:
+                    if time.monotonic() - shown > 60:
+                        shown = time.monotonic()
+                        print(f"   {message}: još radi, {int((shown - started) / 60)} min", flush=True)
+        except BaseException:
+            process.kill()  # Embedded mode: the query lives in this process and ends with it.
+            process.wait()
+            raise
 
     def tool(self, name: str, *args: str, message: str = "") -> str:
-        """Run gbak or gfix and show that it is still working."""
+        """Run gbak or gfix."""
         log = self.temporary / f"{name}.log"
         with open(log, "wb") as output:
             process = self.popen([self.program(name), "-user", USER, *args], stdout=output, stderr=output)
-            started = shown = time.monotonic()
-            while True:
-                try:
-                    code = process.wait(timeout=5)
-                    break
-                except subprocess.TimeoutExpired:
-                    if message and time.monotonic() - shown > 60:
-                        shown = time.monotonic()
-                        print(f"   {message}: još radi, {int((shown - started) / 60)} min", flush=True)
-                except BaseException:
-                    process.kill()
-                    raise
+            code = self.wait(process, message or name)
         text = log.read_bytes().decode("utf-8", errors="replace")
         if code:
             raise QueryError(f"{name}, kod {code}", text[-4000:])
@@ -119,23 +129,28 @@ class Engine:
                 "-i", str(script), str(database)]
         return self.popen(args, stdout=stdout, stderr=subprocess.STDOUT), script
 
-    def script(self, database: Path, sql: str, timeout: float | None = None) -> str:
-        process, path = self.start_script(database, sql, subprocess.PIPE)
+    @contextlib.contextmanager
+    def output_of(self, database: Path, sql: str, timeout: float | None):
+        """Run a script and open its output. It goes through a file, because a result can be larger than memory."""
+        path = self.temporary / f"izlaz{os.getpid()}.txt"
         try:
-            output, _ = process.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            process.kill()  # Embedded mode: the query lives in this process and ends with it.
-            process.communicate()
-            raise QueryTimeout() from None
-        except BaseException:
-            process.kill()
-            process.communicate()
-            raise
+            with open(path, "wb") as output:
+                process, script = self.start_script(database, sql, output)
+                try:
+                    code = self.wait(process, "upit", timeout)
+                finally:
+                    script.unlink(missing_ok=True)
+            with open(path, "rb") as output:
+                output.seek(max(0, path.stat().st_size - 8000))
+                check_output(output.read().decode("utf-8", errors="replace").replace("\r\n", "\n"), code)
+            with open(path, encoding="utf-8", errors="replace", newline="\n") as output:
+                yield output
         finally:
             path.unlink(missing_ok=True)
-        text = output.decode("utf-8", errors="replace").replace("\r\n", "\n")
-        check_output(text, process.returncode)
-        return text
+
+    def script(self, database: Path, sql: str, timeout: float | None = None) -> str:
+        with self.output_of(database, sql, timeout) as output:
+            return output.read().replace("\r\n", "\n")
 
     def select(self, database: Path, columns: dict[str, str], source: str, *,
                timeout: float | None = None, before: str = SNAPSHOT_READ) -> list[dict[str, str | None]]:
@@ -144,7 +159,8 @@ class Engine:
         plain = [f"C{index}" for index in range(len(columns))]
         fields = ", ".join(f"{expression} AS {name}" for name, expression in zip(plain, columns.values()))
         sql = f"{before}SET LIST ON;\nSET BLOB ALL;\nSELECT {fields}, '{ROW}' AS \"@\"\n{source};\n"
-        return [dict(zip(columns, row.values())) for row in parse_rows(self.script(database, sql, timeout), plain)]
+        with self.output_of(database, sql, timeout) as output:
+            return [dict(zip(columns, row.values())) for row in parse_rows(output, plain)]
 
 
 def check_output(text: str, returncode: int) -> None:
@@ -153,14 +169,15 @@ def check_output(text: str, returncode: int) -> None:
         raise QueryError(f"SQLSTATE {state[1]}" if state else f"isql, kod {returncode}", text[-2000:])
 
 
-def parse_rows(text: str, columns: list[str]) -> list[dict[str, str | None]]:
+def parse_rows(lines: Iterable[str], columns: list[str]) -> list[dict[str, str | None]]:
     """Read the output of SET LIST ON. The last column of every row is "@" with a fixed text.
 
     Columns come in a known order, so text with line breaks is safe.
     """
     rows: list[dict[str, str | None]] = []
     parts: list[list[str]] = []
-    for line in text.split("\n"):
+    for line in lines:
+        line = line.rstrip("\r\n")
         if len(parts) < len(columns) and line[:31] == columns[len(parts)][:31].ljust(31):
             parts.append([line[32:]])
         elif len(parts) == len(columns) and line[:31] == "@".ljust(31) and line[32:].rstrip() == ROW:
@@ -170,7 +187,7 @@ def parse_rows(text: str, columns: list[str]) -> list[dict[str, str | None]]:
         elif parts:
             parts[-1].append(line)
     if parts:
-        raise QueryError("izlaz programa isql nije pročitan", text[-500:])
+        raise QueryError("izlaz programa isql nije pročitan", repr(parts)[-500:])
     return rows
 
 

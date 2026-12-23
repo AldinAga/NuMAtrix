@@ -25,9 +25,9 @@ PYTHON = ("https://api.nuget.org/v3-flatcontainer/python/3.13.17/python.3.13.17.
 # Without the server, its service installers and external functions: the kit must not be able to serve anybody.
 FIREBIRD_FILES = re.compile(r"(isql|gbak|gfix)\.exe|[\w]+\.dll|\w+\.dat|firebird\.msg|plugins\.conf|IPLicense\.txt"
                             r"|IDPLicense\.txt|plugins/engine12\.dll|intl/.+")
-MODULES = ("benchmark", "engine", "error_checks", "guard", "kit", "privacy", "schema_check", "settings_export", "stock", "usage")
-COMMANDS = {"1-PRIPREMI": "pripremi", "1B-PRIPREMI-BEZ-PROVERE": "pripremi --bez-provere-podataka",
-            "2-POKRENI": "pokreni", "3-OBRISI": "obrisi"}
+MODULES = ("benchmark", "engine", "error_checks", "guard", "kit", "privacy", "schema_check", "settings_export", "stock", "usage",
+           "windows")
+COMMANDS = {"1-PRIPREMI": "pripremi", "2-POKRENI": "pokreni", "3-OBRISI": "obrisi"}
 # -I keeps out other Python installations, -X utf8 lets the console show Serbian letters.
 COMMAND = """@echo off
 chcp 65001 >nul

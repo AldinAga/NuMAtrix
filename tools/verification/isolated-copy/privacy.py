@@ -1,4 +1,4 @@
-"""What may leave the machine: counts, shares, durations, names of database objects and pseudonyms.
+"""What may leave the machine: counts, shares, durations, names of known database objects and pseudonyms.
 
 Everything else stays in the folder NE-IZNOSITI. A last scan looks for personal data and secrets
 before the archive is made, and stops it when something is found.
@@ -12,6 +12,8 @@ import re
 import secrets
 from pathlib import Path
 
+HIDDEN = "<sakriveno>"
+# Looked for in every line that is about to leave.
 PATTERNS = {
     "e-adresa": re.compile(r"[\w.+-]+@[\w-]+\.\w+"),
     "JMBG ili drugi broj od 13 cifara": re.compile(r"(?<![\w.])\d{13}(?![\w.])"),
@@ -19,10 +21,20 @@ PATTERNS = {
     "mrežna adresa": re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])"),
     "veb adresa": re.compile(r"\b(?:https?|ftp)://|\bwww\.", re.I),
     "putanja": re.compile(r"\b[A-Za-z]:[\\/]|\\\\\w"),
+    "ključ": re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-", re.I),
     "lozinka ili ključ": re.compile(r"\b(?:lozink\w*|password|passwd|pwd|api[ _-]?klju\w*|api[ _-]?key)\s*[:=]", re.I),
     "telefon": re.compile(r"(?<!\d)(?:\+381|00381|06\d)[\s/-]?\d[\d\s/-]{5,}\d"),
 }
-LONG_NUMBER = re.compile(r"(?<!\d)\d{8,}(?!\d)")
+# Looked for only in texts from the configuration tables, where a false alarm costs one hidden name.
+STRICT = (
+    re.compile(r"\d(?:[\s./()-]*\d){6,}"),  # seven digits, however they are grouped
+    re.compile(r"\b(?=\w*\d)(?=\w*[A-Za-z])\w{10,}\b"),
+    re.compile(r"\b[\w-]+\.(?:rs|com|net|org|eu|info|local|lan|firma)\b", re.I),
+    re.compile(r"(?:^|\s)/\w+/|\b(?:srv|server|host)\b", re.I),
+)
+SENSITIVE_WORD = re.compile(r"lozink|[šs]ifr|\bpass|\bpwd|\bpin\b|token|klju[čc]|\bapi\b|sertifikat|licenc|jmbg|mati[čc]n|"
+                            r"\bpib\b|\bmb\b|\blk\b|ra[čc]un\s*\d|\btel", re.I)
+LONG_NUMBER = re.compile(r"\d{8,}")
 
 
 def scrub(text: str | None) -> str:
@@ -30,20 +42,27 @@ def scrub(text: str | None) -> str:
     if text is None:
         return ""
     text = " ".join(text.split())
-    if LONG_NUMBER.search(text) or any(p.search(text) for p in PATTERNS.values()):
-        return masked(text)
+    if any(p.search(text) for p in (*PATTERNS.values(), *STRICT)):
+        return HIDDEN
+    if SENSITIVE_WORD.search(text) and re.search(r"[\d:=]", text):
+        return HIDDEN
     return text
 
 
 def masked(text: str | None) -> str:
-    return "" if not text else f"<sakriveno, dužina {len(text)}>"
+    return HIDDEN if text else ""
+
+
+def figure(text: str) -> str:
+    """A quantity with eight digits is a mistyped barcode or phone number, not a quantity."""
+    return "preko 9999999" if LONG_NUMBER.search(text.split(".")[0]) else text
 
 
 def scan(folder: Path) -> list[str]:
     """Return 'file, line N: kind' for every suspicious line. The value itself is not repeated."""
     found = []
     for path in sorted(p for p in folder.rglob("*") if p.is_file()):
-        for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        for number, line in enumerate(path.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
             found += [f"{path.relative_to(folder).as_posix()}, red {number}: {kind}"
                       for kind, pattern in PATTERNS.items() if pattern.search(line)]
     return found
@@ -61,15 +80,18 @@ class Pseudonyms:
         self.key = bytes.fromhex(key_file.read_text(encoding="ascii"))
 
     def label(self, kind: str, value: str) -> str:
-        digest = hmac.new(self.key, f"{kind}:{value}".encode(), hashlib.sha256).hexdigest()
-        # A letter in front keeps a label from looking like a number.
-        label = f"{kind}-x{digest[:12]}"
+        digest = hmac.new(self.key, f"{kind}:{value}".encode(), hashlib.sha256).hexdigest()[:12]
+        # Letters only: a label with digits can look like a phone number to the last scan.
+        label = f"{kind}-" + digest.translate(str.maketrans("0123456789abcdef", "abcdefghijklmnop"))
         self.pairs[label] = (kind, value)
         return label
 
-    def save(self, name: str) -> None:
-        write_csv(self.private / name, ["oznaka", "vrsta", "id"],
-                  [[label, *pair] for label, pair in sorted(self.pairs.items())])
+    def save(self) -> None:
+        """Add the new pairs to the list, so that stages of different runs share one file."""
+        path = self.private / "oznake.csv"
+        known = {tuple(r.values()) for r in read_csv(path)} if path.exists() else set()
+        known |= {(label, *pair) for label, pair in self.pairs.items()}
+        write_csv(path, ["oznaka", "vrsta", "vrednost"], [list(row) for row in sorted(known)])
 
 
 def write_csv(path: Path, header: list[str], rows: list[list]) -> None:

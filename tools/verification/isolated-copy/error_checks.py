@@ -52,22 +52,31 @@ def per_set(prefix: str) -> dict[str, tuple[str, str]]:
             "dokument čiji objekat ne postoji",
             f"SELECT COUNT(*) AS N FROM {header} Z LEFT JOIN OBJEKAT O ON O.ID = Z.OBJEKAT_ID WHERE O.ID IS NULL"),
         f"NEGATIVAN_RUC_POSLE_RABATA_{tag}": (
-            "izlaz čija je prodajna vrednost posle rabata manja od nabavne",
+            "izlaz čija je prodajna vrednost posle rabata manja od nabavne, svi tipovi dokumenata",
             f"SELECT COUNT(*) AS N FROM {prefix}DNEVNIK WHERE IZLAZ > 0 AND NAB_VRED_BEZ_P > 0 "
             "AND PROD_V_BEZRAB_BEZP < NAB_VRED_BEZ_P"),
     }
 
 
+def not_transferred(by_object: bool) -> str:
+    """Numbers run per object, unless the kind of document is numbered for the whole company."""
+    place = "IIF(COALESCE(V.NOMENKLATURA_NA_NIVOU_FIRME, 0) = 0, {}.OBJEKAT_ID, 0)" if by_object else "0"
+    return ("SELECT COALESCE(SUM(C), 0) AS N FROM (SELECT SUM(X) AS C FROM ("
+            f"SELECT P.KON_DOKUMENT_VRSTA_ID AS V, Z.BROJ_DOKUMENTA AS B, {place.format('Z')} AS O, 1 AS X, 0 AS Y "
+            "FROM RM_ZAGLAVLJE Z JOIN VRSTA_DOKUMENTA_POC_KON P ON P.POC_VRSTA_DOKUMENTA_ID = Z.VRSTA_DOKUMENTA_ID "
+            "AND COALESCE(P.NE_KORISTI_SE, 0) = 0 LEFT JOIN VRSTA_DOKUMENTA V ON V.ID = P.KON_DOKUMENT_VRSTA_ID "
+            f"UNION ALL SELECT K.VRSTA_DOKUMENTA_ID, K.BROJ_DOKUMENTA, {place.format('K')}, 0, 1 "
+            "FROM ZAGLAVLJE K LEFT JOIN VRSTA_DOKUMENTA V ON V.ID = K.VRSTA_DOKUMENTA_ID) "
+            "GROUP BY V, B, O HAVING SUM(X) > 0 AND SUM(Y) = 0)")
+
+
 CORRECTED: dict[str, tuple[str, str]] = {
     **per_set("RM_"), **per_set(""),
     "NEPRENETI_U_KONACNE": (
-        "početni dokument bez konačnog para po vrsti i broju (ključ je HYPOTHESIS)",
-        "SELECT COUNT(*) AS N FROM (SELECT V, B FROM ("
-        "SELECT P.KON_DOKUMENT_VRSTA_ID AS V, Z.BROJ_DOKUMENTA AS B, 1 AS X, 0 AS Y FROM RM_ZAGLAVLJE Z "
-        "JOIN VRSTA_DOKUMENTA_POC_KON P ON P.POC_VRSTA_DOKUMENTA_ID = Z.VRSTA_DOKUMENTA_ID "
-        "AND COALESCE(P.NE_KORISTI_SE, 0) = 0 "
-        "UNION ALL SELECT K.VRSTA_DOKUMENTA_ID, K.BROJ_DOKUMENTA, 0, 1 FROM ZAGLAVLJE K) "
-        "GROUP BY V, B HAVING SUM(X) > 0 AND SUM(Y) = 0)"),
+        "početnih dokumenata bez konačnog para po vrsti, broju i objektu (ključ je HYPOTHESIS)", not_transferred(True)),
+    "NEPRENETI_BEZ_OBJEKTA": (
+        "početnih dokumenata bez konačnog para po vrsti i broju u bilo kom objektu (ključ je HYPOTHESIS)",
+        not_transferred(False)),
     "INTERNI_BEZ_PARA": (
         "interni dokument koji nema drugu stranu",
         without("SELECT Z.ID FROM RM_ZAGLAVLJE Z JOIN VRSTA_DOKUMENTA V ON V.ID = Z.VRSTA_DOKUMENTA_ID "
@@ -82,7 +91,7 @@ CORRECTED: dict[str, tuple[str, str]] = {
         "artikal bez barkoda sa količinom različitom od 0",
         without("SELECT S.ARTIKAL_ID AS ID FROM RM_TRENUTNO_STANJE S JOIN ARTIKAL A ON A.ID = S.ARTIKAL_ID "
                 "WHERE S.KOLICINA <> 0", NO_BARCODE[1])),
-    "DUPLE_SIFRE": ("artikli čija se šifra ponavlja", repeated("SIFRA", "ARTIKAL", where="SIFRA IS NOT NULL")),
+    "DUPLE_SIFRE": ("artikli čija se šifra ponavlja", repeated("SIFRA", "ARTIKAL", where="SIFRA <> ''")),
     "ISTI_NAZIV": ("artikli sa potpuno istim nazivom", repeated("NAZIV", "ARTIKAL", where="NAZIV <> ''")),
     "ISTI_POCETAK_NAZIVA_24": (
         "artikli kojima su prva 24 znaka naziva ista",
@@ -120,7 +129,8 @@ def measure(context, name: str, sql_source: str, columns: dict[str, str]) -> tup
     try:
         rows = context.engine.select(context.databases["MAIN"], columns, sql_source, timeout=context.timeout)
         return rows, f"{time.monotonic() - started:.1f}"
-    except QueryTimeout:
+    except QueryTimeout as error:
+        context.note(name, error)
         return None, f"prekinuto posle {context.timeout} s"
     except QueryError as error:
         context.note(name, error)
@@ -130,7 +140,10 @@ def measure(context, name: str, sql_source: str, columns: dict[str, str]) -> tup
 def run(context) -> str:
     done = failed = 0
     rows = []
-    for view in privacy.read_csv(context.expected / "err_views.csv"):
+    views = privacy.read_csv(context.expected / "err_views.csv")
+    for number, view in enumerate(views, 1):
+        if number % 10 == 0:
+            print(f"   pogled {number} od {len(views)}", flush=True)
         name = view["pogled"]
         row = [name, view["tezina"], view["skup"], view["napomene"]]
         if view["pokretanje"] != "da":
@@ -148,6 +161,22 @@ def run(context) -> str:
         rows.append([name, meaning] + ([result[0]["N"], duration, "izmereno"] if result else ["", duration, "nije izmereno"]))
         done, failed = done + bool(result), failed + (not result)
     privacy.write_csv(context.out / "err-zamene.csv", ["provera", "značenje", "broj", "sekundi", "stanje"], rows)
+
+    rows = []
+    for label, prefix in (("početni", "RM_"), ("konačni", "")):
+        # Internal issues have no sales value, so the total above is not a list of losses.
+        result, duration = measure(
+            context, "razlika u ceni po tipu " + label,
+            f"FROM {prefix}DNEVNIK D JOIN {prefix}ZAGLAVLJE Z ON Z.ID = D.ZAGLAVLJE_ID "
+            "LEFT JOIN VRSTA_DOKUMENTA V ON V.ID = Z.VRSTA_DOKUMENTA_ID "
+            "WHERE D.IZLAZ > 0 AND D.NAB_VRED_BEZ_P > 0 GROUP BY 1 ORDER BY 1",
+            {"T": "V.TIP_DOKUMENTA", "N": "COUNT(*)", "M": "SUM(IIF(D.PROD_V_BEZRAB_BEZP < D.NAB_VRED_BEZ_P, 1, 0))",
+             "P": "SUM(IIF(D.PROD_V_BEZRAB_BEZP IS NULL, 1, 0))"})
+        rows += [[label, r["T"], r["N"], r["M"], r["P"]] for r in result] if result is not None else \
+            [[label, "nije izmereno", "", "", ""]]
+        done, failed = done + (result is not None), failed + (result is None)
+    privacy.write_csv(context.out / "err-razlika-u-ceni.csv",
+                      ["skup", "tip dokumenta", "izlaznih stavki", "prodajna manja od nabavne", "prodajna je NULL"], rows)
 
     rows = []
     for table, columns in EMPTY_VALUES.items():
