@@ -318,7 +318,9 @@ public sealed class Shell : INotifyPropertyChanged
     private static ImageSource? Image(string? asset) =>
         Load(asset, file => file.EndsWith(".png", StringComparison.Ordinal) ? Picture(file) : SvgLogo.Load(file));
 
-    internal static BitmapFrame Picture(string file) => BitmapFrame.Create(new Uri(file), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+    /// <summary>Reads the file first: given a path, Windows keeps a damaged picture locked, so nobody could replace it.</summary>
+    internal static BitmapFrame Picture(string file) =>
+        BitmapFrame.Create(new MemoryStream(File.ReadAllBytes(file)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
 
     /// <summary>A logo that cannot be drawn becomes the name in letters; it must never stop the program.</summary>
     internal static ImageSource? Load(string? asset, Func<string, ImageSource> read)

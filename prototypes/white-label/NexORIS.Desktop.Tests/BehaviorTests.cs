@@ -133,7 +133,7 @@ public class BehaviorTests(Ui ui)
         }
     });
 
-    /// <summary>The validator does not decode the picture, so damaged pixels reach the reader. It may show or refuse them, but not throw.</summary>
+    /// <summary>The validator does not decode the picture, so damaged pixels reach the reader. It may show or refuse them, but not throw or keep the file locked.</summary>
     [Fact]
     public void Picture_with_damaged_pixels_does_not_stop_the_program() => ui.Run(() =>
     {
