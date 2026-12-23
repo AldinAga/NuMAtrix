@@ -12,7 +12,7 @@ Oznake dokaza su u [README](README.md#oznake).
 
    cena = zbir po redovima normativa ( prosečna cena materijala × količina iz normativa )
 
-2. Prosečna cena je prosek materijala u objektu upisanom **na redu normativa**, na traženi datum. Računa se iz stavki dokumenata, ne iz zbirne tabele [pročitano]. Ako stanje ili njegova vrednost nije veća od 0, uzima se prosek svih ulaza [stanje 0: izvršeno; ostalo pročitano]. Materijal čiji je prosek 0 ili manji ne ulazi u zbir [pročitano].
+2. Prosečna cena je prosek materijala u objektu upisanom **na redu normativa**, na traženi datum. Računa se iz stavki dokumenata, ne iz zbirne tabele [pročitano]. Ako stanje ili njegova vrednost nije veća od 0, uzima se prosek svih ulaza [izvršeno]. Materijal čiji je prosek 0 ili manji ne ulazi u zbir [izvršeno].
 3. Ulaze dokumenti sa datumom pre traženog i svi dokumenti istog dana, bez obzira na redosled unosa [ulaz istog dana: izvršeno; redosled: pročitano].
 4. Vrsta cene određuje prosek: 1 = nabavna, 2 = fakturna, 3 = prodajna. Druga vrednost daje 0 [izvršeno].
 5. Posebno se računaju cena bez poreza i sa porezom. Kod vrste 2 cena bez poreza je pogrešna: sabira se cena sa porezom ([zalihe, sumnja 8](../stock-valuation/README.md)) [izvršeno].

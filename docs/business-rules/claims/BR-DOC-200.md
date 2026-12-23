@@ -2,7 +2,7 @@
 
 - **Proces / tip dokumenta:** povraćaj kupca, tip 4 (konačni i početni skup)
 - **Status:** HYPOTHESIS (kod pročitan; primer izvršen na praznoj Firebird 3 bazi sa izmišljenim podacima; nije mereno na kopiji)
-- **Propis:** nije proveravan; pitanja su u [PITANJA](PITANJA.md)
+- **Propis:** nije proveravan; pitanja su u [PITANJA](../PITANJA-BATCH-0006.md)
 - **Odluka:** nema
 
 Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez komentara.
@@ -20,7 +20,7 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 3. Nijedna rutina ne čita ove veze za povraćaj. `ZAGLAVLJE_VEZA` čitaju samo storno avansa, zbirovi za jednu posebnu vrstu tabele i pogledi `ERR_NE_FORMIRANI_FIN_DOK` i `ERR_RM_NE_FORMIRANI_FIN_DOK` (pročitano). Ne vidi se da li ih klijent čita ili popunjava (nije u bazi).
 4. Brisanje prodaje: prolazi ako je veza samo u `ZAGLAVLJE_ID`, pa povraćaj pokazuje na dokument kog nema. Odbija se ako postoji red u `ZAGLAVLJE_VEZA` (izvršeno).
 5. `RM_ZAGLAVLJE_REF_DOK` po nazivima kolona služi za referentni fiskalni račun (zaključak). ID se mora poslati u unosu, jer triger za brojač ne postoji (izvršeno). Kolone za broj i vreme fiskalnog računa (`LPFR_INVOICENUMBER`, `LPFR_DATETIME`) ima i `RM_ZAGLAVLJE_VEZA_PU`; brojač je 0 (pročitano).
-6. Početni podaci sadrže godinu rada i raspon datuma (`OSNOVNI_PODACI`). Ako firma svake godine otvara novu bazu, prodaja iz prošle godine nije u istoj bazi i prva dva mesta ne mogu da pokažu na nju (zaključak; pitanje P-RK-04).
+6. Početni podaci sadrže godinu rada i raspon datuma (`OSNOVNI_PODACI`). Ako firma svake godine otvara novu bazu, prodaja iz prošle godine nije u istoj bazi i prva dva mesta ne mogu da pokažu na nju (zaključak; pitanje Q-115).
 
 ## Zaokruživanje
 Nema.

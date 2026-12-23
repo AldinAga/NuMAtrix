@@ -22,6 +22,7 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 2. **Prag 0 ili manji:** menjaju se samo redovi sa kursom 0 ili NULL. [izvršeno]
 3. **Kurs nije nađen, prag > 0:** koristi se procenat prethodno obrađenog reda. Ako je on dostigao prag, dobar kurs se **briše (NULL)**; ako je red prvi, kurs ostaje. Rezultat zavisi od redosleda čitanja. [oba slučaja izvršena]
    Prethodni red može biti i iz **prethodne tabele**: zaglavlje iznad praga dovodi do brisanja kursa u prvom redu naloga. Isto važi kada je nađeni kurs 0; tada se dobar kurs prepisuje sa **0**, a ne sa NULL. Uz prag 0 i nenađen kurs, 0 postaje NULL. [izvršeno]
+   Uz 219 = 1, vrstu kursa 3 i dokument sa partnerom, nenađen kurs je 0 ([BR-FIN-207](BR-FIN-207.md), tačka 4). Dobar kurs se tada prepisuje sa **0**, a ne sa NULL, a uz prag 0 nula ostaje 0. [izvršeno, oba skupa]
 4. Dva partnera sa istim kontom kupca: procedura prekida sa greškom i ništa ne menja. Isto važi za konto dobavljača. [oba izvršena]
 5. Planski nalog uz prag 0 ne traži partnera, nego koristi poslednjeg iz prethodnog koraka. [pročitano, oba skupa]
 6. Iznosi se **ne preračunavaju**: ni cene u valuti na stavkama, ni druga valuta u nalogu. [izvršeno]
@@ -31,7 +32,7 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 `PREUREDI_KURS_KOMPENZACIJE` menja kurs u redovima naloga vezanim za dokumente vrste 768 i 769:
 - radi **samo za početni skup**; za konačni ne radi ništa; [izvršeno]
 - radi samo uz prag > 0 i samo za kurs tačno 0. Prazan kurs ostaje prazan. Prag veći od 100 zato ne menja ništa. [izvršeno]
-- ako je nađeni kurs 0, prekida se greškom deljenja nulom; prekida se i prekoračenjem kao u tački 1, i zbog reda koji ne bi menjala. [izvršeno]
+- ako je nađeni kurs 0, ili uz 219 = 1 i vrstu 3 kursa za partnera nema, prekida se greškom deljenja nulom; prekida se i prekoračenjem kao u tački 1, i zbog reda koji ne bi menjala. [izvršeno]
 
 Obe procedure nemaju pozivaoca u bazi; pretpostavka je da ih zove klijent.
 

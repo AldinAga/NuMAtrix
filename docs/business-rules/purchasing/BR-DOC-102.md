@@ -12,7 +12,7 @@ Oznake dokaza su u [README](README.md#oznake). Linije su iz tela bez komentara.
 2. Preduslovi: partner različit od 0 i `NE_RACUNAJ_OSTALE_IZNOSE` različito od 1. Inače ostaje tačno ono što je upisano. (izvršeno za drugi uslov, pročitano za prvi)
 3. Stopa je važeća opšta stopa na dan `DATUM_DOK_PP`, ne datum knjiženja ni prometa. (pročitano)
    **Ako je `DATUM_DOK_PP` prazan ili za taj dan nema tarife vrste 1, stopa je 0 bez poruke**: neto 400 daje bruto 400 i PDV 0. Kolona nema podrazumevanu vrednost. (izvršeno, oba skupa)
-   Upit za tarifu je u početnom skupu ograničen na jedan red, u konačnom nije. Dve preklopljene tarife iste vrste zato bi trebalo da daju grešku samo u konačnom. (pročitano)
+   Upit za tarifu je u početnom skupu ograničen na jedan red, u konačnom nije. Dve preklopljene tarife iste vrste zato daju grešku samo u konačnom. (izvršeno)
 4. Firma i partner u PDV-u, `PDV_SE_MOZE_ODBITI` = 1 (izvršeno):
 
 | Upisano | Uslov | Rezultat |

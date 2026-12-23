@@ -9,7 +9,7 @@ Zadatak: TASK-0006-003. Status svih pravila: HYPOTHESIS. Ovo nije poresko ni car
 3. Baza ne proverava da li je zbir na redovima jednak računu troška. Izmena količine posle raspodele kvari zbir bez poruke.
 4. Povraćaj dobavljaču ne vraća zavisni trošak: on ostaje na preostaloj robi. Red unet odmah sa količinom ostaje pozitivan i povećava zalihu.
 5. Otvorena količina po narudžbini se ne računa: delimičan prijem ili zatvara celu narudžbinu ili je uopšte ne umanjuje.
-6. Promena kursa u zaglavlju ne menja redove, a istekla carinska stopa daje carinu 0 bez poruke. Ukupno 27 sumnji: [SUMNJE](SUMNJE.md). Pitanja: [PITANJA](PITANJA.md).
+6. Promena kursa u zaglavlju ne menja redove, a istekla carinska stopa daje carinu 0 bez poruke. Ukupno 27 sumnji: [SUMNJE](SUMNJE.md). Pitanja: [PITANJA](../PITANJA-BATCH-0006.md).
 
 ## Oznake
 
@@ -89,6 +89,7 @@ Vrednosti u firmi nisu poznate.
 - Vrste dokumenata u primerima imaju izmišljene ID-jeve od 9001, pa se grane za ugrađene ID-jeve ne aktiviraju. Izuzetak su vrste 17 i 233 u primeru E6.
 - Tvrdnja da baza ne raspoređuje trošak proverena je i pretragom svih tela i pokretanjem u oba skupa.
 - **Nezavisna provera 23.12.2026.** Recenzent je ponovo pročitao tela, a validator je sopstvenim skriptama preračunao primere i nasumične slučajeve: 1.500 izmena računa troška, 1.000 podela i 2.400 poređenja troška na redu. Primeri se slažu. Dopunjene su kartice 101 do 109 i dodate sumnje S-NB-24 do 27. Te dopune potiču iz provere, ne iz skripte E1 do E18.
+- **Druga provera ispravki 23.12.2026.** Nov recenzent i validator su ponovo izvršili ispravljena pravila. Dopunjene su kartice 102, 106, 107 i 108.
 
 ## Ograničenja
 

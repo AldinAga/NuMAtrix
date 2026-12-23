@@ -13,7 +13,7 @@ Ulaz: datum, vrsta kursa (1 kupovni, 2 prodajni, 3 srednji), partner. Redosled:
 1. **Kurs partnera**, ako je partner > 0, parametar 219 = 1 i kurs važi na datum (granice su uključene) i veći je od 0. Tada se vrsta kursa zanemaruje. [izvršeno]
 2. Kurs iz `KURS` **na taj datum**, tražena vrsta. Vraća se i kada je 0. [izvršeno]
 3. Poslednji raniji kurs, bez granice starosti. [izvršeno: 12. 5. važi i za 31. 12.]
-4. Ako ranijeg nema, ili vrsta nije 1–3: NULL. Izuzetak: ako uz 219 = 1 partner na taj datum ima važeći kurs 0, a opšteg kursa nema, rezultat je **0** umesto NULL. [izvršeno]
+4. Ako ranijeg nema, ili vrsta nije 1–3: NULL. Izuzetak: uz 219 = 1, partner > 0 i vrstu 3, kada partner na taj datum nema svoj kurs veći od 0 (nema reda, period ne važi ili je kurs 0), a opšteg kursa nema, rezultat je **0** umesto NULL. Za vrste 1 i 2 ostaje NULL. [izvršeno]
 
 Važne osobine:
 - `KURS` nema valutu. Procedura zato poznaje samo jednu drugu valutu. Kursevi po valuti su u `KURS_DNEVNIK`, koji ona ne čita. [pročitano; posledica izvršena]
@@ -35,6 +35,7 @@ Kursevi: 8. 5. 116,8 / 117,6 / 117,2; 12. 5. 117 / 118 / 117,5. Partner ima 120 
 | 10. 5. | 1 / 2 / 3 | – | 116,8 / 117,6 / 117,2 |
 | 10. 5. | 4 | – | NULL |
 | 1. 5. | 3 | – | NULL |
+| 1. 5, partner bez svog kursa | 1 / 2 / 3 | da, 1 | NULL / NULL / **0** |
 | 31. 12. | 3 | – | 117,5 |
 | 10. 5. | 1 / 2 / 3 | da, 1 | 120 / 120 / 120 |
 | 10. 6. | 3 | da, 1 | 117,5 |

@@ -22,8 +22,8 @@ Ovi redovi ne ulaze u zalihu i prosek. Računaju se istim pomoćnim rutinama kao
 
    Plan i ponuda su obrađeni u [rm-twins, R-14](../../database/rm-twins.md).
 
-   Unos troška kao **procenta** (`PROC_ZAVISNIH_TROSKOVA`): na konačnoj narudžbini nema efekta odmah, ali ga sledeća izmena količine primeni. (izvršeno) Početna ponuda isto koristi stari procenat. (pročitano) Na početnoj narudžbini procenat briše fakturnu cenu kao i iznos, tačka 2. (izvršeno)
-2. **Početna narudžbina: unos zavisnog troška briše fakturnu cenu i vrednost reda.** Grana troška radi sa vrednostima koje nije učitala, a završni deo trigera ih upiše kao 0. Red se oporavlja tek ponovnim unosom cene. Unos carinskog troška tu nema efekta. (izvršeno)
+   Unos troška kao **procenta** (`PROC_ZAVISNIH_TROSKOVA`): na konačnoj narudžbini nema efekta odmah, ali ga sledeća izmena količine primeni. Početna ponuda se ponaša isto. (izvršeno) Na planu (oba skupa) i konačnoj ponudi procenat, kao i iznos, odmah svodi nabavnu vrednost na sam trošak (14 × 35 i 12 %: 58,80); sledeća izmena količine je ispravlja (16 komada: 627,20). (izvršeno) Na početnoj narudžbini procenat briše fakturnu cenu kao i iznos, tačka 2. (izvršeno)
+2. **Početna narudžbina: unos zavisnog troška briše fakturnu cenu i vrednost reda.** Grana troška radi sa vrednostima koje nije učitala, a završni deo trigera ih upiše kao 0. Ponovni unos cene vraća fakturnu vrednost, ali se nabavna računa sa troškom iz procenta, a kolona troška ostaje stara: 14 × 35, trošak 60, zatim cena 40 daje 560 + 60, a nabavnu 628,544. Unos carinskog troška tu nema efekta. (izvršeno)
 3. Unos broja pakovanja (izvršeno; ispravno ponašanje kalkulacije je u [BR-DOC-008](../line-calculation/BR-DOC-008.md)):
 
 | Tabela | Paketi | Palete | Komercijalno pakovanje |
@@ -55,6 +55,13 @@ Početna narudžbina, 10 × 100:
 | količina 11 | 0 | 0 | 100 | **0** | 0 |
 
 Procenat na konačnoj narudžbini: 8 × 25 i 15 %, trošak ostaje 0. Zatim količina 9: trošak 33,75, nabavna 258,75.
+
+Procenat na planu i ponudi, 14 × 35 (490) i 12 %:
+
+| Tabela | Posle procenta: trošak / nabavna | Zatim količina 16 |
+|---|---:|---:|
+| `DNEVNIK_PLAN`, `RM_DNEVNIK_PLAN`, `DNEVNIK_PONUDA` | 58,80 / **58,80** | 67,20 / 627,20 |
+| `RM_DNEVNIK_PONUDA` | 0 / 490 | 67,20 / 627,20 |
 
 Paketi: u paketu 10, na paleti 200, količina 7. Unos 3 paketa: kalkulacija 30, početni plan **0**, početna narudžbina **7** (0,035 stare palete × 200).
 

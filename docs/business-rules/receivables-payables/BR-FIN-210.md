@@ -24,7 +24,7 @@ Nema. Metode i stope su podaci u šifarnicima.
 Osnovica 100.000, stopa 12, period 1. 1 – 1. 2, 31 dan: upisano, a iznos i pozitivna kamata ostaju **0**. Za poređenje, prost račun sa 365 dana dao bi 100.000 × 12 % × 31 / 365 = 1.019,18 (samo ilustracija, ne pravilo sistema).
 
 ## Dokazi
-`DNEVNIK_KAMATA` i `RM_DNEVNIK_KAMATA` imaju samo triger za ID. `VW_KAMATA_STOPA` prikazuje kolone bez računa. Razlika skupova: podrazumevana vrednost kursa, koeficijenta i konformne stope (NULL u konačnom, 0 u početnom); iznosi su 0 u oba skupa. Podešavanje štampe `SPREMI_OBRACUN_KAMATA` ukazuje da obračun postoji u klijentu.
+`DNEVNIK_KAMATA` i `RM_DNEVNIK_KAMATA` imaju samo triger za ID. `VW_KAMATA_STOPA` prikazuje kolone bez računa. Razlika skupova: podrazumevana vrednost kamatne stope, konformnog koeficijenta i konformne stope (NULL u konačnom, 0 u početnom); iznosi su 0 u oba skupa. [izvršeno] Podešavanje štampe `SPREMI_OBRACUN_KAMATA` ukazuje da obračun postoji u klijentu.
 
 ## Test na kopiji
 Naći jedan obračun kamate, prepisati stope i broj dana i ponoviti račun obema metodama. Ako nema redova, tražiti od korisnika štampani primer.

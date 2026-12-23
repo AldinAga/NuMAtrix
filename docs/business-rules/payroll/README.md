@@ -9,7 +9,7 @@ Zadatak: TASK-0006-006. Izvor: tela procedura, trigera i pogleda iz izvoza baze.
 3. Isti podaci mogu dati različit iznos, zavisno od toga da li je red unet ili menjan. Obrađen red nije zaključan i može se preračunati.
 4. Učinak grupe se ne deli brojem članova. Uz cenu za vreme, druga promena količine daje pogrešnu zaradu. Uz procenat dodatka red sa zaradom preko oko 922 ne može da se unese.
 5. Nijedna stopa nije upisana u izvršni kod. Stope su u šifarnicima, čiji sadržaj nemamo.
-6. Nađeno je 36 sumnji na greške ([SUMNJE](SUMNJE.md)). Pitanja su u [PITANJA](PITANJA.md).
+6. Nađeno je 36 sumnji na greške ([SUMNJE](SUMNJE.md)). Pitanja su u [PITANJA](../PITANJA-BATCH-0006.md).
 
 ## Oznake
 
@@ -120,7 +120,7 @@ Odlučuje vlasnik. Ovo je samo šta nalazi znače; tržište, cene i propisi nis
 | Zadržati ACIS samo za zarade | nema prelaska sada | logika ostaje u klijentu koji ne poznajemo; sumnje ostaju |
 | Obračun kod spoljne knjigovodstvene agencije | bez programa | osetljivi podaci izlaze iz firme |
 
-Zaključak specijaliste (`PROPOSED`): nalazi idu u prilog prvoj varijanti. Pre odluke treba odgovor na P-ZR-01, P-ZR-02 i P-ZR-03 i provera proizvoda na tržištu. Zarade ostaju odvojen modul u svakoj varijanti.
+Zaključak specijaliste (`PROPOSED`): nalazi idu u prilog prvoj varijanti. Pre odluke treba odgovor na Q-78, Q-141 i Q-121 i provera proizvoda na tržištu. Zarade ostaju odvojen modul u svakoj varijanti.
 
 ## Osetljivi lični podaci
 
@@ -163,14 +163,14 @@ Glavni primeri su u karticama. Za ponovni račun, po jedan:
 - Nezavisna provera, dva agenta koji nisu pisali kartice. Pregledač je ponovo pročitao tela i pokrenuo svoje primere. Validator je napravio svoj model iz kartica i poredio ga sa bazom: 700 redova po satima, danima i satnici, bez razlike osim one od jednostruke preciznosti; 700 redova učinka, i sa dodatkom uz cenu za vreme, slažu se kada se f zaokruži na 4 decimale; 360 izmena zarade po dokumentu, bez razlike.
 - Validator je ponovio i merenje preciznosti: od 2 × 1.500 zarada razlikuje se 445 i 490 redova, najviše 0,02.
 - Provera je našla propuste u BR-PAY-002, 004, 005, 006, 008, 009, 011 i 013. Kartice su ispravljene, a dodate su S-ZR-34 do 36.
+- Drugi krug, posle ispravki: 700 redova sa po pet slučajnih izmena; razlika samo kod promene vrste zarade. Procedure po radniku i za primanja: 2.404 poređenja sa BR-PAY-008, bez razlike. Našao je propuste u BR-PAY-002, 004, 005, 008, 009 i 011; ispravljeni su po izvršenim primerima iz tog kruga.
 
 ## Ograničenja
 
 - Klijent, sadržaj šifarnika i stvarni podaci nisu viđeni. Ne zna se da li se modul koristi.
 - Pretpostavka „računa klijent“ znači samo da u bazi nema rutine. Potvrdu daje snimljen SQL.
-- Nisu izvršeni: šifre doprinosa osim 1 i 5; posebna cena po danu; koeficijent uz vrste 26 i 27; istovremeni rad dva korisnika; promena jedinice mere sa različitom kategorijom.
-- Validator nije proverio `P_IZRAC_ZARADE_PO_RADNIKU`, `P_IZRACUNAJ_ZARADE_PRIMANJA_UK`, S-ZR-12, 21 i 33, ni spiskove konfiguracije i osetljivih podataka.
-- Ispravke posle nezavisne provere još nisu ponovo proverene.
+- Nisu izvršeni: posebna cena po danu; koeficijent uz vrstu 27; istovremeni rad dva korisnika; promena jedinice mere sa različitom kategorijom.
+- Validator nije proverio S-ZR-12 i 33, ni spiskove konfiguracije i osetljivih podataka.
 - Kod više odgovarajućih redova bez redosleda, izvršeni primer pokazuje samo šta je baza vratila u tom slučaju.
 - Propisi i proizvodi na tržištu nisu istraživani.
 

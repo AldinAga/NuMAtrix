@@ -2,7 +2,7 @@
 
 - **Proces / tip dokumenta:** servis; vrsta dokumenta nije poznata
 - **Status:** HYPOTHESIS (kod pročitan; primer izvršen na praznoj Firebird 3 bazi sa izmišljenim podacima; nije mereno na kopiji)
-- **Propis:** nije proveravan; pitanja su u [PITANJA](PITANJA.md)
+- **Propis:** nije proveravan; pitanja su u [PITANJA](../PITANJA-BATCH-0006.md)
 - **Odluka:** nema
 
 Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez komentara.

@@ -13,20 +13,20 @@ Oznake dokaza su u [README](README.md#oznake).
 
    | Ugovor | Sledeća bilo koja izmena reda, npr. napomena |
    |---|---|
-   | mesečna zarada po satima | ručni iznos ostaje |
+   | mesečna zarada po satima, bez satnice u redu | ručni iznos ostaje |
    | satnica | **ručni iznos se briše**, računa se iznova |
    | mesečna zarada po danima | **ručni iznos se briše**, računa se iznova |
-   | mesečna zarada i satnica zajedno | **iznos se menja**: računa se po satnici |
+   | mesečna zarada i satnica zajedno | **iznos se menja**: računa se po satnici; posle promene vrste zarade po mesečnoj zaradi, do sledeće izmene |
 
    `izvršeno`
 3. Izmena koja menja samo `URADJEN_OBRACUN` ne preračunava. `izvršeno`
 4. Posle toga **ništa ne štiti obrađeni red**. Izmena napomene uz satnicu preračunava ga po satnici koja je trenutno u ugovoru. `izvršeno`
-5. Promena ugovora ili šifarnika sama ne menja postojeće redove. `izvršeno`. Kod satnice nova vrednost iz ugovora ulazi pri izmeni koja ne menja sate, satnicu, iznos ni oznaku obrađen. Ako se promene sati, još važi stara satnica iz reda; satnica upisana ručno traje do sledeće takve izmene. `izvršeno`. Kod mesečne zarade po satima ni čuvanje reda ne primenjuje nov ugovor; potrebna je izmena iz tačke 9. `izvršeno`
-6. Promena broja sati ili dana na **0 ne menja iznos**: ostaje stari. Komentar u kodu kaže da je to namerno propuštanje slučaja kada korisnik želi nulu. Unos novog reda sa 0 sati daje 0, ako iznos nije ručno upisan. `izvršeno`
+5. Promena ugovora ili šifarnika sama ne menja postojeće redove. `izvršeno`. Kod satnice nova vrednost iz ugovora ulazi pri izmeni koja ne menja sate, satnicu, iznos ni oznaku obrađen. Ako se promene sati, još važi stara satnica iz reda; satnica upisana ručno traje do sledeće takve izmene. `izvršeno`. Kod mesečne zarade po satima ni čuvanje reda ne primenjuje nov ugovor; potrebna je izmena iz tačke 9. `izvršeno`. Kod zarade po danima nov ugovor ulazi pri prvoj sledećoj izmeni reda, i napomene (36.000 → 40.500). `izvršeno`
+6. Promena broja sati ili dana na **0 ne menja iznos**: ostaje stari (kod mesečne zarade se i ručni iznos postavlja na 0, tačka 1; `pročitano`). Komentar u kodu kaže da je to namerno propuštanje slučaja kada korisnik želi nulu. Unos novog reda sa 0 sati daje 0, ako iznos nije ručno upisan. `izvršeno`
 7. Satnica uneta u novi red bez ugovora ne daje iznos. Iznos nastaje tek kada se sati ili satnica promene. `izvršeno`
 8. Dva uzastopna čuvanja bez izmene daju isti iznos ako su ugovor i šifarnici isti. `zaključak` iz tačaka 2 i 5. Izuzetak je red sa mesečnom zaradom i satnicom, tačka 2
-9. **Mesečna zarada po satima** se posle unosa preračunava samo pri promeni sati, satnice u redu ili vrste zarade. Ne preračunava je promena samo fonda sati, `OSNOVNI_IZNOS` ili ugovora (`izvršeno`), ni promena datuma (`pročitano`). Promena vrste zarade briše ručni iznos. `izvršeno`
-10. Satnica u redu veća od 0 ima prednost pri promeni sati i uz mesečnu zaradu. Promena satnice na 0 daje iznos 0. `izvršeno`
+9. **Mesečna zarada po satima**, dok je satnica u redu 0, posle unosa se preračunava samo pri promeni sati, satnice u redu ili vrste zarade. Ne preračunava je promena samo fonda sati, `OSNOVNI_IZNOS`, ugovora ili datuma. `izvršeno`. Promena vrste zarade briše ručni iznos. `izvršeno`
+10. Satnica u redu veća od 0 ima prednost i uz mesečnu zaradu, pri promeni sati i pri svakoj sledećoj izmeni koja preračunava red, i napomene; ručni iznos se tada briše. Promena vrste zarade vraća obračun na mesečnu zaradu. Promena satnice na 0 daje iznos 0. `izvršeno`
 
 ## Zaokruživanje
 Kao BR-PAY-002.
@@ -52,6 +52,7 @@ Mesečna zarada 160.000 i 80 od 160 sati: 80.000. Sati se promene na 0: iznos os
 | mesečna 160.000, fond sati sa 160 na 200 | 160.000 ostaje |
 | mesečna 160.000, ručno 150.000, zatim vrsta zarade sa 50 % | 80.000 |
 | satnica 900 u redu uz mesečnu zaradu, sati na 80 | 72.000 |
+| mesečna 96.000, satnica 500 u redu, 160 sati; ručno 1.111; napomena; vrsta sa 50 % | 80.000; 1.111; 80.000; 48.000 |
 | satnica, ručno 7.000, unos sa 0 sati | 7.000 ostaje |
 
 ## Dokazi

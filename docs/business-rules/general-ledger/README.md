@@ -12,7 +12,7 @@ Zadatak: TASK-0006-001. Izvor: tela trigera, procedura i pogleda iz izvoza baze,
 6. **Tabele stanja konta se ne održavaju**; stanje se mora računati iz stavki ([BR-FIN-104](BR-FIN-104.md)).
 
 - Sumnje: [SUMNJE](SUMNJE.md)
-- Pitanja: [PITANJA](PITANJA.md)
+- Pitanja: [PITANJA](../PITANJA-BATCH-0006.md)
 
 ## Oznake
 
@@ -114,9 +114,10 @@ Osnovni primer za ponovni obračun: osnovica 1.000, stopa 20 %, PDV 200. Duguje 
 - Pročitana su tela objekata iz mape, bez komentara; komentari su korišćeni samo za značenje polja.
 - Skripta sa 169 provera izvršena je na praznoj Firebird 3.0.11 bazi sa svim trigerima ACIS-a i izmišljenim redovima. Neuspelih nema. Skripta i baza nisu u repozitorijumu.
 - Radi kraćih primera uklonjeni su strani ključevi na šifarnike u `ZAKUP_MESTO`, `OBJEKAT`, `POSLOVNI_PARTNER` i `MESTO`. Trigeri nisu isključivani, a ključevi naloga, stavki, konta i šeme ostali su aktivni.
-- Gde je postojalo drugo objašnjenje, provereno je i ono. Tako je utvrđeno da `IZV_FIN_DNEVNIK` prikazuje i stavke bez dokumenta, objekta i korisnika kada postoje redovi sa `ID` 0. Stavke bez naloga ili konta ne prikazuje ni tada.
+- Gde je postojalo drugo objašnjenje, provereno je i ono. Tako je utvrđeno da `IZV_FIN_DNEVNIK` prikazuje i stavke bez dokumenta, objekta i korisnika kada postoje redovi sa `ID` 0, sa važećom vrstom dokumenta i vrstom objekta. Stavke bez naloga ili konta ne prikazuje ni tada.
 - Druga dva agenta su nezavisno ponovo pročitala kod i napisala svoje skripte, sa drugim brojevima. Bez neobjašnjene razlike: 1.560 dodela broja, 250 koraka uz parametar 145, 80 naloga sa zbirovima i kontrolom, 200 barkodova i 15 nasumičnih kontnih planova. U njihovim kopijama strani ključevi su uklonjeni, a trigeri ostali aktivni.
 - Posle te provere dopunjene su kartice 100, 102, 103, 105, 106 i 109.
+- U drugom krugu su dva nova agenta proverila ispravke; dopunjene su kartice 103, 105 i 106.
 
 ## Ograničenja
 

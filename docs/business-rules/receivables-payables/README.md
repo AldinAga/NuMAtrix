@@ -12,7 +12,7 @@ Zadatak: TASK-0006-002. Izvor: tela trigera, procedura i pogleda iz izvoza baze 
 6. Zabrana partnera i kreditni limit se ne proveravaju. Za opomene, IOS i uvoz izvoda banke u bazi nema pravila.
 
 - Sumnje: [SUMNJE](SUMNJE.md)
-- Pitanja: [PITANJA](PITANJA.md)
+- Pitanja: [PITANJA](../PITANJA-BATCH-0006.md)
 
 ## Oznake
 
@@ -92,7 +92,7 @@ Zatvaranje, avans, preuređenje kursa, kompenzacija i kamata daju iste rezultate
 | Mesto | Konačni | Početni |
 |---|---|---|
 | dospeće kupca, rok sa partnera | od datuma dokumenta partnera | od datuma dokumenta |
-| dospeće dobavljaču | uvek od datuma dokumenta partnera | zavisi od upisanog broja dokumenta partnera ili otpremnice; bez oba se ne računa |
+| dospeće dobavljaču | od datuma dokumenta partnera; od datuma dokumenta kada partner i njegov objekat imaju isti rok; ako je datum dokumenta partnera izričito prazan, ne računa se | zavisi od upisanog broja dokumenta partnera ili otpremnice; bez oba se ne računa |
 | rok kupca za tip dokumenta 8 | ne upisuje se | upisuje se |
 | rok i dospeće | prate jedno drugo | ne prate |
 | vrsta za kompenzaciju / cesiju | 769 / 768 | 768 / 768 |
@@ -130,12 +130,13 @@ Zatvaranje, avans, preuređenje kursa, kompenzacija i kamata daju iste rezultate
 | 201, izlazni dokumenti | 900 | 0 posle dopune tačaka 4 i 6 |
 | 202, novčanice | 600 | 0 |
 | 203 | 960 i još 200 | 0; grane NULL i bez više tarife proverene posebno |
-| 207 | 1.200 | 9, sve objašnjene kursom partnera 0 |
+| 207 | 1.200 | 9: uz 219 = 1 i vrstu 3 nenađen kurs je 0, a ne NULL; posle dopune tačke 4 bez razlike (nova provera, 4.500 poziva) |
 | 208, šest tabela | 1.152 | 0; prekid proveren posebno |
 | 212 | 1.440 | 0 posle dopune zaokruživanja |
 | 213, specifikacija | 199 po skupu | 0; red sa NULL proveren posebno |
 
 - Posle te provere ispravljene su kartice 201, 203, 207, 208 i 210 do 213 i dodate sumnje S-RP-24 do S-RP-30.
+- U drugom krugu su dva nova agenta proverila ispravke i dopunila kartice 201, 203, 207, 208 i 210. Model roka iz kartice 201, sa tim dopunama, nema razlika na 3.000 nasumičnih dokumenata.
 
 ## Ograničenja
 

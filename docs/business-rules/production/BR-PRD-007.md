@@ -13,10 +13,10 @@ Oznake dokaza su u [README](README.md#oznake).
 3. Posledice [sve izvršeno]:
    - ako red ima rad ili ostali trošak, a oni nisu jednaki, **promena količine i planske cene se ne preračunava**. Vrednosti ostaju stare;
    - ručno unet iznos rada odmah postaje 0, ako red nema ostali trošak;
-   - iznos ostalog troška unet u izmeni postaje 0, osim ako je jednak starom iznosu rada. Na redu bez rada se tada upisuje i procenat rada −100;
+   - iznos ostalog troška unet u izmeni ne ostaje: vraća se na iznos iz upisanog procenta troška, a bez procenta postaje 0, i kada je jednak starom iznosu rada. Ostaje samo ako se u istoj izmeni i procenat i iznos troška izjednače sa starim procentom i iznosom rada. Na redu bez rada se tada upisuje i procenat rada −100;
    - ako red ima ostali trošak bez rada, sledeća **bilo koja** izmena upisuje procenat rada −100;
-   - ako red ima rad ili trošak, a oni nisu jednaki, uneti iznos energije postaje 0;
-   - promena osnova na osnovicu 0 prekida upis kada red ima rad.
+   - ako red ima rad ili trošak, a oni nisu jednaki, uneti iznos energije se ne prihvata: vraća se na iznos iz procenta, a bez procenta na 0;
+   - promena osnova na osnovicu 0 prekida upis kada red ima rad ili ostali trošak, a oni nisu jednaki.
 4. Ako red nema ni rad ni trošak, ili su jednaki, količina i planska cena se preračunavaju. Energija po procentu tome ne smeta [izvršeno].
 5. Pri **unosu** novog reda svi iznosi uneti bez procenta postaju 0 [izvršeno].
 6. Iznos unet kasnije, ako nije veći od V, postaje 0 pri prvoj sledećoj izmeni bilo kog polja; procenat ostaje, a ukupno se smanjuje [izvršeno za energiju u svih pet tabela; rad i trošak pročitano].
@@ -45,7 +45,10 @@ Iznosi, V = 100 osim gde piše drugačije:
 |---|---|
 | trošak 5 % bez rada, zatim promena `REDOSLED` | procenat rada −100 |
 | iznos troška 15 na redu bez rada | trošak 0, procenat rada −100 |
+| rad 20 % (iznos 120), uneti iznos troška 120, bez procenta | trošak 0 |
+| trošak 5 %, uneti iznos troška 300 | trošak 105 |
 | red sa radom 20 %, iznos energije 15 | energija 0 |
+| V = 200, rad 20 %, energija 10 %, uneti iznos energije 300 | energija 220 |
 | V = 220, iznos energije 15; zatim promena `REDOSLED` | ukupno 235; zatim **220** |
 
 ## Dokazi

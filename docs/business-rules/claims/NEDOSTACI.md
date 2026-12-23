@@ -41,4 +41,4 @@ Spisak podataka i rokova preuzet je iz napomene o Zakonu o zaštiti potrošača 
 | 15 dana, ostala roba | ista napomena | **nije potvrđen zvaničnim izvorom** |
 | Mirovanje dok se potrošač izjašnjava | ista napomena | **nije potvrđeno zvaničnim izvorom** |
 
-Dok pravnik ne potvrdi rokove prema Službenom glasniku, ne treba ih ugrađivati u program (P-RK-01). Eskalirano: `erp-business-director`.
+Dok pravnik ne potvrdi rokove prema Službenom glasniku, ne treba ih ugrađivati u program (Q-144). Eskalirano: `erp-business-director`.

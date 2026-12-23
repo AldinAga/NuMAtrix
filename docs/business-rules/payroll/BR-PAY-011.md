@@ -17,7 +17,7 @@ Oznake: n = broj operacija, c = cena, t = planirano vreme operacije: vreme sa ar
 5. **Grupa:** ni zarada ni vreme se ne dele brojem radnika u grupi. Grana koja deli se nikada ne izvršava, jer se isti uslov proverava pre nje. Svaki član dobija pun iznos. `izvršeno`
 6. Stvarno utrošeno vreme se pri unosu prepisuje: n × t kada se cena računa za vreme, inače t / n. Za grupu ostaje upisano. `izvršeno`
 7. **Konačni skup** pri unosu ne računa ništa. Pri promeni količine je zarada = n × c, bez vremena, procenta i dodatka. `izvršeno`
-8. **Prekoračenje:** kada je `PROMENA_ZARADE_PROCENAT` različit od 0, a zarada reda veća od oko **922**, unos i promena količine se prekidaju greškom, i bez cene za vreme. Naknadno postavljanje procenta prolazi, ali sledeća promena količine pada. `izvršeno`
+8. **Prekoračenje:** kada je `PROMENA_ZARADE_PROCENAT` različit od 0, a zarada reda veća od oko **922** (izmereno 922,30–922,34), greška prekida unos i promenu količine ili cene, i bez cene za vreme. Važi i za negativan procenat. Granica ne zavisi od visine procenta i uključuje fiksni dodatak. Dodatak bez procenta nema tu granicu (55.000 prolazi). Naknadno postavljanje procenta prolazi, ali sledeća promena količine pada. `izvršeno`
 9. Prenos učinka u red zarade `nije u bazi`. Ručno upisane sate i iznose u istom redu (`IZNOS_UKUPNO`, `SATI_UKUPNO`) triger ne koristi. `pročitano`
 
 ## Zaokruživanje

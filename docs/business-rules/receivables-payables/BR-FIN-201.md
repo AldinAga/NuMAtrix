@@ -21,12 +21,14 @@ Odakle dolazi rok u danima opisuje [BR-PRC-019](../price-selection/BR-PRC-019.md
    | izlazni | objekat partnera | datum dokumenta | datum dokumenta |
    | ulazni | partner ili objekat partnera | datum dokumenta partnera | datum dokumenta partnera ako je upisan **njegov broj**; inače datum otpremnice ako je upisan **broj otpremnice**; bez oba broja rok i dospeće se ne upisuju |
 
-   Konačni zatim preračunava rok kao razliku dospeća i datuma dokumenta. Za ulazni i objekat partnera u konačnom skupu dokaz je `pročitano`. Kada se menja samo rok, konačni računa od datuma dokumenta.
+   Konačni zatim preračunava rok kao razliku dospeća i datuma dokumenta. Kada se menja samo rok, konačni računa od datuma dokumenta.
+   - **Izuzetak u konačnom skupu:** ako partner i objekat partnera imaju **isti** rok dobavljača, ulazni dokument dospeva od datuma dokumenta (dokument 10. 5, dokument partnera 1. 5, rokovi 45 i 45: 45 / 24. 6, a ne 36 / 15. 6). Početni i tada daje 45 / 15. 6. [izvršeno]
+   - Ako `DATUM_DOK_PP` nije poslat, baza upiše datum unosa, pa konačni računa dospeće od njega. Ako je izričito prazan, u konačnom izlazni dokument dospeva od datuma dokumenta, a ulazni ne dobija ni rok ni dospeće. [izvršeno]
 3. Konačni ponovo računa rok kada se promeni dospeće i obrnuto. Početni pri samostalnoj promeni roka ili dospeća ne menja drugo polje. [izvršeno]
 4. Promena datuma konačnog dokumenta postavlja rok na 0 i dospeće na novi datum. Izuzetak: ako je novi datum jednak starom dospeću, rok ostaje stari (dokument 10. 5, rok 20, datum pomeren na 30. 5: rok 20, dospeće 30. 5). [izvršeno]
 5. Dospeće u redu naloga (`FIN_NALOG_DNEVNIK.DATUM_PLACANJA`) baza ne prepisuje sa dokumenta i ne menja kada se dokument promeni. [pročitano]
-6. Kada roka nema, a dospeće nije poslato, ostaje **datum unosa u sistem**, ne datum dokumenta. [izvršeno]
-7. Tip dokumenta 8 dobija rok kupca samo u početnom skupu: uz rok 30 početni daje 30 / 9. 6, a konačni 0 / 10. 5. [izvršeno]
+6. Kada roka nema, a dospeće nije poslato, ostaje **datum unosa u sistem**, ne datum dokumenta. Isto važi i kada je rok poslat pri unosu: rok 12 daje 12 / datum unosa. [izvršeno, oba skupa]
+7. Tip dokumenta 8 dobija rok kupca samo u početnom skupu: uz rok 30 početni daje 30 / 9. 6, a konačni rok 0 i nepromenjeno dospeće (poslato, inače datum unosa). [izvršeno]
 
 ## Zaokruživanje
 Celi dani, kalendarski. Baza ne pomera dospeće sa neradnog dana.

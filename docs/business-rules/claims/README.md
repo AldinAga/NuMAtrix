@@ -9,11 +9,11 @@ Zadatak: TASK-0006-004. Izvor: tabele, trigeri, procedure i pogledi iz izvoza st
 3. **Povraćaj ne uzima cenu sa računa.** Uzima današnju cenu, bez rabata sa računa, i današnju prosečnu nabavnu cenu. U primeru se kupcu priznaje 156 umesto 120.
 4. Veza sa računom je neobavezna. Baza ne proverava količinu, kupca ni artikal: prihvata povraćaj 50 komada od 3 prodata.
 5. Povraćaj unet odmah sa pozitivnom količinom ili označen „iz prošle godine“ može da umanji zalihu umesto da je uveća.
-6. Rokovi iz Zakona o zaštiti potrošača nisu potvrđeni zvaničnim izvorom. To čeka pravnika (P-RK-01).
+6. Rokovi iz Zakona o zaštiti potrošača nisu potvrđeni zvaničnim izvorom. To čeka pravnika (Q-144).
 
 - Šta nedostaje i rokovi: [NEDOSTACI](NEDOSTACI.md)
 - Sumnje: [SUMNJE](SUMNJE.md)
-- Pitanja: [PITANJA](PITANJA.md)
+- Pitanja: [PITANJA](../PITANJA-BATCH-0006.md)
 
 ## Oznake
 
@@ -52,8 +52,8 @@ Traženo po nazivu, koloni i komentaru: SERVIS, GARAN, POVRAC, VRACEN, ZAMEN, KV
 | `ZAGLAVLJE.ZAGLAVLJE_ID`, `ZAGLAVLJE_VEZA`, `RM_ZAGLAVLJE_VEZA` | veza dokumenata; nije posebna za povraćaj | veze: 0 / 1 | 200 |
 | `RM_ZAGLAVLJE_REF_DOK` | referentni dokument: ID izvora bez stranog ključa, broj i datum kao tekst | 0 | 200 |
 | `RM_ZAGLAVLJE_VEZA_PU` | broj, vreme i brojači fiskalnog računa | 0 | 200 |
-| `RM_ZAGLAVLJE_VEZA_SEF` | veza sa SEF-om; komentar navodi i tip 381 (knjižno odobrenje) | 0 | van zadatka |
-| tipovi dokumenata 55 i 57 | u kodu označeni kao povraćaj iz prošle godine | – | 201 |
+| `RM_ZAGLAVLJE_VEZA_SEF` | veza sa SEF-om; komentar navodi i tip 381 (odobrenje) | 0 | van zadatka |
+| tipovi dokumenata 55 do 58 | povraćaj iz ranijih godina; smer je sporan | – | 201 |
 | `ZAGLAVLJE.IZ_PROSLE_GODINE` | isključuje promenu znaka na povraćaju | – | 201 |
 | `VRACENA_KOL` (deset tabela stavki) | vraćena količina; ne puni je nijedna rutina | – | 201 |
 | `MAX_POVRACAJ_REMITENDA` (`ARTIKAL_USLOVI_PROMETA`, `DNEVNIK_USLOVI_PROMETA`, `RM_`) | po nazivu najveći procenat povraćaja; ne čita ga nijedna rutina | artikal: 0 | 201 |
@@ -120,7 +120,8 @@ Klijent može da radi bilo šta od ovoga. To se vidi tek uz trace na kopiji.
 - Vrste dokumenata su izmišljene (90001 do 90011), da se ne aktiviraju pravila vezana za određene brojeve.
 - U kopiji su uklonjeni samo strani ključevi tabela `ARTIKAL`, `OBJEKAT` i `POSLOVNI_PARTNER` prema šifarnicima. Nijedan triger nije isključen.
 - Procedura `P_AZURIRAJ_TRENUTNO_STANJE` pozvana je posle svake promene stavke koja se meri.
-- **Nezavisna provera 23.12.2026.** Recenzent je ponovo pročitao tela, a validator je sopstvenim skriptama preračunao primere i 300 nasumičnih povraćaja, bez razlike prema formulama. Ispravljeni su PDV reda unetog jednim INSERT-om, namera oznake „iz prošle godine“ i opis referentnog dokumenta; dodati su tipovi 55 i 57.
+- **Nezavisna provera 23.12.2026.** Recenzent je ponovo pročitao tela, a validator je sopstvenim skriptama preračunao primere i 300 nasumičnih povraćaja, bez razlike prema formulama. Ispravljeni su PDV reda unetog jednim INSERT-om, namera oznake „iz prošle godine“ i opis referentnog dokumenta; dodati su tipovi 55 do 58.
+- **Druga provera ispravki 23.12.2026.** Nov recenzent i validator su ponovo izvršili znak, PDV i oznake 0, 1 i prazno. Ispravljen je opis tipova 55 do 58, čiji smer komentari u bazi navode različito.
 
 ## Ograničenja
 
