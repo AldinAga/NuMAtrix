@@ -100,6 +100,7 @@ Vlasnik je 23.12.2026. tražio da fiskalni račun nema izgled trake za termalni 
 - **Pravi račun** umesto upozorenja ima početni red „FISKALNI RAČUN“ i završni red „KRAJ FISKALNOG RAČUNA“. Prostor iznad početnog i ispod završnog reda je slobodan za logo i poruke kupcu, a dodat tekst ide drugim i manjim fontom (Pravilnik, čl. 12). Važi li to i za telefon i sajt u zaglavlju, treba da potvrdi pravnik.
 - **QR kod** je kvadrat od 40 do 50 mm, bez logotipa. Vodi na adresu za proveru koju daje PFR. Primer ima prazno mesto, da ne liči na pravi račun.
 - **Štampan račun** je pravilo; elektronski ide uz saglasnost kupca, a prodavac koji prodaje samo preko interneta izdaje ga elektronski (Pravilnik, čl. 13).
+- **Pre stvarne upotrebe** A4 raspored treba da potvrdi i proizvođač odobrenog ESIR-a. U uputstvu (v1.17, 7.4.2, tačke 13 i 16) nije nađena obaveza da se tekst iz PFR-a štampa u obliku u kom je vraćen, ali to je naše čitanje, ne potvrda.
 - Za termalni štampač ostaje potreban uzak raspored sa istim podacima. On nije deo ovog primera.
 - Kopija, refundacija i konačni račun posle avansa imaju dodatne redove, koji nisu na primeru.
 
