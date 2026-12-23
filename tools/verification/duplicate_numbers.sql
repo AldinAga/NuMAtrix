@@ -3,6 +3,7 @@
    in the initial (RM_) and the final set, including the LIKVIDATURA tables.
    GOTOVINA: 1 cash, 0 other, -1 when the kind has one common sequence. Cash and other
    are numbered separately when the kind says so; the same number once in each is not listed.
+   RM_ZAGLAVLJE_LIKVIDATURA always numbers cash as other (suspicion D-2), so it has one sequence.
    Firm-wide numbering (NOMENKLATURA_NA_NIVOU_FIRME other than 0, NULL included) ignores the object. */
 SET TRANSACTION READ ONLY ISOLATION LEVEL SNAPSHOT;
 
@@ -23,7 +24,7 @@ FROM (
   UNION ALL
   SELECT 'RM_LIKV', z.ID, z.VRSTA_DOKUMENTA_ID,
          IIF(v.NOMENKLATURA_NA_NIVOU_FIRME = 0, z.OBJEKAT_ID, 0),
-         IIF(v.NOMENKLATURA_ZA_KES_PLACANJE = 0, -1, IIF(z.NACIN_PLACANJA_ID = 2, 1, 0)),
+         -1,
          z.BROJ_DOKUMENTA
   FROM RM_ZAGLAVLJE_LIKVIDATURA z JOIN VRSTA_DOKUMENTA v ON v.ID = z.VRSTA_DOKUMENTA_ID
   UNION ALL

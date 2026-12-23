@@ -10,7 +10,7 @@ Oznake: `R4(x)` / `R2(x)` = zaokruživanje na 4 / 2 decimale, polovina od nule (
 ## Pravilo
 Put bez PDV (standardno, BR-PRC-056):
 
-1. n = `PROD_CENA_BEZ_P`. Za svaki rabat i = 1..5: n = R4(n − n × pi / 100); uz „na bruto” (i = 2..5): n = R4(n − bruto cena × pi / 100).
+1. n = `PROD_CENA_BEZ_P`. Za svaki rabat i = 1..5: n = R4(n − O6(n × pi / 100)); uz „na bruto” (i = 2..5): n = R4(n − O6(bruto cena × pi / 100)). O6(x) = odsecanje na 6 decimala, pre oduzimanja.
 2. `PROD_C_BEZRAB_BEZP` = n; `PROD_V_BEZRAB_BEZP` = R4(n × q).
 3. `PROD_C_BEZRAB_SAP` = Rc(R4(n × (1 + st/100))); `PROD_V_BEZRAB_SAP` = Rv(R4(cena × q)).
 4. Uz parametar 569 = 1: vrednost sa PDV = Rv(R4(vrednost bez PDV × (1 + st/100))), cena = Rc(R4(vrednost / q)).
@@ -24,7 +24,7 @@ Upis `PROC_RAB1`: ako je `PROC_RAB1` = 0, rutina za neto cenu vraća ukupni proc
 Pri unosu `PROD_VRED_*` neto cena se računa sa starim procentima 4 i 5, iako se oni u redu brišu (BR-PRC-052).
 
 ## Zaokruživanje
-R4 posle svakog rabata. Rc i Rv: parametri 565 i 566, samo iznosi sa PDV.
+R4 posle svakog rabata. Iznos rabata se pre oduzimanja odseca na 6 decimala, pa neto cena može biti za 0.0001 veća nego kad se računa bez odsecanja. Rc i Rv: parametri 565 i 566, samo iznosi sa PDV.
 
 ## Parametri
 565, 566, 569. Vrednosti parametara u firmi: UNKNOWN (nisu u DDL-u).
@@ -33,6 +33,8 @@ R4 posle svakog rabata. Rc i Rv: parametri 565 i 566, samo iznosi sa PDV.
 q = 7, `PROD_CENA_SA_P` = 99.99, `PROD_CENA_BEZ_P` = 83.3250, p1 = 7.5, st = 20: neto cena 77.0756, neto vrednost 539.5292, cena sa PDV 92.4907, vrednost sa PDV 647.4349. Iznos rabata 43.7456 (583.2750 − 43.7456 = 539.5294, razlika 0.0002).
 
 Uz 569 = 1: vrednost sa PDV 647.4350. Uz 565 = 566 = 2 i 569 = 0: 92.4900 i 647.4300; uz 569 = 1: 92.4900 i 647.4400.
+
+Odsecanje: cena 83.6961, q = 13.02, p1 = 14.10, p2 = 0.39. Posle prvog rabata 71.8950. Drugi: 71.8950 × 0.39 / 100 = 0.2803905, odsečeno 0.280390; neto cena R4(71.614610) = 71.6146, neto vrednost 932.4221.
 
 Dvostruki rabat: cena 100, q = 10, p1 = 0, p2 = 10. Unos `PROD_CENA_BEZ_P` = 110: neto cena 99.0000, ali `PROC_RAB1` = 10.00. Zatim `IZLAZ` = 11: neto cena 89.1000, neto vrednost 980.1000 (treba 99.0000 i 1089.0000).
 

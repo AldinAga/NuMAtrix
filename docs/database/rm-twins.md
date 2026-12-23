@@ -86,6 +86,7 @@ Redosled je po verovatnom uticaju: novac i PDV, zalihe, propisane knjige, ostalo
 | količina na 20 | 200 / 1.800 | **0 / 2.000** |
 | cena na 200 | 400 / 3.600 | **0 / 4.000** |
 
+- Uz stopu 20 % ulazni PDV je posle količine 20 u početnom 400, a u konačnom 360.
 - **Test na kopiji:** redovi `RM_DNEVNIK_FIN` kojima je iznos rabata 1 veći od 0, a procenat rabata 1 jednak 0.
 
 ### R-03 Tipovi 56 i 58: ulaz ili izlaz
@@ -151,7 +152,7 @@ Posledice:
 | partner, tip 2, rok kupca 90 | dospeće 26. 8, rok 86 (od datuma dokumenta partnera) | dospeće 30. 8, rok 90 (od datuma dokumenta) |
 | adresa partnera na 9, parametar 158 nije 1 | adresa vraćena na 0 | adresa 9 ostaje |
 
-- **Rizik:** datum prometa određuje poreski period; dospeće ulazi u kamatu, kasa skonto i starost potraživanja.
+- **Rizik:** datum prometa može uticati na poreski period (pitanje Q-01); dospeće ulazi u kamatu, kasa skonto i starost potraživanja.
 - **Još, čitanje:** pri unosu dokumenta početni skup primenjuje način plaćanja partnera (P 507–546, parametri 210 i 211); konačni pri unosu ne učitava tip, pa to izostaje (K 109). Tip 8 ima izlazni rok samo u početnom (P 365). Zamenjeni izlazi za način plaćanja su [D-21](../business-rules/price-selection/SUMNJE.md).
 
 ### R-07 Osnovica pre rabata u konačnom finansijskom ulazu
@@ -190,7 +191,7 @@ Posledice:
 - **Mesto:** `P_AZURIRAJ_TREN_STANJE_U_DOK` K 345, P 162. Poziva je `P_AZUR_NAB_C_ART_PO_OBJ`. Čitanje.
 - **Uslov:** red dokumenta koji nije tip 1, 3, 5 ili 10; stanje artikla bez tog dokumenta je tačno 0, a ulaza je bilo.
 - **Konačni:** prosečnu fakturnu i nabavnu cenu upisuje samo ako su ukupan ulaz i **obe** ukupne vrednosti veći od 0. **Početni:** dovoljan je ukupan ulaz veći od 0.
-- **Primer:** primljeno 10 kom vrednosti 0 (besplatan prijem) i svih 10 izdato: sledeći izlaz u početnom dobija nabavnu cenu 0, a konačni zadržava prethodnu, npr. 60.
+- **Primer:** prijem 10 kom vrednosti 0 / 0, zatim 10 kom fakturna 0 / nabavna cena 6, i sve izdato: konačni daje 6 (poslednji ulaz), početni 3 (prosek). Izvršeno. Ako je jedini prijem besplatan, oba daju 0.
 - **Mesto:** `P_AZURIRAJ_TRENUTNO_STANJE` K 1341, P 480–486 i 640. Čitanje.
 - **Konačni:** novi red stanja otvara samo ako je zaokružen ulaz ili izlaz različit od 0, ili je prodajna cena veća od 0. **Početni:** ne zaokružuje, a cena samo treba da nije 0. Kada izlaza nema, početni računa i prosečnu prodajnu cenu iz ukupnog ulaza.
 - Osnovna pravila: [BR-INV-003](../business-rules/stock-valuation/BR-INV-003.md), [BR-INV-006](../business-rules/stock-valuation/BR-INV-006.md).
@@ -202,7 +203,7 @@ Pravila su u [BR-FIN i BR-TAX](../business-rules/statutory-books/README.md); ovd
 | Mesto | Konačni | Početni | Efekat |
 |---|---|---|---|
 | prazan red KEPU pri otvaranju dokumenta: `ZAGLAVLJE_AIU0` K 203–239, `RM_ZAGLAVLJE_AIU0` P 285 | uvek | preskače se kada je način plaćanja 2, bez obzira na parametar 136, koji se čita tek posle uslova (P 327–330) | gotovinski početni dokument nema red dok se ne proknjiži; vidi [BR-FIN-002](../business-rules/statutory-books/BR-FIN-002.md). Izvršeno |
-| red KEPU iz naloga: `RM_FIN_NALOG_DNEVNIK_AIU0` P 88–91 | upisuje | preskače način plaćanja 2 | gotovinska uplata može biti samo u jednoj knjizi |
+| red KEPU iz naloga: `RM_FIN_NALOG_DNEVNIK_AIU0` P 88–91 | upisuje | preskače ako zaglavlje čiji je ID jednak ID-ju **stavke naloga** ima način plaćanja 2 (P 69–72) | uplata bilo kog dokumenta može izostati zbog tuđeg zaglavlja, a gotovinska ostati. Izvršeno; vidi i [S-40](../business-rules/statutory-books/SUMNJE.md) |
 | trgovačka knjiga iz naloga: `FIN_NALOG_DNEVNIK_AIU0` K 18–73, `RM_FIN_NALOG_DNEVNIK_AIU0` P 143–200 | izmena oznake usluge ne menja red | menja i upisuje oznaku | red ostaje označen kao roba |
 | brisanje iz trgovačke knjige: K 76, P 204 | stara oznaka za KEPU | prava oznaka | poznato: [S-40](../business-rules/statutory-books/SUMNJE.md) |
 | `P_UPIS_U_KEPU_USLUGE` 394–405 | ima posebnu granu za tip 58 i za 6, 28, 37, 48, 55, 57 | nema | poznato: S-27 |
@@ -235,7 +236,7 @@ Uključuje uslov iz stanja partnera (marža i rok) u trigerima cene:
 
 ### R-14 Privremeni dokumenti, ponude i planovi
 
-Čitanje. Ne knjiže se, ali daju cenu koju kupac vidi.
+Čitanje, osim gde piše „izvršeno“. Pretpostavka (`HYPOTHESIS`) je da se ne knjiže; dve procedure za zbir dokumenta (`P_IZRACUNAJ_UK_VREDNOSTI_DOK`, `P_IZRAC_VRED_OPSTA_STOPA_DOK`) čitaju i `DNEVNIK_PRIV`. Daju cenu koju kupac vidi.
 
 | Mesto | Konačni | Početni | Efekat |
 |---|---|---|---|
@@ -243,8 +244,9 @@ Uključuje uslov iz stanja partnera (marža i rok) u trigerima cene:
 | `DNEVNIK_PRIV_BIU0_POPIS`, tipovi 9 i 33: K 119, P 346 | pri izmeni količine od prodajne vrednosti oduzima nabavnu **cenu** | oduzima nabavnu **vrednost** | 5 × 100 uz nabavnu cenu 60: razlika u ceni 440 naspram 200 |
 | `DNEVNIK_PRIV_BIU0_ULAZ` | tipovi 7, 35, 47 | i tip 78 | isto za tip 78 |
 | cena reda `DNEVNIK_PRIV` | posle upisa, dodatnim izmenama | pre upisa; preskače zatvoren red; parametri 204 i 205 za količinu na stanju; evro | drugi redosled trigera, moguća druga cena |
-| `DNEVNIK_PLAN_BIU0_PRODAJA` K 333, 341, 378, 386; P 346, 355, 393, 402 | rabati 4 i 5: nova vrednost | stara vrednost | početni plan kasni jednu izmenu |
-| `DNEVNIK_PLAN_BIU0_NABAVKA` K 576, P 595; `DNEVNIK_PONUDA_BIU0_ULAZ` K 575, P 611 | pri izmeni zavisnih troškova carina ispada iz nabavne vrednosti | carina ostaje | vrednost 1.000, trošak 100, carina 50: 1.100 naspram 1.150 |
+| `DNEVNIK_PLAN_BIU0_PRODAJA` K 333, 341, 378, 386; P 346, 355, 393, 402 | rabati 4 i 5: nova vrednost | vraća staru vrednost | početni plan odbacuje uneti rabat 4 i 5: posle 10 % pa 12 % ostaje 1.000, konačni 900 pa 792. Izvršeno |
+| `DNEVNIK_PLAN_BIU0_NABAVKA` K 576, P 595 | pri izmeni zavisnih troškova iz nabavne vrednosti ispadaju i fakturna vrednost i carina | ispada fakturna vrednost, carina ostaje | vrednost 1.000, trošak 100, carina 50: 100 naspram 150, umesto 1.150. Izvršeno |
+| `DNEVNIK_PONUDA_BIU0_ULAZ` K 575, P 611 | ista grana kao u planu | grana se nikada ne izvršava | početna ponuda ostaje na 1.050, bez novog troška |
 | `DNEVNIK_PONUDA_BIU0_ULAZ` K 130–147 | reaguje na zavisne troškove, carinu, evro i pakete | grane postoje, ali ih ništa ne pokreće | posle takve izmene početna ponuda ostaje sa starom cenom |
 | `DNEVNIK_PONUDA_BIU0_IZLAZ` K 87–90, P 96–98 | reaguje na procenat rabata 4 i 5 | ne reaguje | rabat upisan, cena ista |
 | `RM_DNEVNIK_PONUDA_BIU0_ULAZ` P 91, 113, 338 | — | u opis porekla cene upisuje probne oznake | ostatak testiranja u podacima |
@@ -262,7 +264,8 @@ Već opisano u [BR-DOC-007](../business-rules/line-calculation/BR-DOC-007.md) (t
 
 - `RM_DNEVNIK_FIN_BIU0_RACUN` P 79–84: izlazi ako su trigeri isključeni ili je red zatvoren. Konačni nema tu proveru, pa izmena zatvorenog reda ponovo računa vrednosti.
 - Početni računa i evro kolone, treću valutu (P 168–177) i deljenje kursom po parametru 79. Konačni ne računa.
-- `RM_DNEVNIK_FIN_AIU0_CENA_TARIFA` P 59 upisuje nađenu tarifu u red; konačni je samo izračuna. Čitanje.
+- `RM_DNEVNIK_FIN_AIU0_CENA_TARIFA` P 59 upisuje nađenu tarifu u red; konačni je upisuje na drugim mestima (`DNEVNIK_FIN_BIU1_CENA_TARIFA` K 118, `DNEVNIK_FIN_AIU0_CENA_TARIFA` K 171). Čitanje.
+- `ZATVOREN` ovde nije knjigovodstveno zaključavanje, nego privremena oznaka „ne preračunavaj“ koju postavljaju i brišu sami trigeri. Isto važi za R-14.
 
 ### R-17 Osnovna sredstva, troškovi, zarade
 
@@ -278,7 +281,7 @@ Već opisano u [BR-DOC-007](../business-rules/line-calculation/BR-DOC-007.md) (t
 | `RADNIK_OPERACIJA_DNEV_BIU0` K 5–10, P 11–126 | samo količina × vrednost operacije, pri izmeni količine | širi obračun učinka |
 | `POREZ_UMANJENJE_BI0` | stopa, umanjenje i osnovice po obračunskom periodu; vrsta radnog odnosa uvek 1 | po datumu isplate; vrsta radnog odnosa iz zaglavlja |
 
-Primer za poresku amortizaciju: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %. Ako je nabavna vrednost izabrana kao osnova samo na grupi, oba skupa daju 4.000. Ako je izabrana kod artikla, konačni daje 4.000, a početni 10.000. Izvršeno.
+Primer za poresku amortizaciju: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %. Ako je nabavna vrednost izabrana kao osnova samo na grupi, oba skupa daju 4.000. Ako je izabrana kod artikla, konačni daje 4.000, a početni 10.000. Izvršeno. Pun iznos važi kada je od poslednje promene prošlo najmanje 360 dana ili je zadat najmanji broj godina; inače se računa srazmerno (P 337 i dalje).
 
 Primer za podelu troška: račun 1.000 / 1.200, podela 500 / 600, iznos bez PDV se menja na 300. Konačni ostaje 300 / 600, početni daje 300 / 360.
 
@@ -492,6 +495,11 @@ Parovi sa skraćenim imenom:
 6. Treba li gotovinski dokument da dobije red u KEPU odmah pri otvaranju?
 7. Koja osnova poreske amortizacije važi po grupama: nabavna ili sadašnja vrednost?
 8. Da li su brojevi likvidature ikada bili dupli?
+9. Kolika je nabavna cena izlaza posle besplatnog prijema ili prijema bez vrednosti (R-10)?
+10. Menja li se nabavna vrednost ručno na finansijskim izlaznim dokumentima (R-04)?
+11. Koje uplate iz naloga pripadaju knjizi KEPU (R-11; vidi Q-38)?
+12. Ulaze li carina i zavisni troškovi u nabavnu vrednost (R-14)?
+13. Važe li stope za zarade po obračunskom periodu ili po datumu isplate, i sa koliko decimala se vode koeficijenti (R-17)?
 
 ## Pitanja za Art Computer
 

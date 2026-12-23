@@ -18,7 +18,7 @@ Za KEPU redom:
 1. Objekat je `KEPU.OBJEKAT_ID`, a ako je prazan, objekat zaglavlja.
 2. Prvi red objekta dobija 1.
 3. Ako je parametar 144 = 1, broj se preuzima iz početnog dokumenta (`RM_KEPU`) sa istim objektom, brojem i oznakom, čija se vrsta zove kao konačna sa prefiksom `RM_`. Broj se uzima iz reda robe početnog dokumenta.
-4. Svaki red troši broj: red robe, red usluga i drugi red. Dokument koji ima samo usluge zato dobija i prazan red robe sa svojim brojem. Izuzetak je 144 = 1: red robe i red usluge istog dokumenta dobijaju isti broj, na primer 3 i 3.
+4. Svaki red troši broj: red robe, red usluga i drugi red. Dokument koji ima samo usluge zato dobija i prazan red robe sa svojim brojem. Izuzetak je 144 = 1: red robe, drugi red robe i red usluge istog dokumenta dobijaju isti broj, na primer 3 i 3.
 5. Ako vrsta dokumenta ima `KEPU_KNJIGA` = 1, triger zaglavlja upisuje prazan red odmah pri otvaranju dokumenta. Broj tada nastaje pre knjiženja i odražava redosled otvaranja dokumenata. To važi u celini samo za **konačni** dokument. Početni sa `NACIN_PLACANJA_ID` = 2 (gotovina, po opisu kolone `AKCIJA_USLOV.TABELA_ZA_USLOV`) ne dobija prazan red: broj nastaje tek kada se dokument knjiži. Naknadna promena načina plaćanja red ne dodaje.
    - Uslov u početnom trigeru gleda i parametar 136, ali se 136 čita tek posle uslova. Zato nema efekta: red se preskače i za 0 i za 1.
 6. Dva istovremena unosa mogu dobiti isti broj, jer se najveći broj čita bez zaključavanja (izvedeno iz načina rada transakcija, nije izvršeno).

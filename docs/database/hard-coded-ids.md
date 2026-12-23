@@ -79,7 +79,7 @@ Dejstvo je pročitano iz imena promenljive, iz grananja koje sledi ili iz pravil
 | 229 | avansni račun u KPR upisuje i osnovicu | 1 | `P_UPIS_U_KPR` |
 | 234 | otpis se knjiži u zaduženje; u procedurama za usluge bez efekta | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
 | 237 | u trgovačku knjigu ne idu usluge | 1 | `P_UPIS_U_TRGOVACKU_KNJIGU` |
-| 240 | otpis se knjiži kao storno ulaza; u procedurama za usluge bez efekta | 8 | `DNEVNIK_BIU0_RACUN`, `DNEVNIK_BIU0_RACUN_DVA`, `P_UPIS_U_KEPU` i još 5 |
+| 240 | otpis se knjiži kao storno ulaza (u knjigama samo uz 234 = 1); u procedurama za usluge bez efekta | 8 | `DNEVNIK_BIU0_RACUN`, `DNEVNIK_BIU0_RACUN_DVA`, `P_UPIS_U_KEPU` i još 5 |
 | 244 | dobavljač van PDV-a: u KPR se upisuje osnovica | 1 | `P_UPIS_U_KPR` |
 | 246 | poljoprivredniku se ne knjiži PDV | 1 | `P_UPIS_U_KPR` |
 | 251 | interni izlaz se upisuje u zaduženje; u procedurama za usluge bez efekta | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
