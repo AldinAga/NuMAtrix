@@ -25,6 +25,7 @@ MIN_SAMPLE_MS = 200  # the Windows clock moves in steps of up to 16 ms
 CLIENTS = (1, 5, 20)
 DOCUMENTS_PER_CLIENT = 30
 START_DELAY_S = 10
+NUMBERING_LIMIT_S = 600  # 20 clients share one computer, so this is not the limit of a single query
 MEASURED_TABLES = ("RM_ZAGLAVLJE", "RM_DNEVNIK", "RM_TRENUTNO_STANJE", "ARTIKAL", "VRSTA_DOKUMENTA")
 PLAN_WORDS = {"PLAN", "JOIN", "SORT", "MERGE", "HASH", "OUTER", "NATURAL", "INDEX", "ORDER"}
 
@@ -172,7 +173,7 @@ SET TERM ;^
         for number in range(clients):
             output = open(context.engine.temporary / f"klijent{number}.txt", "w+b")
             running.append((*context.engine.start_script(database, script, output), output))
-        deadline = time.monotonic() + START_DELAY_S + context.timeout * 2
+        deadline = time.monotonic() + START_DELAY_S + NUMBERING_LIMIT_S
         rows, starts = [], []
         for process, _, output in running:
             process.wait(timeout=max(1, deadline - time.monotonic()))

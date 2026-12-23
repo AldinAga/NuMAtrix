@@ -32,7 +32,7 @@ TASK-0002-014 (20 snimljenih primera) nije obuhvaćen: za njega treba rad sa lju
 
 | Provera | Rezultat |
 |---|---|
-| Automatski testovi | 58 za paket, 22 za `tools/governance`, 7 za `tools/metadata`; svi prolaze |
+| Automatski testovi | 58 za paket, na Linuxu i na Windowsu, 22 za `tools/governance`, 7 za `tools/metadata`; svi prolaze |
 | Isporučeni paket na Windowsu (GitHub Actions), sopstveni Python i Firebird | odbija računar sa mrežom; ceo tok prolazi na izmišljenoj bazi |
 | Puna struktura ACIS baze, 3.000 izmišljenih dokumenata | svih 6 koraka urađeno; 106 kontrolnih upita izmereno, 0 neuspelih |
 | Obračun zaliha prema pravoj ACIS proceduri, nasumični podaci | 0 razlika, u svakom krugu oko 900 parova objekat i artikal |

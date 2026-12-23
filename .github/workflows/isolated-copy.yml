@@ -39,8 +39,3 @@ jobs:
         env:
           NXR_TEST_FIREBIRD: C:\ACIS-KOPIJA\firebird
         run: C:\ACIS-KOPIJA\python\python.exe -B -X utf8 -m unittest discover -s tools/verification/isolated-copy/tests
-      - name: Temporary diagnosis of the numbering measurement
-        if: always()
-        env:
-          NXR_TEST_FIREBIRD: C:\ACIS-KOPIJA\firebird
-        run: C:\ACIS-KOPIJA\python\python.exe -B -X utf8 tools/verification/isolated-copy/tests/stress_numbering.py
