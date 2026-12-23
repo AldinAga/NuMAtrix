@@ -17,6 +17,9 @@ Postepena modernizacija ERP sistema ACIS (Art Computer) za firmu NUMANOVIĆ.
 | Arhitektura (prijedlog) | [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) |
 | Sigurnost | [SECURITY.md](SECURITY.md) |
 | Pravila za AI agente | [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md) |
+| Ko su agenti i šta smeju | [Registar agenata](docs/agents/REGISTRY.md), [delegiranje](docs/agents/DELEGATION.md) |
+| Zadaci i njihov status | [Tabla zadataka](tasks/BOARD.md) |
+| Gde nastaviti rad | [Primopredaja](docs/HANDOVER.md) |
 
 ## Analize i planovi
 
@@ -38,6 +41,8 @@ Postepena modernizacija ERP sistema ACIS (Art Computer) za firmu NUMANOVIĆ.
 
 ```bash
 python -m unittest discover -s tools/metadata/tests
+python -m unittest discover -s tools/governance/tests
+python tools/governance/validate.py --write
 python tools/metadata/build_catalog.py --main MAIN.sql --suf SUF.sql --out data/catalog
 python tools/metadata/verify_catalog.py --main MAIN.sql --suf SUF.sql --csv <03-Technical-Analysis>
 ```

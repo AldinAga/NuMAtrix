@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0002-010",
+  "title": "Catalogue against RDB$ tables",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "firebird-reverse-engineer",
+  "objective": "Compare the live metadata of the isolated copy with data/catalog.",
+  "business_context": "Proves that the DDL exports are complete (U-19).",
+  "inputs": [
+    "tools/verification/rdb_inventory.sql",
+    "data/catalog"
+  ],
+  "allowed_files": [
+    "docs/database/rdb-comparison.md",
+    "data/catalog/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002",
+    "U-01: isolated copy of MAIN and SUF"
+  ],
+  "expected_output": "Comparison report",
+  "acceptance_criteria": [
+    "0 unexplained differences",
+    "Exact Firebird version recorded (U-10)"
+  ],
+  "required_tests": [
+    "Queries run read-only on the copy"
+  ],
+  "risk": "MEDIUM",
+  "status": "BLOCKED",
+  "evidence": [],
+  "reviewer": "data-integrity-specialist",
+  "validator": null,
+  "known_limitations": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "TASK-0001-111",
+  "title": "Assign database and ERP specialists",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Assign agent, reviewer and validator to each discovery task.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "docs/agents/registry.json",
+    "docs/testing/QUALITY-GATES.md"
+  ],
+  "allowed_files": [],
+  "dependencies": [],
+  "expected_output": "Assignments, recorded in the files of TASK-0001-110",
+  "acceptance_criteria": [
+    "No agent reviews its own work",
+    "HIGH risk has a validator"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "COMPLETED",
+  "evidence": [
+    "validate.py: 50 agents, 27 tasks, 0 errors",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

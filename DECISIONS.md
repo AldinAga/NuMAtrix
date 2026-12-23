@@ -14,5 +14,6 @@
 | [0008](docs/adr/0008-characterization-tests-define-parity.md) | Paritet se definiše testovima na stvarnim rezultatima | Proposed | Izolovana kopija |
 | [0009](docs/adr/0009-isolated-regulatory-adapters.md) | Fiskalizacija i SEF kroz odvojene adaptere sa outbox redom | Proposed | Prototip u demo okruženjima |
 | [0010](docs/adr/0010-money-and-rounding.md) | Decimalni tipovi i eksplicitna pravila zaokruživanja | Proposed | Analiza obračuna iz BATCH-0002 |
+| [0011](docs/adr/0011-agent-organization.md) | Organizacija agenata definisana u repozitorijumu | Proposed | Odobrenje vlasnika; iskustvo iz BATCH-0002 |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

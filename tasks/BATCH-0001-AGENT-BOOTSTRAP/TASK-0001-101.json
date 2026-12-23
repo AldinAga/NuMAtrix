@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0001-101",
+  "title": "Inspect environment and agent capabilities",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Establish what the installed Claude Code really supports for agents, nesting, persistence and file limits.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "official Claude Code documentation"
+  ],
+  "allowed_files": [
+    "docs/agents/DELEGATION.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Capability table",
+  "acceptance_criteria": [
+    "Each capability names its source or a test run"
+  ],
+  "required_tests": [
+    "Headless run with nested delegation"
+  ],
+  "risk": "LOW",
+  "status": "TESTING",
+  "evidence": [
+    "Official documentation read on 2026-12-23, linked in DELEGATION.md",
+    "Test run: a subagent in a cloud thread had no Agent tool; CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Delegation over two or three layers has not been run successfully yet; it needs a local session"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0002-011",
+  "title": "Export of configuration tables",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "data-integrity-specialist",
+  "objective": "Export parameters, document types and posting schemes from the copy without personal data.",
+  "business_context": "Shows which branches of the code are active in this company (U-02, U-03).",
+  "inputs": [
+    "Result of TASK-0002-008"
+  ],
+  "allowed_files": [
+    "docs/database/configuration.md",
+    "tools/verification/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002",
+    "U-01: isolated copy of MAIN and SUF",
+    "TASK-0002-008"
+  ],
+  "expected_output": "Configuration description; raw export stays outside Git",
+  "acceptance_criteria": [
+    "Every parameter read by code has a value and an effect"
+  ],
+  "required_tests": [
+    "Check for personal data before anything is saved"
+  ],
+  "risk": "MEDIUM",
+  "status": "BLOCKED",
+  "evidence": [],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": null,
+  "known_limitations": []
+}

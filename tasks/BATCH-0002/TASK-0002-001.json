@@ -1,0 +1,38 @@
+{
+  "id": "TASK-0002-001",
+  "title": "Line calculation decision table",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "sql-business-logic-specialist",
+  "objective": "Describe the calculation order of the DNEVNIK and RM_DNEVNIK triggers as a decision table by edited column.",
+  "business_context": "The direction of calculation decides the last decimals on every invoice (R-05).",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "data/catalog/routines.csv",
+    "docs/discovery/CENTRAL-OBJECTS.md",
+    "docs/adr/0010-money-and-rounding.md"
+  ],
+  "allowed_files": [
+    "docs/business-rules/line-calculation/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "Decision table and rule cards PRC and DOC",
+  "acceptance_criteria": [
+    "All triggers *_BI and *_BIU0_* on both tables are covered",
+    "Scale and rounding are stated for each assigned column",
+    "Each card has one numeric example"
+  ],
+  "required_tests": [
+    "The validator computes the examples from the cards alone"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "inventory-warehouse-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

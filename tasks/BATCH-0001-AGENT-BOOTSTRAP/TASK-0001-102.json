@@ -1,0 +1,32 @@
+{
+  "id": "TASK-0001-102",
+  "title": "Read the project context",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Read the canonical documents, ADRs and reports of BATCH-0001 and list conflicts with the new request.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "PROJECT-STATUS.md",
+    "docs/adr",
+    "docs/batches"
+  ],
+  "allowed_files": [],
+  "dependencies": [],
+  "expected_output": "Conflicts resolved or reported",
+  "acceptance_criteria": [
+    "Existing documents are extended, not recreated"
+  ],
+  "required_tests": [
+    "Reviewer compares with main"
+  ],
+  "risk": "LOW",
+  "status": "COMPLETED",
+  "evidence": [
+    "Conflicts listed in the batch report; existing documents extended",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

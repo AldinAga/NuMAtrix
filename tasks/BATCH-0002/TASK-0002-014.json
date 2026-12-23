@@ -1,0 +1,37 @@
+{
+  "id": "TASK-0002-014",
+  "title": "First 20 characterization examples",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "automated-testing-specialist",
+  "objective": "Record 20 documents through the legacy client on the copy and turn them into repeatable tests.",
+  "business_context": "Parity can only be proven against recorded results (ADR-0008).",
+  "inputs": [
+    "docs/plans/INVENTORY-ANALYSIS-PLAN.md",
+    "Results of TASK-0002-001, 003 and 004"
+  ],
+  "allowed_files": [
+    "parity/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002",
+    "U-01: isolated copy of MAIN and SUF",
+    "TASK-0002-001",
+    "TASK-0002-003",
+    "TASK-0002-004",
+    "Legacy client running against the copy"
+  ],
+  "expected_output": "Test set with pseudonymized data",
+  "acceptance_criteria": [
+    "Two consecutive runs give identical results"
+  ],
+  "required_tests": [
+    "Run the set twice"
+  ],
+  "risk": "HIGH",
+  "status": "BLOCKED",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": []
+}

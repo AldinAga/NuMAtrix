@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0002-002",
+  "title": "Differences between initial and final twins",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "firebird-reverse-engineer",
+  "objective": "Compare the X and RM_X tables, triggers and procedures and record each difference that changes behaviour.",
+  "business_context": "The company keeps two parallel sets of postings (U-04, R-04). Differences between them must be known before finance is designed.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "data/catalog"
+  ],
+  "allowed_files": [
+    "docs/database/rm-twins.md",
+    "tools/metadata/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "Difference list with effect",
+  "acceptance_criteria": [
+    "All 102 table pairs compared",
+    "Known difference (document types 56 and 58) is found by the method"
+  ],
+  "required_tests": [
+    "Comparison is repeatable with a committed script and unit test"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": "financial-accounting-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

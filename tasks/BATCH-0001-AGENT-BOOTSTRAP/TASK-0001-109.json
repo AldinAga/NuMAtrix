@@ -1,0 +1,48 @@
+{
+  "id": "TASK-0001-109",
+  "title": "Create persistent project documentation",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Create the missing directories, the session protocol and the handover.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "owner request, sections 7 and 8"
+  ],
+  "allowed_files": [
+    "CLAUDE.md",
+    "PROJECT-STATUS.md",
+    "README.md",
+    "DECISIONS.md",
+    "docs/HANDOVER.md",
+    "docs/adr/0011-agent-organization.md",
+    "docs/plans/REPOSITORY-STRUCTURE.md",
+    "docs/batches/BATCH-0001-AGENT-BOOTSTRAP-REPORT.md",
+    "docs/business-rules/README.md",
+    "docs/database/README.md",
+    "docs/integrations/README.md",
+    "docs/benchmarks/README.md",
+    "docs/ux/README.md",
+    "src/README.md",
+    "tests/README.md",
+    "infrastructure/README.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Complete structure and handover",
+  "acceptance_criteria": [
+    "All listed directories exist",
+    "Internal links resolve"
+  ],
+  "required_tests": [
+    "Link check"
+  ],
+  "risk": "LOW",
+  "status": "COMPLETED",
+  "evidence": [
+    "All relative links in Markdown files resolve",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

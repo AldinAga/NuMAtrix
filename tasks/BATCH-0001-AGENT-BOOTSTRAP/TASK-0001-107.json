@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0001-107",
+  "title": "Define Git branching and integration",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Describe branches, parallel work, integration and rollback.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "AGENTS.md"
+  ],
+  "allowed_files": [
+    "docs/agents/GIT-WORKFLOW.md",
+    "AGENTS.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Git workflow",
+  "acceptance_criteria": [
+    "Consistent with AGENTS.md",
+    "States what GitHub does not enforce"
+  ],
+  "required_tests": [
+    "Reviewer check"
+  ],
+  "risk": "LOW",
+  "status": "COMPLETED",
+  "evidence": [
+    "GitHub API answered HTTP 403 for branch protection",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "main is protected by agreement only"
+  ]
+}
