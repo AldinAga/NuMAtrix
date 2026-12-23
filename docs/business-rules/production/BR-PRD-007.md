@@ -12,14 +12,14 @@ Oznake dokaza su u [README](README.md#oznake).
 2. Provera za **rad** poredi stari procenat rada sa novim procentom **ostalog troška**, a stari iznos rada sa novim iznosom ostalog troška. Trebalo bi da poredi rad sa radom [pročitano; ime polja to pokazuje].
 3. Posledice [sve izvršeno]:
    - ako red ima rad ili ostali trošak, a oni nisu jednaki, **promena količine i planske cene se ne preračunava**. Vrednosti ostaju stare;
-   - ručno unet iznos rada odmah postaje 0, ako red nema ostali trošak;
+   - ručno unet iznos rada odmah postaje 0, ako red nema ni rad ni ostali trošak. Ako red već ima rad ili trošak, uneti iznos ostaje i procenat se računa iz njega (V = 100, rad 20 %, unos 300: ostaje 300, procenat 200) [izvršeno];
    - iznos ostalog troška unet u izmeni ne ostaje: vraća se na iznos iz upisanog procenta troška, a bez procenta postaje 0, i kada je jednak starom iznosu rada. Ostaje samo ako se u istoj izmeni i procenat i iznos troška izjednače sa starim procentom i iznosom rada. Na redu bez rada se tada upisuje i procenat rada −100;
    - ako red ima ostali trošak bez rada, sledeća **bilo koja** izmena upisuje procenat rada −100;
    - ako red ima rad ili trošak, a oni nisu jednaki, uneti iznos energije se ne prihvata: vraća se na iznos iz procenta, a bez procenta na 0;
    - promena osnova na osnovicu 0 prekida upis kada red ima rad ili ostali trošak, a oni nisu jednaki.
 4. Ako red nema ni rad ni trošak, ili su jednaki, količina i planska cena se preračunavaju. Energija po procentu tome ne smeta [izvršeno].
 5. Pri **unosu** novog reda svi iznosi uneti bez procenta postaju 0 [izvršeno].
-6. Iznos unet kasnije, ako nije veći od V, postaje 0 pri prvoj sledećoj izmeni bilo kog polja; procenat ostaje, a ukupno se smanjuje [izvršeno za energiju u svih pet tabela; rad i trošak pročitano].
+6. Iznos energije unet kasnije, ako nije veći od V, postaje 0 pri prvoj sledećoj izmeni bilo kog polja; procenat ostaje, a ukupno se smanjuje [izvršeno u svih pet tabela]. Iznos rada ostaje i posle sledećih izmena dok se razlikuje od iznosa ostalog troška (15 ostaje 15, procenat −85) [izvršeno].
 7. Kada se istovremeno promene količina i još neko kasnije polje, vrednosti po količini se takođe ne preračunavaju [zaključak iz tačke 1].
 
 ## Zaokruživanje

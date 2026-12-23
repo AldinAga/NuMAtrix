@@ -23,7 +23,7 @@ Odakle dolazi rok u danima opisuje [BR-PRC-019](../price-selection/BR-PRC-019.md
 
    Konačni zatim preračunava rok kao razliku dospeća i datuma dokumenta. Kada se menja samo rok, konačni računa od datuma dokumenta.
    - **Izuzetak u konačnom skupu:** ako partner i objekat partnera imaju **isti** rok dobavljača, ulazni dokument dospeva od datuma dokumenta (dokument 10. 5, dokument partnera 1. 5, rokovi 45 i 45: 45 / 24. 6, a ne 36 / 15. 6). Početni i tada daje 45 / 15. 6. [izvršeno]
-   - Ako `DATUM_DOK_PP` nije poslat, baza upiše datum unosa, pa konačni računa dospeće od njega. Ako je izričito prazan, u konačnom izlazni dokument dospeva od datuma dokumenta, a ulazni ne dobija ni rok ni dospeće. [izvršeno]
+   - Ako `DATUM_DOK_PP` nije poslat, baza upiše datum unosa, pa konačni računa dospeće od njega. Ako je primenjeni rok 0, dospeće je datum unosa, a rok ostaje 0. Ako je `DATUM_DOK_PP` izričito prazan, u konačnom izlazni dokument sa rokom većim od 0 dospeva od datuma dokumenta. Ako je primenjen rok partnera 0, bez roka objekta, rok je 0, a dospeće ostaje **prazno**. Ulazni ne dobija ni rok ni dospeće: ostaje datum unosa. [izvršeno]
 3. Konačni ponovo računa rok kada se promeni dospeće i obrnuto. Početni pri samostalnoj promeni roka ili dospeća ne menja drugo polje. [izvršeno]
 4. Promena datuma konačnog dokumenta postavlja rok na 0 i dospeće na novi datum. Izuzetak: ako je novi datum jednak starom dospeću, rok ostaje stari (dokument 10. 5, rok 20, datum pomeren na 30. 5: rok 20, dospeće 30. 5). [izvršeno]
 5. Dospeće u redu naloga (`FIN_NALOG_DNEVNIK.DATUM_PLACANJA`) baza ne prepisuje sa dokumenta i ne menja kada se dokument promeni. [pročitano]

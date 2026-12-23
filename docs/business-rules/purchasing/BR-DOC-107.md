@@ -10,7 +10,7 @@ Oznake dokaza su u [README](README.md#oznake). Linije su iz tela bez komentara.
 ## Pravilo
 1. Red povraćaja dobija minus **samo pri izmeni količine**, ako je `IZ_PROSLE_GODINE` = 0 i `STORNO` = 0 ([BR-DOC-006](../line-calculation/BR-DOC-006.md)), i računa se kao ulaz, istim formulama. (izvršeno, oba skupa)
    Red unet odmah sa `ULAZ` = 4 ostaje **+4**, sa ulaznim PDV 0, i povećava zalihu. Kasnija izmena cene ne menja znak, a daje **pozitivan** PDV. Uz `IZ_PROSLE_GODINE` ili `STORNO` jednako 1 **ili prazno** i izmena količine ostavlja plus. (izvršeno, oba skupa) Za prošlu godinu to izgleda namerno, vidi [BR-DOC-201](../claims/BR-DOC-201.md). (zaključak)
-   Za tipove 55 do 58 (povraćaj iz ranijih godina, smer je sporan) vidi [BR-DOC-201](../claims/BR-DOC-201.md), tačka 10. Kod 56 i 58 red sa `ULAZ` = 4 ostaje +4; posle upisa cene 100 ulazni PDV je 80 u konačnom, a 0 u početnom. (izvršeno)
+   Za tipove 55 do 58 (povraćaj iz ranijih godina, smer je sporan) vidi [BR-DOC-201](../claims/BR-DOC-201.md), tačka 10. Kod 56 i 58 red sa `ULAZ` = 4 ostaje +4. Posle upisa fakturne cene 100 ulazni PDV je 80 u konačnom. U početnom se nabavna cena tada ne menja, a PDV se računa na nabavnu vrednost: 60 ako je predložena nabavna cena 75, a 0 ako predloga nema. (izvršeno)
 2. U primeru je predložena cena 100, dakle fakturna, bez zavisnog troška, iako je prosek 110. (izvršeno; izbor cene: [izbor ulazne cene](../price-selection/README.md))
 3. Zavisni trošak prijema se ne umanjuje. Povraćaj zato razdužuje zalihu za vrednost robe **bez** troška, a trošak vraćene robe prelazi na robu koja ostaje. (izvršeno)
 4. Ako se i na red povraćaja upiše trošak sa minusom, prosek ostaje isti. To mora da uradi klijent ili korisnik. (izvršeno)

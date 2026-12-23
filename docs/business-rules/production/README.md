@@ -110,7 +110,6 @@ Ostali primeri su u karticama. Povraćaj predajnice (−10) daje cenu 350 i vred
 ## Ograničenja
 
 - Klijent i podaci nisu dostupni: ne zna se da li firma koristi normative, naloge ni predajnicu.
-- Preračun planske cene po kursu (404) je pročitan, nije izvršen.
 - Validator nije proverio poglede, izbor planske cene kada važi više akcija, radne naloge (BR-PRD-012) i normative po elementu.
 - Greške na redu normativa (S-PRD-08 do 14) izvršene su prvo u tabeli `PROIZVODNJA`; drugi krug je red normativa proverio i u ostale četiri.
 - Pogled za konačne radne naloge je pročitan, nije izvršen.
