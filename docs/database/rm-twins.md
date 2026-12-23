@@ -236,7 +236,7 @@ Uključuje uslov iz stanja partnera (marža i rok) u trigerima cene:
 
 ### R-14 Privremeni dokumenti, ponude i planovi
 
-Čitanje, osim gde piše „izvršeno“. Pretpostavka (`HYPOTHESIS`) je da se ne knjiže; dve procedure za zbir dokumenta (`P_IZRACUNAJ_UK_VREDNOSTI_DOK`, `P_IZRAC_VRED_OPSTA_STOPA_DOK`) čitaju i `DNEVNIK_PRIV`. Daju cenu koju kupac vidi.
+Čitanje, osim gde piše „izvršeno“. Pretpostavka (`HYPOTHESIS`) je da se ne knjiže; procedure za zbir dokumenta ih ipak čitaju: `P_IZRACUNAJ_UK_VREDNOSTI_DOK` obe tabele, a `P_IZRAC_VRED_OPSTA_STOPA_DOK` samo `RM_DNEVNIK_PRIV`. Daju cenu koju kupac vidi.
 
 | Mesto | Konačni | Početni | Efekat |
 |---|---|---|---|
@@ -244,9 +244,9 @@ Uključuje uslov iz stanja partnera (marža i rok) u trigerima cene:
 | `DNEVNIK_PRIV_BIU0_POPIS`, tipovi 9 i 33: K 119, P 346 | pri izmeni količine od prodajne vrednosti oduzima nabavnu **cenu** | oduzima nabavnu **vrednost** | 5 × 100 uz nabavnu cenu 60: razlika u ceni 440 naspram 200 |
 | `DNEVNIK_PRIV_BIU0_ULAZ` | tipovi 7, 35, 47 | i tip 78 | isto za tip 78 |
 | cena reda `DNEVNIK_PRIV` | posle upisa, dodatnim izmenama | pre upisa; preskače zatvoren red; parametri 204 i 205 za količinu na stanju; evro | drugi redosled trigera, moguća druga cena |
-| `DNEVNIK_PLAN_BIU0_PRODAJA` K 333, 341, 378, 386; P 346, 355, 393, 402 | rabati 4 i 5: nova vrednost | vraća staru vrednost | početni plan odbacuje uneti rabat 4 i 5: posle 10 % pa 12 % ostaje 1.000, konačni 900 pa 792. Izvršeno |
+| `DNEVNIK_PLAN_BIU0_PRODAJA` K 333, 341, 378, 386; P 346, 355, 393, 402 | rabati 4 i 5: nova vrednost | vraća staru vrednost | početni plan odbacuje uneti rabat 4 i 5, pa `PROD_V_BEZRAB_BEZP` ostaje 1.000. Konačni: isti rabat 10 % pa 12 % daje 900 pa 792, jer se prvih 10 % upisuje i u `PROC_RAB1`; rabat 4 = 10 % pa rabat 5 = 12 % daje 712,80. Izvršeno |
 | `DNEVNIK_PLAN_BIU0_NABAVKA` K 576, P 595 | pri izmeni zavisnih troškova iz nabavne vrednosti ispadaju i fakturna vrednost i carina | ispada fakturna vrednost, carina ostaje | vrednost 1.000, trošak 100, carina 50: 100 naspram 150, umesto 1.150. Izvršeno |
-| `DNEVNIK_PONUDA_BIU0_ULAZ` K 575, P 611 | ista grana kao u planu | grana se nikada ne izvršava | početna ponuda ostaje na 1.050, bez novog troška |
+| `DNEVNIK_PONUDA_BIU0_ULAZ` K 575, P 611 | ista grana kao u planu | grana se nikada ne izvršava | početna ponuda ostaje na 1.000: izmena troška i izmena carine nemaju efekta. Izvršeno |
 | `DNEVNIK_PONUDA_BIU0_ULAZ` K 130–147 | reaguje na zavisne troškove, carinu, evro i pakete | grane postoje, ali ih ništa ne pokreće | posle takve izmene početna ponuda ostaje sa starom cenom |
 | `DNEVNIK_PONUDA_BIU0_IZLAZ` K 87–90, P 96–98 | reaguje na procenat rabata 4 i 5 | ne reaguje | rabat upisan, cena ista |
 | `RM_DNEVNIK_PONUDA_BIU0_ULAZ` P 91, 113, 338 | — | u opis porekla cene upisuje probne oznake | ostatak testiranja u podacima |
@@ -281,7 +281,7 @@ Već opisano u [BR-DOC-007](../business-rules/line-calculation/BR-DOC-007.md) (t
 | `RADNIK_OPERACIJA_DNEV_BIU0` K 5–10, P 11–126 | samo količina × vrednost operacije, pri izmeni količine | širi obračun učinka |
 | `POREZ_UMANJENJE_BI0` | stopa, umanjenje i osnovice po obračunskom periodu; vrsta radnog odnosa uvek 1 | po datumu isplate; vrsta radnog odnosa iz zaglavlja |
 
-Primer za poresku amortizaciju: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %. Ako je nabavna vrednost izabrana kao osnova samo na grupi, oba skupa daju 4.000. Ako je izabrana kod artikla, konačni daje 4.000, a početni 10.000. Izvršeno. Pun iznos važi kada je od poslednje promene prošlo najmanje 360 dana ili je zadat najmanji broj godina; inače se računa srazmerno (P 337 i dalje).
+Primer za poresku amortizaciju: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %. Ako je nabavna vrednost izabrana kao osnova samo na grupi, oba skupa daju 4.000. Ako je izabrana kod artikla, konačni daje 4.000, a početni 10.000. Izvršeno. Pun iznos važi kada je od poslednje promene prošlo najmanje 360 dana; inače se računa srazmerno (P 315). Ako je zadat najmanji broj godina, amortizacija se računa tek kada se taj broj premaši.
 
 Primer za podelu troška: račun 1.000 / 1.200, podela 500 / 600, iznos bez PDV se menja na 300. Konačni ostaje 300 / 600, početni daje 300 / 360.
 
