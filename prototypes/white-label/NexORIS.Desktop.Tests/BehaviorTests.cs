@@ -202,6 +202,7 @@ public class BehaviorTests(Ui ui)
     [InlineData("offset", "120.000,00")]
     [InlineData("assignment", "90.000,00")]
     [InlineData("cash", "8.650,00")]
+    [InlineData("receipt", "13.600,00 13.600,00 0,00 13.600,00")]
     [InlineData("einvoice", "151.600,00 30.320,00 181.920,00")]
     [InlineData("travel", "10.000,00")]
     [InlineData("travelcosts", "14.646,50 10.000,00 4.646,50")]
@@ -230,14 +231,25 @@ public class BehaviorTests(Ui ui)
     });
 
     [Fact]
-    public void Sample_receipt_says_that_it_is_not_fiscal_and_every_line_has_the_width_of_the_strip() => ui.Run(() =>
+    public void Sample_receipt_says_that_it_is_not_fiscal_in_letters_twice_as_large_as_the_data() => ui.Run(() =>
     {
-        var slip = ui.Shell("numanovic").Documents.Single(d => d.Id == "receipt").Sections.OfType<SlipSection>().Single();
-        Assert.Contains("ОВО НИЈЕ ФИСКАЛНИ РАЧУН", slip.Top);
-        Assert.Contains("ОВО НИЈЕ ФИСКАЛНИ РАЧУН", slip.Bottom);
-        Assert.Equal("ОВО НИЈЕ ФИСКАЛНИ РАЧУН", slip.Mark.Replace('\n', ' '));
-        Assert.Contains("2.266,67", slip.Rest);
-        Assert.All(slip.Top.Split('\n').Concat(slip.Rest.Split('\n')).Append(slip.Bottom), l => Assert.True(l.Length <= 40, l));
+        var shell = ui.Shell("numanovic", page: "document");
+        shell.Document = shell.Documents.Single(d => d.Id == "receipt");
+        var window = new MainWindow(shell);
+        Ui.With(window, () =>
+        {
+            var receipt = shell.Document;
+            Assert.Equal("OBUKA\nOVO NIJE FISKALNI RAČUN", receipt.Mark);
+            Assert.Equal("OVO NIJE FISKALNI RAČUN", receipt.Ending);
+            var texts = Ui.Visible<TextBlock>(Paper(window)).ToList();
+            var mark = texts.Single(t => t.Text == receipt.Mark).FontSize;
+            // The heading names the kind of page; it is not data of the receipt.
+            Assert.All(texts.Where(t => t.Text != receipt.Mark && t.Text != receipt.Title), t => Assert.True(mark >= 2 * t.FontSize, t.Text));
+            // 40 to 50 mm at 96 dots per inch.
+            var code = (Border)texts.Single(t => t.Text == receipt.Code).Parent;
+            Assert.InRange(code.ActualWidth, 151.2, 189);
+            Assert.Equal(code.ActualWidth, code.ActualHeight);
+        });
     });
 
     [Theory]

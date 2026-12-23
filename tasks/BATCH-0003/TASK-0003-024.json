@@ -41,6 +41,6 @@
   "validator": null,
   "known_limitations": [
     "Samples of a layout with invented data; no payroll, tax or depreciation engine and no connection to PFR, SEF or eOtpremnica",
-    "The order of lines on the receipt is approximate; the fiscal processor sets it"
+    "The receipt was changed to the shared look by TASK-0003-026"
   ]
 }

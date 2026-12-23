@@ -5,8 +5,8 @@ Zadaci TASK-0003-023 i TASK-0003-025, 23.12.2026. Vlasnik je tražio da izgled r
 ## Zajednički izgled
 
 - **Dokument koji izlazi iz firme** ima puno zaglavlje, naslov, istaknuta polja, učesnike, tabelu, zbir i potpise.
-- **Interni dokument**, i list sa primerom fiskalnog računa, ima mali logo levo, a naslov, broj i datum desno. Ostalo je isto.
-- Svaki dokument je sastavljen od istih delova: [Documents.cs](../../prototypes/white-label/NexORIS.Desktop/Documents.cs). Nova vrsta je novi opis podataka u [SampleDocuments.cs](../../prototypes/white-label/NexORIS.Desktop/SampleDocuments.cs), a ne novi raspored. Izuzeci su dnevni pregled, jer svaki ugovor ima svoje stavke, i fiskalni račun, jer njegov tekst pravi PFR.
+- **Interni dokument** ima mali logo levo, a naslov, broj i datum desno. Ostalo je isto.
+- Svaki dokument je sastavljen od istih delova: [Documents.cs](../../prototypes/white-label/NexORIS.Desktop/Documents.cs). Nova vrsta je novi opis podataka u [SampleDocuments.cs](../../prototypes/white-label/NexORIS.Desktop/SampleDocuments.cs), a ne novi raspored. Izuzetak je dnevni pregled, jer svaki ugovor ima svoje stavke.
 - Knjige i obračuni sa mnogo kolona idu na položen list.
 - Logo, boje, podnožje i vrsta zaglavlja dolaze iz profila firme.
 
@@ -79,7 +79,7 @@ Pročitano 23.12.2026, automatskim izvodom iz navedenih tekstova. Paragraf je se
 | Ugovor o prodaji | isti zakon, čl. 12, 27, 31 i 48 | mesto za tekst uslova | ceo tekst uslova i obaveštenja potrošaču |
 | IOS | Zakon o računovodstvu, čl. 22 | spisak neplaćenih obaveza, saldo, potvrda i osporavanje | rokovi slanja i odgovora |
 | Nalog za knjiženje, blagajna | isti zakon, čl. 9 i 10 | osnov, sadržaj, potpisi onoga ko je sastavio i ko je proverio | konta na primeru |
-| Fiskalni račun | [Zakon o fiskalizaciji](https://www.paragraf.rs/propisi/zakon-o-fiskalizaciji-republike-srbije.html), čl. 5; [Pravilnik o vrstama fiskalnih računa](https://www.paragraf.rs/propisi/pravilnik-o-vrstama-fiskalnih-racuna-tipovima-transakcija-nacinima-placanja-pozivanju-na-broj.html), čl. 2, 6, 10 i 12; [uputstvo Poreske uprave](https://purs.gov.rs/upload/media/2025/2/4/414144/Tehnickouputstvo-ESIRiliL-PFR.pdf) | račun za obuku: natpis „ОВО НИЈЕ ФИСКАЛНИ РАЧУН“ dvostruko većim slovima, artikli sa oznakom poreza, plaćanje, porez, podaci PFR-a, mesto za QR kod od 40 mm | tačan raspored redova daje PFR; primer je približan i širina od 40 znakova je pretpostavka. Reklamna poruka ide drugim, manjim fontom. Na primeru nema PIB-a kupca, kada je kupac firma, ni poziva na drugi račun |
+| Fiskalni račun | [Zakon o fiskalizaciji](https://www.paragraf.rs/propisi/zakon-o-fiskalizaciji-republike-srbije.html), čl. 5; [Pravilnik o vrstama fiskalnih računa](https://www.paragraf.rs/propisi/pravilnik-o-vrstama-fiskalnih-racuna-tipovima-transakcija-nacinima-placanja-pozivanju-na-broj.html), čl. 2, 6, 10, 12 i 13; [uputstvo Poreske uprave](https://purs.gov.rs/upload/media/2025/2/4/414144/Tehnickouputstvo-ESIRiliL-PFR.pdf) | račun za obuku na A4 listu, u izgledu ostalih dokumenata: „OBUKA“ i „OVO NIJE FISKALNI RAČUN“ dvostruko većim slovima, firma i poslovni prostor, kasir, ESIR broj, stavke, plaćanje, porez po oznaci, PFR broj, vreme i brojač, mesto za QR kod od 42 mm | vidi „Izgled fiskalnog računa“ ispod |
 | Elektronska faktura | [Zakon o elektronskom fakturisanju](https://www.paragraf.rs/propisi/zakon-o-elektronskom-fakturisanju.html), čl. 7 i 15 | izdavalac, primalac, računi, broj, datumi, stavke, osnovica, stopa, PDV, kategorija, ukupno, uputstvo za plaćanje | napomene o oslobođenju i sistemu naplate, avansi; koje oznake mora imati odštampan primerak |
 | Elektronska otpremnica | [Zakon o elektronskim otpremnicama](https://www.paragraf.rs/propisi/zakon-o-elektronskim-otpremnicama.html), čl. 4, 6 i 7 | pošiljalac, primalac, prevoznik, broj i slanje, osnov, kretanje, mesta, roba, vozilo, mesto za QR kod; potpisi na odštampanom primerku | prema javnom sektoru i za akciznu robu obavezna od 1.1.2026, između privatnih firmi od 1.10.2027 (čl. 16); potpis prevoznika je propisan, a potpis izdavaoca je interni; planirani i stvarni početak su na primeru jedno polje |
 | Putni nalog i obračun | [Biznis.rs](https://biznis.rs/vesti/srbija/sta-proverava-poreska-kontrola-kod-sluzbenih-putovanja/) | nalog pre polaska: ko, zašto, gde, koliko, čime, ko odobrava; dnevnica 3.471 RSD, 8 do 12 sati pola, preko 12 sati cela | izvor je novinski tekst (`REPORTED`), a računanje za više dana nije potvrđeno; iznos po aktu firme; put u inostranstvo i sopstveni automobil nisu na primeru |
@@ -90,6 +90,18 @@ Pročitano 23.12.2026, automatskim izvodom iz navedenih tekstova. Paragraf je se
 | KEP | [Pravilnik o evidenciji prometa](https://www.paragraf.rs/propisi/pravilnik_o_evidenciji_prometa.html), čl. 3, 10 do 12 i 15 do 17 | redni broj, datum, opis, zaduženje, razduženje, donos i prenos | šta važi posle izmena Zakona o trgovini iz 2026. |
 | Kompenzacija, cesija | Zakon o obligacionim odnosima, tekst nije proveren | učesnici, potraživanja, iznosi, izjava, potpisi | ceo tekst izjave |
 | Ostalo | Poseban propis nije tražen | uobičajen sadržaj | potvrđuju korisnici |
+
+### Izgled fiskalnog računa
+
+Vlasnik je 23.12.2026. tražio da fiskalni račun nema izgled trake za termalni štampač, nego isti izgled kao ostali dokumenti, sa QR kodom i podacima o firmi i kasi.
+
+- **Izgled je slobodan.** Prema uputstvu Poreske uprave (poglavlje 16), dati primeri su tipični, a ne obavezan raspored. Uslov je da je račun jasan i da ima **sve** elemente. A4 je naveden među formatima.
+- **Sadržaj nije slobodan.** QR kod i podaci o firmi nisu dovoljni: zakon (čl. 5) traži i stavke, porez, plaćanje, vreme i brojeve računa. Podaci iz PFR-a ne smeju da se menjaju ni izostave.
+- **Pravi račun** umesto upozorenja ima početni red „FISKALNI RAČUN“ i završni red „KRAJ FISKALNOG RAČUNA“. Prostor iznad početnog i ispod završnog reda je slobodan za logo i poruke kupcu, a dodat tekst ide drugim i manjim fontom (Pravilnik, čl. 12). Važi li to i za telefon i sajt u zaglavlju, treba da potvrdi pravnik.
+- **QR kod** je kvadrat od 40 do 50 mm, bez logotipa. Vodi na adresu za proveru koju daje PFR. Primer ima prazno mesto, da ne liči na pravi račun.
+- **Štampan račun** je pravilo; elektronski ide uz saglasnost kupca, a prodavac koji prodaje samo preko interneta izdaje ga elektronski (Pravilnik, čl. 13).
+- Za termalni štampač ostaje potreban uzak raspored sa istim podacima. On nije deo ovog primera.
+- Kopija, refundacija i konačni račun posle avansa imaju dodatne redove, koji nisu na primeru.
 
 ## Slike
 

@@ -23,10 +23,6 @@ public abstract record Section(string Title);
 
 public sealed record TextSection(string Title, string Text) : Section(Title);
 
-/// <summary>A narrow strip that a device prints. Its text and code come from that device, so the program shows them as they are.</summary>
-/// <param name="Code">Says what belongs in the place of the code; a sample never carries a code that can be scanned.</param>
-public sealed record SlipSection(string Top, string Mark, string Rest, string Code, string Bottom) : Section("");
-
 public sealed record TableSection(string Title, IReadOnlyList<Cell> Head, IReadOnlyList<IReadOnlyList<Cell>> Rows, IReadOnlyList<Cell> Sum) : Section(Title)
 {
     /// <summary>Margins, the border of the page and the padding of the table take the rest.</summary>
@@ -63,6 +59,13 @@ public sealed record SampleDocument(string Id, string Group, string Title, bool 
     /// <summary>The one amount that the reader looks for.</summary>
     public Fact? Main { get; init; }
     public string Remark { get; init; } = "";
+    /// <summary>A warning that must be at least twice as large as the data, also the total.</summary>
+    public string Mark { get; init; } = "";
+    /// <summary>What belongs in the place of a code. A sample never carries a code that can be scanned.</summary>
+    public string Code { get; init; } = "";
+    /// <summary>Closes the part that the law sets. What follows it is not part of the receipt.</summary>
+    public string Ending { get; init; } = "";
+    public string AfterEnding { get; init; } = "";
     public IReadOnlyList<string> Signatures { get; init; } = [];
 
     public Visibility FactsVisibility => Show(Facts.Count > 0);
@@ -70,6 +73,9 @@ public sealed record SampleDocument(string Id, string Group, string Title, bool 
     public Visibility TotalsVisibility => Show(Main is not null || Notes.Count > 0 || Remark.Length > 0);
     public Visibility MainVisibility => Show(Main is not null);
     public Visibility RemarkVisibility => Show(Remark.Length > 0);
+    public Visibility MarkVisibility => Show(Mark.Length > 0);
+    public Visibility CodeVisibility => Show(Code.Length > 0);
+    public Visibility EndingVisibility => Show(Ending.Length > 0);
     public Visibility SignaturesVisibility => Show(Signatures.Count > 0);
     /// <summary>Room to sign; a page on its side is shorter.</summary>
     public Thickness SignatureSpace => new(0, Wide ? 40 : 64, 0, 0);

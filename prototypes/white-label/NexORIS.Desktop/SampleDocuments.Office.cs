@@ -13,39 +13,31 @@ internal sealed partial class SampleDocuments
     // Fiscal and electronic documents
 
     /// <summary>A training receipt: the fiscal processor itself marks it as not fiscal.</summary>
-    private static readonly (string Name, decimal Quantity, decimal Price)[] Till = [("Ципеларник са огледалом (демо)", 1, 9_700), ("Украсни јастук (демо)", 2, 1_950)];
+    private static readonly (string Name, decimal Quantity, decimal Price)[] Till = [("Cipelarnik sa ogledalom (demo)", 1, 9_700), ("Ukrasni jastuk (demo)", 2, 1_950)];
     private static readonly decimal TillTotal = Till.Sum(l => l.Quantity * l.Price);
     private static readonly decimal TillVat = Round(TillTotal * VatRate / (1 + VatRate));
 
-    private SampleDocument FiscalReceipt()
+    private SampleDocument FiscalReceipt() => new("receipt", t("grp.fiscal"), t("d.receipt"))
     {
-        const int width = 40;
-        static string Line(char c) => new(c, width);
-        static string Middle(string text, char c) => text.PadLeft((width + text.Length) / 2, c).PadRight(width, c);
-        static string Pair(string left, string right) => left + right.PadLeft(width - left.Length);
-        string[] top =
+        Mark = t("d.training") + "\n" + t("d.notfiscal"),
+        Facts =
         [
-            Middle(" ОВО НИЈЕ ФИСКАЛНИ РАЧУН ", '='),
-            Middle("[ПИБ]", ' '), Middle("[Назив фирме]", ' '), Middle("[Пословни простор]", ' '), Middle("[Адреса]", ' '), Middle("[Општина]", ' '),
-            Pair("Касир:", "Продавац 2 (демо)"), Pair("ЕСИР број:", "[број]/[верзија]"),
-            Middle(" ОБУКА ПРОДАЈА ", '-'),
-            "Артикли", Line('='), Pair("Назив   Цена         Кол.", "Укупно"),
-            .. Till.SelectMany(l => new[] { l.Name + " /ком (Ђ)", Pair("     " + Written.Money(l.Price).PadLeft(10) + Written.Whole(l.Quantity).PadLeft(9), Written.Money(l.Quantity * l.Price)) }),
-            Line('-'), Pair("Укупан износ:", Written.Money(TillTotal)), Pair("Платна картица:", Written.Money(TillTotal)), Pair("Уплаћено:", Written.Money(TillTotal)), Pair("Повраћај:", Written.Money(0)), Line('='),
-        ];
-        string[] rest =
+            new(t("d.pfrnumber"), t("d.bypfr")), new(t("d.pfrtime"), Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture) + " 11:42:07"), new(t("d.pfrcounter"), t("d.bypfr")), new(t("d.receipttype"), t("d.trainingsale")),
+            new(t("d.premises"), t("d.premises.text")), new(t("d.esirnumber"), t("d.esirnumber.text")), new(t("d.tilloperator"), "Prodavac 2 (demo)"), new(t("d.buyerid"), t("d.buyerid.text")),
+        ],
+        Sections =
         [
-            Line('='),
-            Pair("Ознака    Име       Стопа", "Порез"), Pair("Ђ         ПДВ      " + Written.Money(VatRate * 100) + "%", Written.Money(TillVat)),
-            Line('-'), Pair("Укупан износ пореза:", Written.Money(TillVat)), Line('='),
-            Pair("ПФР време:", Written.Date(Today) + " 11:42:07"), Pair("ПФР број рачуна:", "[додељује ПФР]"), Pair("Бројач рачуна:", "[додељује ПФР]"), Line('='),
-        ];
-        return new("receipt", t("grp.fiscal"), t("d.receipt"), Internal: true)
-        {
-            Subtitle = t("d.receipt.sub"),
-            Sections = [new SlipSection(string.Join('\n', top), "ОВО НИЈЕ\nФИСКАЛНИ РАЧУН", string.Join('\n', rest), "QR код даје ПФР", Middle(" ОВО НИЈЕ ФИСКАЛНИ РАЧУН ", '=')), new TextSection(t("d.note"), t("d.receipt.note"))],
-        };
-    }
+            TableSection.Of("", [No, new(t("doc.item")), Unit, Quantity, new(t("doc.price"), 100, true), new(t("d.taxlabel"), 70, true), Value],
+                Till.Select((l, i) => new[] { $"{i + 1}", l.Name, "kom", Written.Whole(l.Quantity), Written.Money(l.Price), "Ђ", Written.Money(l.Quantity * l.Price) })),
+            TableSection.Of("", [new(t("d.taxlabel"), 80), new(t("d.taxname")), new(t("d.rate"), 80, true), new(t("d.taxamount"), 130, true)],
+                [["Ђ", "O-PDV", VatRateText, Written.Money(TillVat)]], ["", t("d.taxtotal"), "", Written.Money(TillVat)]),
+        ],
+        Code = t("d.receiptcode"),
+        Sums = [new(t("d.bycard"), Written.Money(TillTotal)), new(t("d.paidin"), Written.Money(TillTotal)), new(t("d.change"), Written.Money(0))],
+        Main = new(t("d.receipttotal"), Written.Money(TillTotal)),
+        Ending = t("d.notfiscal"),
+        AfterEnding = t("d.receipt.note"),
+    };
 
     private SampleDocument ElectronicInvoice() => WithVat(new("einvoice", t("grp.fiscal"), t("d.einvoice"))
     {

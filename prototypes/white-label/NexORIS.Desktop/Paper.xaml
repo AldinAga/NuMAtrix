@@ -77,18 +77,6 @@
         </StackPanel>
       </DataTemplate>
 
-      <DataTemplate DataType="{x:Type local:SlipSection}">
-        <Border Width="340" Margin="0,16,0,18" Padding="14" BorderBrush="{StaticResource HairLine}" BorderThickness="1" HorizontalAlignment="Center" TextElement.FontFamily="Consolas, Courier New, DejaVu Sans Mono">
-          <StackPanel>
-            <TextBlock Text="{Binding Top}" Style="{StaticResource Ink}" FontSize="11" HorizontalAlignment="Center" />
-            <TextBlock Text="{Binding Mark}" Style="{StaticResource Ink}" FontSize="23" FontWeight="Bold" TextAlignment="Center" HorizontalAlignment="Center" />
-            <TextBlock Text="{Binding Rest}" Style="{StaticResource Ink}" FontSize="11" HorizontalAlignment="Center" />
-            <Border Width="152" Height="152" Margin="0,6" BorderBrush="{StaticResource SoftInk}" BorderThickness="1"><TextBlock Text="{Binding Code}" Style="{StaticResource Ink}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="6" /></Border>
-            <TextBlock Text="{Binding Bottom}" Style="{StaticResource Ink}" FontSize="11" HorizontalAlignment="Center" />
-          </StackPanel>
-        </Border>
-      </DataTemplate>
-
       <DataTemplate x:Key="ReportLine">
         <Border Style="{StaticResource Row}" Padding="12,5">
           <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="78" /><ColumnDefinition /><ColumnDefinition Width="140" /><ColumnDefinition Width="106" /></Grid.ColumnDefinitions>
@@ -198,6 +186,7 @@
 
       <!-- Every document except the daily report, which has contracts with their own lines. -->
       <StackPanel DockPanel.Dock="Top" Visibility="{Binding DocumentVisibility}">
+        <TextBlock Text="{Binding Document.Mark}" Visibility="{Binding Document.MarkVisibility}" FontSize="42" Style="{StaticResource Bold}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0" />
         <Border Background="{Binding PaperTint}" CornerRadius="{DynamicResource ControlCorner}" Padding="16,12,6,4" Margin="0,12,0,20" Visibility="{Binding Document.FactsVisibility}">
           <ItemsControl ItemsSource="{Binding Document.Facts}" Focusable="False">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -210,6 +199,8 @@
         <ItemsControl ItemsSource="{Binding Document.Sections}" Focusable="False" />
         <Grid Visibility="{Binding Document.TotalsVisibility}"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
           <StackPanel Margin="16,8,24,0">
+            <!-- 42 millimetres; the rulebook on fiscal receipts allows 40 to 50. -->
+            <Border Width="159" Height="159" Visibility="{Binding Document.CodeVisibility}" BorderBrush="{StaticResource SoftInk}" BorderThickness="1" HorizontalAlignment="Left" Margin="0,0,0,8"><TextBlock Text="{Binding Document.Code}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="12" /></Border>
             <ItemsControl ItemsSource="{Binding Document.Notes}" Focusable="False">
               <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Margin" Value="0,0,0,8" /></Style></ItemsControl.ItemContainerStyle>
             </ItemsControl>
@@ -226,6 +217,13 @@
             </Border>
           </StackPanel>
         </Grid>
+        <StackPanel Visibility="{Binding Document.EndingVisibility}" Margin="0,18,0,0">
+          <DockPanel>
+            <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource HairLine}" Margin="0,8,0,10" />
+            <TextBlock Text="{Binding Document.Ending}" Style="{StaticResource Bold}" TextAlignment="Center" />
+          </DockPanel>
+          <TextBlock Text="{Binding Document.AfterEnding}" Style="{StaticResource Caption}" FontFamily="Arial" FontSize="10" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
         <ItemsControl ItemsSource="{Binding Document.Signatures}" Focusable="False" Visibility="{Binding Document.SignaturesVisibility}" Margin="{Binding Document.SignatureSpace}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>

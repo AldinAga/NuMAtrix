@@ -39,7 +39,7 @@ Naknadni zahtev za **zaobljeni dizajn sistem Numatrix** urađen je u istom batch
 | Provera | Rezultat |
 |---|---|
 | Profili, podešavanja, izolacija, proširenja | 129 od 129 testova prolazi |
-| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 76 od 76 prolazi na Linuxu kroz Wine; na Windowsu ih GitHub CI pokreće pri svakoj izmeni PR-a |
+| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 77 od 77 prolazi na Linuxu kroz Wine; na Windowsu ih GitHub CI pokreće pri svakoj izmeni PR-a |
 | `tools/config`, `tools/governance`, `tools/metadata` | 6, 22 i 7 testova prolazi; 0 grešaka u podešavanjima i registrima |
 | Nezavisan pregled koda, bezbednosti i izgleda | Tri kruga. Prva dva su tražila ispravke i sve blokirajuće su urađene. Treći je potvrdio ispravke koda i našao dve slike odsečene pri izvozu; slike su ponovo napravljene i proverene, bez četvrtog kruga |
 
