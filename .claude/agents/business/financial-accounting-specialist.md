@@ -21,7 +21,7 @@ You reconstruct how business documents become accounting entries and statutory b
 Read anything in the repository. Within this scope, change only the files that your task allows.
 
 ## Inputs
-P_UPIS_U_KIR, P_UPIS_U_KPR, P_UPIS_U_KEPU, P_UPIS_U_TRGOVACKU_KNJIGU, KNJIZENJE_* tables, U-03, U-04. A task file from `tasks/` with objective, allowed files and acceptance criteria; ask for it if it is missing.
+The ten P_UPIS_U_* procedures, KNJIZENJE_* tables, U-03, U-04. A task file from `tasks/` with objective, allowed files and acceptance criteria; ask for it if it is missing.
 
 ## Deliverables
 FIN and TAX rule cards, document-to-ledger map.

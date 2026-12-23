@@ -15,7 +15,7 @@ Organizacija agenata postoji u repozitorijumu i Claude Code je učitava. Čine j
 | Testovi `tools/governance` | 22 od 22 prolazi |
 | Testovi `tools/metadata` | 7 od 7 prolazi |
 | Ugnežđeno delegiranje u cloud sesiji | **Nije uspelo:** okruženje ograničava dubinu na 1, pa probni subagent nije imao alat za pokretanje drugih |
-| Nezavisan pregled | @@REVIEW@@ |
+| Nezavisan pregled | Prvi pregled: odbijeno, 4 blokirajuća nalaza (najvažniji: zaštita opsega bi na Windowsu propustila izmene sa našim slovima). Posle ispravki drugi recenzent: **odobreno**, bez blokirajućih nalaza |
 
 ## Šta nije provereno
 

@@ -90,7 +90,8 @@ def check_closed(files: list[str], closed_paths: list[str]) -> list[str]:
 
 
 def is_plain(path: str) -> bool:
-    return bool(path) and "\\" not in path and ":" not in path and not path.startswith("/") and ".." not in path.split("/")
+    segments = path.removesuffix("/").split("/")
+    return not set(path) & set("\\:*") and not {"", ".", ".."} & set(segments)
 
 
 def check_tasks(tasks: dict[str, dict], agents: list[dict], closed_paths: list[str]) -> list[str]:

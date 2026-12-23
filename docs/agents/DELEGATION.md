@@ -65,6 +65,6 @@ An unused permanent agent is removed the same way.
 
 - Cloud project threads, where repository hooks do not run.
 - Files written by shell commands. The reviewer compares the diff with `allowed_files`.
-- A computer without `python` on the `PATH`: Claude Code shows a hook error and allows the edit. Continuous integration still runs the validator.
+- A hook that cannot start or times out, for example without `python` on the `PATH`: Claude Code shows a hook error and allows the edit. Continuous integration still runs the validator.
 - A folder that has not been trusted: Claude Code then ignores the project hooks. Start `claude` once in the clone and accept the trust question.
 - Work done outside Claude Code.

@@ -21,10 +21,10 @@
     "Reviewer check"
   ],
   "risk": "LOW",
-  "status": "REVIEW",
+  "status": "COMPLETED",
   "evidence": [
     "BATCH-0002-PROPOSAL.md, supplement of 2026-12-23",
-    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second review pending"
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,

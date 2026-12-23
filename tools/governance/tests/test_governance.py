@@ -67,7 +67,7 @@ class TaskRules(unittest.TestCase):
         self.assertIn("empty acceptance_criteria", errors_for(task(acceptance_criteria=[])))
 
     def test_path_tricks_are_rejected(self):
-        for path in ("docs/business-rules/../../SECURITY.md", "/etc/x", "docs\\x.md", "D:/x"):
+        for path in ("docs/business-rules/../../SECURITY.md", "docs/business-rules/./x.md", "docs/business-rules/*", "", "/etc/x", "docs\\x.md", "D:/x"):
             self.assertIn("plain relative path", errors_for(task(allowed_files=[path])), path)
 
     def test_started_task_cannot_use_closed_path(self):
