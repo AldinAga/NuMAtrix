@@ -26,6 +26,8 @@ KORAK 1. PRIPREMITE FOLDER
  1. Raspakujte paket tako da dobijete folder C:\ACIS-KOPIJA.
     Ako Windows kasnije upozori da je fajl preuzet sa interneta: desni klik na ZIP pre raspakivanja,
     Properties, Unblock.
+    Otisak paketa (SHA-256) dobijate od vlasnika odvojeno. Proverite ga u Command Prompt-u:
+       certutil -hashfile ACIS-KOPIJA.zip SHA256
  2. Prekopirajte backup na prvi USB disk, pa sa njega u folder C:\ACIS-KOPIJA\backup.
     Original samo kopirajte. Nemojte ga premeštati, preimenovati ni brisati.
  3. Prekopirane fajlove preimenujte:
@@ -45,7 +47,7 @@ KORAK 2. ISKLJUČITE MREŽU I VRATITE BACKUP
     piše da još radi. Ako stari podaci zapnu, skripta sama ponavlja vraćanje na blaži način.
  3. Ako pita da upišete DA, pročitajte pitanje: javlja se kad nema baze SUF ili kad je SUF veći od glavne baze.
  4. Na kraju mora da piše: "Priprema je završena."
- 5. Tek tada formatirajte prvi USB disk. Pre toga ga ne priključujte nigde drugde.
+ 5. Tek tada formatirajte prvi USB disk, bez opcije Quick Format. Pre toga ga ne priključujte nigde drugde.
 
 
 KORAK 3. POKRENITE PROVERE
@@ -62,8 +64,8 @@ KORAK 4. PREDAJTE REZULTATE I OBRIŠITE KOPIJE
 
  1. Otvorite folder rezultati\ZA-PREDAJU\podesavanja i svaki fajl preletite u programu Notepad (desni klik,
     Open with, Notepad). Napomene, opisi, lozinke i duži brojevi su sakriveni, ali skripta ne može da prepozna
-    ime osobe ili firme, ni lozinku upisanu bez ikakve oznake. Ako nešto ne sme da izađe, ne šaljite arhivu,
-    nego javite vlasniku koji je to fajl. Na kraju zatvorite Notepad.
+    ime osobe ili firme, ni lozinku ili kratak brojčani kod upisan bez ikakve oznake.
+    Ako nešto ne sme da izađe, ne šaljite arhivu, nego javite vlasniku koji je to fajl. Na kraju zatvorite Notepad.
  2. Na drugi, prazan USB disk prekopirajte samo REZULTATI-ZA-PREDAJU.zip i dajte ga vlasniku.
     Vlasnik ga dodaje u privatni razgovor projekta ili ga čuva na svom računaru, van foldera sa kodom.
     Arhiva NE SME na GitHub: repozitorijum projekta je javan.

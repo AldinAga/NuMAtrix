@@ -72,6 +72,12 @@ def safe_value(table: str, column: str, value: str | None, is_text: bool, row: d
     return privacy.scrub(value, name_of_setting=table == "PARAMETAR")
 
 
+def secret_parameters(rows: list[dict]) -> set[str]:
+    """IDs of parameters whose name says that the value opens something or identifies somebody."""
+    return {r["ID"] for r in rows if privacy.SENSITIVE_WORD.search(" ".join(
+        (r.get(c) or "").replace("_", " ") for c in ("NAZIV", "VARIJABLA_U_KODU")))}
+
+
 def run(context) -> str:
     database = context.databases["MAIN"]
     overview, exported, closed = [], 0, set()
@@ -86,8 +92,7 @@ def run(context) -> str:
         privacy.write_csv(context.private / "podesavanja" / f"{table}.csv", list(types),
                           [list(r.values()) for r in rows])
         if table == "PARAMETAR":  # Listed before PARAMETAR_OBJEKAT, which refers to it.
-            closed = {r["ID"] for r in rows if privacy.SENSITIVE_WORD.search(" ".join(
-                (r.get(c) or "").replace("_", " ") for c in ("NAZIV", "VARIJABLA_U_KODU")))}
+            closed = secret_parameters(rows)
         safe = [[safe_value(table, c, r[c], types[c] in TEXT, r, closed, (table, c) in columns) for c in types] for r in rows]
         privacy.write_csv(context.out / "podesavanja" / f"{table}.csv",
                           [c if (table, c) in columns else context.pseudonyms.label("KOL", c) for c in types], safe)

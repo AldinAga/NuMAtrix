@@ -64,6 +64,8 @@ def server_running() -> bool:
     servers = ("firebird", "fbserver", "fb_inet_server", "fb_smp_server")
     if sys.platform == "win32":
         done = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace")
+        if done.returncode or not done.stdout.strip():
+            raise Refused("Windows nije dao spisak pokrenutih programa. Restartujte računar i pokrenite ponovo.")
         names = [line.split(",")[0].strip('"').lower() for line in done.stdout.splitlines()]
     else:
         names = []

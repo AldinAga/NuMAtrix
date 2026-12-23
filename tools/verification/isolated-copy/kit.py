@@ -63,7 +63,7 @@ REMEDIES = (
      "dupli ključevi ili pokidane veze, vraćam bez indeksa"),
 )
 FATAL = (
-    (re.compile("No space (?:left|on device)|not enough space|There is not enough", re.I), "nema mesta na disku. Oslobodite prostor i pokrenite ponovo"),
+    (re.compile("No (?:free )?space (?:left|found|on device)|not enough space|There is not enough", re.I), "nema mesta na disku. Oslobodite prostor i pokrenite ponovo"),
     (re.compile("unexpected end of file|end of file|volume|expected (backup|record)|do not recognize|"
                 "bad attribute|checksum", re.I),
      "backup fajl je oštećen ili nije ceo prekopiran. Prekopirajte ga ponovo; ako se ponovi, uzmite drugi backup"),
@@ -103,7 +103,7 @@ class Context:
         return {row[c] for row in privacy.read_csv(self.expected / "objects.csv") for c in ("name", "table")}
 
     def public_name(self, kind: str, name: str) -> str:
-        """Names from the exports are public already. Any other name was given on site and can hold anything."""
+        """Names from the exports are in expected/objects.csv, so in the repository. Any other name was given on site and can hold anything."""
         return name if name in self.known_names or re.fullmatch(r"(RDB\$\w+|INTEG_\d+)", name) else self.pseudonyms.label(kind, name)
 
     def note(self, subject: str, error: Exception, unfinished: bool = True) -> None:

@@ -86,7 +86,7 @@ class PrivacyTest(unittest.TestCase):
     SUSPICIOUS = ("ana@primer.rs", "0101990710006", "160-0000000000001-23", "server 10.20.30.40", "https://primer.rs",
                   r"D:\podaci\x", r"\\server\deo", "lozinka: abc", "zvati 061 234 5678", "+381 61 2345678", "PIB 123456789",
                   "SEF 3f2504e0-4fab-11d3-9a0c-0305e82c3301", "šifra: masterkey", "token abcDEF1234", "PIN 4711", "JMBG 0101990 710006",
-                  "PIB 123 456 789", "MB 1234567", "LK 00123 4567", "tel 011/2345-678", "lozinka masterkey", "Password Tajna", "token abcdef", "ključ za SEF abcdef", "pwd_sef abc", "SEF secret abcdef", "063.123.456", "(063) 123 456",
+                  "PIB 123 456 789", "MB 1234567", "LK 00123 4567", "tel 011/2345-678", "lozinka masterkey", "Password Tajna", "token abcdef", "ključ za SEF abcdef", "pwd_sef abc", "SEF secret abcdef", "pera@firma", "2a00:1450:4001::5", "fe80::1:2", "ACISSRV:/baze/x.fdb", "063.123.456", "(063) 123 456",
                   "račun 160 123456 78", "srv-acis.firma.local", "firma.rs", "/opt/acis/baza.fdb", "server SRV-ACIS")
 
     def test_suspicious_texts_are_hidden_whole(self):
@@ -146,6 +146,13 @@ class SettingsTest(unittest.TestCase):
             self.assertEqual(shown == "Naziv konta", open_name, code)
         self.assertEqual(settings_export.safe_value("KONTO", "PIN_PETAR", "4711", False, {}, set(), False), privacy.HIDDEN)
         self.assertEqual(value("TIP_DOKUMENTA", "NAPOMENA", "bilo šta", True, {}), privacy.HIDDEN)
+
+
+    def test_a_number_that_opens_something_stays_closed(self):
+        for name in ("Kod za brisanje", "Parola supervizora", "Autorizacioni kod", "Supervizor", "Korisnicki kod", "ZaKljuc pristupa",
+                     "PIN za storno", "Sifra supervizora", "SEF secret"):
+            self.assertEqual(settings_export.secret_parameters([{"ID": "7", "NAZIV": name}]), {"7"}, name)
+        self.assertEqual(settings_export.secret_parameters([{"ID": "7", "NAZIV": "Broj decimala"}]), set())
 
 
 class StockTest(unittest.TestCase):

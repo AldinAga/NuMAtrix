@@ -15,12 +15,13 @@ from pathlib import Path
 HIDDEN = "<sakriveno>"
 # Looked for in every line that is about to leave.
 PATTERNS = {
-    "e-adresa": re.compile(r"[\w.+-]+@[\w-]+\.\w+"),
+    "e-adresa": re.compile(r"[\w.+-]+@\w"),
     "JMBG ili drugi broj od 13 cifara": re.compile(r"(?<![\w.])\d{13}(?![\w.])"),
     "broj računa": re.compile(r"(?<!\d)\d{3}-\d{1,13}-\d{2}(?!\d)|(?<!\d)\d{18}(?!\d)"),
     "mrežna adresa": re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])"),
+    "mrežna adresa IPv6": re.compile(r"\b(?:[0-9a-f]{1,4}:){3,}|\b[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*::", re.I),
     "veb adresa": re.compile(r"\b(?:https?|ftp)://|\bwww\.", re.I),
-    "putanja": re.compile(r"\b[A-Za-z]:[\\/]|\\\\\w"),
+    "putanja": re.compile(r"\w:[\\/]|\\\\\w"),
     "ključ": re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-", re.I),
     "lozinka ili ključ": re.compile(r"\b(?:lozink\w*|password|passwd|pwd|api[ _-]?klju\w*|api[ _-]?key)\s*[:=]", re.I),
     "telefon": re.compile(r"(?<!\d)(?:\+381|00381|06\d)[\s/-]?\d[\d\s/-]{5,}\d"),
@@ -30,10 +31,10 @@ STRICT = (
     re.compile(r"\d(?:[\s./()-]*\d){6,}"),  # seven digits, however they are grouped
     re.compile(r"\b(?=\w*\d)(?=\w*[A-Za-z])\w{10,}\b"),
     re.compile(r"\b[\w-]+\.(?:rs|com|net|org|eu|info|local|lan|firma)\b", re.I),
-    re.compile(r"(?:^|\s)/\w+/|\b(?:srv|server|host)\b", re.I),
+    re.compile(r"(?:^|\s)/\w+/|\b(?:srv|server|host|desktop|laptop)\b", re.I),
 )
 # "Zaključni", "isključen", "priključak" and "uključi" have nothing to do with a key.
-SENSITIVE_WORD = re.compile(r"lozink|[šs]ifr|\bpass|\bpwd|\bpin\b|token|(?<!za)(?<!is)(?<!pri)(?<!u)klju[čc]|\bapi\b|sertifikat|licenc|jmbg|mati[čc]n|"
+SENSITIVE_WORD = re.compile(r"lozink|[šs]ifr|parol|\bkod\b|\bcode\b|autoriz|supervizor|pristup|secret|\bpass|\bpwd|\bpin\b|token|(?<!za)(?<!is)(?<!pri)(?<!u)klju[čc]|\bapi\b|sertifikat|licenc|jmbg|mati[čc]n|"
                             r"\bpib\b|\bmb\b|\blk\b|ra[čc]un\s*\d|\btel", re.I)
 # Words after which the secret itself can follow without any digit or sign: "lozinka masterkey".
 SECRET_WORD = re.compile(r"lozink|\bpass\b|pass(?:word|wd)|pwd|secret|token|(?<!za)(?<!is)(?<!pri)(?<!u)klju[čc]", re.I)
