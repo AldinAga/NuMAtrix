@@ -13,10 +13,13 @@
     "config/schemas/branding.schema.json",
     "config/defaults/branding.json",
     "docs/architecture/WHITE-LABEL-ARCHITECTURE.md",
-    "prototypes/white-label/NexORIS.Branding/"
+    "prototypes/white-label/NexORIS.Branding/",
+    "prototypes/white-label/NexORIS.Core/JsonMergePatch.cs",
+    "prototypes/white-label/NexORIS.Core/SafePath.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/BrandingTests.cs"
   ],
   "dependencies": [],
-  "expected_output": "config/schemas/branding.schema.json, config/defaults/branding.json, docs/architecture/WHITE-LABEL-ARCHITECTURE.md, prototypes/white-label/NexORIS.Branding/",
+  "expected_output": "config/schemas/branding.schema.json, config/defaults/branding.json, docs/architecture/WHITE-LABEL-ARCHITECTURE.md, prototypes/white-label/NexORIS.Branding/, prototypes/white-label/NexORIS.Core/JsonMergePatch.cs, prototypes/white-label/NexORIS.Core/SafePath.cs, prototypes/white-label/NexORIS.Prototype.Tests/BrandingTests.cs",
   "acceptance_criteria": [
     "A bad profile is refused; publication and rollback keep history"
   ],
@@ -25,9 +28,11 @@
     "tools/config tests"
   ],
   "risk": "MEDIUM",
-  "status": "READY",
+  "status": "ACCEPTED",
   "evidence": [
-    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "NexORIS.Prototype.Tests: 119 of 119 pass, branding part included"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,

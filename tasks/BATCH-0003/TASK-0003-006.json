@@ -13,10 +13,13 @@
     "config/",
     "tools/config/",
     "docs/architecture/COMPANY-CONFIGURATION.md",
-    "prototypes/white-label/NexORIS.Configuration/"
+    "prototypes/white-label/NexORIS.Configuration/",
+    "prototypes/white-label/NexORIS.Core/SchemaCheck.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/CompanyConfigurationTests.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/SchemaCheckTests.cs"
   ],
   "dependencies": [],
-  "expected_output": "config/, tools/config/, docs/architecture/COMPANY-CONFIGURATION.md, prototypes/white-label/NexORIS.Configuration/",
+  "expected_output": "config/, tools/config/, docs/architecture/COMPANY-CONFIGURATION.md, prototypes/white-label/NexORIS.Configuration/, prototypes/white-label/NexORIS.Core/SchemaCheck.cs, prototypes/white-label/NexORIS.Prototype.Tests/CompanyConfigurationTests.cs, prototypes/white-label/NexORIS.Prototype.Tests/SchemaCheckTests.cs",
   "acceptance_criteria": [
     "Each setting has a change class; accounting settings lock after the first posting"
   ],
@@ -25,11 +28,16 @@
     "tools/config tests"
   ],
   "risk": "HIGH",
-  "status": "READY",
+  "status": "TESTING",
   "evidence": [
-    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "CompanyConfigurationTests and SchemaCheckTests pass (part of 119 of 119); tools/config: 6 tests pass, 0 configuration errors"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": "owner",
-  "known_limitations": []
+  "known_limitations": [
+    "The classification of locked settings needs the accountant's confirmation",
+    "The owner validates this task"
+  ]
 }

@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0003-014",
+  "title": "Import the Numatrix logo pack",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "branding-design-system-specialist",
+  "objective": "Import the supplied files unchanged and draw them as vectors.",
+  "business_context": "The owner asked for one rounded Numatrix design in every module, replaceable per company.",
+  "inputs": [
+    "Owner's request of 2026-12-23: Numatrix brand identity and rounded design system"
+  ],
+  "allowed_files": [
+    "assets/branding/numatrix/"
+  ],
+  "dependencies": [],
+  "expected_output": "assets/branding/numatrix/",
+  "acceptance_criteria": [
+    "Every file equals the delivery; the client draws the SVG without recoloring"
+  ],
+  "required_tests": [
+    "Hash test in BrandingTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "18 files compared by SHA-256"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "The pack is not the official NUMANOVIĆ company logo (U-29)"
+  ]
+}

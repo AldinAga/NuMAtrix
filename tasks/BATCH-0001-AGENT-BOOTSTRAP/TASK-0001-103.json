@@ -21,14 +21,13 @@
     "claude --agent master-orchestrator"
   ],
   "risk": "MEDIUM",
-  "status": "TESTING",
+  "status": "COMPLETED",
   "evidence": [
     "Claude Code 2.1.357 lists master-orchestrator at session start",
-    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE",
+    "Reported by the thread that ran it: on the owner's Windows computer, 2026-12-23, clone at a5fc4fd, Claude Code 2.1.357, master-orchestrator ran as the main session and delegated"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": [
-    "Not yet run as the main session with real delegation"
-  ]
+  "known_limitations": []
 }

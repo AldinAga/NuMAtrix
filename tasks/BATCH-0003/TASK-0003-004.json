@@ -10,11 +10,11 @@
     "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
   ],
   "allowed_files": [
-    "assets/branding/",
+    "assets/branding/nexoris/",
     "docs/branding/BRANDING-SPECIFICATION.md"
   ],
   "dependencies": [],
-  "expected_output": "assets/branding/, docs/branding/BRANDING-SPECIFICATION.md",
+  "expected_output": "assets/branding/nexoris/, docs/branding/BRANDING-SPECIFICATION.md",
   "acceptance_criteria": [
     "Originals are unchanged; the ICO holds nine sizes"
   ],
@@ -22,11 +22,15 @@
     "Official_logos_are_unchanged"
   ],
   "risk": "LOW",
-  "status": "READY",
+  "status": "ACCEPTED",
   "evidence": [
-    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "build_icon.py stops when an official file differs from the manifest; tried with a changed file"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "NexORIS icon is hard to see on a dark taskbar (U-31)"
+  ]
 }
