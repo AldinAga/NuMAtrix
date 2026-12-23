@@ -1,6 +1,6 @@
 # ACIS Next Gen
 
-Postepena modernizacija ERP sistema ACIS (Art Computer) za firmu NUMANOVIĆ.
+Postepena modernizacija ERP sistema NuMatrix za firmu NUMANOVIĆ.
 
 > **Faza: Discovery.** U repozitoriju nema produkcijske aplikacije i ne smije je biti dok vlasnik ne odobri kraj faza Discovery i Architecture Validation.
 
