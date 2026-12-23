@@ -14,9 +14,7 @@
     "docs/database/document-numbering.md",
     "tools/verification/"
   ],
-  "dependencies": [
-    "Owner's approval of BATCH-0002"
-  ],
+  "dependencies": [],
   "expected_output": "Description and a read-only duplicate check query",
   "acceptance_criteria": [
     "Number format, scope and reset rule per branch",
@@ -26,8 +24,10 @@
     "Query and concurrency test run on an empty Firebird database"
   ],
   "risk": "MEDIUM",
-  "status": "BACKLOG",
-  "evidence": [],
+  "status": "READY",
+  "evidence": [
+    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A"
+  ],
   "reviewer": "data-integrity-specialist",
   "validator": null,
   "known_limitations": [

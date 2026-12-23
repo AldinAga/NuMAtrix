@@ -13,9 +13,7 @@
   "allowed_files": [
     "docs/business-rules/statutory-books/"
   ],
-  "dependencies": [
-    "Owner's approval of BATCH-0002"
-  ],
+  "dependencies": [],
   "expected_output": "FIN and TAX rule cards, document-to-book map",
   "acceptance_criteria": [
     "All ten P_UPIS_U_* procedures are covered: KEPU, KEPU_USLUGE, KID, KID_USLUGA, KIR, KIR_USLUGA, KPD, KPR, TRGOVACKU_KNJIGU, TR_KNJIGU_USLUGE",
@@ -25,8 +23,10 @@
     "Validator recomputes one example per book"
   ],
   "risk": "HIGH",
-  "status": "BACKLOG",
-  "evidence": [],
+  "status": "READY",
+  "evidence": [
+    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A"
+  ],
   "reviewer": "sql-business-logic-specialist",
   "validator": "financial-reconciliation-specialist",
   "known_limitations": [

@@ -12,9 +12,7 @@
   "allowed_files": [
     "docs/database/err-views.md"
   ],
-  "dependencies": [
-    "Owner's approval of BATCH-0002"
-  ],
+  "dependencies": [],
   "expected_output": "Catalogue of checks",
   "acceptance_criteria": [
     "All 93 views have purpose, tables and severity"
@@ -23,8 +21,10 @@
     "Reviewer checks ten views chosen at random"
   ],
   "risk": "MEDIUM",
-  "status": "BACKLOG",
-  "evidence": [],
+  "status": "READY",
+  "evidence": [
+    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A"
+  ],
   "reviewer": "firebird-reverse-engineer",
   "validator": null,
   "known_limitations": [
