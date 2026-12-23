@@ -10,6 +10,16 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <!-- The navigation has its own background, so its ring uses the accent that is checked against it. -->
+  <Style x:Key="NavigationFocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-3" BorderBrush="{DynamicResource NavigationAccentBrush}" BorderThickness="2" CornerRadius="{DynamicResource NavigationCorner}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />

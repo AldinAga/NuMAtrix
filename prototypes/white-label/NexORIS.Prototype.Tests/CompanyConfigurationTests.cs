@@ -56,4 +56,32 @@ public class CompanyConfigurationTests
     [InlineData("""{"operational":{"skipVat":true}}""")]
     public void Unusable_configuration_is_refused(string patch) =>
         Assert.Throws<ConfigurationRefusedException>(() => Policy.Authorize(Numanovic, With(patch), "ana", false, Accountant));
+
+    [Theory]
+    [InlineData("country")]
+    [InlineData("taxJurisdiction")]
+    [InlineData("functionalCurrency")]
+    public void Country_and_currency_are_required_and_have_no_default(string name)
+    {
+        Assert.Contains("/regional/" + name, Policy.Missing(Repo.Json("config/defaults/company.json")));
+        Assert.DoesNotContain("/regional/" + name, Policy.Missing(Numanovic));
+    }
+
+    [Theory]
+    [InlineData("""{"regional":[]}""")]
+    [InlineData("""{"regional":{"decimals":{"money":"abc"}}}""")]
+    [InlineData("""{"lifecycle":"started"}""")]
+    public void Wrong_structure_cannot_go_around_the_lock(string patch) =>
+        Assert.Throws<ConfigurationRefusedException>(() => Policy.Authorize(Numanovic, With(patch), "ana", hasPostings: true, Accountant));
+
+    [Fact]
+    public void Numbering_may_grow_but_existing_numbering_is_locked()
+    {
+        const string invoice = """{"operational":{"numbering":{"invoice":{"pattern":"R-{n}","reset":"yearly","scope":"company"}}}}""";
+        var before = With(invoice);
+        Assert.Equal(ChangeClass.Approval, Assert.Single(Policy.Authorize(Numanovic, before, "ana", hasPostings: true, Accountant)).Class);
+        var changed = With(invoice.Replace("R-", "X-"));
+        Assert.Throws<ConfigurationRefusedException>(() => Policy.Authorize(before, changed, "ana", hasPostings: true, Accountant));
+        Assert.Throws<ConfigurationRefusedException>(() => Policy.Authorize(before, Numanovic, "ana", hasPostings: true, Accountant));
+    }
 }

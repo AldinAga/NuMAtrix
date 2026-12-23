@@ -22,6 +22,7 @@
   <SolidColorBrush x:Key="DangerBrush" Color="DimGray" />
   <SolidColorBrush x:Key="Series1Brush" Color="DimGray" />
   <SolidColorBrush x:Key="Series2Brush" Color="DimGray" />
+  <SolidColorBrush x:Key="SelectionEdgeBrush" Color="Transparent" />
   <CornerRadius x:Key="WindowCorner">0</CornerRadius>
   <CornerRadius x:Key="CardCorner">0</CornerRadius>
   <CornerRadius x:Key="ControlCorner">0</CornerRadius>

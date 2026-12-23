@@ -6,7 +6,7 @@ using NexORIS.Core;
 namespace NexORIS.Branding;
 
 public sealed record BrandIdentity(string ProductName, string? EditionName = null, string? CompanyName = null,
-    string? Attribution = null, IReadOnlyDictionary<string, string>? Taglines = null);
+    string? Attribution = null, IReadOnlyDictionary<string, string>? Taglines = null, IReadOnlyList<string>? ExactNames = null);
 
 public sealed record BrandAssets(string? LogoLight = null, string? LogoDark = null, string? LogoMono = null, string? Icon = null,
     string? WindowsIcon = null, string? SplashImage = null, string? LoginImage = null,

@@ -9,18 +9,19 @@ namespace NexORIS.Prototype.Tests;
 
 public class BrandingTests
 {
-    private static IReadOnlyList<BrandFinding> Check(string changes, string? assets = null) =>
-        BrandValidator.Check(Repo.BrandDefaults, (JsonObject)JsonNode.Parse(changes)!, assets ?? Repo.Assets).Findings;
+    private static BrandValidator Validator(string? assets = null) => new(Repo.BrandDefaults, Repo.Json("config/schemas/branding.schema.json"), assets ?? Repo.Assets);
+
+    private static IReadOnlyList<BrandFinding> Check(string changes, string? assets = null) => Validator(assets).Check((JsonObject)JsonNode.Parse(changes)!).Findings;
 
     private static void AssertError(string expected, IEnumerable<BrandFinding> findings) =>
-        Assert.Contains(findings, f => f.Severity == Severity.Error && $"{f.Path} {f.Message}".Contains(expected));
+        Assert.Contains(findings, f => f.Severity == Severity.Error && f.ToString().Contains(expected));
 
     [Fact]
     public void Default_and_Numatrix_profiles_have_no_errors()
     {
-        Assert.Empty(BrandValidator.Check(Repo.BrandDefaults, null, Repo.Assets).Findings);
-        var finding = Assert.Single(BrandValidator.Check(Repo.BrandDefaults, Repo.Numatrix, Repo.Assets).Findings);
-        Assert.Equal((Severity.Warning, "typography.family"), (finding.Severity, finding.Path));
+        Assert.Empty(Validator().Check(null).Findings);
+        var finding = Assert.Single(Validator().Check(Repo.Numatrix).Findings);
+        Assert.Equal((Severity.Warning, "fontLicence"), (finding.Severity, finding.Code));
     }
 
     [Fact]
@@ -53,14 +54,15 @@ public class BrandingTests
         Assert.True(numatrix.Window > nexoris.Window && numatrix.Card > nexoris.Card && numatrix.Control > nexoris.Control && numatrix.Indicator > nexoris.Indicator);
     }
 
-    /// <summary>Another company must be able to replace the whole look, so the client may not know any brand.</summary>
+    /// <summary>Another company must be able to replace the whole look, so shared code may not know any brand.</summary>
     [Fact]
-    public void Desktop_program_names_no_edition_and_contains_no_brand_color()
+    public void Shared_code_names_no_edition_and_contains_no_brand_color()
     {
-        var folder = Path.Combine(Repo.Root, "prototypes/white-label/NexORIS.Desktop");
+        var folder = Path.Combine(Repo.Root, "prototypes/white-label");
         var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-            .Where(f => Path.GetExtension(f) is ".cs" or ".xaml" or ".json" && !f.Contains("/bin/") && !f.Contains("/obj/")).ToList();
-        Assert.True(files.Count > 15);
+            .Where(f => Path.GetExtension(f) is ".cs" or ".xaml" or ".json" or ".csproj").Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.Contains(".Tests/")).ToList();
+        foreach (var project in new[] { "Core", "Branding", "Configuration", "Desktop" })
+            Assert.Contains(files, f => f.Contains($"/NexORIS.{project}/"));
         foreach (var file in files)
         {
             var text = File.ReadAllText(file);
@@ -69,6 +71,10 @@ public class BrandingTests
                 Assert.All(System.Text.RegularExpressions.Regex.Matches(text, "#[0-9A-Fa-f]{6,8}"), m => Assert.Equal(PaperInk, m.Value));
         }
     }
+
+    [Fact]
+    public void Another_company_may_have_a_name_that_differs_only_in_capitals() =>
+        Assert.DoesNotContain(Check("""{"identity":{"companyName":"NUMATRIX Bau GmbH","productName":"BauWerk"}}"""), f => f.Severity == Severity.Error);
 
     private const string PaperInk = "#1C1A20";
 
@@ -81,34 +87,68 @@ public class BrandingTests
     }
 
     [Theory]
-    [InlineData("""{"themes":{"light":{"text":"#CCCCCC"}}}""", "Contrast of text on background")]
-    [InlineData("""{"themes":{"dark":{"action":"red"}}}""", "themes.dark.action")]
-    [InlineData("""{"palette":{"accent":"#12"}}""", "palette.accent")]
-    [InlineData("""{"windowTitle":"{password}"}""", "Unknown placeholder")]
-    [InlineData("""{"identity":{"attribution":"Powered by Nexoris"}}""", "exactly as NexORIS")]
-    [InlineData("""{"identity":{"companyName":"Numanović"}}""", "exactly as NUMANOVIĆ")]
-    [InlineData("""{"assets":{"icon":"../../SECURITY.md"}}""", "Not allowed")]
-    [InlineData("""{"assets":{"icon":"nexoris/missing.svg"}}""", "File not found")]
-    [InlineData("""{"corners":{"card":33}}""", "corners.card Must be between 0 and 32")]
-    [InlineData("""{"motion":{"normal":5000}}""", "motion.normal")]
-    [InlineData("""{"typography":{"weights":{"bold":750}}}""", "not a font weight")]
-    [InlineData("""{"themes":{"light":{"series2":"#C7A96B"}}}""", "Contrast of series2 on surface")]
-    [InlineData("""{"vatRate":20}""", "unknown")]
-    [InlineData("""{"identity":{"productName":null}}""", "Missing")]
+    [InlineData("""{"themes":{"light":{"text":"#CCCCCC"}}}""", "contrast text, background")]
+    [InlineData("""{"themes":{"light":{"series2":"#C7A96B"}}}""", "contrast series2, surface")]
+    [InlineData("""{"palette":{"primary":"#FFFFFF"}}""", "contrast primary, paper")]
+    [InlineData("""{"themes":{"dark":{"action":"red"}}}""", "themes.dark.action: schema format")]
+    [InlineData("""{"palette":{"accent":"#12"}}""", "palette.accent: schema format")]
+    [InlineData("""{"windowTitle":"{password}"}""", "windowTitle: placeholder")]
+    [InlineData("""{"identity":{"attribution":"Powered by Nexoris"}}""", "identity.attribution: name NexORIS")]
+    [InlineData("""{"documents":{"reportFooter":"Powered by Nexoris {pasword} a@b.rs"}}""", "documents.reportFooter: name NexORIS")]
+    [InlineData("""{"documents":{"reportFooter":"Powered by Nexoris {pasword} a@b.rs"}}""", "documents.reportFooter: placeholder {pasword}")]
+    [InlineData("""{"identity":{"exactNames":["NUMANOVIĆ"],"companyName":"Numanović"}}""", "identity.companyName: name NUMANOVIĆ")]
+    [InlineData("""{"identity":{"productName":""}}""", "identity.productName: schema minimum length")]
+    [InlineData("""{"identity":{"productName":null}}""", "missing")]
+    [InlineData("""{"assets":{"icon":"../../SECURITY.svg"}}""", "assets.icon: schema format")]
+    [InlineData("""{"assets":{"logoLight":"numatrix/Numatrix-light.png"}}""", "assets.logoLight: schema format")]
+    [InlineData("""{"assets":{"windowsIcon":"nexoris/NexORIS-icon.svg"}}""", "assets.windowsIcon: schema format")]
+    [InlineData("""{"assets":{"icon":"nexoris/missing.svg"}}""", "assetMissing nexoris/missing.svg")]
+    [InlineData("""{"corners":{"card":33}}""", "corners.card: schema maximum 32")]
+    [InlineData("""{"motion":{"normal":5000}}""", "motion.normal: schema maximum")]
+    [InlineData("""{"typography":{"weights":{"bold":750}}}""", "typography.weights.bold: schema one of")]
+    [InlineData("""{"typography":{"family":"\\\\host\\share"}}""", "typography.family: schema format")]
+    [InlineData("""{"typography":{"fallbacks":["../../x/#y"]}}""", "typography.fallbacks[0]: schema format")]
+    [InlineData("""{"typography":{"family":"Paid Font","licenseConfirmed":false,"fallbacks":["Paid Font"]}}""", "fontFallback Paid Font")]
+    [InlineData("""{"schemaVersion":2}""", "schemaVersion: schema must be 1")]
+    [InlineData("""{"website":"javascript:alert(1)"}""", "website: schema format")]
+    [InlineData("""{"vatRate":20}""", "vatRate: schema unknown setting")]
     public void Bad_profile_is_refused(string changes, string expected) => AssertError(expected, Check(changes));
 
     [Theory]
-    [InlineData("<svg xmlns='http://www.w3.org/2000/svg'><script/></svg>")]
-    [InlineData("<svg xmlns='http://www.w3.org/2000/svg' onload='x()'/>")]
-    [InlineData("<svg xmlns='http://www.w3.org/2000/svg'><path fill='url(http://x)'/></svg>")]
-    [InlineData("<!DOCTYPE svg [<!ENTITY a 'b'>]><svg xmlns='http://www.w3.org/2000/svg'/>")]
+    [InlineData("<script/>")]
+    [InlineData("<g onload='x()'/>")]
+    [InlineData("<g style='fill:red'/>")]
+    [InlineData("<svg viewBox='0 0 1 1'/>")]
+    [InlineData("<path d='M0 0' fill='url(http://x)'/>")]
+    [InlineData("<path d='M0 0' fill='banana'/>")]
+    [InlineData(@"<path d='M0 0' fill='ContextColor \\host\s\p.icc 1.0,0,0,0'/>")]
+    [InlineData("<path fill='none'/>")]
+    [InlineData("<path d='M0 0' transform='rotate(45)'/>")]
+    [InlineData("<rect width='1' height='NaN'/>")]
+    [InlineData("<?xml-stylesheet href='http://x'?>")]
+    public void Unsafe_logo_is_refused(string content) => AssertError("assetUnsafe x/logo.svg", CheckLogo($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'>{content}</svg>"));
+
+    [Theory]
+    [InlineData("<svg xmlns='http://www.w3.org/2000/svg'/>")]
+    [InlineData("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 0 10'/>")]
+    [InlineData("<!DOCTYPE svg [<!ENTITY a 'b'>]><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/>")]
     [InlineData("not xml")]
-    public void Unsafe_logo_is_refused(string svg)
+    public void Broken_logo_is_refused(string svg) => AssertError("assetUnsafe x/logo.svg", CheckLogo(svg));
+
+    [Fact]
+    public void Deeply_nested_logo_is_refused_quickly()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        AssertError("too complex", CheckLogo("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'>" + string.Concat(Enumerable.Repeat("<g>", 100_000))));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5));
+    }
+
+    private static IReadOnlyList<BrandFinding> CheckLogo(string svg)
     {
         using var folder = new TempFolder();
         Directory.CreateDirectory(folder.File("x"));
         File.WriteAllText(folder.File("x/logo.svg"), svg);
-        AssertError("x/logo.svg", Check("""{"assets":{"logoLight":"x/logo.svg"}}""", folder.Path));
+        return Check("""{"assets":{"logoLight":"x/logo.svg","logoDark":null,"logoMono":null,"icon":null,"windowsIcon":null}}""", folder.Path);
     }
 
     [Theory]
@@ -134,13 +174,10 @@ public class BrandingTests
     public void Versions_are_kept_and_rollback_adds_a_new_one()
     {
         using var folder = new TempFolder();
-        BrandHistory Open() => new(folder.File("history.jsonl"), Repo.BrandDefaults, Repo.Numatrix, Repo.Assets);
+        BrandHistory Open() => new(folder.File("history.jsonl"), Validator(), Repo.Numatrix);
         var history = Open();
-        var changed = (JsonObject)Repo.Numatrix.DeepClone();
-        changed["identity"]!["editionName"] = "Test";
-        history.Publish(changed, basedOn: 1, "ana", "Trial");
-        Assert.Throws<BrandConflictException>(() => history.Publish(changed, basedOn: 1, "marko", "Late"));
-        history.Rollback(1, "ana");
+        history.Publish(Edition("Test"), basedOn: 1, "ana", "Trial");
+        history.Rollback(1, basedOn: 2, "ana");
 
         var reopened = Open();
         Assert.Equal([1, 2, 3], reopened.Versions.Select(v => v.Number));
@@ -149,14 +186,46 @@ public class BrandingTests
     }
 
     [Fact]
+    public void Two_editors_cannot_overwrite_each_other()
+    {
+        using var folder = new TempFolder();
+        BrandHistory Open() => new(folder.File("history.jsonl"), Validator(), Repo.Numatrix);
+        var (ana, marko) = (Open(), Open());
+        ana.Publish(Edition("Ana"), basedOn: 1, "ana", "First");
+        Assert.Throws<BrandConflictException>(() => marko.Publish(Edition("Marko"), basedOn: 1, "marko", "Late"));
+        Assert.Throws<BrandConflictException>(() => marko.Rollback(1, basedOn: 1, "marko"));
+        Assert.Equal("Ana", marko.Profile.Identity.EditionName);
+    }
+
+    [Fact]
+    public async Task Parallel_start_creates_one_first_version()
+    {
+        using var folder = new TempFolder();
+        await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => new BrandHistory(folder.File("history.jsonl"), Validator(), Repo.Numatrix))));
+        Assert.Single(File.ReadAllLines(folder.File("history.jsonl")));
+    }
+
+    [Fact]
     public void Invalid_profile_cannot_be_published()
     {
         using var folder = new TempFolder();
-        var history = new BrandHistory(folder.File("history.jsonl"), Repo.BrandDefaults, [], Repo.Assets);
+        var history = new BrandHistory(folder.File("history.jsonl"), Validator(), []);
         var bad = (JsonObject)JsonNode.Parse("""{"themes":{"light":{"text":"#FFFFFF"}}}""")!;
-        Assert.Throws<InvalidOperationException>(() => history.Publish(bad, 1, "ana", "Bad"));
+        Assert.Throws<BrandRefusedException>(() => history.Publish(bad, 1, "ana", "Bad"));
         Assert.Single(history.Versions);
     }
+
+    [Fact]
+    public void Stored_version_that_breaks_a_rule_is_skipped()
+    {
+        using var folder = new TempFolder();
+        var file = folder.File("history.jsonl");
+        _ = new BrandHistory(file, Validator(), Repo.Numatrix);
+        File.AppendAllText(file, """{"Number":2,"At":"2026-01-01T00:00:00+00:00","By":"x","Reason":"by hand","Changes":{"palette":{"primary":"red"}}}""" + "\n");
+        Assert.Equal("Numatrix", new BrandHistory(file, Validator(), Repo.Numatrix).Profile.Identity.ProductName);
+    }
+
+    private static JsonObject Edition(string name) => JsonMergePatch.Apply(Repo.Numatrix, new JsonObject { ["identity"] = new JsonObject { ["editionName"] = name } });
 
     [Fact]
     public void Business_code_does_not_depend_on_branding()

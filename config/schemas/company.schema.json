@@ -8,6 +8,9 @@
     "/identity/taxId",
     "/identity/registrationNumber",
     "/identity/vatRegistered",
+    "/regional/country",
+    "/regional/taxJurisdiction",
+    "/regional/functionalCurrency",
     "/regional/fiscalYearStart",
     "/operational/enabledModules",
     "/operational/inventoryValuation"

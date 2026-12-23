@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -6,54 +7,98 @@ namespace NexORIS.Branding;
 /// <param name="Changes">The company's own values only. Product defaults stay in the product, so an update can improve them.</param>
 public sealed record BrandVersion(int Number, DateTimeOffset At, string By, string Reason, JsonObject Changes);
 
-public sealed class BrandConflictException(string message) : Exception(message);
+public sealed class BrandConflictException(int newest) : Exception($"Version {newest} was published in the meantime")
+{
+    public int Newest { get; } = newest;
+}
+
+public sealed class BrandRefusedException(IReadOnlyList<BrandFinding> findings) : Exception("Not published. " + string.Join("; ", findings))
+{
+    public IReadOnlyList<BrandFinding> Findings { get; } = findings;
+}
 
 /// <summary>
 /// Append-only versions of one company's branding. A rollback publishes the old content as a new version,
 /// so history is never rewritten. The caller checks the permission `branding.publish` on the server.
+/// The file is a stand-in: a real backend gets the same guarantee from a unique version number in the company's database.
 /// </summary>
 public sealed class BrandHistory
 {
     private readonly string _file;
-    private readonly JsonObject _defaults;
-    private readonly string _assetRoot;
-    private readonly List<BrandVersion> _versions = [];
+    private readonly BrandValidator _validator;
+    private IReadOnlyList<BrandVersion> _versions = [];
 
-    public BrandHistory(string file, JsonObject defaults, JsonObject initial, string assetRoot)
+    public BrandHistory(string file, BrandValidator validator, JsonObject initial)
     {
-        (_file, _defaults, _assetRoot) = (file, defaults, assetRoot);
-        if (File.Exists(file))
-            _versions.AddRange(File.ReadLines(file).Select(line => JsonSerializer.Deserialize<BrandVersion>(line)!));
-        else
-            Append(initial, "system", "Initial profile");
+        (_file, _validator) = (file, validator);
+        Exclusive(append =>
+        {
+            if (_versions.Count == 0)
+                append(initial, "system", "Initial profile");
+        });
     }
 
     public IReadOnlyList<BrandVersion> Versions => _versions;
     public BrandVersion Current => _versions[^1];
-    public BrandProfile Profile => BrandProfile.Compose(_defaults, Current.Changes);
 
-    public IReadOnlyList<BrandFinding> Validate(JsonObject changes) => BrandValidator.Check(_defaults, changes, _assetRoot).Findings;
+    /// <summary>
+    /// The newest version that passes today's rules. An update may tighten a rule, and a damaged or old version must not stop the program.
+    /// </summary>
+    public BrandProfile Profile => _validator.Compose(_versions.LastOrDefault(v => Errors(v.Changes).Count == 0)?.Changes);
 
     /// <param name="basedOn">The version the editor started from; protects against overwriting someone else's change.</param>
     public BrandVersion Publish(JsonObject changes, int basedOn, string by, string reason)
     {
-        if (basedOn != Current.Number)
-            throw new BrandConflictException($"Version {Current.Number} was published in the meantime");
         if (string.IsNullOrWhiteSpace(reason))
             throw new ArgumentException("A reason is required", nameof(reason));
-        return Append(changes, by, reason);
+        return Append(changes, basedOn, by, reason);
     }
 
-    public BrandVersion Rollback(int number, string by) =>
-        Append(_versions.Single(v => v.Number == number).Changes, by, $"Rollback to version {number}");
+    public BrandVersion Rollback(int number, int basedOn, string by) =>
+        Append(_versions.Single(v => v.Number == number).Changes, basedOn, by, $"Rollback to version {number}");
 
-    private BrandVersion Append(JsonObject changes, string by, string reason)
+    private IReadOnlyList<BrandFinding> Errors(JsonObject changes) => [.. _validator.Check(changes).Findings.Where(f => f.Severity == Severity.Error)];
+
+    private BrandVersion Append(JsonObject changes, int basedOn, string by, string reason)
     {
-        if (Validate(changes).FirstOrDefault(f => f.Severity == Severity.Error) is { } error)
-            throw new InvalidOperationException($"Not published. {error.Path}: {error.Message}");
-        var version = new BrandVersion(_versions.Count + 1, DateTimeOffset.UtcNow, by, reason, (JsonObject)changes.DeepClone());
-        File.AppendAllText(_file, JsonSerializer.Serialize(version) + "\n");
-        _versions.Add(version);
-        return version;
+        Exclusive(append =>
+        {
+            if (basedOn != Current.Number)
+                throw new BrandConflictException(Current.Number);
+            append(changes, by, reason);
+        });
+        return Current;
+    }
+
+    /// <summary>Reads the newest state and appends to it while nobody else can open the file.</summary>
+    private void Exclusive(Action<Action<JsonObject, string, string>> work)
+    {
+        using var stream = Lock();
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        var versions = new List<BrandVersion>();
+        while (reader.ReadLine() is { } line)
+            versions.Add(JsonSerializer.Deserialize<BrandVersion>(line)!);
+        _versions = versions;
+        work((changes, by, reason) =>
+        {
+            if (Errors(changes) is { Count: > 0 } errors)
+                throw new BrandRefusedException(errors);
+            var version = new BrandVersion(versions.Count + 1, DateTimeOffset.UtcNow, by, reason, (JsonObject)changes.DeepClone());
+            stream.Write(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(version) + "\n"));
+            versions.Add(version);
+        });
+    }
+
+    private FileStream Lock()
+    {
+        for (var attempt = 0; ; attempt++)
+            try
+            {
+                return new FileStream(_file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException) when (attempt < 50)
+            {
+                Thread.Sleep(20);
+            }
     }
 }

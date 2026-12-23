@@ -18,7 +18,7 @@ public partial class App : Application
         }
 
         var page = Option("page", "executive");
-        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page is "splash" or "dialog" ? "executive" : page);
+        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page switch { "splash" or "dialog" => "executive", "notification" or "menu" => "components", _ => page });
         if (Option("shot", "") is not { Length: > 0 } file)
         {
             var splash = new SplashWindow(shell);
@@ -26,7 +26,7 @@ public partial class App : Application
             return;
         }
 
-        // One picture, then exit. "splash" and "dialog" are windows, everything else is a page.
+        // One picture, then exit. "splash", "dialog" and "menu" are windows of their own, "notification" is a state, everything else is a page.
         Motion.Off = true;
         Window window = page switch
         {
@@ -35,20 +35,29 @@ public partial class App : Application
             _ => new MainWindow(shell),
         };
         MainWindow = window;
-        if (window is SplashWindow picture)
-            picture.Report(60);
+        if (window is SplashWindow splashWindow)
+            splashWindow.Report(60);
+        if (page == "notification")
+            shell.Notify("Success", shell["cmp.saved"]);
         window.ContentRendered += (_, _) =>
         {
-            Save(window, file);
+            FrameworkElement picture = window;
+            if (page == "menu")
+            {
+                ((MainWindow)window).OpenMenu(window, new());
+                Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                picture = ((MainWindow)window).MenuButton.ContextMenu!;
+            }
+            Save(picture, file);
             Shutdown();
         };
         window.Show();
     }
 
-    private static void Save(Window window, string file)
+    private static void Save(FrameworkElement source, string file)
     {
-        var content = (FrameworkElement)window.Content;
-        var picture = new RenderTargetBitmap((int)window.ActualWidth * 2, (int)window.ActualHeight * 2, 192, 192, PixelFormats.Pbgra32);
+        var content = source is Window window ? (FrameworkElement)window.Content : source;
+        var picture = new RenderTargetBitmap((int)source.ActualWidth * 2, (int)source.ActualHeight * 2, 192, 192, PixelFormats.Pbgra32);
         picture.Render(content);
         var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(picture) } };
         using var stream = File.Create(file);

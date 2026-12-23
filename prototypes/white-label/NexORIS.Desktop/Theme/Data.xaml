@@ -12,11 +12,14 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
-          <Border x:Name="Row" Background="Transparent" CornerRadius="{DynamicResource ControlCorner}" Padding="10,7">
+          <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource ControlCorner}" Padding="8,5">
             <ContentPresenter />
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceAltBrush}" /></Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+              <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource SelectionEdgeBrush}" />
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -25,7 +28,7 @@
   <Style TargetType="DataGridColumnHeader">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Padding" Value="12,8" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="DataGridColumnHeader">
@@ -50,9 +53,13 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="DataGridCell">
-          <Border x:Name="Face" Background="Transparent" Padding="10,8"><ContentPresenter VerticalAlignment="Center" /></Border>
+          <Border x:Name="Face" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource SmallCorner}" Padding="8,6"><ContentPresenter VerticalAlignment="Center" /></Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource SurfaceAltBrush}" /></Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Face" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+              <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource SelectionEdgeBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource FocusBrush}" /></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

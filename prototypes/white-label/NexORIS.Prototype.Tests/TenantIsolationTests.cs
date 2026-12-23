@@ -67,8 +67,39 @@ public sealed class TenantIsolationTests : IDisposable
     [InlineData("..\\company-b\\report.pdf")]
     [InlineData("../company-a-old/report.pdf")]
     [InlineData("/etc/passwd")]
+    [InlineData("")]
+    [InlineData(".")]
+    [InlineData("report.pdf:hidden")]
     public void File_name_cannot_leave_the_company_folder(string name) =>
         Assert.Throws<TenantIsolationException>(() => new TenantFiles(_folder.Path).Resolve(Session(A), name));
+
+    [Fact]
+    public void Link_to_another_company_is_refused()
+    {
+        Directory.CreateDirectory(_folder.File("company-a"));
+        File.CreateSymbolicLink(_folder.File("company-a/report.pdf"), _folder.File("company-b.db"));
+        Assert.Throws<TenantIsolationException>(() => new TenantFiles(_folder.Path).Resolve(Session(A), "report.pdf"));
+        Assert.EndsWith("company-a/2026/report.pdf", new TenantFiles(_folder.Path).Resolve(Session(A), "2026/report.pdf"));
+    }
+
+    [Fact]
+    public void Session_without_a_company_cannot_exist() => Assert.Throws<ArgumentNullException>(() => Session(null!));
+
+    [Fact]
+    public void Database_has_exactly_one_owner()
+    {
+        using var connection = _databases.Open(Session(A));
+        Assert.Throws<SqliteException>(() => Execute(connection, "INSERT INTO tenant_identity VALUES (2, 'company-b')"));
+    }
+
+    [Fact]
+    public void Background_job_gets_only_the_permissions_it_was_given() =>
+        new TenantJobRunner(_databases).Run(new(A, "daily-report"), new HashSet<string> { "report.read" }, (session, _) =>
+        {
+            session.Demand("report.read");
+            Assert.Throws<UnauthorizedAccessException>(() => session.Demand("report.write"));
+            return true;
+        });
 
     [Fact]
     public async Task Parallel_background_jobs_stay_in_their_company()

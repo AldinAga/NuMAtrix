@@ -59,7 +59,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="{DynamicResource GapLength}" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="{DynamicResource GapLength}" /><ColumnDefinition /><ColumnDefinition Width="{DynamicResource GapLength}" /><ColumnDefinition /></Grid.ColumnDefinitions>
               <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="{DynamicResource GapLength}" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
               <Border x:Name="FlowCard" Style="{StaticResource Card}">
                 <DockPanel>
@@ -75,13 +75,18 @@
                         <TextBlock Text="{Binding [flow.out]}" FontSize="12" Margin="6,0,0,0" />
                       </StackPanel>
                       <Grid Height="176" VerticalAlignment="Top" AutomationProperties.Name="{Binding FlowSummary}">
-                        <!-- 60 px is one million; the plot ends at 2.5 million. -->
-                        <Grid Margin="0,0,0,24" VerticalAlignment="Bottom" Height="150">
-                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Height="1" VerticalAlignment="Bottom" />
-                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="60" VerticalAlignment="Bottom"><TextBlock Text="1" Style="{StaticResource Small}" FontSize="11" /></Border>
-                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="120" VerticalAlignment="Bottom"><TextBlock Text="2" Style="{StaticResource Small}" FontSize="11" /></Border>
+                        <!-- 45 px is one million. Each number stands in the margin, centered on its line. -->
+                        <Grid Margin="0,0,0,24" Height="152">
+                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="1" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                          <TextBlock Text="0" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,-8" />
+                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="46" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                          <TextBlock Text="1" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,37" />
+                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="91" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                          <TextBlock Text="2" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,82" />
+                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="136" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                          <TextBlock Text="3" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,127" />
                         </Grid>
-                        <ItemsControl ItemsSource="{Binding Flow}" Margin="16,0,0,0" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Flow}" Margin="18,0,0,0" Focusable="False">
                           <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                           <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -89,7 +94,9 @@
                                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding Week}" Style="{StaticResource Small}" FontSize="11" Height="16" Margin="0,8,0,0" TextAlignment="Center" TextWrapping="NoWrap" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                                   <Border Width="14" Height="{Binding InHeight}" VerticalAlignment="Bottom" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource Series1Brush}" Margin="0,0,2,0" />
+                                  <TextBlock Text="0" Visibility="{Binding NoReceipts}" Style="{StaticResource Small}" FontSize="11" Width="14" TextAlignment="Center" VerticalAlignment="Bottom" Margin="-14,0,0,1" />
                                   <Border Width="14" Height="{Binding OutHeight}" VerticalAlignment="Bottom" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource Series2Brush}" />
+                                  <TextBlock Text="0" Visibility="{Binding NoObligations}" Style="{StaticResource Small}" FontSize="11" Width="14" TextAlignment="Center" VerticalAlignment="Bottom" Margin="-14,0,0,1" />
                                 </StackPanel>
                               </DockPanel>
                             </DataTemplate>
@@ -186,7 +193,7 @@
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Top" Text="{Binding [br.history]}" Style="{StaticResource Heading}" />
                   <Button DockPanel.Dock="Bottom" Content="{Binding [br.back]}" Click="Restore" Margin="0,12,0,0" />
-                  <ListBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" AutomationProperties.Name="{Binding [br.history]}">
+                  <ListBox ItemsSource="{Binding VersionRows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{Binding [br.history]}">
                     <ListBox.ContextMenu>
                       <ContextMenu FontFamily="{DynamicResource BrandFont}">
                         <MenuItem Header="{Binding [br.back]}" Click="Restore" />
@@ -196,8 +203,8 @@
                     <ListBox.ItemTemplate>
                       <DataTemplate>
                         <StackPanel>
-                          <TextBlock FontWeight="{DynamicResource MediumWeight}"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Reason, Mode=OneWay}" /></TextBlock>
-                          <TextBlock Style="{StaticResource Small}"><Run Text="{Binding By, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding At, Mode=OneWay, StringFormat=dd.MM.yyyy. HH:mm}" /></TextBlock>
+                          <TextBlock FontWeight="{DynamicResource MediumWeight}"><Run Text="{Binding Version.Number, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Reason, Mode=OneWay}" /></TextBlock>
+                          <TextBlock Style="{StaticResource Small}"><Run Text="{Binding Version.By, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding Version.At, Mode=OneWay, StringFormat=dd.MM.yyyy. HH:mm}" /></TextBlock>
                         </StackPanel>
                       </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -228,7 +235,7 @@
                 <DataGridTextColumn Header="{Binding DataContext[mod.needs], Source={x:Reference Navigation}}" Binding="{Binding Requires}" Width="230" />
                 <DataGridTemplateColumn Header="{Binding DataContext[mod.active], Source={x:Reference Navigation}}" Width="100">
                   <DataGridTemplateColumn.CellTemplate>
-                    <DataTemplate><CheckBox IsChecked="{Binding Active, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{Binding Name}" /></DataTemplate>
+                    <DataTemplate><CheckBox Margin="2,0,0,0" IsChecked="{Binding Active, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{Binding Name}" /></DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
               </DataGrid.Columns>
@@ -298,8 +305,10 @@
           <DockPanel MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
             <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
             <TextBlock DockPanel.Dock="Top" Text="{Binding [cmp.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
-            <UniformGrid Columns="2" Margin="{DynamicResource TilesMargin}" VerticalAlignment="Top">
-              <Border Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
+            <Grid Margin="{DynamicResource TilesMargin}" VerticalAlignment="Top">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+              <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
                 <StackPanel>
                   <TextBlock Text="{Binding [cmp.buttons]}" Style="{StaticResource Heading}" />
                   <WrapPanel>
@@ -310,14 +319,14 @@
                   <CheckBox Content="{Binding [cmp.option]}" IsChecked="True" Margin="0,4,0,0" />
                 </StackPanel>
               </Border>
-              <Border Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
+              <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
                 <StackPanel>
                   <TextBlock Text="{Binding [cmp.fields]}" Style="{StaticResource Heading}" />
                   <TextBox Style="{StaticResource Search}" Tag="{Binding [cmp.search]}" AutomationProperties.Name="{Binding [cmp.search]}" Margin="0,0,0,10" />
                   <TextBox Text="{Binding [cmp.text], Mode=OneWay}" AutomationProperties.Name="{Binding [cmp.fields]}" />
                 </StackPanel>
               </Border>
-              <Border Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
+              <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
                 <StackPanel>
                   <TextBlock Text="{Binding [cmp.states]}" Style="{StaticResource Heading}" />
                   <WrapPanel>
@@ -331,7 +340,7 @@
                   <Button Content="{Binding [cmp.advance]}" Click="Advance" HorizontalAlignment="Left" Margin="0,14,0,0" />
                 </StackPanel>
               </Border>
-              <Border Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
+              <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
                 <StackPanel>
                   <TextBlock Text="{Binding [cmp.floating]}" Style="{StaticResource Heading}" />
                   <WrapPanel>
@@ -351,7 +360,7 @@
                   <TextBlock Text="{Binding [cmp.keys]}" Style="{StaticResource Small}" />
                 </StackPanel>
               </Border>
-            </UniformGrid>
+            </Grid>
           </DockPanel>
         </ScrollViewer>
       </Grid>

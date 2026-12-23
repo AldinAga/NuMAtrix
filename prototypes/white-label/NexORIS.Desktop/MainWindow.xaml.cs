@@ -33,12 +33,12 @@ public partial class MainWindow : Window
     /// <summary>The payment plan stands beside the chart, or below it when the window is too narrow for both.</summary>
     private void Arrange(bool narrow)
     {
-        Grid.SetColumnSpan(FlowCard, narrow ? 3 : 1);
+        Grid.SetColumnSpan(FlowCard, narrow ? 5 : 1);
         Grid.SetRowSpan(FlowCard, narrow ? 1 : 3);
         Grid.SetRow(PlanCard, narrow ? 2 : 0);
         Grid.SetRowSpan(PlanCard, narrow ? 1 : 3);
         Grid.SetColumn(PlanCard, narrow ? 0 : 2);
-        Grid.SetColumnSpan(PlanCard, narrow ? 3 : 1);
+        Grid.SetColumnSpan(PlanCard, narrow ? 5 : 3);
     }
 
     private void ShellChanged(object? sender, PropertyChangedEventArgs e) => Update();
@@ -84,11 +84,11 @@ public partial class MainWindow : Window
 
     private void CopyReason(object sender, RoutedEventArgs e)
     {
-        if (_shell.SelectedVersion is { } version)
-            Clipboard.SetText(version.Reason);
+        if (_shell.SelectedRow is { } row)
+            Clipboard.SetText(row.Reason);
     }
 
-    private void OpenMenu(object sender, RoutedEventArgs e)
+    internal void OpenMenu(object sender, RoutedEventArgs e)
     {
         var menu = MenuButton.ContextMenu!;
         (menu.PlacementTarget, menu.Placement, menu.IsOpen) = (MenuButton, PlacementMode.Bottom, true);

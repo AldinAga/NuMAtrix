@@ -7,7 +7,8 @@ namespace NexORIS.Core;
 /// <summary>A request that would cross from one company to another. Never caught and ignored.</summary>
 public sealed class TenantIsolationException(string message) : Exception(message);
 
-public readonly partial record struct TenantId
+/// <summary>A class, not a struct: a struct could exist without passing the check in the constructor.</summary>
+public sealed partial record TenantId
 {
     public string Value { get; }
 
@@ -24,8 +25,12 @@ public readonly partial record struct TenantId
 /// Created by the server after sign-in, and by the job runner. Its tenant never comes from a request body,
 /// a query string or a branding profile.
 /// </summary>
-public sealed record TenantSession(TenantId Tenant, string UserId, IReadOnlySet<string> Permissions)
+public sealed class TenantSession(TenantId tenant, string userId, IReadOnlySet<string> permissions)
 {
+    public TenantId Tenant { get; } = tenant ?? throw new ArgumentNullException(nameof(tenant));
+    public string UserId { get; } = userId;
+    public IReadOnlySet<string> Permissions { get; } = permissions;
+
     public void Demand(string permission)
     {
         if (!Permissions.Contains(permission))
@@ -84,14 +89,8 @@ public sealed class TenantCache
 /// <summary>Reports, logos and archives. Names that leave the folder of the company are refused.</summary>
 public sealed class TenantFiles(string root)
 {
-    public string Resolve(TenantSession session, string name)
-    {
-        var home = Path.GetFullPath(Path.Combine(root, session.Tenant.Value)) + Path.DirectorySeparatorChar;
-        var path = Path.GetFullPath(Path.Combine(home, name));
-        if (name.Contains('\\') || !path.StartsWith(home, StringComparison.Ordinal))
-            throw new TenantIsolationException("The file is outside the company folder");
-        return path;
-    }
+    public string Resolve(TenantSession session, string name) =>
+        SafePath.Inside(Path.Combine(root, session.Tenant.Value), name) ?? throw new TenantIsolationException("The file is outside the company folder");
 }
 
 public sealed record TenantJob(TenantId Tenant, string Name);

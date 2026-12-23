@@ -9,7 +9,11 @@
     "taglines": {
       "en": null,
       "sr-Latn-RS": "Celokupno poslovanje. Jedan sistem."
-    }
+    },
+    "exactNames": [
+      "Numatrix",
+      "NUMANOVIĆ"
+    ]
   },
   "assets": {
     "logoLight": "numatrix/Numatrix-light.svg",
@@ -46,7 +50,7 @@
     "dark": {
       "background": "#1C1A20",
       "surface": "#26222C",
-      "surfaceAlt": "#302A38",
+      "surfaceAlt": "#393243",
       "text": "#F7F5F2",
       "textMuted": "#B5ADBF",
       "border": "#3D3647",

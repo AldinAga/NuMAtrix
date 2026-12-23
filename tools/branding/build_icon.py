@@ -20,17 +20,22 @@ def render(size: int) -> Image.Image:
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
+def check_official(folder: Path) -> None:
+    """Stop when an official file differs from the delivered one; a new delivery needs a reviewed change of the manifest."""
+    official = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["official"]
+    changed = [name for name, sha in official.items() if hashlib.sha256((folder / name).read_bytes()).hexdigest() != sha]
+    if changed:
+        raise SystemExit("Differs from the official file: " + ", ".join(changed))
+
+
 def main() -> None:
+    check_official(BRAND)
     images = {s: render(s) for s in SIZES}
     (BRAND / "icon").mkdir(exist_ok=True)
     for size, image in images.items():
         image.save(BRAND / f"icon/NexORIS-{size}.png")
     images[256].save(BRAND / "NexORIS.ico", sizes=[(s, s) for s in SIZES],
                      append_images=[images[s] for s in SIZES[:-1]])
-    official = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(BRAND.glob("*.svg"))}
-    manifest = {"source": "Supplied by the owner on 2026-12-23", "official": official,
-                "derived": {"NexORIS.ico": {"from": "NexORIS-icon.svg", "sizes": SIZES}}}
-    (BRAND / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

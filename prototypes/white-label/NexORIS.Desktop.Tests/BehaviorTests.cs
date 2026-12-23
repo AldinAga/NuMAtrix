@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using NexORIS.Branding;
 using NexORIS.Desktop.Theme;
 
 namespace NexORIS.Desktop.Tests;
@@ -34,6 +35,7 @@ public class BehaviorTests(Ui ui)
             Assert.Equal(("Danger", 1, before), (shell.Notice!.Kind, shell.Versions.Count, Token("Action")));
 
             shell.EditAction = "#0B5C55";
+            shell.EditReason = "Trial";
             Click(window, shell["br.publish"]);
             Assert.Equal(("Success", 2, "#FF0B5C55"), (shell.Notice!.Kind, shell.Versions.Count, Token("Action").ToString()));
 
@@ -44,19 +46,59 @@ public class BehaviorTests(Ui ui)
     });
 
     [Fact]
-    public void Switching_the_brand_changes_every_token_in_the_open_window() => ui.Run(() =>
+    public void Publishing_stores_only_what_was_changed() => ui.Run(() =>
     {
-        var shell = ui.Shell("nexoris");
+        var shell = ui.Shell("nexoris", page: "branding");
+        Ui.With(new MainWindow(shell), () =>
+        {
+            (shell.EditCompany, shell.EditReason) = ("Test d.o.o.", "Name");
+            shell.Publish();
+            Assert.Equal("""{"identity":{"companyName":"Test d.o.o."},"themes":{"light":{}}}""", shell.Versions[0].Changes.ToJsonString());
+        });
+    });
+
+    [Fact]
+    public void Someone_elses_publication_is_reported_and_not_overwritten() => ui.Run(() =>
+    {
+        var (ana, marko) = ui.TwoShells("nexoris", "branding");
+        (ana.EditProduct, ana.EditReason) = ("Ana ERP", "First");
+        ana.Publish();
+        (marko.EditProduct, marko.EditReason) = ("Marko ERP", "Late");
+        marko.Publish();
+        Assert.Equal(("Danger", 2), (marko.Notice!.Kind, marko.Versions.Count));
+        Assert.Contains("2", marko.Findings.Single().Text);
+    });
+
+    [Theory]
+    [InlineData("nexoris", "numanovic")]
+    [InlineData("numanovic", "nexoris")]
+    public void Switching_the_brand_changes_every_token_in_the_open_window(string from, string to) => ui.Run(() =>
+    {
+        var shell = ui.Shell(from);
         var window = new MainWindow(shell);
         Ui.With(window, () =>
         {
-            shell.ProfileId = "numanovic";
+            shell.ProfileId = to;
             Ui.Settle();
-            Assert.Equal(shell.Brand.Themes.Light.Navigation, "#" + Token("Navigation").ToString()[3..]);
+            foreach (var token in typeof(BrandTheme).GetProperties().Where(p => p.PropertyType == typeof(string)))
+                Assert.Equal((string)token.GetValue(shell.Brand.Themes.Light)!, "#" + Token(token.Name).ToString()[3..], ignoreCase: true);
+            foreach (var corner in typeof(BrandCorners).GetProperties().Where(p => p.PropertyType == typeof(int)))
+                Assert.Equal((int)corner.GetValue(shell.Brand.Corners)!, ((CornerRadius)Application.Current.Resources[corner.Name + "Corner"]).TopLeft);
             Assert.Equal(shell.Brand.Corners.Card, Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Max(b => b.CornerRadius.TopLeft));
-            Assert.StartsWith(shell.Brand.Dashboard.Title.Replace("{product}", shell.ProductName), shell.PageTitle);
+            Assert.StartsWith(shell.ProductName, shell.PageTitle);
             Assert.NotNull(window.Icon);
         });
+    });
+
+    /// <summary>Every finding must have words in every language, or the screen fails when it is needed most.</summary>
+    [Theory]
+    [InlineData("sr-Latn-RS")]
+    [InlineData("en")]
+    public void Every_refusal_has_words(string language) => ui.Run(() =>
+    {
+        var shell = ui.Shell("numanovic", language: language);
+        foreach (var code in new[] { "schema", "missing", "contrast", "placeholder", "name", "fontFallback", "fontLicence", "assetMissing", "assetUnsafe" })
+            Assert.NotEmpty(string.Format(shell["f." + code], "a", "b", "c", "d", "e"));
     });
 
     [Fact]
@@ -92,7 +134,7 @@ public class BehaviorTests(Ui ui)
     });
 
     [Fact]
-    public void Dialog_answers_to_Enter_and_Esc() => ui.Run(() =>
+    public void Dialog_has_one_button_for_Enter_and_one_for_Esc() => ui.Run(() =>
     {
         var dialog = new MessageDialog(ui.Shell("numanovic").RestoreQuestion);
         Ui.With(dialog, () =>
@@ -135,6 +177,7 @@ public class BehaviorTests(Ui ui)
         ThemeResources.Apply(target, ui.Shell("numanovic").Brand, dark: false, highContrast: true, Path.GetTempPath());
         Assert.Equal(SystemColors.WindowTextColor, ((SolidColorBrush)target["TextBrush"]).Color);
         Assert.Equal(SystemColors.WindowColor, ((SolidColorBrush)target["NavigationBrush"]).Color);
+        Assert.Equal(SystemColors.HighlightColor, ((SolidColorBrush)target["SelectionEdgeBrush"]).Color);
     });
 
     /// <summary>The pack holds each logo as SVG and PNG, so the PNG shows whether the program draws the SVG correctly.</summary>

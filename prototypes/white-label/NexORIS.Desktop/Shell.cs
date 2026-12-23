@@ -22,13 +22,17 @@ public sealed record Notice(string Kind, string Text);
 /// <summary>One week of the cash flow, in RSD.</summary>
 public sealed record FlowWeek(string Week, decimal Receipts, decimal Obligations, string Detail)
 {
-    private const decimal PixelsPerMillion = 60;
+    private const decimal PixelsPerMillion = 45;
     public double InHeight => (double)(Receipts / 1_000_000 * PixelsPerMillion);
     public double OutHeight => (double)(Obligations / 1_000_000 * PixelsPerMillion);
+    public Visibility NoReceipts => Receipts == 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility NoObligations => Obligations == 0 ? Visibility.Visible : Visibility.Collapsed;
     public string In => Amount(Receipts);
     public string Out => Amount(Obligations);
     internal static string Amount(decimal value) => (value / 1_000_000).ToString("0.00", CultureInfo.GetCultureInfo("sr-Latn-RS"));
 }
+
+public sealed record VersionRow(BrandVersion Version, string Reason);
 
 public sealed class ModuleRow(ModuleDefinition module, string name, Action changed)
 {
@@ -55,13 +59,15 @@ public sealed class Shell : INotifyPropertyChanged
 {
     private static readonly string Home = AppContext.BaseDirectory;
     private static readonly string Assets = Path.Combine(Home, "assets", "branding");
-    private readonly JsonObject _defaults = Read("config/defaults/branding.json");
+    private readonly BrandValidator _validator = new(Read("config/defaults/branding.json"), Read("config/schemas/branding.schema.json"), Assets);
     private readonly ModuleCatalog _catalog = ModuleCatalog.Load(Path.Combine(Home, "config/defaults/modules.json"));
     private readonly Dictionary<string, string> _texts;
     private readonly string _language, _data;
     private BrandHistory _history = null!;
     private string _profileId = "", _page, _moduleSearch = "";
     private bool _dark;
+    /// <summary>The version the editor started from; publishing is refused when someone published after it.</summary>
+    private int _basedOn;
 
     /// <param name="profile">Empty means the installed company, or the plain product when there is not exactly one.</param>
     /// <param name="data">Folder for the brand versions; tests pass their own.</param>
@@ -88,7 +94,7 @@ public sealed class Shell : INotifyPropertyChanged
             _profileId = value;
             Directory.CreateDirectory(_data);
             var changes = value == "nexoris" ? new JsonObject() : Read($"config/company-profiles/{value}/branding.json");
-            _history = new BrandHistory(Path.Combine(_data, value + ".jsonl"), _defaults, changes, Assets);
+            _history = new BrandHistory(Path.Combine(_data, value + ".jsonl"), _validator, changes);
             Modules = [];
             LoadEditor();
             Show(_history.Profile);
@@ -214,11 +220,17 @@ public sealed class Shell : INotifyPropertyChanged
     public string EditReason { get; set; } = "";
     public IReadOnlyList<Notice> Findings { get; private set; } = [];
     public IReadOnlyList<BrandVersion> Versions => [.. _history.Versions.Reverse()];
+    public IReadOnlyList<VersionRow> VersionRows => [.. Versions.Select(v => new VersionRow(v, Reason(v)))];
+    public VersionRow? SelectedRow
+    {
+        get => VersionRows.FirstOrDefault(r => r.Version.Number == SelectedVersion?.Number);
+        set => SelectedVersion = value?.Version;
+    }
     public BrandVersion? SelectedVersion { get; set; }
 
     public void Preview()
     {
-        var (profile, findings) = BrandValidator.Check(_defaults, Draft(), Assets);
+        var (profile, findings) = _validator.Check(Draft());
         Findings = Describe(findings);
         if (profile is not null && findings.All(f => f.Severity != Severity.Error))
             Show(profile);
@@ -230,17 +242,27 @@ public sealed class Shell : INotifyPropertyChanged
     {
         try
         {
-            _history.Publish(Draft(), _history.Current.Number, this["user"], EditReason);
-            EditReason = "";
+            _history.Publish(Draft(), _basedOn, this["user"], EditReason);
+            LoadEditor();
             Show(_history.Profile);
-            Findings = Describe(_history.Validate(_history.Current.Changes));
+            Findings = Describe(_validator.Check(_history.Current.Changes).Findings);
             Notify("Success", $"{this["br.published"]} {_history.Current.Number}.");
         }
-        catch (Exception e) when (e is InvalidOperationException or ArgumentException or BrandConflictException)
+        catch (Exception e) when (e is BrandRefusedException or ArgumentException or BrandConflictException)
         {
-            Findings = [new("Danger", e.Message)];
-            Notify("Danger", this["br.refused"]);
+            Refuse(e);
         }
+    }
+
+    private void Refuse(Exception e)
+    {
+        Findings = e switch
+        {
+            BrandRefusedException refused => Describe(refused.Findings),
+            BrandConflictException conflict => [new("Danger", string.Format(this["br.conflict"], conflict.Newest))],
+            _ => [new("Danger", this["br.noreason"])],
+        };
+        Notify("Danger", this["br.refused"]);
     }
 
     public DialogText RestoreQuestion => new(this["br.confirm"], this["br.confirm.t"], this["br.back"], this["cancel"]);
@@ -249,7 +271,16 @@ public sealed class Shell : INotifyPropertyChanged
     {
         if (SelectedVersion is null)
             return;
-        _history.Rollback(SelectedVersion.Number, this["user"]);
+        try
+        {
+            _history.Rollback(SelectedVersion.Number, _basedOn, this["user"]);
+        }
+        catch (Exception e) when (e is BrandRefusedException or BrandConflictException)
+        {
+            // Today's rules may refuse a version that was fine when it was published.
+            Refuse(e);
+            return;
+        }
         LoadEditor();
         Show(_history.Profile);
         Notify("Success", $"{this["br.restored"]} {_history.Current.Number}.");
@@ -280,7 +311,20 @@ public sealed class Shell : INotifyPropertyChanged
 
     private static JsonObject Read(string file) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(Home, file)))!;
 
-    private static DrawingImage? Image(string? asset) => asset is null ? null : SvgLogo.Load(Path.Combine(Assets, asset));
+    /// <summary>A logo that cannot be drawn becomes the name in letters; it must never stop the program.</summary>
+    private static DrawingImage? Image(string? asset)
+    {
+        if (asset is null)
+            return null;
+        try
+        {
+            return SvgLogo.Load(Path.Combine(Assets, asset));
+        }
+        catch (Exception e) when (e is IOException or FormatException or System.Xml.XmlException or NotSupportedException)
+        {
+            return null;
+        }
+    }
 
     private string Text(string? template) => Brand.Expand(template, _language, PageName()) ?? "";
 
@@ -291,30 +335,61 @@ public sealed class Shell : INotifyPropertyChanged
     private IReadOnlyList<Notice> Describe(IReadOnlyList<BrandFinding> findings)
     {
         var lines = findings.Select(f => f.Severity == Severity.Error
-            ? new Notice("Danger", $"{this["br.error"]}: {f.Path}. {f.Message}") : new Notice("Warning", $"{this["br.warning"]}: {f.Path}. {f.Message}")).ToList();
+            ? new Notice("Danger", Words(f)) : new Notice("Warning", Words(f))).ToList();
         return findings.Any(f => f.Severity == Severity.Error) ? lines : [new("Success", this["br.ok"]), .. lines];
     }
 
+    private string Words(BrandFinding f) => string.Format(this["f." + f.Code], [f.Path, .. f.Values]);
+
+    /// <summary>Texts that the program itself writes into the history are translated; a person's reason is shown as written.</summary>
+    public string Reason(BrandVersion version) => version.By != "system" ? version.Reason : this["br.initial"];
+
     private void LoadEditor()
     {
+        _basedOn = _history.Current.Number;
+        EditReason = "";
         var p = _history.Profile;
         (EditProduct, EditEdition, EditCompany) = (p.Identity.ProductName, p.Identity.EditionName ?? "", p.Identity.CompanyName ?? "");
         (EditAction, EditOnAction, EditNavigation, EditAccent) = (p.Themes.Light.Action, p.Themes.Light.OnAction, p.Themes.Light.Navigation, p.Themes.Light.NavigationAccent);
-        Findings = Describe(_history.Validate(_history.Current.Changes));
+        Findings = Describe(_validator.Check(_history.Current.Changes).Findings);
     }
 
+    /// <summary>Only the fields that the person changed; the rest keeps following the product defaults.</summary>
     private JsonObject Draft()
     {
-        static string? Optional(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
-        var edits = new JsonObject
+        var p = _history.Profile;
+        var (identity, light) = (new JsonObject(), new JsonObject());
+        void Edit(JsonObject target, string name, string edited, string? stored)
         {
-            ["identity"] = new JsonObject { ["productName"] = EditProduct.Trim(), ["editionName"] = Optional(EditEdition), ["companyName"] = Optional(EditCompany) },
-            ["themes"] = new JsonObject
-            {
-                ["light"] = new JsonObject { ["action"] = EditAction.Trim(), ["onAction"] = EditOnAction.Trim(), ["navigation"] = EditNavigation.Trim(), ["navigationAccent"] = EditAccent.Trim() },
-            },
-        };
-        return JsonMergePatch.Apply(_history.Current.Changes, edits);
+            if (edited.Trim() != (stored ?? ""))
+                target[name] = string.IsNullOrWhiteSpace(edited) ? null : edited.Trim();
+        }
+        Edit(identity, "productName", EditProduct, p.Identity.ProductName);
+        Edit(identity, "editionName", EditEdition, p.Identity.EditionName);
+        Edit(identity, "companyName", EditCompany, p.Identity.CompanyName);
+        Edit(light, "action", EditAction, p.Themes.Light.Action);
+        Edit(light, "onAction", EditOnAction, p.Themes.Light.OnAction);
+        Edit(light, "navigation", EditNavigation, p.Themes.Light.Navigation);
+        Edit(light, "navigationAccent", EditAccent, p.Themes.Light.NavigationAccent);
+
+        // Assigned by hand: a merge patch would drop the null that means "the company has no such value".
+        var draft = (JsonObject)_history.Current.Changes.DeepClone();
+        Assign(Child(draft, "identity"), identity);
+        Assign(Child(Child(draft, "themes"), "light"), light);
+        return draft;
+    }
+
+    private static JsonObject Child(JsonObject parent, string name)
+    {
+        if (parent[name] is not JsonObject child)
+            parent[name] = child = [];
+        return child;
+    }
+
+    private static void Assign(JsonObject target, JsonObject values)
+    {
+        foreach (var (name, value) in values)
+            target[name] = value?.DeepClone();
     }
 
     private void Show(BrandProfile profile)

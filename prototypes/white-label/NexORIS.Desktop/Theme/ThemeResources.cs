@@ -14,6 +14,9 @@ public static class ThemeResources
         foreach (var token in typeof(BrandTheme).GetProperties().Where(p => p.PropertyType == typeof(string)))
             target[token.Name + "Brush"] = Brush(highContrast ? SystemColor(token.Name) : Parse((string)token.GetValue(theme)!));
 
+        // High contrast has one background, so a selected row gets an edge instead of a tint.
+        target["SelectionEdgeBrush"] = Brush(highContrast ? SystemColors.HighlightColor : Colors.Transparent);
+
         var c = brand.Corners;
         foreach (var (name, radius) in new[] { ("Window", c.Window), ("Card", c.Card), ("Control", c.Control), ("Small", c.Small), ("Navigation", c.Navigation), ("Indicator", c.Indicator) })
             target[name + "Corner"] = new CornerRadius(radius);

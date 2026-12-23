@@ -1,169 +1,136 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Xml;
-using System.Xml.Linq;
 using NexORIS.Core;
 
 namespace NexORIS.Branding;
 
 public enum Severity { Error, Warning }
 
-public sealed record BrandFinding(Severity Severity, string Path, string Message);
+/// <param name="Code">Stable name of the rule; the client turns it into words in the user's language.</param>
+/// <param name="Values">What the words need: measured value, limit, name.</param>
+public sealed record BrandFinding(Severity Severity, string Code, string Path, params string[] Values)
+{
+    public override string ToString() => $"{Path}: {Code} {string.Join(", ", Values)}".TrimEnd();
+}
 
 /// <summary>
-/// Rules that JSON Schema cannot express. Errors block publication; warnings need a person to look.
+/// Checks a company's changes: first the schema, then what a schema cannot express. Errors block publication; warnings need a person to look.
 /// </summary>
-public static partial class BrandValidator
+public sealed partial class BrandValidator(JsonObject defaults, JsonObject schema, string assetRoot)
 {
     public const double TextContrast = 4.5;    // WCAG 2.x AA, normal text
     public const double ControlContrast = 3.0; // WCAG 2.x AA, parts of controls
+    private const string PlatformName = "NexORIS";
 
     private static readonly string[] Placeholders =
         ["{product}", "{edition}", "{company}", "{attribution}", "{tagline}", "{module}", "{page}", "{pages}"];
-    private static readonly string[] ExactNames = ["NexORIS", "Numatrix", "NUMANOVIĆ"];
+
+    public BrandProfile Compose(JsonObject? changes) => BrandProfile.Compose(defaults, changes);
 
     /// <summary>Returns the composed profile when it can be read, and every finding.</summary>
-    public static (BrandProfile? Profile, IReadOnlyList<BrandFinding> Findings) Check(JsonObject defaults, JsonObject? changes, string assetRoot)
+    public (BrandProfile? Profile, IReadOnlyList<BrandFinding> Findings) Check(JsonObject? changes)
     {
+        var document = JsonMergePatch.Apply(defaults, changes);
+        var problems = SchemaCheck.Check(schema, document);
+        if (problems.Count > 0)
+            return (null, [.. problems.Select(p => new BrandFinding(Severity.Error, "schema", p.Path, p.Rule))]);
         BrandProfile profile;
         try
         {
-            profile = BrandProfile.Compose(defaults, changes);
+            profile = Compose(changes);
         }
-        catch (System.Text.Json.JsonException e)
+        catch (JsonException e)
         {
-            return (null, [new(Severity.Error, e.Path ?? "$", "Missing, unknown or wrong value: " + e.Message.Split(" Path:")[0])]);
+            return (null, [new(Severity.Error, "missing", e.Path ?? "$", e.Message.Split(" Path:")[0])]);
         }
-        return (profile, [.. CheckTheme("themes.light", profile.Themes.Light), .. CheckTheme("themes.dark", profile.Themes.Dark),
-            .. CheckPalette(profile.Palette), .. CheckTexts(JsonMergePatch.Apply(defaults, changes), "$"), .. CheckAssets(profile, assetRoot), .. CheckFont(profile.Typography), .. CheckSizes(profile)]);
+        return (profile, [.. CheckTheme("themes.light", profile.Themes.Light), .. CheckTheme("themes.dark", profile.Themes.Dark), .. CheckPaper(profile.Palette),
+            .. CheckTexts(document, "", [PlatformName, .. profile.Identity.ExactNames ?? []]), .. CheckAssets(profile), .. CheckFont(profile.Typography)]);
     }
-
-    private static IEnumerable<BrandFinding> CheckPalette(BrandPalette p) =>
-        new[] { ("primary", p.Primary), ("secondary", p.Secondary), ("accent", p.Accent) }
-            .Where(c => !Color().IsMatch(c.Item2)).Select(c => new BrandFinding(Severity.Error, "palette." + c.Item1, "Color must be #RRGGBB"));
 
     private static IEnumerable<BrandFinding> CheckTheme(string path, BrandTheme t)
     {
-        (string Name, string Value)[] colors =
+        (string Front, string Back, string FrontColor, string BackColor, double Minimum)[] pairs =
         [
-            ("background", t.Background), ("surface", t.Surface), ("surfaceAlt", t.SurfaceAlt), ("text", t.Text), ("textMuted", t.TextMuted),
-            ("border", t.Border), ("action", t.Action), ("onAction", t.OnAction), ("navigation", t.Navigation),
-            ("onNavigation", t.OnNavigation), ("navigationAccent", t.NavigationAccent), ("focus", t.Focus), ("success", t.Success), ("warning", t.Warning),
-            ("danger", t.Danger), ("series1", t.Series1), ("series2", t.Series2),
+            ("text", "background", t.Text, t.Background, TextContrast), ("text", "surface", t.Text, t.Surface, TextContrast),
+            ("text", "surfaceAlt", t.Text, t.SurfaceAlt, TextContrast), ("textMuted", "background", t.TextMuted, t.Background, TextContrast),
+            ("textMuted", "surface", t.TextMuted, t.Surface, TextContrast), ("onAction", "action", t.OnAction, t.Action, TextContrast),
+            ("onNavigation", "navigation", t.OnNavigation, t.Navigation, TextContrast),
+            ("navigationAccent", "navigation", t.NavigationAccent, t.Navigation, ControlContrast),
+            ("action", "surface", t.Action, t.Surface, ControlContrast),
+            ("focus", "surface", t.Focus, t.Surface, ControlContrast), ("focus", "background", t.Focus, t.Background, ControlContrast),
+            ("success", "surface", t.Success, t.Surface, ControlContrast), ("success", "surfaceAlt", t.Success, t.SurfaceAlt, ControlContrast),
+            ("warning", "surface", t.Warning, t.Surface, ControlContrast), ("warning", "surfaceAlt", t.Warning, t.SurfaceAlt, ControlContrast),
+            ("danger", "surface", t.Danger, t.Surface, ControlContrast), ("danger", "surfaceAlt", t.Danger, t.SurfaceAlt, ControlContrast),
+            ("series1", "surface", t.Series1, t.Surface, ControlContrast), ("series2", "surface", t.Series2, t.Surface, ControlContrast),
         ];
-        var invalid = colors.Where(c => !Color().IsMatch(c.Value)).ToList();
-        foreach (var c in invalid)
-            yield return new(Severity.Error, $"{path}.{c.Name}", "Color must be #RRGGBB");
-        if (invalid.Count > 0)
-            yield break;
-
-        (string Name, string Front, string Back, double Minimum)[] pairs =
-        [
-            ("text on background", t.Text, t.Background, TextContrast), ("text on surface", t.Text, t.Surface, TextContrast),
-            ("text on surfaceAlt", t.Text, t.SurfaceAlt, TextContrast), ("textMuted on background", t.TextMuted, t.Background, TextContrast),
-            ("textMuted on surface", t.TextMuted, t.Surface, TextContrast), ("onAction on action", t.OnAction, t.Action, TextContrast),
-            ("onNavigation on navigation", t.OnNavigation, t.Navigation, TextContrast),
-            ("navigationAccent on navigation", t.NavigationAccent, t.Navigation, ControlContrast),
-            ("action on surface", t.Action, t.Surface, ControlContrast), ("focus on surface", t.Focus, t.Surface, ControlContrast),
-            ("success on surface", t.Success, t.Surface, ControlContrast), ("success on surfaceAlt", t.Success, t.SurfaceAlt, ControlContrast),
-            ("warning on surface", t.Warning, t.Surface, ControlContrast), ("warning on surfaceAlt", t.Warning, t.SurfaceAlt, ControlContrast),
-            ("danger on surface", t.Danger, t.Surface, ControlContrast), ("danger on surfaceAlt", t.Danger, t.SurfaceAlt, ControlContrast),
-            ("series1 on surface", t.Series1, t.Surface, ControlContrast), ("series2 on surface", t.Series2, t.Surface, ControlContrast),
-        ];
-        foreach (var p in pairs)
-        {
-            var ratio = Contrast(p.Front, p.Back);
-            if (ratio < p.Minimum)
-                yield return new(Severity.Error, path, string.Create(CultureInfo.InvariantCulture, $"Contrast of {p.Name} is {ratio:0.00}, minimum {p.Minimum:0.0}"));
-        }
+        return pairs.SelectMany(p => CheckContrast(path, p.Front, p.Back, p.FrontColor, p.BackColor, p.Minimum));
     }
 
-    private static IEnumerable<BrandFinding> CheckTexts(JsonNode? node, string path)
+    /// <summary>The company name on a document is printed in the primary color on white paper.</summary>
+    private static IEnumerable<BrandFinding> CheckPaper(BrandPalette p) => CheckContrast("palette", "primary", "paper", p.Primary, "#FFFFFF", TextContrast);
+
+    private static IEnumerable<BrandFinding> CheckContrast(string path, string front, string back, string frontColor, string backColor, double minimum)
+    {
+        var ratio = Contrast(frontColor, backColor);
+        if (ratio < minimum)
+            yield return new(Severity.Error, "contrast", path, front, back, ratio.ToString("0.00", CultureInfo.InvariantCulture), minimum.ToString("0.0", CultureInfo.InvariantCulture));
+    }
+
+    private static IEnumerable<BrandFinding> CheckTexts(JsonNode? node, string path, IReadOnlyList<string> names)
     {
         switch (node)
         {
             case JsonObject o:
                 foreach (var (name, value) in o)
-                    if (path != "$" || name is not ("assets" or "profileId" or "website"))
-                        foreach (var f in CheckTexts(value, $"{path}.{name}"))
+                    if (path != "" || name is not ("assets" or "profileId" or "website"))
+                        foreach (var f in CheckTexts(value, $"{path}.{name}".TrimStart('.'), names))
                             yield return f;
                 break;
             case JsonArray a:
                 for (var i = 0; i < a.Count; i++)
-                    foreach (var f in CheckTexts(a[i], $"{path}[{i}]"))
+                    foreach (var f in CheckTexts(a[i], $"{path}[{i}]", names))
                         yield return f;
                 break;
-            case JsonValue v when v.TryGetValue<string>(out var text) && !text.Contains('@'):
+            case JsonValue v when v.TryGetValue<string>(out var raw):
+                var text = Address().Replace(raw, "");
                 foreach (Match m in Placeholder().Matches(text))
                     if (!Placeholders.Contains(m.Value))
-                        yield return new(Severity.Error, path, $"Unknown placeholder {m.Value}");
-                foreach (var name in ExactNames)
+                        yield return new(Severity.Error, "placeholder", path, m.Value);
+                foreach (var name in names)
                     if (Regex.Matches(text, Regex.Escape(name), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant).Any(m => m.Value != name))
-                        yield return new(Severity.Error, path, $"Write the name exactly as {name}");
+                        yield return new(Severity.Error, "name", path, name);
                 break;
         }
-    }
-
-    /// <summary>The same limits as in the JSON Schema: a value outside them breaks the layout.</summary>
-    private static IEnumerable<BrandFinding> CheckSizes(BrandProfile p)
-    {
-        (string Path, int Value, int Minimum, int Maximum)[] sizes =
-        [
-            ("corners.window", p.Corners.Window, 0, 32), ("corners.card", p.Corners.Card, 0, 32), ("corners.control", p.Corners.Control, 0, 24),
-            ("corners.small", p.Corners.Small, 0, 9), ("corners.navigation", p.Corners.Navigation, 0, 24), ("corners.indicator", p.Corners.Indicator, 0, 100),
-            ("spacing.page", p.Spacing.Page, 12, 48), ("spacing.card", p.Spacing.Card, 8, 40), ("spacing.gap", p.Spacing.Gap, 4, 32),
-            ("spacing.controlX", p.Spacing.ControlX, 8, 32), ("spacing.controlY", p.Spacing.ControlY, 4, 20),
-            ("motion.fast", p.Motion.Fast, 0, 300), ("motion.normal", p.Motion.Normal, 0, 600),
-        ];
-        foreach (var s in sizes.Where(s => s.Value < s.Minimum || s.Value > s.Maximum))
-            yield return new(Severity.Error, s.Path, $"Must be between {s.Minimum} and {s.Maximum}");
-        var w = p.Typography.Weights;
-        foreach (var weight in new[] { w.Light, w.Book, w.Medium, w.Bold }.Where(v => v is < 100 or > 900 || v % 100 != 0))
-            yield return new(Severity.Error, "typography.weights", $"{weight} is not a font weight from 100 to 900");
     }
 
     private static IEnumerable<BrandFinding> CheckFont(BrandTypography t)
     {
-        if (t.Fallbacks.Count == 0)
-            yield return new(Severity.Error, "typography.fallbacks", "At least one fallback font is required");
-        if (!t.LicenseConfirmed)
-            yield return new(Severity.Warning, "typography.family", $"The licence for {t.Family} is not confirmed; {t.Fallbacks.FirstOrDefault()} is used");
+        if (t.LicenseConfirmed)
+            yield break;
+        if (t.Fallbacks.Contains(t.Family, StringComparer.OrdinalIgnoreCase))
+            yield return new(Severity.Error, "fontFallback", "typography.fallbacks", t.Family);
+        else
+            yield return new(Severity.Warning, "fontLicence", "typography.family", t.Family, t.Fallbacks[0]);
     }
 
-    private static IEnumerable<BrandFinding> CheckAssets(BrandProfile profile, string assetRoot)
+    private IEnumerable<BrandFinding> CheckAssets(BrandProfile profile)
     {
-        var root = Path.GetFullPath(assetRoot) + Path.DirectorySeparatorChar;
-        foreach (var asset in profile.Assets.All())
+        foreach (var asset in profile.Assets.All().Distinct())
         {
-            var file = Path.GetFullPath(Path.Combine(root, asset));
-            if (!AssetName().IsMatch(asset) || !file.StartsWith(root, StringComparison.Ordinal))
-                yield return new(Severity.Error, "assets", $"Not allowed as an asset name: {asset}");
-            else if (!File.Exists(file))
-                yield return new(Severity.Error, "assets", $"File not found: {asset}");
-            else if (asset.EndsWith(".svg", StringComparison.Ordinal) && UnsafeSvg(file) is { } reason)
-                yield return new(Severity.Error, "assets", $"{asset}: {reason}");
+            if (SafePath.Inside(assetRoot, asset) is not { } file || !File.Exists(file))
+                yield return new(Severity.Error, "assetMissing", "assets", asset);
+            else if ((asset.EndsWith(".svg", StringComparison.Ordinal) ? SafeSvg.Problem(file) : IconProblem(file)) is { } reason)
+                yield return new(Severity.Error, "assetUnsafe", "assets", asset, reason);
         }
     }
 
-    /// <summary>Only plain vector shapes: no scripts, no embedded or linked content, no entity expansion.</summary>
-    private static string? UnsafeSvg(string file)
+    private static string? IconProblem(string file)
     {
-        try
-        {
-            using var reader = XmlReader.Create(file, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1_000_000 });
-            var root = XDocument.Load(reader).Root!;
-            var element = root.DescendantsAndSelf().FirstOrDefault(e => e.Name.LocalName is not ("svg" or "g" or "path" or "rect" or "title" or "desc"));
-            if (element is not null)
-                return $"element <{element.Name.LocalName}> is not allowed";
-            var attribute = root.DescendantsAndSelf().Attributes().FirstOrDefault(a =>
-                a.Name.LocalName is "href" or "style" || a.Name.LocalName.StartsWith("on", StringComparison.OrdinalIgnoreCase) || a.Value.Contains("url(", StringComparison.OrdinalIgnoreCase));
-            return attribute is null ? null : $"attribute {attribute.Name.LocalName} is not allowed";
-        }
-        catch (XmlException e)
-        {
-            return "not a valid SVG: " + e.Message;
-        }
+        using var stream = File.OpenRead(file);
+        var start = new byte[4];
+        return stream.Length > 1_000_000 ? "larger than 1 MB" : stream.ReadAtLeast(start, 4, throwOnEndOfStream: false) == 4 && start is [0, 0, 1, 0] ? null : "not a Windows icon";
     }
 
     public static double Contrast(string a, string b)
@@ -182,12 +149,10 @@ public static partial class BrandValidator
         return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
     }
 
-    [GeneratedRegex(@"\A#[0-9A-Fa-f]{6}\z")]
-    private static partial Regex Color();
-
     [GeneratedRegex(@"\{[^}]*\}")]
     private static partial Regex Placeholder();
 
-    [GeneratedRegex(@"\A[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)+\.(svg|png|ico)\z")]
-    private static partial Regex AssetName();
+    // E-mail and web addresses are written in lower case and are not names in a sentence.
+    [GeneratedRegex(@"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|https?://\S+")]
+    private static partial Regex Address();
 }

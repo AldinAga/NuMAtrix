@@ -60,6 +60,13 @@ public sealed class Ui : IDisposable
     public Shell Shell(string profile, bool dark = false, string page = "executive", string language = "sr-Latn-RS") =>
         new(language, profile, dark, page, Path.Combine(_data, Guid.NewGuid().ToString("N")));
 
+    /// <summary>Two administrators who opened the same company at the same time.</summary>
+    public (Shell First, Shell Second) TwoShells(string profile, string page)
+    {
+        var data = Path.Combine(_data, Guid.NewGuid().ToString("N"));
+        return (new("sr-Latn-RS", profile, false, page, data), new("sr-Latn-RS", profile, false, page, data));
+    }
+
     /// <summary>Shows the window, lets layout and bindings finish, checks it and closes it.</summary>
     public static void With(Window window, Action check)
     {

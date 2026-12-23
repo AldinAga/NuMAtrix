@@ -5,6 +5,7 @@
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="{DynamicResource ControlPadding}" />
     <Setter Property="FontWeight" Value="{DynamicResource MediumWeight}" />
     <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}" />
@@ -12,7 +13,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid x:Name="Face">
-            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCorner}" />
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlCorner}" />
             <Border Background="{TemplateBinding Foreground}" CornerRadius="{DynamicResource ControlCorner}" Opacity="0" t:Motion.Opacity="0.1" t:Motion.Active="{TemplateBinding IsMouseOver}" />
             <Border Background="{TemplateBinding Foreground}" CornerRadius="{DynamicResource ControlCorner}" Opacity="0" t:Motion.Opacity="0.12" t:Motion.Active="{TemplateBinding IsPressed}" />
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" TextElement.Foreground="{TemplateBinding Foreground}">
@@ -29,7 +30,7 @@
   <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
     <Setter Property="Background" Value="{DynamicResource ActionBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource OnActionBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
   </Style>
   <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
     <Setter Property="Background" Value="Transparent" />
@@ -134,7 +135,7 @@
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
               <Setter TargetName="Box" Property="Background" Value="{DynamicResource ActionBrush}" />
-              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource ActionBrush}" />
+              <Setter TargetName="Box" Property="BorderThickness" Value="0" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.5" /></Trigger>
           </ControlTemplate.Triggers>
@@ -144,7 +145,7 @@
   </Style>
   <Style x:Key="NavigationItem" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource OnNavigationBrush}" />
-    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource NavigationFocusRing}" />
     <Setter Property="Margin" Value="12,2" />
     <Setter Property="Template">
       <Setter.Value>
@@ -214,11 +215,14 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
-          <Border x:Name="Row" Background="Transparent" CornerRadius="{DynamicResource ControlCorner}" Padding="12,7">
+          <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource ControlCorner}" Padding="10,5">
             <ContentPresenter ContentSource="Header" />
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceAltBrush}" /></Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+              <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource SelectionEdgeBrush}" />
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.45" /></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

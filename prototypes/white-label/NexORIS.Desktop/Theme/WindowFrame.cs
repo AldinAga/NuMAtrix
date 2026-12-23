@@ -11,17 +11,15 @@ namespace NexORIS.Desktop.Theme;
 /// </summary>
 internal static class WindowFrame
 {
-    private const int DarkMode = 20, CornerPreference = 33, CaptionColor = 35, TextColor = 36;
+    private const int DarkMode = 20, CornerPreference = 33, CaptionColor = 35, TextColor = 36, SystemDefault = -1;
 
     public static void Apply(Window window, bool dark, bool rounded, bool colored, Color caption, Color text)
     {
         var handle = new WindowInteropHelper(window).EnsureHandle();
         Set(handle, DarkMode, dark ? 1 : 0);
         Set(handle, CornerPreference, rounded ? 2 : 1);
-        if (!colored)
-            return;
-        Set(handle, CaptionColor, Reference(caption));
-        Set(handle, TextColor, Reference(text));
+        Set(handle, CaptionColor, colored ? Reference(caption) : SystemDefault);
+        Set(handle, TextColor, colored ? Reference(text) : SystemDefault);
     }
 
     private static int Reference(Color c) => c.R | c.G << 8 | c.B << 16;

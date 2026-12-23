@@ -43,7 +43,7 @@
     "dark": {
       "background": "#101827",
       "surface": "#182235",
-      "surfaceAlt": "#1F2B42",
+      "surfaceAlt": "#293750",
       "text": "#F8FAFC",
       "textMuted": "#A3B1C6",
       "border": "#2C3A54",
@@ -80,7 +80,7 @@
     "control": 6,
     "small": 4,
     "navigation": 6,
-    "indicator": 4
+    "indicator": 6
   },
   "spacing": {
     "page": 28,

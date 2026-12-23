@@ -15,7 +15,7 @@ public sealed class ConfigurationRefusedException(string message) : Exception(me
 
 /// <summary>
 /// Applies the rules written in config/schemas/company.schema.json (x-change, x-required-for-activation).
-/// The schema is the only place where a setting is classified; the structure itself is checked by tools/config.
+/// The schema is the only place where a setting is classified.
 /// </summary>
 public sealed class CompanyConfigurationPolicy(JsonObject schema, ModuleCatalog modules)
 {
@@ -29,7 +29,9 @@ public sealed class CompanyConfigurationPolicy(JsonObject schema, ModuleCatalog 
     /// <summary>Refuses a change that is not allowed in this situation; returns what will be written to the audit log.</summary>
     public IReadOnlyList<ConfigurationChange> Authorize(JsonObject before, JsonObject after, string author, bool hasPostings, BusinessApproval? approval)
     {
-        var problems = Problems(after);
+        var problems = SchemaCheck.Check(schema, after).Select(p => $"{p.Path}: {p.Rule}").ToList();
+        if (problems.Count == 0)
+            problems.AddRange(Problems(after));
         if (problems.Count > 0)
             throw new ConfigurationRefusedException(string.Join("; ", problems));
         var changes = Changes(before, after);
@@ -67,6 +69,14 @@ public sealed class CompanyConfigurationPolicy(JsonObject schema, ModuleCatalog 
             inherited = Enum.Parse<ChangeClass>((string)own!, ignoreCase: true);
         if (JsonNode.DeepEquals(before, after))
             return;
+        if (rule["additionalProperties"] is JsonObject && before is JsonObject or null && after is JsonObject)
+        {
+            // A new entry changes no history, so a locked list may grow with approval. An existing entry keeps its class.
+            var (old, current) = (before as JsonObject ?? [], (JsonObject)after);
+            foreach (var name in old.Select(p => p.Key).Union(current.Select(p => p.Key)).Where(n => !JsonNode.DeepEquals(old[n], current[n])))
+                changes.Add(new($"{path}/{name}", inherited == ChangeClass.Locked && !old.ContainsKey(name) ? ChangeClass.Approval : inherited));
+            return;
+        }
         if (rule["properties"] is not JsonObject properties || before is not (JsonObject or null) || after is not (JsonObject or null))
         {
             changes.Add(new(path, inherited));

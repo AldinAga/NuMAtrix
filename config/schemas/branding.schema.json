@@ -7,13 +7,6 @@
       "type": "string",
       "pattern": "^#[0-9A-Fa-f]{6}$"
     },
-    "asset": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)+\\.(svg|png|ico)$"
-    },
     "theme": {
       "type": "object",
       "additionalProperties": false,
@@ -70,6 +63,28 @@
           "$ref": "#/$defs/color"
         }
       }
+    },
+    "logo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)+\\.svg$",
+      "description": "Vector file under assets/branding"
+    },
+    "windowsIcon": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)+\\.ico$"
+    },
+    "font": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]{0,59}$",
+      "description": "A family name, never a path or an address"
     }
   },
   "type": "object",
@@ -131,6 +146,16 @@
             "minLength": 1,
             "maxLength": 200
           }
+        },
+        "exactNames": {
+          "description": "Names that must be written exactly like this in every text of the profile",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          }
         }
       }
     },
@@ -139,28 +164,28 @@
       "additionalProperties": false,
       "properties": {
         "logoLight": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/logo"
         },
         "logoDark": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/logo"
         },
         "logoMono": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/logo"
         },
         "icon": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/logo"
         },
         "windowsIcon": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/windowsIcon"
         },
         "splashImage": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/logo"
         },
         "loginImage": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/logo"
         },
         "companyLogo": {
-          "$ref": "#/$defs/asset"
+          "$ref": "#/$defs/logo"
         }
       }
     },
@@ -196,9 +221,7 @@
       "additionalProperties": false,
       "properties": {
         "family": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60
+          "$ref": "#/$defs/font"
         },
         "licenseConfirmed": {
           "type": "boolean"
@@ -207,9 +230,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
+            "$ref": "#/$defs/font"
           }
         },
         "weights": {
