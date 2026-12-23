@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0002-013",
+  "title": "Documents in use and stock comparison",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "inventory-warehouse-specialist",
+  "objective": "List document types used in 2026 with their stock effect and compare line sums with balance tables.",
+  "business_context": "Confirms or refutes the stock rules on real data.",
+  "inputs": [
+    "Results of TASK-0002-002, 004 and 011"
+  ],
+  "allowed_files": [
+    "docs/business-rules/document-matrix.md"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002",
+    "U-01: isolated copy of MAIN and SUF",
+    "TASK-0002-002",
+    "TASK-0002-004",
+    "TASK-0002-011"
+  ],
+  "expected_output": "Document-to-stock matrix and difference list",
+  "acceptance_criteria": [
+    "Every used type has number, value and stock effect",
+    "Every difference is listed"
+  ],
+  "required_tests": [
+    "Validator repeats the sums independently"
+  ],
+  "risk": "HIGH",
+  "status": "BLOCKED",
+  "evidence": [],
+  "reviewer": "data-integrity-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": []
+}

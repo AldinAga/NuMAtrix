@@ -1,6 +1,6 @@
 # Status projekta
 
-**Ažurirano:** 23.12.2026. · **Faza:** 1, Discovery · **Batch:** BATCH-0001 isporučen, čeka pregled vlasnika
+**Ažurirano:** 23.12.2026. · **Faza:** 1, Discovery · **Batch:** BATCH-0001 isporučen; BATCH-0001-AGENT-BOOTSTRAP čeka pregled vlasnika
 
 | Oblast | Stanje |
 |---|---|
@@ -11,6 +11,7 @@
 | Infrastruktura | Nema dokaza u dostavljenom paketu |
 | Izvorni kod ili binarni fajlovi starog klijenta | Nedostaju |
 | Arhitektura | Prijedlozi, ništa nije mjereno |
+| Organizacija agenata | 50 definicija, registar i validator postoje; prvo stvarno delegiranje čeka sesiju pokrenutu u repozitorijumu |
 | Produkcijski kod | Ne postoji, namjerno |
 
 ## Hitno, nezavisno od razvoja
@@ -28,4 +29,4 @@
 
 ## Sljedeće
 
-[BATCH-0002](docs/batches/BATCH-0002-PROPOSAL.md), nakon odobrenja vlasnika.
+[BATCH-0002](docs/batches/BATCH-0002-PROPOSAL.md), nakon odobrenja vlasnika. Deo A može početi bez kopije baze.

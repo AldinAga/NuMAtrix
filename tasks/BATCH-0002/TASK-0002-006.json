@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0002-006",
+  "title": "Statutory books posting map",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "financial-accounting-specialist",
+  "objective": "Map document types to KIR, KPR, KEPU and the trading book from the P_UPIS_U_* procedures.",
+  "business_context": "These books are the basis of the VAT return, whose rules change on 1 January 2027.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/compliance/REGULATORY-BASELINE.md"
+  ],
+  "allowed_files": [
+    "docs/business-rules/statutory-books/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "FIN and TAX rule cards, document-to-book map",
+  "acceptance_criteria": [
+    "All four P_UPIS_U_* procedures are covered",
+    "Questions for the accountant are listed separately"
+  ],
+  "required_tests": [
+    "Validator recomputes one example per book"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

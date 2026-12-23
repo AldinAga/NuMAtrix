@@ -1,0 +1,30 @@
+{
+  "id": "TASK-0001-108",
+  "title": "Define review and testing gates",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Define gates, risk levels and validators, and run the checks in CI.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "owner request, sections 6 and 10"
+  ],
+  "allowed_files": [
+    "docs/testing/QUALITY-GATES.md",
+    ".github/workflows/checks.yml"
+  ],
+  "dependencies": [],
+  "expected_output": "Quality gates and CI workflow",
+  "acceptance_criteria": [
+    "Every task status transition has a gate"
+  ],
+  "required_tests": [
+    "CI run on the pull request"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

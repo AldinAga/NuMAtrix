@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0002-004",
+  "title": "Stock balance and average price",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "inventory-warehouse-specialist",
+  "objective": "Specify how P_AZURIRAJ_TRENUTNO_STANJE derives quantity, value and average price.",
+  "business_context": "Stock value enters the balance sheet.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/plans/INVENTORY-ANALYSIS-PLAN.md"
+  ],
+  "allowed_files": [
+    "docs/business-rules/stock-valuation/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "INV rule cards",
+  "acceptance_criteria": [
+    "Answers questions 2, 3 and 6 of the inventory plan as far as the DDL allows",
+    "Names each parameter that changes the result"
+  ],
+  "required_tests": [
+    "Validator recomputes one example with a late price change"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

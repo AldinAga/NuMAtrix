@@ -1,0 +1,39 @@
+{
+  "id": "TASK-0001-105",
+  "title": "Create the specialized agent definitions",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Write one definition per permanent agent with all elements of section 4.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "owner request, sections 2 to 4"
+  ],
+  "allowed_files": [
+    ".claude/agents/architecture/",
+    ".claude/agents/engineering/",
+    ".claude/agents/database/",
+    ".claude/agents/business/",
+    ".claude/agents/regulatory/",
+    ".claude/agents/quality/",
+    ".claude/agents/infrastructure/",
+    ".claude/agents/ux/",
+    ".claude/agents/knowledge/"
+  ],
+  "dependencies": [],
+  "expected_output": "49 definitions besides the orchestrator",
+  "acceptance_criteria": [
+    "Every definition has all required sections",
+    "Claude Code lists every agent"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py",
+    "claude agent listing"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "TASK-0001-103",
+  "title": "Define the Master Orchestrator",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Write the definition of the program director as a main-session agent.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "owner request, sections 1 and 8"
+  ],
+  "allowed_files": [
+    ".claude/agents/master-orchestrator.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Agent definition",
+  "acceptance_criteria": [
+    "The definition loads and can delegate"
+  ],
+  "required_tests": [
+    "claude --agent master-orchestrator"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

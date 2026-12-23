@@ -1,0 +1,31 @@
+{
+  "id": "TASK-0001-110",
+  "title": "Identify the first discovery tasks",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Select discovery work that the DDL can answer, and separate what needs the isolated copy.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "docs/plans/INVENTORY-ANALYSIS-PLAN.md",
+    "docs/discovery/CENTRAL-OBJECTS.md",
+    "UNKNOWN-DATA.md"
+  ],
+  "allowed_files": [
+    "tasks/BATCH-0002/"
+  ],
+  "dependencies": [],
+  "expected_output": "Task files for BATCH-0002",
+  "acceptance_criteria": [
+    "Each task has one object family and testable criteria"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

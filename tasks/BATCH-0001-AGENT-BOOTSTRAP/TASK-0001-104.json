@@ -1,0 +1,31 @@
+{
+  "id": "TASK-0001-104",
+  "title": "Create the agent registry",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Register identity, hierarchy, scope and gate of each permanent agent.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "owner request, section 2",
+    "owner's organization diagram"
+  ],
+  "allowed_files": [
+    "docs/agents/registry.json",
+    "docs/agents/REGISTRY.md"
+  ],
+  "dependencies": [],
+  "expected_output": "registry.json and generated REGISTRY.md",
+  "acceptance_criteria": [
+    "Every agent named in the request is present"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

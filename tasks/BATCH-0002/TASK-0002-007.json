@@ -1,0 +1,33 @@
+{
+  "id": "TASK-0002-007",
+  "title": "Meaning of the ERR_* check views",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "data-integrity-specialist",
+  "objective": "Describe what each of the 93 ERR_* views checks and rank them by financial effect.",
+  "business_context": "The legacy vendor already encoded known data errors; this is the quickest route to a data quality list.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)"
+  ],
+  "allowed_files": [
+    "docs/database/err-views.md"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "Catalogue of checks",
+  "acceptance_criteria": [
+    "All 93 views have purpose, tables and severity"
+  ],
+  "required_tests": [
+    "Reviewer checks ten views chosen at random"
+  ],
+  "risk": "MEDIUM",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "firebird-reverse-engineer",
+  "validator": null,
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

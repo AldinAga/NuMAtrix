@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0002-005",
+  "title": "Document numbering",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "firebird-reverse-engineer",
+  "objective": "Describe P_DODELI_BROJ_DOKUMENTA, its callers and its behaviour with two simultaneous users.",
+  "business_context": "Duplicate document numbers are a legal and accounting problem (R-06).",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "RISK-REGISTER.md"
+  ],
+  "allowed_files": [
+    "docs/database/document-numbering.md",
+    "tools/verification/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "Description and a read-only duplicate check query",
+  "acceptance_criteria": [
+    "Number format, scope and reset rule per branch",
+    "Race condition shown on an empty test database, or refuted"
+  ],
+  "required_tests": [
+    "Query and concurrency test run on an empty Firebird database"
+  ],
+  "risk": "MEDIUM",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "data-integrity-specialist",
+  "validator": null,
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

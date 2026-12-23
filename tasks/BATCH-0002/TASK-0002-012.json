@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0002-012",
+  "title": "Table usage and data errors",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "data-integrity-specialist",
+  "objective": "Count rows, find unused tables and run the ERR_* views on the copy.",
+  "business_context": "Decides what does not have to be rebuilt (R-12) and how reliable history is (R-07).",
+  "inputs": [
+    "Result of TASK-0002-007"
+  ],
+  "allowed_files": [
+    "docs/database/usage-and-defects.md",
+    "tools/verification/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002",
+    "U-01: isolated copy of MAIN and SUF",
+    "TASK-0002-007"
+  ],
+  "expected_output": "Usage list and defect register",
+  "acceptance_criteria": [
+    "All 934 tables marked used, inactive or unknown",
+    "Each defect has a query and a count"
+  ],
+  "required_tests": [
+    "Second run gives the same counts"
+  ],
+  "risk": "MEDIUM",
+  "status": "BLOCKED",
+  "evidence": [],
+  "reviewer": "firebird-reverse-engineer",
+  "validator": null,
+  "known_limitations": []
+}

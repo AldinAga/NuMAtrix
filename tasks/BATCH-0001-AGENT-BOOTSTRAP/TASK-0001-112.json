@@ -1,0 +1,29 @@
+{
+  "id": "TASK-0001-112",
+  "title": "Prepare the next development batch",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Revise the BATCH-0002 proposal without starting it.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "docs/batches/BATCH-0002-PROPOSAL.md"
+  ],
+  "allowed_files": [
+    "docs/batches/BATCH-0002-PROPOSAL.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Revised proposal for the owner",
+  "acceptance_criteria": [
+    "States what can start at once and what is blocked"
+  ],
+  "required_tests": [
+    "Reviewer check"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

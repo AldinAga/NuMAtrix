@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0002-003",
+  "title": "Price selection priority",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "pricing-promotions-specialist",
+  "objective": "Reduce the P_NADJI_* and P_IZRAC_CENU_* routines to one priority specification.",
+  "business_context": "A wrong price reaches the customer and the VAT base.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "data/catalog/dependencies.csv"
+  ],
+  "allowed_files": [
+    "docs/business-rules/price-selection/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "PRC rule cards and one priority table",
+  "acceptance_criteria": [
+    "All 64 P_NADJI_* procedures are mapped or marked out of scope with a reason",
+    "Contradictions between similar procedures are listed"
+  ],
+  "required_tests": [
+    "Reviewer traces three routines chosen at random"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

@@ -1,0 +1,20 @@
+# Handover
+
+Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0001-AGENT-BOOTSTRAP**.
+
+- **Last completed batch:** BATCH-0001 (discovery bootstrap), awaiting the owner's review. BATCH-0001-AGENT-BOOTSTRAP is delivered as a pull request.
+- **Decisions:** ADR-0011 is Proposed. No other architecture decision changed.
+- **Tests:** results are in the [batch report](batches/BATCH-0001-AGENT-BOOTSTRAP-REPORT.md).
+
+## Unfinished
+1. TASK-0001-101, 103 and 106 are in TESTING. In a local clone, run `claude` once and accept the trust question, then start `claude --agent master-orchestrator` and check three things: a director starts a specialist, an edit outside a scope is refused, and a `src/` file is refused. Record the result as evidence.
+2. BATCH-0002 waits for the owner's approval. Part A needs nothing else; part B also needs the isolated copy (U-01).
+
+## Blockers and warnings
+- Blockers B1 to B4 in `PROJECT-STATUS.md` are unchanged.
+- The VAT change of 1 January 2027 needs the vendor's written confirmation (R-01, U-08).
+- Two batches share the number 0001; see `tasks/README.md`.
+- Cloud project threads allow one layer of subagents. There the main session starts every agent itself.
+
+## Next step
+After approval: set TASK-0002-009, 008, 004 and 003 to READY, and run at most three at once.

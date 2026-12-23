@@ -1,0 +1,33 @@
+{
+  "id": "TASK-0001-106",
+  "title": "Implement delegation and ownership rules",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Define the chain of delegation and enforce write scopes and task rules.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "owner request, sections 3 to 5"
+  ],
+  "allowed_files": [
+    ".claude/hooks/",
+    ".claude/settings.json",
+    "tools/governance/",
+    "tasks/README.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Rules, scope guard, validator with tests",
+  "acceptance_criteria": [
+    "An edit outside the scope is refused in a real run"
+  ],
+  "required_tests": [
+    "python -m unittest discover -s tools/governance/tests",
+    "live refusal test"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

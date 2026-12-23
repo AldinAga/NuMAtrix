@@ -1,0 +1,32 @@
+{
+  "id": "TASK-0002-015",
+  "title": "First benchmark round",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "performance-engineer",
+  "objective": "Measure scenarios B-01, B-03, B-04 and B-06 on the copy.",
+  "business_context": "Gives the baseline that the new system must not fall below.",
+  "inputs": [
+    "docs/plans/BENCHMARK-PLAN.md"
+  ],
+  "allowed_files": [
+    "docs/benchmarks/"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002",
+    "U-01: isolated copy of MAIN and SUF"
+  ],
+  "expected_output": "Benchmark report with raw data",
+  "acceptance_criteria": [
+    "Environment, p50, p95 and spread are recorded"
+  ],
+  "required_tests": [
+    "Second run within the stated spread"
+  ],
+  "risk": "MEDIUM",
+  "status": "BLOCKED",
+  "evidence": [],
+  "reviewer": "database-director",
+  "validator": null,
+  "known_limitations": []
+}

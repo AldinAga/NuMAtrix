@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0002-008",
+  "title": "Hard-coded parameters and document types",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "sql-business-logic-specialist",
+  "objective": "List every literal parameter and document type ID used in the code, with routine and effect.",
+  "business_context": "Prepares the exact export that the administrator must deliver (U-02).",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "UNKNOWN-DATA.md"
+  ],
+  "allowed_files": [
+    "docs/database/hard-coded-ids.md"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "List and the export request",
+  "acceptance_criteria": [
+    "The counts of 94 parameters and 49 document types are reproduced or corrected"
+  ],
+  "required_tests": [
+    "Extraction is repeatable with the stated command"
+  ],
+  "risk": "MEDIUM",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "firebird-reverse-engineer",
+  "validator": null,
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "TASK-0001-101",
+  "title": "Inspect environment and agent capabilities",
+  "batch": "BATCH-0001-AGENT-BOOTSTRAP",
+  "parent": "BATCH-0001-AGENT-BOOTSTRAP",
+  "agent": "master-orchestrator",
+  "objective": "Establish what the installed Claude Code really supports for agents, nesting, persistence and file limits.",
+  "business_context": "The owner asked for a permanent, controlled agent organization before further work on a mission-critical ERP.",
+  "inputs": [
+    "official Claude Code documentation"
+  ],
+  "allowed_files": [
+    "docs/agents/DELEGATION.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Capability table",
+  "acceptance_criteria": [
+    "Each capability names its source or a test run"
+  ],
+  "required_tests": [
+    "Headless run with nested delegation"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

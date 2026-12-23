@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0002-009",
+  "title": "Primary sources for the 2027 VAT regime",
+  "batch": "BATCH-0002",
+  "parent": "BATCH-0002",
+  "agent": "legal-compliance-specialist",
+  "objective": "Confirm the requirements that start on 1 January 2027 in primary sources and replace secondary citations.",
+  "business_context": "A legal deadline within days (R-01, U-08).",
+  "inputs": [
+    "docs/compliance/REGULATORY-BASELINE.md",
+    "official sites of the Republic of Serbia"
+  ],
+  "allowed_files": [
+    "docs/compliance/REGULATORY-BASELINE.md"
+  ],
+  "dependencies": [
+    "Owner's approval of BATCH-0002"
+  ],
+  "expected_output": "Updated baseline with source, section and date read",
+  "acceptance_criteria": [
+    "Each 2027 requirement has a primary source or stays marked REPORTED"
+  ],
+  "required_tests": [
+    "Reviewer opens each cited source"
+  ],
+  "risk": "HIGH",
+  "status": "BACKLOG",
+  "evidence": [],
+  "reviewer": "sef-api-specialist",
+  "validator": "owner",
+  "known_limitations": [
+    "Interpretation belongs to the accountant"
+  ]
+}
