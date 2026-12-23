@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -121,8 +122,33 @@ public sealed partial class BrandValidator(JsonObject defaults, JsonObject schem
         {
             if (SafePath.Inside(assetRoot, asset) is not { } file || !File.Exists(file))
                 yield return new(Severity.Error, "assetMissing", "assets", asset);
-            else if ((asset.EndsWith(".svg", StringComparison.Ordinal) ? SafeSvg.Problem(file) : IconProblem(file)) is { } reason)
+            else if ((Path.GetExtension(asset) switch { ".svg" => SafeSvg.Problem(file), ".png" => PictureProblem(file), _ => IconProblem(file) }) is { } reason)
                 yield return new(Severity.Error, "assetUnsafe", "assets", asset, reason);
+        }
+    }
+
+    /// <summary>A small file can claim a huge picture, and every client would reserve memory for it.</summary>
+    private static string? PictureProblem(string file)
+    {
+        try
+        {
+            if (new FileInfo(file).Length > 1_000_000)
+                return "larger than 1 MB";
+            var png = File.ReadAllBytes(file);
+            if (png.Length < 33 || png[0] != 0x89 || !png.AsSpan(1).StartsWith("PNG\r\n\x1a\n\0\0\0\rIHDR"u8))
+                return "not a PNG picture";
+            var (width, height) = (BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(16)), BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(20)));
+            if (width is 0 or > 4096 || height is 0 or > 4096)
+                return "must be between 1 and 4096 pixels wide and high";
+            // Chunk: length, type, data, checksum.
+            for (long at = 8; at + 12 <= png.Length; at += 12L + BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan((int)at)))
+                if (png.AsSpan((int)at + 4, 4).SequenceEqual("IEND"u8))
+                    return null;
+            return "not a complete PNG picture";
+        }
+        catch (IOException)
+        {
+            return "cannot be read";
         }
     }
 

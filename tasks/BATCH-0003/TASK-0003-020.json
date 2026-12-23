@@ -1,0 +1,44 @@
+{
+  "id": "TASK-0003-020",
+  "title": "Company logo as a picture and the centered letterhead",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Print documents with the official company logo, in the layout of the owner's old letterhead, chosen by the profile.",
+  "business_context": "An invoice is issued by the company, not by the program, so it carries the company logo.",
+  "inputs": [
+    "Owner's delivery of 2026-12-23: eleven versions of the official logo and the old blank letterhead"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Branding/",
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Desktop.Tests/",
+    "prototypes/white-label/NexORIS.Prototype.Tests/BrandingTests.cs"
+  ],
+  "dependencies": [
+    "TASK-0003-019"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/",
+  "acceptance_criteria": [
+    "The logo keeps its proportions",
+    "A PNG that is broken, incomplete or oversized is refused",
+    "A company without a logo is named in letters"
+  ],
+  "required_tests": [
+    "BrandingTests",
+    "BehaviorTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "127 of 127 tests and 39 of 39 user interface tests pass (Wine)",
+    "Independent review by separate read-only subagents on 2026-12-23: first round CHANGES REQUESTED, fixed; second round APPROVED",
+    "The matching values in config/ belong to TASK-0003-005 and TASK-0003-018"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "The validator checks the structure and size of a PNG and does not decode it"
+  ]
+}

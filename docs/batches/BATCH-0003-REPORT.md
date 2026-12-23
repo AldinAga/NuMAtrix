@@ -15,7 +15,7 @@ Proizvod se u dokumentaciji zove NexORIS, a Numatrix je njegovo prvo izdanje. Pr
 | 1–3 | Pregled dokumentacije, stari naziv, razdvajanje ACIS referenci | [Identitet proizvoda](../product/PRODUCT-IDENTITY.md). Nazivi starih objekata i izvoza nisu menjani |
 | 4 | Identitet NexORIS | Osnovni dokumenti, [ADR-0012](../adr/0012-product-identity-and-single-codebase.md) |
 | 5 | Izdanje Numatrix | [Opis izdanja](../product/NUMATRIX-EDITION.md) |
-| 6 | Logotipi | NexORIS 4 i Numatrix 18 fajlova, bez izmena, sa kontrolnim zbirovima; NexORIS ICO u 9 veličina |
+| 6 | Logotipi | NexORIS 4, Numatrix 18 i zvanični logo firme NUMANOVIĆ, bez izmena, sa kontrolnim zbirovima; NexORIS ICO u 9 veličina |
 | 7 | Šema za brending | [Specifikacija](../branding/BRANDING-SPECIFICATION.md) |
 | 8 | Šema podešavanja firme | [Podešavanja](../architecture/COMPANY-CONFIGURATION.md) |
 | 9 | Izolacija firmi | [Predlog](../architecture/TENANT-ISOLATION.md), [ADR-0013](../adr/0013-tenant-isolation.md) |
@@ -28,12 +28,14 @@ Proizvod se u dokumentaciji zove NexORIS, a Numatrix je njegovo prvo izdanje. Pr
 
 Naknadni zahtev za **zaobljeni dizajn sistem Numatrix** urađen je u istom batch-u: tokeni za uglove, razmake, debljine slova i animacije, komponente u svetloj i tamnoj temi, početni ekran, dijalog, obaveštenje i meni.
 
+**Zvanični logo i memorandum** stigli su istog dana. Zaglavlje dokumenta prati raspored starog memoranduma. Podaci firme sa memoranduma nisu uneti u repozitorijum, jer je javan.
+
 ## Šta je provereno
 
 | Provera | Rezultat |
 |---|---|
-| Profili, podešavanja, izolacija, proširenja | 119 od 119 testova prolazi |
-| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 35 od 35 prolazi na Windowsu (GitHub CI) i na Linuxu kroz Wine |
+| Profili, podešavanja, izolacija, proširenja | 127 od 127 testova prolazi |
+| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 39 od 39 prolazi na Linuxu kroz Wine; na Windowsu ih GitHub CI pokreće pri svakoj izmeni PR-a |
 | `tools/config`, `tools/governance`, `tools/metadata` | 6, 22 i 7 testova prolazi; 0 grešaka u podešavanjima i registrima |
 | Nezavisan pregled koda, bezbednosti i izgleda | Tri kruga. Prva dva su tražila ispravke i sve blokirajuće su urađene. Treći je potvrdio ispravke koda i našao dve slike odsečene pri izvozu; slike su ponovo napravljene i proverene, bez četvrtog kruga |
 
@@ -52,7 +54,7 @@ Pregledi su našli stvarne greške. Tri najvažnije: podešavanja koja se zaklju
 | Šta | Zašto | Oznaka |
 |---|---|---|
 | Potvrda licence za Gotham Rounded | Do tada se koristi Nunito, otvoren zaobljen font | U-28 |
-| Zvanični logo firme NUMANOVIĆ | Za račune i ugovore; Numatrix paket kaže da to nije | U-29 |
+| Vektorska verzija logotipa NUMANOVIĆ | Slika koja je stigla oštra je u štampi do oko 11 cm širine | U-29 |
 | Podaci firme i spisak modula | Bez njih profil ostaje nacrt. Ne slati u javni repozitorijum | U-30, U-33 |
 | NexORIS ikona za tamnu podlogu | Slabo se vidi na tamnoj Windows traci | U-31 |
 | Raniji zahtevi za kontrolnu tablu uprave | Pominju se, ali nisu u projektu | U-27 |

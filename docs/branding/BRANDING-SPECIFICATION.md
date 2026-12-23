@@ -33,7 +33,15 @@ Rules: keep the proportions, keep the clear space of the view box, do not recolo
 
 ## Numatrix assets
 
-`assets/branding/numatrix` holds the owner's logo pack of 2026-12-23, 18 files, byte for byte; `manifest.json` has their SHA-256. The profile uses `Numatrix-light.svg` on light surfaces, `Numatrix-dark.svg` on dark ones and `Numatrix.ico` for the window. The pack's own readme says that it is not the official NUMANOVIĆ company logo, so documents print the company name in letters until that logo arrives (U-29).
+`assets/branding/numatrix` holds the owner's logo pack of 2026-12-23, 18 files, byte for byte; `manifest.json` has their SHA-256. The profile uses `Numatrix-light.svg` on light surfaces, `Numatrix-dark.svg` on dark ones and `Numatrix.ico` for the window. The pack's own readme says that it is not the official NUMANOVIĆ company logo.
+
+## Company logo and letterhead
+
+`assets/branding/numanovic/NUMANOVIC-wide.png` is the official company logo, one of eleven pictures that the owner supplied on 2026-12-23, byte for byte. It is used on documents only; the program itself shows the Numatrix logo. The wide purple version was chosen because documents are white and its transparent background and 1325 px stay sharp in print up to about 11 cm. The owner's old letterhead uses the same version. A vector original would remove the size limit (U-29).
+
+Its purple is `#4D3667`, darker than the Numatrix primary `#593B7A`. The logo is not recolored, and the text under it is black, so the two purples do not meet on a document.
+
+`documents.letterhead` selects the header: `split` (product default: logo left, details right, line below) or `centered` (logo in the middle, company details below it, as on the old NUMANOVIĆ letterhead). The address and registration numbers belong to the company configuration and are not in this public repository, so the prototype shows their place in brackets.
 
 ## Profile format
 
@@ -51,7 +59,7 @@ A company profile is a JSON Merge Patch (RFC 7396) over the defaults:
 | `typography` | Family, licence confirmation, fallbacks, the four weights |
 | `corners`, `spacing`, `motion` | See Design tokens |
 | `splash`, `login`, `windowTitle`, `dashboard` | Wording, with placeholders |
-| `documents` | Report header and footer, invoice, contract and e-mail template, signature, logo in PDF |
+| `documents` | Letterhead layout, report header and footer, invoice, contract and e-mail template, signature, logo in PDF |
 | `moduleNames` | Exceptions to the name built as product + module |
 | `support`, `website`, `copyright` | Contact and legal line |
 
@@ -91,7 +99,8 @@ Gotham Rounded is commercial. The licence is not confirmed (U-28), so the font i
 | `NexORIS`, or a name in `identity.exactNames`, written with other capitalization | Error |
 | Unknown placeholder | Error |
 | Asset missing, outside the asset folder or behind a link | Error |
-| A logo that is not `.svg`, or a Windows icon that is not a complete `.ico` | Error |
+| A program logo that is not `.svg`, or a Windows icon that is not a complete `.ico` | Error |
+| A company logo for documents that is neither a safe `.svg` nor a complete `.png` of at most 1 MB and 4096 × 4096 px | Error |
 | SVG with anything except groups, paths and rectangles with plain numbers and `#RRGGBB` colors | Error |
 | Font name that looks like a path; unlicensed family listed as its own fallback | Error |
 | Font licence not confirmed | Warning, and the fallback font is used |

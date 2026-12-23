@@ -73,6 +73,15 @@
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)+\\.svg$",
       "description": "Vector file under assets/branding"
     },
+    "paperLogo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)+\\.(svg|png)$",
+      "description": "File under assets/branding for documents. Companies often have their logo only as a picture, so PNG is accepted here"
+    },
     "windowsIcon": {
       "type": [
         "string",
@@ -185,7 +194,7 @@
           "$ref": "#/$defs/logo"
         },
         "companyLogo": {
-          "$ref": "#/$defs/logo"
+          "$ref": "#/$defs/paperLogo"
         }
       }
     },
@@ -475,6 +484,13 @@
         },
         "pdfShowLogo": {
           "type": "boolean"
+        },
+        "letterhead": {
+          "enum": [
+            "split",
+            "centered"
+          ],
+          "description": "split: logo left, details right, line below. centered: logo in the middle, company details below it"
         }
       }
     },

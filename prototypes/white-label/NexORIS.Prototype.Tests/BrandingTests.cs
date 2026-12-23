@@ -40,8 +40,9 @@ public class BrandingTests
     public void Numatrix_uses_only_its_own_logo_files()
     {
         var numatrix = BrandProfile.Compose(Repo.BrandDefaults, Repo.Numatrix);
-        Assert.Equal(5, numatrix.Assets.All().Count());
-        Assert.All(numatrix.Assets.All(), asset => Assert.StartsWith("numatrix/", asset));
+        Assert.Equal(6, numatrix.Assets.All().Count());
+        Assert.All(numatrix.Assets.All().Where(a => a != numatrix.Assets.CompanyLogo), asset => Assert.StartsWith("numatrix/", asset));
+        Assert.Equal("numanovic/NUMANOVIC-wide.png", numatrix.Assets.CompanyLogo);
         Assert.Equal("Celokupno poslovanje. Jedan sistem.", numatrix.Tagline("sr-Latn-RS"));
         Assert.Null(numatrix.Tagline("en"));
     }
@@ -101,6 +102,8 @@ public class BrandingTests
     [InlineData("""{"identity":{"productName":null}}""", "missing")]
     [InlineData("""{"assets":{"icon":"../../SECURITY.svg"}}""", "assets.icon: schema format")]
     [InlineData("""{"assets":{"logoLight":"numatrix/Numatrix-light.png"}}""", "assets.logoLight: schema format")]
+    [InlineData("""{"assets":{"companyLogo":"numanovic/logo.jpg"}}""", "assets.companyLogo: schema format")]
+    [InlineData("""{"documents":{"letterhead":"sideways"}}""", "documents.letterhead: schema")]
     [InlineData("""{"assets":{"windowsIcon":"nexoris/NexORIS-icon.svg"}}""", "assets.windowsIcon: schema format")]
     [InlineData("""{"assets":{"icon":"nexoris/missing.svg"}}""", "assetMissing nexoris/missing.svg")]
     [InlineData("""{"corners":{"card":33}}""", "corners.card: schema maximum 32")]
@@ -157,6 +160,7 @@ public class BrandingTests
     [Theory]
     [InlineData("nexoris", 4)]
     [InlineData("numatrix", 18)]
+    [InlineData("numanovic", 1)]
     public void Official_logos_are_unchanged(string brand, int count)
     {
         var official = (JsonObject)Repo.Json($"assets/branding/{brand}/manifest.json")["official"]!;
@@ -249,6 +253,39 @@ public class BrandingTests
         Directory.CreateDirectory(folder.File("x"));
         File.WriteAllBytes(folder.File("x/app.ico"), content);
         AssertError("assetUnsafe x/app.ico", Check("""{"assets":{"logoLight":null,"logoDark":null,"logoMono":null,"icon":null,"windowsIcon":"x/app.ico"}}""", folder.Path));
+    }
+
+    /// <summary>The official logo, damaged in one way at a time.</summary>
+    [Theory]
+    [InlineData(0, 0, "not a PNG picture")]
+    [InlineData(16, 1, "pixels")]          // width of 16 million
+    [InlineData(22, 0, "pixels")]          // height of 250 becomes 0
+    [InlineData(8 + 25, 200, "not a complete PNG picture")] // a chunk longer than the file
+    public void Broken_company_logo_is_refused(int position, byte value, string reason)
+    {
+        var png = File.ReadAllBytes(Path.Combine(Repo.Assets, "numanovic/NUMANOVIC-wide.png"));
+        png[position] = value;
+        if (position == 22)
+            png[23] = value;
+        AssertError(reason, CheckPicture(png));
+    }
+
+    [Fact]
+    public void Half_or_very_large_company_logo_is_refused()
+    {
+        var png = File.ReadAllBytes(Path.Combine(Repo.Assets, "numanovic/NUMANOVIC-wide.png"));
+        AssertError("not a complete PNG picture", CheckPicture(png[..(png.Length / 2)]));
+        AssertError("not a PNG picture", CheckPicture(png[..20]));
+        AssertError("larger than 1 MB", CheckPicture([.. png, .. new byte[1_000_000]]));
+        Assert.DoesNotContain(CheckPicture(png), f => f.Severity == Severity.Error);
+    }
+
+    private static IReadOnlyList<BrandFinding> CheckPicture(byte[] content)
+    {
+        using var folder = new TempFolder();
+        Directory.CreateDirectory(folder.File("x"));
+        File.WriteAllBytes(folder.File("x/logo.png"), content);
+        return Check("""{"assets":{"logoLight":null,"logoDark":null,"logoMono":null,"icon":null,"windowsIcon":null,"companyLogo":"x/logo.png"}}""", folder.Path);
     }
 
     [Fact]

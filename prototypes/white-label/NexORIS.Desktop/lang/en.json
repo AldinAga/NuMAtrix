@@ -53,6 +53,8 @@
   "mod.ok": "The module selection is valid",
   "mod.server": "The server refuses new entries in an inactive module. Reading and export stay available.",
   "doc.sub": "Header and footer come from the company profile.",
+  "doc.address": "[Street, town, phone]",
+  "doc.numbers": "[Tax ID, registration number, e-mail]",
   "doc.title": "INVOICE (sample)",
   "doc.buyer": "Buyer: Example Ltd.",
   "doc.item": "Description",

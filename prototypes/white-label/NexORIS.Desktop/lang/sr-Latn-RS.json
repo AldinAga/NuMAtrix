@@ -53,6 +53,8 @@
   "mod.ok": "Izbor modula je ispravan",
   "mod.server": "Server odbija upis u isključen modul. Čitanje i izvoz ostaju dostupni.",
   "doc.sub": "Zaglavlje i podnožje dolaze iz profila firme.",
+  "doc.address": "[Ulica i broj, mesto, telefon]",
+  "doc.numbers": "[PIB, matični broj, e-mail]",
   "doc.title": "RAČUN (primer)",
   "doc.buyer": "Kupac: Primer d.o.o.",
   "doc.item": "Opis",

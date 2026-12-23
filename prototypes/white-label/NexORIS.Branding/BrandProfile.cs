@@ -44,7 +44,7 @@ public sealed record BrandHeading(string Title, string? Subtitle = null);
 
 public sealed record BrandLogin(string Title, string? Message = null);
 
-public sealed record BrandDocuments(string InvoiceTemplate, string ContractTemplate, string EmailTemplate, bool PdfShowLogo,
+public sealed record BrandDocuments(string Letterhead, string InvoiceTemplate, string ContractTemplate, string EmailTemplate, bool PdfShowLogo,
     string? ReportHeader = null, string? ReportFooter = null, string? EmailSignature = null);
 
 public sealed record BrandDashboard(string Title);

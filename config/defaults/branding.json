@@ -103,6 +103,7 @@
   },
   "windowTitle": "{module} | {product}",
   "documents": {
+    "letterhead": "split",
     "reportHeader": "{company}",
     "reportFooter": "{product} | {page}/{pages}",
     "invoiceTemplate": "standard",

@@ -20,7 +20,8 @@
     "logoDark": "numatrix/Numatrix-dark.svg",
     "logoMono": "numatrix/Numatrix-mono-black.svg",
     "icon": "numatrix/Numatrix-icon.svg",
-    "windowsIcon": "numatrix/Numatrix.ico"
+    "windowsIcon": "numatrix/Numatrix.ico",
+    "companyLogo": "numanovic/NUMANOVIC-wide.png"
   },
   "palette": {
     "primary": "#593B7A",
@@ -92,6 +93,7 @@
     "message": "{attribution}"
   },
   "documents": {
+    "letterhead": "centered",
     "reportHeader": null,
     "reportFooter": "{company} | {attribution} | {page}/{pages}"
   },

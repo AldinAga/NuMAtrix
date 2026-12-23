@@ -132,13 +132,15 @@ public sealed class Shell : INotifyPropertyChanged
     public string SplashTitle => Text(Brand.Splash.Title);
     public string SplashSubtitle => Text(Brand.Splash.Subtitle);
     public string Tagline => Brand.Tagline(_language) ?? "";
-    public ImageSource? WindowIcon => Load(Brand.Assets.WindowsIcon, file => BitmapFrame.Create(new Uri(file), BitmapCreateOptions.None, BitmapCacheOption.OnLoad));
+    public ImageSource? WindowIcon => Load(Brand.Assets.WindowsIcon, Picture);
     /// <summary>The navigation is dark in every theme, so it takes the logo for dark surfaces.</summary>
     public ImageSource? NavigationLogo => Image(Brand.Assets.LogoDark);
     /// <summary>Paper is always light, whatever theme the screen uses.</summary>
     public ImageSource? PaperLogo => Image(Brand.Assets.CompanyLogo ?? (Brand.Identity.CompanyName is null ? Brand.Assets.LogoLight : null));
     public Visibility PaperLogoVisibility => PaperLogo is null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility PaperNameVisibility => PaperLogo is null ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility SplitLetterhead => Brand.Documents.Letterhead == "split" ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility CenteredLetterhead => Brand.Documents.Letterhead == "centered" ? Visibility.Visible : Visibility.Collapsed;
     /// <summary>A document is issued by the company, not by the program, so a program logo never stands for the company.</summary>
     public string PaperName => Brand.Identity.CompanyName ?? ProductName;
     public Brush PaperBrush => new SolidColorBrush((Color)ColorConverter.ConvertFromString(Brand.Palette.Primary));
@@ -152,6 +154,7 @@ public sealed class Shell : INotifyPropertyChanged
     public string LoginTitle => Text(Brand.Login.Title);
     public string LoginMessage => Text(Brand.Login.Message);
     public string DocumentHeader => Text(Brand.Documents.ReportHeader);
+    public Visibility DocumentHeaderVisibility => DocumentHeader.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     public string DocumentFooter => Text(Brand.Documents.ReportFooter);
     public string Website => Brand.Website ?? "";
 
@@ -312,7 +315,10 @@ public sealed class Shell : INotifyPropertyChanged
 
     private static JsonObject Read(string file) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(Home, file)))!;
 
-    private static ImageSource? Image(string? asset) => Load(asset, SvgLogo.Load);
+    private static ImageSource? Image(string? asset) =>
+        Load(asset, file => file.EndsWith(".png", StringComparison.Ordinal) ? Picture(file) : SvgLogo.Load(file));
+
+    internal static BitmapFrame Picture(string file) => BitmapFrame.Create(new Uri(file), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
 
     /// <summary>A logo that cannot be drawn becomes the name in letters; it must never stop the program.</summary>
     internal static ImageSource? Load(string? asset, Func<string, ImageSource> read)
@@ -323,7 +329,8 @@ public sealed class Shell : INotifyPropertyChanged
         {
             return read(Path.Combine(Assets, asset));
         }
-        catch (Exception e) when (e is IOException or FormatException or System.Xml.XmlException or NotSupportedException or ArgumentException or OverflowException)
+        catch (Exception e) when (e is IOException or FormatException or System.Xml.XmlException or NotSupportedException or ArgumentException or OverflowException
+            or InvalidOperationException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
         {
             return null;
         }

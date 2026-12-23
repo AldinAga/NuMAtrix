@@ -133,6 +133,58 @@ public class BehaviorTests(Ui ui)
         }
     });
 
+    /// <summary>The validator does not decode the picture, so damaged pixels reach the reader. It may show or refuse them, but not throw.</summary>
+    [Fact]
+    public void Picture_with_damaged_pixels_does_not_stop_the_program() => ui.Run(() =>
+    {
+        var png = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "assets/branding/numanovic/NUMANOVIC-wide.png"));
+        Array.Fill(png, (byte)0xFF, png.Length / 2, 2000);
+        var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".png");
+        File.WriteAllBytes(file, png);
+        try
+        {
+            Assert.Null(Record.Exception(() => Shell.Load(file, Shell.Picture)));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    });
+
+    [Theory]
+    [InlineData("numanovic", true)]
+    [InlineData("nexoris", false)]
+    public void Document_has_the_logo_and_letterhead_of_the_profile(string profile, bool centered) => ui.Run(() =>
+    {
+        var window = new MainWindow(ui.Shell(profile, page: "document"));
+        Ui.With(window, () =>
+        {
+            var paper = Paper(window);
+            var logo = Assert.Single(Ui.Visible<Image>(paper));
+            Assert.Equal(centered, logo.Source is BitmapSource);
+            // Layout rounds to whole pixels.
+            Assert.Equal(logo.ActualWidth * logo.Source.Height / logo.Source.Width, logo.ActualHeight, tolerance: 1);
+            var place = logo.TransformToVisual(paper).TransformBounds(new Rect(logo.RenderSize));
+            Assert.Equal(centered, Math.Abs(place.Left + place.Width / 2 - paper.ActualWidth / 2) < 1);
+        });
+    });
+
+    [Fact]
+    public void Company_without_a_logo_is_named_in_letters_and_never_gets_the_logo_of_the_program() => ui.Run(() =>
+    {
+        var (shell, _) = ui.ShellWithHistory("nexoris", "document");
+        (shell.EditCompany, shell.EditReason) = ("Test d.o.o.", "Name");
+        shell.Publish();
+        var window = new MainWindow(shell);
+        Ui.With(window, () =>
+        {
+            Assert.Empty(Ui.Visible<Image>(Paper(window)));
+            Assert.Contains(Ui.Visible<TextBlock>(Paper(window)), t => t.Text == "Test d.o.o." && t.FontSize == 24);
+        });
+    });
+
+    private static Border Paper(Window window) => Ui.Visible<Border>(window).Single(b => b.Width == 595);
+
     /// <summary>Every finding must have words in every language, or the screen fails when it is needed most.</summary>
     [Theory]
     [InlineData("sr-Latn-RS")]
