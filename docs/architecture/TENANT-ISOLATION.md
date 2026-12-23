@@ -31,7 +31,14 @@ An unknown tenant is an error. There is no default company.
 
 ## Tests
 
-`NexORIS.Prototype.Tests/TenantIsolationTests.cs` runs on SQLite files as a stand-in. It covers: own rows only, database mapped to the wrong company, unknown company, same cache key, file name outside the folder, 100 parallel jobs, malformed ids.
+`NexORIS.Prototype.Tests/TenantIsolationTests.cs` runs on SQLite files as a stand-in. It covers: own rows only, database mapped to the wrong company, unknown company, same cache key, file name outside the folder, 100 parallel jobs, malformed and missing ids, links to another company's file, a second owner record, and permissions of a job.
+
+It does **not** show the following:
+
+- a separate database login. SQLite has none: a connection of company A could attach the file of company B. Only the login of the real database closes this path;
+- isolation inside a connection pool: jobs run without pooling;
+- isolation of report content: only the file path is tested;
+- several companies in one installation with their own logos: all profiles share one asset folder. A hosted version needs a folder per company.
 
 This proves the pattern, not a product. The real backend must pass the same cases against the chosen database, and also:
 

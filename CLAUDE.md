@@ -34,5 +34,5 @@ The main session acts as NexORIS Master Orchestrator: follow `.claude/agents/mas
 - Tests: `python -m unittest discover -s tools/metadata/tests` and `python -m unittest discover -s tools/governance/tests`
 - Agents, registry and tasks: `python tools/governance/validate.py [--write]`
 - Configuration: `python tools/config/validate_config.py` and `python -m unittest discover -s tools/config/tests` (need `pip install jsonschema`)
-- White-label prototype: `dotnet test prototypes/white-label/NexORIS.Prototype.Tests` (.NET 10 SDK)
+- White-label prototype: `dotnet test prototypes/white-label/NexORIS.Prototype.Tests` (.NET 10 SDK); user interface on Windows: `dotnet run --project prototypes/white-label/NexORIS.Desktop.Tests`
 - Rebuild and verify the catalogue: see `README.md`

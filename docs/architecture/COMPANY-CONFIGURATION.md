@@ -22,13 +22,15 @@ Each setting carries its class in the schema as `x-change`:
 |---|---|---|
 | `standard` | Administrator | Date format, contact, widgets |
 | `approval` | Administrator proposes, a named business owner approves; never the same person | Tax number, bank accounts, discounts, roles, modules |
-| `locked` | As `approval` until the first posting; afterwards refused | Currency, decimals, fiscal year, valuation method, numbering |
+| `locked` | As `approval` until the first posting; afterwards refused | Currency, decimals, fiscal year, valuation method, existing numbering |
+
+A **new** entry in the numbering list, for example for a new document type, needs approval but is not locked, because it changes no history. Approval names a person other than the author and their business role.
 
 A locked value can change later only through a separate procedure with an effective date, the accountant's decision and a migration that leaves history as it was. That procedure is not designed yet. The classification is a proposal and needs the accountant's confirmation.
 
 ## Life cycle
 
-`draft` accepts unknown values. `active` requires everything in `x-required-for-activation`. The NUMANOVIĆ profile is a draft.
+`draft` accepts unknown values. `active` requires everything in `x-required-for-activation`, including country, tax jurisdiction and currency. The NUMANOVIĆ profile is a draft.
 
 ## Storage
 

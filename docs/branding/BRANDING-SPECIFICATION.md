@@ -31,6 +31,10 @@ Rules: keep the proportions, keep the clear space of the view box, do not recolo
 
 **Known problem:** the icon has a transparent background and navy strokes, so on a dark Windows taskbar only the teal part is visible. The fix is an official variant for dark surfaces or an icon on a light tile. That is a change to the logo, so the owner decides (U-31).
 
+## Numatrix assets
+
+`assets/branding/numatrix` holds the owner's logo pack of 2026-12-23, 18 files, byte for byte; `manifest.json` has their SHA-256. The profile uses `Numatrix-light.svg` on light surfaces, `Numatrix-dark.svg` on dark ones and `Numatrix.ico` for the window. The pack's own readme says that it is not the official NUMANOVIĆ company logo, so documents print the company name in letters until that logo arrives (U-29).
+
 ## Profile format
 
 A company profile is a JSON Merge Patch (RFC 7396) over the defaults:
@@ -41,10 +45,11 @@ A company profile is a JSON Merge Patch (RFC 7396) over the defaults:
 
 | Group | Content |
 |---|---|
-| `identity` | Product, edition and company name, attribution, taglines per language |
-| `assets` | Logos, icons, splash and sign-in images |
-| `palette`, `themes` | Brand colors; 12 tokens each for the light and the dark theme |
-| `typography` | Family, licence confirmation, fallbacks |
+| `identity` | Product, edition and company name, attribution, taglines per language, names with a fixed spelling (`exactNames`) |
+| `assets` | Logos for light, dark and one-color use, icons, splash and sign-in images, company logo for documents |
+| `palette`, `themes` | Brand colors; 17 tokens each for the light and the dark theme, including states and two chart colors |
+| `typography` | Family, licence confirmation, fallbacks, the four weights |
+| `corners`, `spacing`, `motion` | See Design tokens |
 | `splash`, `login`, `windowTitle`, `dashboard` | Wording, with placeholders |
 | `documents` | Report header and footer, invoice, contract and e-mail template, signature, logo in PDF |
 | `moduleNames` | Exceptions to the name built as product + module |
@@ -52,19 +57,46 @@ A company profile is a JSON Merge Patch (RFC 7396) over the defaults:
 
 Placeholders: `{product}`, `{edition}`, `{company}`, `{attribution}`, `{tagline}`, `{module}`, `{page}`, `{pages}`.
 
+## Design tokens
+
+| Token | NexORIS | Numatrix | Used by |
+|---|---|---|---|
+| `corners.window` | 8 | 20 | Dialog, splash, sign-in card |
+| `corners.card` | 8 | 20 | Cards, notifications |
+| `corners.control` | 6 | 14 | Buttons, fields |
+| `corners.small` | 4 | 6 | Check boxes, table cells |
+| `corners.navigation` | 6 | 14 | Navigation entries |
+| `corners.indicator` | 6 | 100 | Status, progress, search; 100 means fully round |
+| `spacing.card` / `spacing.gap` | 18 / 12 | 20 / 14 | Inside and between cards |
+| `motion.fast` / `motion.normal` | as in the defaults | inherited | Hover; page and window entry |
+
+The client turns tokens into WPF resources (`Theme/ThemeResources.cs`). Styles live in `Theme/{Typography,Surfaces,Controls,Data}.xaml` and read tokens through `DynamicResource`, so a profile changes an open window. A radius is never larger than half the height of the element.
+
+Windows 11 rounds the corners of the main window itself and does not accept a custom radius. On Windows 10 the main window stays square.
+
+**Accessibility.** Keyboard focus has a visible ring with at least 3:1 contrast. State is shown by icon and text, never by color alone. The chart has a table view. Animations stop when Windows animations are switched off. In Windows high contrast the system colors replace the brand.
+
+**Charts.** Two series colors per theme, checked for color-blind separation and contrast on the card.
+
+## Fonts
+
+Gotham Rounded is commercial. The licence is not confirmed (U-28), so the font is not in the repository and is not used. Numatrix shows **Nunito** instead: also rounded, open licence (SIL OFL 1.1), in the four weights Light 300, Book 400, Medium 600 and Bold 700. Medium is 600 because 500 looks the same as Book on screen. After the licence is confirmed, only the profile and the font files change.
+
 ## Validation
 
 | Rule | Result |
 |---|---|
-| Unknown or missing value, wrong type, color not `#RRGGBB` | Error |
-| Text below 4.5:1, controls and focus below 3:1 (WCAG AA) | Error |
-| `NexORIS`, `Numatrix` or `NUMANOVIĆ` written with other capitalization | Error |
+| Anything the schema refuses: unknown setting, wrong type, color not `#RRGGBB`, corner above its limit | Error |
+| Text below 4.5:1; controls, focus, states and chart colors below 3:1 (WCAG AA) | Error |
+| `NexORIS`, or a name in `identity.exactNames`, written with other capitalization | Error |
 | Unknown placeholder | Error |
-| Asset missing, outside the asset folder, or not `svg`, `png`, `ico` | Error |
-| SVG with script, link, style, embedded content or DTD | Error |
+| Asset missing, outside the asset folder or behind a link | Error |
+| A logo that is not `.svg`, or a Windows icon that is not a complete `.ico` | Error |
+| SVG with anything except groups, paths and rectangles with plain numbers and `#RRGGBB` colors | Error |
+| Font name that looks like a path; unlicensed family listed as its own fallback | Error |
 | Font licence not confirmed | Warning, and the fallback font is used |
 
-An error blocks publication. The licence flag is a statement by the administrator, not a legal check.
+An error blocks publication. The licence flag is a statement by the administrator, not a legal check. A damaged line in the version file is skipped, reported on the branding page and kept for inspection.
 
 ## Documents required by law
 
@@ -72,13 +104,16 @@ Templates change the look only. Mandatory elements of an invoice or fiscal recei
 
 ## Not covered by the prototype
 
-Splash screen, upload of assets, PNG content checks, real PDF and e-mail output, template editing, and translated validation messages.
+Upload of assets, real PDF and e-mail output, template editing, a company-specific name on the installer.
 
 ## Pictures
 
-| NexORIS | Numatrix |
-|---|---|
-| ![](images/nexoris-light-executive.png) | ![](images/numanovic-light-executive.png) |
-| ![](images/nexoris-dark-executive.png) | ![](images/numanovic-dark-executive.png) |
+| | Light | Dark |
+|---|---|---|
+| Numatrix, overview | ![](images/numanovic-light-executive.png) | ![](images/numanovic-dark-executive.png) |
+| Numatrix, components | ![](images/numanovic-light-components.png) | ![](images/numanovic-dark-components.png) |
+| NexORIS, overview | ![](images/nexoris-light-executive.png) | ![](images/nexoris-dark-executive.png) |
 
-Branding page and sample document: [page](images/numanovic-light-branding.png), [document](images/numanovic-light-document.png). The pictures were made with Wine and a substitute for Segoe UI, so letter shapes differ slightly on Windows.
+More: [splash](images/numanovic-light-splash.png), [sign-in](images/numanovic-light-login.png), [dialog](images/numanovic-dark-dialog.png), notification [light](images/numanovic-light-notification.png) and [dark](images/numanovic-dark-notification.png), menu [light](images/numanovic-light-menu.png) and [dark](images/numanovic-dark-menu.png), [branding page](images/numanovic-light-branding.png), [sample document](images/numanovic-light-document.png), [NexORIS components](images/nexoris-light-components.png).
+
+The pictures were made with Wine and a substitute for Segoe UI, so letter shapes of NexORIS differ slightly on Windows. The dark halo around windows with transparent corners comes from Wine.

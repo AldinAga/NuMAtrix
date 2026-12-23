@@ -41,8 +41,8 @@ public sealed class CompanyConfigurationPolicy(JsonObject schema, ModuleCatalog 
         {
             if (approval is null)
                 throw new ConfigurationRefusedException($"{controlled.Path} needs approval by a business owner");
-            if (string.IsNullOrWhiteSpace(approval.UserId) || string.IsNullOrWhiteSpace(approval.Role))
-                throw new ConfigurationRefusedException("An approval names the person and the business role");
+            if (string.IsNullOrWhiteSpace(author) || string.IsNullOrWhiteSpace(approval.UserId) || string.IsNullOrWhiteSpace(approval.Role))
+                throw new ConfigurationRefusedException("A controlled change names its author, the person who approves it and their business role");
             if (string.Equals(approval.UserId.Trim(), author.Trim(), StringComparison.OrdinalIgnoreCase))
                 throw new ConfigurationRefusedException("The author of a change cannot approve it");
         }

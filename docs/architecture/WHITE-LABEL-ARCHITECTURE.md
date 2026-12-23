@@ -48,7 +48,7 @@ flowchart LR
   Branding --> Core
 ```
 
-Business modules and Configuration never reference Branding. A test checks this for the prototype (`Business_code_does_not_depend_on_branding`). It is the technical guarantee that a color or a name cannot change a calculation.
+Business modules and Configuration never reference Branding. A test checks this for the prototype (`Business_code_does_not_depend_on_branding`). It rules out a direct dependency; it cannot prove that nobody passes a brand value into a calculation by hand, so review still covers that.
 
 ## Path of a branding change
 

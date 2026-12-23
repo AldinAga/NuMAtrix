@@ -221,6 +221,7 @@ public class BrandingTests
     [Theory]
     [InlineData("{\"Number\":2,\"At")]
     [InlineData("null\n")]
+    [InlineData("""{"Number":2147483647,"At":"2026-01-01T00:00:00+00:00","By":"x","Reason":"x","Changes":{}}""")]
     [InlineData("""{"Number":2,"At":"2026-01-01T00:00:00+00:00","By":"x","Reason":"x","Changes":null}""")]
     [InlineData("""{"Number":2,"At":"2026-01-01T00:00:00+00:00","By":"x","Reason":"x","Changes":{"website":null,"website":null}}""")]
     public void Damaged_line_is_reported_kept_and_does_not_stop_the_program(string line)

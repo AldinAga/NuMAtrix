@@ -72,7 +72,7 @@ public static class SchemaCheck
                     Require(items.Count >= (int)setting!, "minimum items " + setting);
                     break;
                 case "uniqueItems" when value is JsonArray items:
-                    Require(items.Select(i => i?.ToJsonString()).Distinct().Count() == items.Count, "items must differ");
+                    Require(!items.Where((item, i) => items.Take(i).Any(earlier => JsonNode.DeepEquals(earlier, item))).Any(), "items must differ");
                     break;
                 case "items" when value is JsonArray items:
                     for (var i = 0; i < items.Count; i++)

@@ -10,7 +10,7 @@
 4. Zakonske obaveze imaju prednost: ispravka i storno izdatog dokumenta i slanje dospelih prijava moraju ostati mogući.
 5. Nema skrivenog isključivanja na daljinu.
 
-Prototip potvrđuje pravila 1 i 2 testom `Licence_problem_never_blocks_reading_or_export`. Pravila 3 do 5 su zahtevi za kasniju izradu.
+Prototip testom `Licence_problem_never_blocks_reading_or_export` potvrđuje samo da čitanje i izvoz prolaze proveru i bez licence. Sve ostalo, uključujući pravilo 1, zahtevi su za kasniju izradu.
 
 ## Šta mora da bude moguće
 

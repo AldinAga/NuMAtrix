@@ -71,7 +71,7 @@ internal static partial class SafeSvg
         return null;
     }
 
-    private const string N = @"[+-]?(\d{1,7}(\.\d{0,9})?|\.\d{1,9})";
+    private const string N = @"[+-]?([0-9]{1,7}(\.[0-9]{0,9})?|\.[0-9]{1,9})";
 
     [GeneratedRegex(@"\A(none|#[0-9A-Fa-f]{6})\z")]
     private static partial Regex Color();
@@ -79,7 +79,7 @@ internal static partial class SafeSvg
     [GeneratedRegex(@"\A" + N + @"\z")]
     private static partial Regex Number();
 
-    [GeneratedRegex(@"\A" + N + " " + N + @" (?!0+(\.0*)? )\d{1,7}(\.\d+)? (?!0+(\.0*)?\z)\d{1,7}(\.\d+)?\z")]
+    [GeneratedRegex(@"\A" + N + " " + N + @" (?!0+(\.0*)? )[0-9]{1,7}(\.[0-9]+)? (?!0+(\.0*)?\z)[0-9]{1,7}(\.[0-9]+)?\z")]
     private static partial Regex ViewBox();
 
     [GeneratedRegex(@"\A(\s*((translate|scale)\(\s*" + N + @"([\s,]+" + N + @")?\s*\)|matrix\(\s*" + N + @"([\s,]+" + N + @"){5}\s*\)))+\s*\z", RegexOptions.NonBacktracking)]
@@ -90,6 +90,6 @@ internal static partial class SafeSvg
     private static partial Regex PathData();
 
     // A number that overflows gives the drawing an endless size, and then the window cannot be laid out.
-    [GeneratedRegex(@"\d{10,}")]
+    [GeneratedRegex(@"[0-9]{10,}")]
     private static partial Regex LongNumber();
 }

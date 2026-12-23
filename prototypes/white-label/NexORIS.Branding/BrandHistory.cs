@@ -84,15 +84,16 @@ public sealed class BrandHistory
         var versions = new List<BrandVersion>();
         var text = reader.ReadToEnd();
         var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        foreach (var line in lines)
-            if (Parse(line) is { } version && version.Number > (versions.LastOrDefault()?.Number ?? 0))
+        for (var i = 0; i < lines.Length; i++)
+            // A number above the line count was not written by this class.
+            if (Parse(lines[i]) is { } version && version.Number > (versions.LastOrDefault()?.Number ?? 0) && version.Number <= i + 1)
                 versions.Add(version);
         (_versions, DamagedLines) = (versions, lines.Length - versions.Count);
         work((changes, by, reason) =>
         {
             if (Errors(changes) is { Count: > 0 } errors)
                 throw new BrandRefusedException(errors);
-            var version = new BrandVersion(Math.Max(lines.Length, versions.LastOrDefault()?.Number ?? 0) + 1, DateTimeOffset.UtcNow, by, reason, (JsonObject)changes.DeepClone());
+            var version = new BrandVersion(lines.Length + 1, DateTimeOffset.UtcNow, by, reason, (JsonObject)changes.DeepClone());
             // An interrupted write may have left half a line; the new version must not be joined to it.
             var start = text.Length > 0 && text[^1] != '\n' ? "\n" : "";
             stream.Write(Encoding.UTF8.GetBytes(start + JsonSerializer.Serialize(version) + "\n"));

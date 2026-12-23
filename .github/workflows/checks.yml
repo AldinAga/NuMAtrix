@@ -23,4 +23,12 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - run: dotnet test prototypes/white-label/NexORIS.Prototype.Tests
-      - run: dotnet build prototypes/white-label/NexORIS.Desktop
+  user-interface:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet run --project prototypes/white-label/NexORIS.Desktop.Tests
