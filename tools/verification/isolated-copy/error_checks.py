@@ -76,7 +76,7 @@ CORRECTED: dict[str, tuple[str, str]] = {
     "NEPRENETI_U_KONACNE": (
         "početnih dokumenata bez konačnog para po vrsti, broju i objektu (ključ je HYPOTHESIS; isti broj u dve godine se ne razlikuje)", not_transferred(True)),
     "NEPRENETI_BEZ_OBJEKTA": (
-        "početnih dokumenata bez konačnog para po vrsti i broju u bilo kom objektu (ključ je HYPOTHESIS)",
+        "početnih dokumenata bez konačnog para po vrsti i broju u bilo kom objektu (ključ je HYPOTHESIS; isti broj u dve godine se ne razlikuje)",
         not_transferred(False)),
     "INTERNI_BEZ_PARA": (
         "interni dokument koji nema drugu stranu",

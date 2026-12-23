@@ -76,7 +76,7 @@ KORAK 4. PREDAJTE REZULTATE I OBRIŠITE KOPIJE
 
  - Ne pokrećite ACIS program nad ovom kopijom. Mogao bi da pošalje pravu e-fakturu ili fiskalni račun.
  - Ne uključujte mrežu dok su kopije na računaru.
- - Ne šaljite folder NE-IZNOSITI, fajl tmp\greska.txt, ni same baze.
+ - Ne šaljite folder NE-IZNOSITI, folder tmp, ni same baze.
 
 
 AKO NEŠTO STANE

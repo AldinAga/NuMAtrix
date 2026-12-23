@@ -86,13 +86,13 @@ class PrivacyTest(unittest.TestCase):
     SUSPICIOUS = ("ana@primer.rs", "0101990710006", "160-0000000000001-23", "server 10.20.30.40", "https://primer.rs",
                   r"D:\podaci\x", r"\\server\deo", "lozinka: abc", "zvati 061 234 5678", "+381 61 2345678", "PIB 123456789",
                   "SEF 3f2504e0-4fab-11d3-9a0c-0305e82c3301", "šifra: masterkey", "token abcDEF1234", "PIN 4711", "JMBG 0101990 710006",
-                  "PIB 123 456 789", "MB 1234567", "LK 00123 4567", "tel 011/2345-678", "lozinka masterkey", "Password Tajna", "token abcdef", "ključ za SEF abcdef", "063.123.456", "(063) 123 456",
+                  "PIB 123 456 789", "MB 1234567", "LK 00123 4567", "tel 011/2345-678", "lozinka masterkey", "Password Tajna", "token abcdef", "ključ za SEF abcdef", "pwd_sef abc", "SEF secret abcdef", "063.123.456", "(063) 123 456",
                   "račun 160 123456 78", "srv-acis.firma.local", "firma.rs", "/opt/acis/baza.fdb", "server SRV-ACIS")
 
     def test_suspicious_texts_are_hidden_whole(self):
         for text in self.SUSPICIOUS:
             self.assertEqual(privacy.scrub(text), privacy.HIDDEN, text)
-        for text in ("Kupci u zemlji", "Šifra artikla", "Kurs 1.2", "Rabat 10-20%", "20401", ""):
+        for text in ("Zaključni list", "Isključena kalkulacija", "Uključi zaokruživanje", "Kupci u zemlji", "Šifra artikla", "Kurs 1.2", "Rabat 10-20%", "20401", ""):
             self.assertEqual(privacy.scrub(text), text)
 
     def test_labels_never_stop_the_archive(self):

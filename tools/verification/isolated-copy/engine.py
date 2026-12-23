@@ -148,20 +148,27 @@ class Engine:
             with open(path, encoding="utf-8", errors="replace", newline="\n") as output:
                 yield output
         finally:
-            path.unlink(missing_ok=True)
+            for attempt in range(5):  # An antivirus can hold a new file for a moment.
+                try:
+                    path.unlink(missing_ok=True)
+                    break
+                except PermissionError:
+                    time.sleep(1)
 
     def script(self, database: Path, sql: str, timeout: float | None = None) -> str:
         with self.output_of(database, sql, timeout) as output:
             return output.read().replace("\r\n", "\n")
 
-    def attempt(self, database: Path, statements: list[str], message: str) -> None:
-        """Run every statement, also after one of them fails."""
-        with open(self.temporary / "pokusaj.log", "wb") as output:
+    def attempt(self, database: Path, statements: list[str], message: str) -> str:
+        """Run every statement, also after one of them fails. Return what isql wrote."""
+        log = self.temporary / "pokusaj.log"
+        with open(log, "wb") as output:
             process, script = self.start_script(database, "SET AUTODDL ON;\n" + ";\n".join(statements) + ";\n", output, True)
             try:
                 self.wait(process, message)
             finally:
                 script.unlink(missing_ok=True)
+        return log.read_text(encoding="utf-8", errors="replace")
 
     def select(self, database: Path, columns: dict[str, str], source: str, *,
                timeout: float | None = None, before: str = SNAPSHOT_READ) -> list[dict[str, str | None]]:

@@ -331,6 +331,11 @@ COMMIT;
         home = self.home_with(MAIN=self.patched(b"STARIPODATAK", b"STARI\xe8ODATAK"), SUF=self.suf)
         code, screen = kit_run(home, "pripremi")
         self.assertEqual((code, self.options(home)), (0, ["-fix_fss_data", "WIN1250"]), screen)
+        both = self.main.replace(b"STARIPODATAK", b"STARI\xe8ODATAK").replace(b"STAROSLOVO", b"STARO\xe8LOVO")
+        second = self.home_with(MAIN=both, SUF=self.suf)
+        code, screen = kit_run(second, "pripremi")
+        self.assertEqual((code, sorted(self.options(second))),
+                         (0, ["-fix_fss_data", "-fix_fss_metadata", "WIN1250", "WIN1250"]), screen)
         engine = Engine(home)
         self.assertEqual(engine.select(engine.databases / "MAIN.fdb", {"O": "OPIS"}, "FROM STARI_DNEVNIK"), [{"O": "STARIčODATAK"}])
         home = self.home_with(MAIN=self.patched(b"NOVIPODATAK", b"NOVI\xe8ODATAK"), SUF=self.suf)
@@ -348,6 +353,17 @@ COMMIT;
         with mock.patch.object(benchmark, "MEASURED_TABLES", ("OZNAKA",)):
             code, screen = kit_run(home, "pokreni", "--samo", "brzina")
         self.assertIn("urađeno delimično: preskočeno: tabelama koje se mere nedostaje indeks", screen)
+
+    def test_a_disk_that_fills_while_indexes_are_built_is_noticed(self):
+        home = self.home_with(MAIN=self.main, SUF=self.suf)
+        engine = Engine(home)
+        engine.write_config()
+        database = engine.databases / "X.fdb"
+        engine.tool("gbak", "-c", "-i", str(home / "backup" / "MAIN.fbk"), str(database))
+        with mock.patch.object(engine, "attempt", return_value="No space left on device"), self.assertRaises(guard.Refused):
+            kit.activate_indexes(engine, "MAIN", database)
+        with mock.patch.object(kit, "ALMOST_FULL", 10**18), self.assertRaises(guard.Refused):
+            kit.activate_indexes(engine, "MAIN", database)
 
     def test_a_restore_without_checks_does_not_look_like_a_changed_structure(self):
         home = self.home_with(MAIN=self.main, SUF=self.suf)

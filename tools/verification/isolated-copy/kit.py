@@ -63,7 +63,7 @@ REMEDIES = (
      "dupli ključevi ili pokidane veze, vraćam bez indeksa"),
 )
 FATAL = (
-    (re.compile("No space left|not enough space|There is not enough", re.I), "nema mesta na disku. Oslobodite prostor i pokrenite ponovo"),
+    (re.compile("No space (?:left|on device)|not enough space|There is not enough", re.I), "nema mesta na disku. Oslobodite prostor i pokrenite ponovo"),
     (re.compile("unexpected end of file|end of file|volume|expected (backup|record)|do not recognize|"
                 "bad attribute|checksum", re.I),
      "backup fajl je oštećen ili nije ceo prekopiran. Prekopirajte ga ponovo; ako se ponovi, uzmite drugi backup"),
@@ -188,8 +188,18 @@ def activate_indexes(engine: Engine, name: str, database: Path) -> int:
     rows = engine.select(database, {"N": "TRIM(I.RDB$INDEX_NAME)"},
                          inactive + " ORDER BY IIF(I.RDB$FOREIGN_KEY IS NULL, 0, 1), 1")  # A foreign key needs its primary key.
     print(f"{name}: uključujem indekse, ukupno {len(rows)}.", flush=True)
-    engine.attempt(database, [f"ALTER INDEX {quote(r['N'])} ACTIVE" for r in rows], f"{name}: indeksi")
-    return int(engine.select(database, {"N": "COUNT(*)"}, inactive)[0]["N"])
+    log = engine.attempt(database, [f"ALTER INDEX {quote(r['N'])} ACTIVE" for r in rows], f"{name}: indeksi")
+    check_space(name, log, database)
+    left = int(engine.select(database, {"N": "COUNT(*)"}, inactive)[0]["N"])
+    print(f"{name}: uključeno {len(rows) - left}; ostalo isključeno zbog starih podataka {left}.", flush=True)
+    return left
+
+
+def check_space(name: str, message: str, database: Path) -> None:
+    full, reason = FATAL[0]
+    # On a full disk the log of a Firebird program can stay empty.
+    if full.search(message) or shutil.disk_usage(database.parent).free < ALMOST_FULL:
+        raise guard.Refused(f"{name}: {reason}.") from None
 
 
 def restore(engine: Engine, name: str, backup: Path, partial: Path) -> list[str]:
@@ -206,13 +216,11 @@ def restore(engine: Engine, name: str, backup: Path, partial: Path) -> list[str]
             return options
         except QueryError as error:
             (engine.temporary / "greska.txt").write_text(error.detail, encoding="utf-8")
-            full, reason = FATAL[0]
-            # On a full disk the log of gbak can stay empty.
-            if full.search(error.detail) or shutil.disk_usage(partial.parent).free < ALMOST_FULL:
-                raise guard.Refused(f"{name}: {reason}.") from None
+            check_space(name, error.detail, partial)
             for pattern, extra, reason in REMEDIES:
                 if pattern.search(error.detail) and not set(extra) <= set(options):
-                    options += [o for o in extra if o not in options]
+                    # Two repairs can each need the same character set; only -n must not be repeated.
+                    options += [o for o in extra if o not in options or not o.startswith("-")]
                     print(f"{name}: {reason}. Pokušavam ponovo, bez vaše pomoći.", flush=True)
                     break
             else:
@@ -387,6 +395,7 @@ def run(home: Path, only: str | None, again: bool, timeout: int) -> int:
             context.note(key, error)
             state[key] = {"stanje": FAILED, "rezultat": getattr(error, "code", type(error).__name__)}
         state[key]["sekundi"] = round(time.monotonic() - started)
+        context.pseudonyms.save()  # A resumed run does not repeat this stage.
         write_json(context.private / "stanje.json", state)
         print(f"   {state[key]['stanje']}: {state[key]['rezultat']}", flush=True)
     context.pseudonyms.save()

@@ -21,6 +21,7 @@ LAST_PRICES = {p: p.replace("FAK_", "FAKTURNA_").replace("NAB_", "NABAVNA_") for
 EXPECTED_LABELS = ("jednako", "nema reda, a zbir ulaza i izlaza je 0", "prazno stanje bez stavki",
                    "samo rezervacija, stari obračun ne pravi red")
 MISSING_ROW, NO_LINES = "nema reda, a ima prometa", "stanje bez ijedne stavke"
+SEVERAL_ROWS = "više redova za isti par"
 EXACT_LIMIT = 90_000_000_000  # an exact product keeps 8 decimals in 64 bits, so it ends at 92 billion
 MAX_LARGE_PAIRS = 300
 
@@ -177,7 +178,7 @@ class Comparison:
     def __init__(self):
         self.counts, self.totals = Counter(), Counter()
         self.differences: list[tuple] = []  # pair, kind, check, label, difference, computed value or None
-        self.table_value = self.line_value = self.value_differences = ZERO
+        self.table_value = self.line_value = self.value_differences = self.line_size = ZERO
         self.wrong_quantity: set[tuple] = set()
         self.uncounted = 0  # pairs whose value could not be computed
         self.exact = True
@@ -186,7 +187,7 @@ class Comparison:
         self.counts[kind, check, label] += 1
         if computed is None:
             self.totals[kind, check, label] += abs(difference)
-        if label in (MISSING_ROW, NO_LINES) or check == "količina" and label != "jednako":
+        if label in (MISSING_ROW, NO_LINES, SEVERAL_ROWS) and difference or check == "količina" and label != "jednako":
             self.wrong_quantity.add(pair)
         if label not in EXPECTED_LABELS:
             self.differences.append((pair, kind, check, label, difference, computed))
@@ -206,7 +207,7 @@ def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: boo
             result.record(pair, kind, check, label, difference, computed)
 
         if len(rows) > 1:
-            record("red stanja", "više redova za isti par", Decimal(len(rows) - 1))
+            record("red stanja", SEVERAL_ROWS, Decimal(len(rows) - 1))
         stored = sum(((r["KOLICINA"] or ZERO) * (r["PROSECNA_NAB_CENA_BEZ_P"] or ZERO) for r in rows), ZERO)
         if None in pair:
             record("red stanja", "stavke ili stanje bez artikla ili objekta")
@@ -242,6 +243,7 @@ def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: boo
                 nothing = dict.fromkeys(PRICES, ZERO)
                 purchase = expected_prices(sums, corrections, nothing, False)["NAB_CENA_BEZ_P"][0]
                 result.line_value += sums["KOLICINA"] * purchase
+                result.line_size += abs(sums["KOLICINA"] * purchase)
                 result.value_differences += abs(sums["KOLICINA"] * purchase)
                 result.uncounted += sums["KOLICINA"] > 0 and purchase == 0
             else:
@@ -268,6 +270,7 @@ def compare_set(context, prefix: str, kinds: dict[str, str], pieces_enabled: boo
         result.table_value += stored
         value = sums["KOLICINA"] * prices["NAB_CENA_BEZ_P"][0]
         result.line_value += value
+        result.line_size += abs(value)
         result.value_differences += abs(stored - value)
     return result
 
@@ -340,7 +343,7 @@ def run(context) -> str:
         amounts.append([label, rounded(result.table_value, CENT), rounded(result.line_value, CENT), rounded(value, CENT)])
         excluded = excluded_lines(context, prefix)
         notes += [[label, "vrednost zaliha u tabeli prema stavkama, %", percent(value, result.line_value)],
-                  [label, "zbir apsolutnih razlika vrednosti po parovima, %", percent(result.value_differences, result.line_value).lstrip("+")],
+                  [label, "zbir apsolutnih razlika vrednosti po parovima, %", percent(result.value_differences, result.line_size).lstrip("+")],
                   [label, "parova čija vrednost nije uračunata", result.uncounted],
                   [label, "tačna aritmetika", "da" if result.exact else "ne, svi zbirovi su približni i male razlike nisu pouzdane"],
                   [label, "stavki koje stari obračun preskače jer je INT_OBJEKAT_ID prazan", excluded["N"]],
