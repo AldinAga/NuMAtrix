@@ -1,0 +1,45 @@
+# BR-FIN-008: KEPU, roba: povraćaj, interni izlaz, otpis i nivelacija
+
+- **Proces / tip dokumenta:** `P_UPIS_U_KEPU`; tipovi 4, 6, 11, 15, 28, 37, 48, 55, 56, 57, 58
+- **Status:** HYPOTHESIS (pročitano iz tela procedure; primer izvršen na izolovanoj Firebird 3 bazi sa izmišljenim podacima; nije mereno na kopiji)
+- **Propis:** nije proveravan
+- **Odluka:** nema
+
+Oznake su u [README](README.md#oznake). Dokazi navode liniju tela bez komentara.
+
+## Pravilo
+Redom, pre pravila maloprodaje:
+
+1. Tip 6, 28, 37, 48, 55, 57 i parametar 251 = 1: zaduženje = −B, sve ostalo 0.
+2. Tip 11 i parametar 234 = 1: zaduženje = −B kada je 240 = 0, a **+B** kada je 240 = 1.
+3. Tip 4, 37, 56, 58 i parametar 384 = 1 (objekat bez drugog reda): razduženje 0; zaduženje = −B za 4 i 37, +B za 56 i 58.
+4. Bez tih parametara važe BR-FIN-005 i BR-FIN-006.
+5. Tip 15 (nivelacija): zaduženje = prodajna vrednost − prodajna vrednost posle rabata.
+
+Povraćaj kupca (tip 4) ima znak sa stavki. Ako su stavke u minusu, razduženje je negativno, a uz 384 = 1 zaduženje je pozitivno. Efekat na stanje je isti: raste.
+
+## Zaokruživanje
+Iznosi ostaju na 4 decimale (`DN_IZNOS`). Nema zaokruživanja na 2 decimale ni na nivou dokumenta.
+
+## Parametri
+234, 240, 251, 384. Parametar 251 zadržava prethodnu pročitanu vrednost ako reda u `PARAMETAR` nema.
+
+## Primer
+Iznos 1.000 bez PDV, 20 %:
+
+| Slučaj | Zaduženje | Razduženje |
+|---|---|---|
+| povraćaj kupca, stavke −1.000, 384 = 0 | 0 | −1.200 |
+| isti, 384 = 1 | 1.200 | 0 |
+| interni izlaz, 251 = 0 | 0 | 1.200 |
+| interni izlaz, 251 = 1 | −1.200 | 0 |
+| otpis, 234 = 0 | 0 | 1.200 |
+| otpis, 234 = 1, 240 = 0 | −1.200 | 0 |
+| otpis, 234 = 1, 240 = 1 | 1.200 | 0 |
+| nivelacija, 1.200 pre i 1.080 posle | 120 | 0 |
+
+## Dokazi
+`P_UPIS_U_KEPU` 186–203 (parametri), 286–293, 296–305, 307–314, 318–328, 357–366.
+
+## Test na kopiji
+Pročitati četiri parametra. Naći po jedan dokument tipa 4, 6, 11 i 15 i uporediti znak i kolonu. Za tip 15 proveriti da li triger nivelacije upisuje staru i novu vrednost u iste kolone.
