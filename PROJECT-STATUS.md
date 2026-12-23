@@ -25,8 +25,7 @@
 | B2 | Nema podataka iz konfiguracionih tabela | Tumačenje parametara, vrsta dokumenata i šema knjiženja | Vlasnik (izvoz iz kopije) |
 | B3 | Nema uvida u stari klijent | Pravila koja se izvršavaju van baze | Vlasnik, Art Computer |
 | B4 | Nejasna prava na analizu softvera Art Computera | Dekompilaciju i kopiranje koda, ne i posmatranje ponašanja | Vlasnik i pravnik |
-| B5 | GitHub repozitorij još ne postoji; veza projekta ne dozvoljava kreiranje | Objavu dokumenata | Vlasnik |
-| B6 | Nema ACIS foldera na Remote Control-u | Rad na računaru vlasnika | Vlasnik |
+| B5 | Nema ACIS foldera na Remote Control-u | Rad na računaru vlasnika | Vlasnik |
 
 ## Sljedeće
 

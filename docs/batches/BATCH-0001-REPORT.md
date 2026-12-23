@@ -52,7 +52,6 @@ Preporučena tehnologija: C# na .NET 10 LTS i WPF. Za bazu je vodeći kandidat P
 
 | Blokada | Potrebno |
 |---|---|
-| GitHub repozitorij nije kreiran jer veza projekta to ne dozvoljava (greška 403) | Vlasnik kreira prazan privatni repozitorij `acis-next-gen` |
 | Remote Control nema ACIS folder | Vlasnik dodaje folder u desktop aplikaciji |
 | Nema izolovane kopije baze ni sadržaja konfiguracije | Administrator vraća backup na izolovanu mašinu |
 | Nema uvida u klijent ni ugovor sa Art Computerom | Vlasnik, po potrebi pravnik |
