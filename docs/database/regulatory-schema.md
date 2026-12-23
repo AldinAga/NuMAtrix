@@ -42,6 +42,7 @@ Where the register is recorded:
 | `WEB_STAMPA_FISKALNO` | M26450, NOT NULL, no FK | `ZAGLAVLJE_ID` NOT NULL (M26451), no FK | 0 (M2712) |
 | `DNEVNI_IZVESTAJ`, `RM_DNEVNI_IZVESTAJ` (tender and VAT amounts) | M11041, M19955; may be empty, no FK | `ZAGLAVLJE_ID`, no FK | 883 (M741), 1424 (M2025) |
 | `SMENA_DNEVNIK` (shift log) | M24655, **FK to `KASA`** (M61787) | `ZAGLAVLJE_ID` is the document that posts the takings of the shift (comment M219438), not each sale | 0 (M2391) |
+| `KASA_CITAC_KARTICA` (card readers) | M13581 | None | — |
 
 A register can therefore be known for a daily report row, a queued print or a shift, but none of these rows points to a receipt row. Whether the daily report rows can be matched to single sales needs data (`UNKNOWN`).
 
@@ -63,7 +64,7 @@ A register can therefore be known for a daily report row, a queued print or a sh
 | Tender amounts | `PLACANJE_RACUNA` M17047 (gen 36919, M1542), FK to `RM_ZAGLAVLJE` M61596 | One amount column per tender. **No instant payment column**; `INSTANT_PLACANJE` exists only in the daily report (M11087, M20001). `RM_PLACANJE_RACUNA` M21552 has gen 0 |
 | Fiscal turnover | `PLACANJE_RACUNA.FISKALNO`; `FISKALNO` on item rows, for example `RM_DNEVNIK` M20055 | A change of the item flag sets `ZATVOREN` = 1 and stops the price trigger (M97648, M69177). Not tied to a receipt row |
 | Buyer | `POSLOVNI_PARTNER` and `KONTAKT`: `TIP_IDENTIFIKACIJE` (M17442, M14148), `IDENTIFIKACIJA_VRSTA_ID`; catalogue `IDENTIFIKACIJA_VRSTA` M12862 with code and "optional buyer field" flag (gen 30, M873) | No FK to the catalogue |
-| Cashier | `KORISNIK.OPERATER_ID_ZA_FISK_UREDJAJ`, `LOZINKA_ZA_FISKALNI_UREDJAJ` M14809–14810 | Comments say that operator 1 and password 1 are used when empty (M215097, M215104) |
+| Cashier | `KORISNIK`: operator number and login for the fiscal device | Comments describe a fallback operator login when these are empty; the values are not repeated here |
 | Calculation basis | `OBJEKAT.CENA_BEZ_PDV_JE_OSNOV_ZA_FISK`, `ZA_FISK_PODACI_ZBIRNO_PO_TAR`, `NAZIV_ZA_SUF` M15681–15683 | Comments tie these to the driver and to VAT differences. The effect is in the client |
 | Address, PIN or PAC of the processor | No such column found | Probably in client settings or `PARAMETAR` values (H, U-02) |
 
@@ -100,7 +101,7 @@ Every table has an ID trigger that uses its generator, except where stated. All 
 
 | Need | Where | Gap |
 |---|---|---|
-| Company settings | `OSNOVNI_PODACI` M16840–16848, same in SUF S294–302: `E_RACUN_*` (user, password, software ID), `E_FAKTURA_APIKLJUC`, `E_FAKTURA_URL`, `E_FAKTURA_CIRILICA`, `ACISSEF_ADRESA`, `ACISSEF_PORT` | The URL **defaults to the demo system**. The address and port suggest a separate AcisSEF service (H, U-05) |
+| Company settings | `OSNOVNI_PODACI` M16840–16848, same in SUF S294–302: `E_RACUN_*`, `E_FAKTURA_URL`, `E_FAKTURA_CIRILICA`, `ACISSEF_ADRESA`, `ACISSEF_PORT` | The URL **defaults to the demo system**. The address and port suggest a separate AcisSEF service (H, U-05) |
 | Whether to send | `RM_ZAGLAVLJE.NE_TREBA_POSLATI_U_SEF`, `TREBA_POJEDINACNA_EVIDENCIJA`, `TREBA_ZBIRNA_EVIDENCIJA` M22228–22230; VAT record flags per document type in `VRSTA_DOKUMENTA` M26239–26240 and per type and location in `VRSTA_DOKUMENTA_OBJEKAT` M26337–26338; cost documents M23085 | Default 0 means that an unmarked document is not excluded. No routine reads the header flags |
 | Creating a document from SEF | `KORISTI_SE_KREIRANJE_IZ_SEFA` in `VRSTA_DOKUMENTA` M26238 and `VRSTA_DOKUMENTA_OBJEKAT` M26336 | The name suggests incoming use, not sending (H). No comment, no routine reads it |
 | References | `RM_ZAGLAVLJE.EFAKTURE_*` M22221–22226: contract, order, framework agreement, object code, routing, delivery location | Text |
@@ -119,7 +120,7 @@ Every table has an ID trigger that uses its generator, except where stated. All 
 | `RM_ZAGLAVLJE_POSILJKA_IZMENA` M22538 | Change to a shipment: `SEO_DOKUMENT_ID`, `RM_ZAGLAVLJE_SEO_ZAHTEV`, `DOCUMENTID`, receipt note flag, `OBRADJEN` | 0 (M2154) | No FK. **No table with SEO in its name exists in either export.** The dispatch register is probably in another database or a newer version (H) |
 | `NACIN_ISPORUKE` M15334 | `EOTPREMNICE_OZNAKA`, `EOTPREMNICE_NAZIV`, both default to the text 0 | 7 (M1302) | No routine reads the two columns |
 | `VOZAC` M26068 | Driver with contact and ID document | 10 (M2661) | PK only |
-| `RM_ZAGLAVLJE.VOZAC_ID`, `VOZIO_ID` M22186–22187 | Driver on the document header itself | — | No FK on the header. A second place for the driver besides `RM_ZAGLAVLJE_POSILJKA.VOZAC_ID` |
+| `RM_ZAGLAVLJE.VOZAC_ID`, `VOZIO_ID` M22186–22187 | Driver on the document header itself | — | No FK on the header. The driver is also in `RM_ZAGLAVLJE_POSILJKA.VOZAC_ID`, `RM_ZAGLAVLJE_OTPREMNICA.OTPREMA_DOSTAVIO_VOZAC_ID` (M22504) and `RM_ZAGLAVLJE_DODATNI_POD.VOZAC_ID`, `VOZIO_ID` (M22255, M22260); the last two have FKs to `VOZAC` (M61754, M61759) |
 | `ARTIKAL_OPASNA_MATERIJA` M9828, `OPASNA_MATERIJA*` M16644–16688 | Dangerous goods catalogue | 0 | Not relevant for furniture unless coatings are shipped (H) |
 
 Dispatch and delivery GLN are text on `RM_ZAGLAVLJE_OTPREMNICA` (M22503, M22505). The master values are in `OBJEKAT`, `OSNOVNI_PODACI`, `POSLOVNI_PARTNER`, `PP_OBJEKAT` and `KONTAKT` (see SEF, fields elsewhere).
@@ -128,16 +129,9 @@ This extends `REGULATORY-BASELINE.md`, which names only the first and the fourth
 
 ## Credentials in ordinary text columns
 
-| Column | Note |
-|---|---|
-| `OSNOVNI_PODACI.E_RACUN_PASWORD`, `E_FAKTURA_APIKLJUC` | In MAIN (M16841, M16843) **and** SUF (S295, S297) |
-| `RM_ZAGLAVLJE_VEZA_SEF.USERNAME`, `PASSWORD` M23293–23294 | **Per document**, so old values can remain after a change |
-| `RM_ZAGLAVLJE_SEF_VAT` M22654–22655, `RM_ZAGLAVLJE_SEF_ZBVAT` M22738–22739: `USERNAME`, `LOZINKA` | Per record |
-| `SEF_DOKUMENT.APIKEY` M24052, `SEF_POJEDIN_EVIDENCIJA.APIKEY` M24258, `SEF_ZBIRNA_EVID.APIKEY` M24362 | Per record |
-| `SEF_KORISNIK.LOZINKA` M24163 | Default 0000 |
-| `KORISNIK.LOZINKA_ZA_FISKALNI_UREDJAJ` M14810, `OBJEKAT.ACIS_API_LOZINKA` M15702 | |
+Both databases have plain text columns for e-invoice, SEF, local SEF user, fiscal device and API credentials, some repeated per document or record, so old values can remain after a change. Some have default values. The column list is kept outside this public repository.
 
-The columns are plain `VARCHAR`; whether the client encrypts the values cannot be seen. Treat every copy of either database as containing live SEF access. Do not migrate these columns; replace the key at cutover.
+Whether the client encrypts the values cannot be seen. Handle every copy and backup as confidential. Check on the copy that no account still uses a default. Do not migrate these columns; replace the credentials at cutover.
 
 ## Which steps the schema can represent
 
@@ -172,7 +166,7 @@ The columns are plain `VARCHAR`; whether the client encrypts the values cannot b
 **Suspected defect: gross advances without decimals.** In `RM_ZAGL_VEZA_KON_AVANS` and its final twin `ZAGL_VEZA_KON_AVANS`, the gross amount `IZNOS_VEZANOG_DOK_SA_PDV_OM` has the integer ID domain (M22091, M26517, domain M39), while net and VAT have four decimals (domain M49). Both triggers (M126021, M129097) have the same body, are active and are not commented out. `VERIFIED` from the text:
 
 - **Net changed:** gross = net + VAT is assigned to the integer column, then VAT = gross − net is taken from that column (M126114–126116). The rounding difference therefore moves into the VAT.
-- **Split:** the same step puts all net and all VAT into the higher rate (M126117–126118). The lower rate is filled only by a later change of the higher-rate base.
+- **Split:** the same step puts all net and all VAT into the higher rate (M126117–126118). The trigger fills the lower-rate base only after a change of the higher-rate base; a change of the lower-rate base recalculates only its VAT.
 - **Gross changed:** the value is already an integer when net and VAT are derived from it.
 - **When it runs:** only on an update that changes a compared amount, and only if `ZAGLAVLJE_ID` > 0. On insert every comparison is with a NULL old value, so nothing is calculated; the gross is still stored as an integer.
 
@@ -303,10 +297,8 @@ FROM PLACANJE_RACUNA;
 SELECT COUNT(*) FROM RM_ZAGL_VEZA_KON_AVANS;
 SELECT COUNT(*) FROM ZAGL_VEZA_KON_AVANS;
 
--- M5: are credentials present (never select the values); is a demo address set
-SELECT ID, CASE WHEN E_FAKTURA_APIKLJUC <> '' THEN 1 ELSE 0 END AS IMA_KLJUC,
-       CASE WHEN E_RACUN_PASWORD <> '' THEN 1 ELSE 0 END AS IMA_LOZINKU,
-       CASE WHEN E_FAKTURA_URL CONTAINING 'demo' THEN 1 ELSE 0 END AS DEMO_ADRESA
+-- M5: is a demo address set. Whether credentials are present is checked by the administrator, from the private column list
+SELECT ID, CASE WHEN E_FAKTURA_URL CONTAINING 'demo' THEN 1 ELSE 0 END AS DEMO_ADRESA
 FROM OSNOVNI_PODACI;
 
 -- M6: counterpart of S5; repeat with ZAGLAVLJE

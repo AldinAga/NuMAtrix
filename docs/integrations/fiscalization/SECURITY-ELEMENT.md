@@ -251,7 +251,7 @@ Expiry warnings go to the office and the authorised person as well as the till, 
 
 A hash of a four-digit PIN is no protection: there are only 10,000 values. A renewed element is a new row, never written over the old JID, because old receipts refer to it.
 
-**Legacy schema (VERIFIED from the DDL export):** `KASA.UID_BEZBEDNOSNOG_ELEMENTA` keeps one identifier per till as text, without expiry, state or history. `KORISNIK.LOZINKA_ZA_FISKALNI_UREDJAJ` is a plain 20-character text column for a fiscal device password; its comment names a trivial default. That fits an operator login on the device better than a card PIN (HYPOTHESIS; Art Computer can settle it). Whether it is used, or ever held a card PIN, is **UNKNOWN**. No column clearly named for a PIN, PAC or PFX was found by a name search; the client may keep them elsewhere. Do not migrate this column. Check on the isolated copy only whether it is filled, without showing values.
+**Legacy schema (VERIFIED from the DDL export):** `KASA.UID_BEZBEDNOSNOG_ELEMENTA` keeps one identifier per till as text, without expiry, state or history. `KORISNIK` has a plain text column for a fiscal device password; its comment describes a fallback value. That fits an operator login on the device better than a card PIN (HYPOTHESIS; Art Computer can settle it). Whether it is used, or ever held a card PIN, is **UNKNOWN**. No column clearly named for a PIN, PAC or PFX was found by a name search; the client may keep them elsewhere. Do not migrate this column. Check on the isolated copy only whether it is filled, without showing values.
 
 ## 11. Custody (PROPOSED)
 
@@ -306,7 +306,7 @@ A hash of a four-digit PIN is no protection: there are only 10,000 values. A ren
 | 10 | Does the simplified proof strategy still apply, and may the L-PFR then delete receipts that SUF lacks? | Tax Administration, L-PFR vendor |
 | 11 | When do the 3 days start if a loss is found later? | Lawyer |
 | 12 | Does the product stop without a clock check, and does it report expiry, percentage of the limit, unsent count, last clock check and remaining PIN attempts? | L-PFR vendor |
-| 13 | Does ACIS or its fiscal program store a PIN or PAC, and is `LOZINKA_ZA_FISKALNI_UREDJAJ` used? | Art Computer, administrator |
+| 13 | Does ACIS or its fiscal program store a PIN or PAC, and is the fiscal device password column in `KORISNIK` used? | Art Computer, administrator |
 
 ## 14. Not checked
 

@@ -247,8 +247,8 @@ SEF keeps the originals; the decree [5] adds no format of its own. A private com
 From the DDL export, `VERIFIED` as structure only; all SEF generators are 0 in this database, so nothing shows that it is used ([U-06](../../../UNKNOWN-DATA.md)):
 
 - `RM_ZAGLAVLJE_SEF_ZAHTEV` stores a request ID, success and attempt count per document. Whether ACIS reuses the ID on retry is `UNKNOWN`.
-- `RM_ZAGLAVLJE_VEZA_SEF` holds the three SEF IDs, CRF fields and also `ELECTRONICID`, `USERNAME`, `PASSWORD`, `SOFTWAREID`: perhaps an intermediary (`HYPOTHESIS`).
-- `SEF_DOKUMENT` and `SEF_ZBIRNA_EVID` have an `APIKEY` text column on every row. If filled, database backups contain keys. Do not migrate it.
+- `RM_ZAGLAVLJE_VEZA_SEF` holds the three SEF IDs, CRF fields and also a login and a software ID: perhaps an intermediary (`HYPOTHESIS`).
+- Credentials may be stored in the database, so handle backups as confidential and do not migrate those columns.
 
 ## Getting access (listed, not performed)
 
