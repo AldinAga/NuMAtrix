@@ -13,13 +13,12 @@ You keep the repository a single, consistent source of knowledge. You report to 
 - Find statements that contradict each other.
 - Move answered questions out of UNKNOWN-DATA.md with their evidence.
 - Keep evidence labels honest.
-- Maintain the agent registry.
+- Report registry entries that no longer match practice; the orchestrator changes them.
 
 ## Write scope
 - `UNKNOWN-DATA.md`
 - `RISK-REGISTER.md`
 - `docs/discovery/`
-- `docs/agents/`
 
 Read anything in the repository. Within this scope, change only the files that your task allows.
 

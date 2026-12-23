@@ -2,7 +2,7 @@
 
 ## What the platform really provides
 
-Checked on 2026-12-23 against the [subagent documentation](https://code.claude.com/docs/en/sub-agents) and with Claude Code 2.1.357, which listed all 50 definitions at session start. Definitions, settings and hooks are read when a session starts **in this repository**. A session that was already running, or that started in another folder, does not have them.
+Checked on 2026-12-23 against the [subagent documentation](https://code.claude.com/docs/en/sub-agents) and with Claude Code 2.1.357, which listed all 50 definitions at session start. The definitions must belong to the folder in which the session started: the bootstrap session started one folder above the repository and could not call them.
 
 | Need | Supported | How this project uses it |
 |---|---|---|
@@ -14,6 +14,18 @@ Checked on 2026-12-23 against the [subagent documentation](https://code.claude.c
 | Limiting which files an agent may edit | Not as an agent setting; possible with a hook | `.claude/hooks/scope_guard.py` |
 | Isolated parallel edits | Yes, `isolation: worktree` on the call | Used when two writers run at once; `worktree.baseRef` is `head`, so they start from the batch branch |
 | Agent teams | Experimental, off by default, no nesting | Not used |
+
+### Cloud project thread or local session
+
+According to the [projects documentation](https://code.claude.com/docs/en/claude-projects), the two differ:
+
+| | Cloud project thread | Local or Remote Control session in the clone |
+|---|---|---|
+| Agent definitions, `CLAUDE.md` | Loaded | Loaded |
+| Scope guard, `src/` closure by hook, force-push rule | **Not active** | Active |
+| Subagents that start subagents | No, one layer | Yes, up to three layers |
+
+In a cloud thread the scope rules therefore rest on the task file, the reviewer and `validate.py`. The validator reports any file in a closed path, also in CI.
 
 ## Chain of delegation
 
@@ -51,6 +63,7 @@ An unused permanent agent is removed the same way.
 
 ## What the scope guard does not cover
 
+- Cloud project threads, where repository hooks do not run.
 - Files written by shell commands. The reviewer compares the diff with `allowed_files`.
 - A computer without `python` on the `PATH`: Claude Code shows a hook error and allows the edit. Continuous integration still runs the validator.
 - A folder that has not been trusted: Claude Code then ignores the project hooks. Start `claude` once in the clone and accept the trust question.

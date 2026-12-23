@@ -21,7 +21,7 @@
 
 ## Rules
 
-- No force push to a shared branch. `.claude/settings.json` denies `--force` and `-f`.
+- No force push to a shared branch. `.claude/settings.json` denies the direct forms `git push --force` and `git push -f` in local sessions. Other spellings, and cloud threads, are not covered, so the rule itself is what counts.
 - No direct commit to `main`.
 - To undo integrated work, use `git revert`, not history rewriting.
 

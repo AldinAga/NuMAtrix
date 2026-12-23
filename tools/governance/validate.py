@@ -22,6 +22,8 @@ TASK_FIELDS = ["id", "title", "batch", "parent", "agent", "objective", "business
                "allowed_files", "dependencies", "expected_output", "acceptance_criteria",
                "required_tests", "risk", "status", "evidence", "reviewer", "validator",
                "known_limitations"]
+REQUIRED_CONTENT = ["title", "objective", "business_context", "expected_output",
+                    "acceptance_criteria", "required_tests"]
 TASK_ID = re.compile(r"TASK-(\d{4})-\d{3}")
 SUBTASK_ID = re.compile(r"SUBTASK-(\d{4})-(\d{3})-\d{3}")
 NOT_STARTED = ("BACKLOG", "BLOCKED")
@@ -81,7 +83,17 @@ def check_agents(agents: list[dict], definitions: dict[str, tuple[dict, str]]) -
     return errors
 
 
-def check_tasks(tasks: dict[str, dict], agents: list[dict]) -> list[str]:
+def check_closed(files: list[str], closed_paths: list[str]) -> list[str]:
+    """Closed paths may hold only their README.md. This also runs in CI, where no hook is active."""
+    return [f"{f}: {c} is closed until the owner approves the exit of Phase 2 (ADR-0001)"
+            for f in files for c in closed_paths if covers(c, f) and f != c + "README.md"]
+
+
+def is_plain(path: str) -> bool:
+    return bool(path) and "\\" not in path and ":" not in path and not path.startswith("/") and ".." not in path.split("/")
+
+
+def check_tasks(tasks: dict[str, dict], agents: list[dict], closed_paths: list[str]) -> list[str]:
     errors = []
     by_name = {a["name"]: a for a in agents}
     for stem, t in tasks.items():
@@ -90,6 +102,8 @@ def check_tasks(tasks: dict[str, dict], agents: list[dict]) -> list[str]:
             errors.append(f"{stem}: missing {', '.join(missing)}")
             continue
         tid = t["id"]
+        errors += [f"{tid}: empty {f}" for f in REQUIRED_CONTENT if not t[f]]
+        errors += [f"{tid}: allowed file must be a plain relative path: {f}" for f in t["allowed_files"] if not is_plain(f)]
         if tid != stem:
             errors.append(f"{stem}: file name differs from id {tid}")
         sub = SUBTASK_ID.fullmatch(tid)
@@ -100,7 +114,7 @@ def check_tasks(tasks: dict[str, dict], agents: list[dict]) -> list[str]:
             errors.append(f"{tid}: id does not match {t['batch']}")
         if sub and t["parent"] != f"TASK-{sub[1]}-{sub[2]}":
             errors.append(f"{tid}: parent must be TASK-{sub[1]}-{sub[2]}")
-        if t["parent"].startswith("TASK-") and t["parent"] not in tasks:
+        if t["parent"] not in tasks and (sub or t["parent"] != t["batch"]):
             errors.append(f"{tid}: unknown parent {t['parent']}")
         if t["status"] not in STATUSES:
             errors.append(f"{tid}: invalid status {t['status']}")
@@ -118,12 +132,19 @@ def check_tasks(tasks: dict[str, dict], agents: list[dict]) -> list[str]:
         if agent:
             errors += [f"{tid}: {f} is outside the scope of {t['agent']}" for f in t["allowed_files"]
                        if not any(covers(s, f) for s in agent["write"])]
+        if t["status"] not in NOT_STARTED:
+            errors += [f"{tid}: is {t['status']} but {f} is a closed path" for f in t["allowed_files"]
+                       if any(covers(c, f) and f != c + "README.md" for c in closed_paths)]
         for dep in t["dependencies"]:
             if TASK_ID.fullmatch(dep) or SUBTASK_ID.fullmatch(dep):
-                if dep not in tasks:
+                if dep == tid:
+                    errors.append(f"{tid}: depends on itself")
+                elif dep not in tasks:
                     errors.append(f"{tid}: unknown dependency {dep}")
                 elif t["status"] not in NOT_STARTED and tasks[dep].get("status") not in DONE:
                     errors.append(f"{tid}: is {t['status']} but {dep} is not done")
+            elif t["status"] not in NOT_STARTED:
+                errors.append(f"{tid}: is {t['status']} but this condition is still open: {dep}")
         if t["status"] in DONE and not t["evidence"]:
             errors.append(f"{tid}: {t['status']} without evidence")
     active = [t for t in tasks.values() if all(f in t for f in TASK_FIELDS) and t["status"] in ACTIVE]
@@ -186,7 +207,9 @@ def main() -> int:
             errors.append(f"{path.stem}: stored in {path.parent.name}, not in its batch folder")
 
     errors += check_agents(registry["agents"], definitions)
-    errors += check_tasks(tasks, registry["agents"])
+    errors += check_tasks(tasks, registry["agents"], registry["closed_paths"])
+    files = [p.relative_to(ROOT).as_posix() for c in registry["closed_paths"] for p in (ROOT / c).rglob("*") if p.is_file()]
+    errors += check_closed(files, registry["closed_paths"])
     if not errors:
         for path, text in ((ROOT / "docs/agents/REGISTRY.md", render_registry(registry)),
                            (ROOT / "tasks/BOARD.md", render_board(tasks))):

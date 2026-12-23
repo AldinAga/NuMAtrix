@@ -24,8 +24,14 @@
   ],
   "risk": "MEDIUM",
   "status": "REVIEW",
-  "evidence": [],
+  "evidence": [
+    "validate.py: 50 agents, 27 tasks, 0 errors",
+    "The reviewer compared the registry with the owner's list: all roles present",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second review pending"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "Security and Compliance Director was added to lead the regulatory group"
+  ]
 }

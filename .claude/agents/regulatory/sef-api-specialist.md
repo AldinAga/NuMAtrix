@@ -23,6 +23,9 @@ You specify and later build the connection to the Serbian e-invoicing system. Yo
 
 Read anything in the repository. Within this scope, change only the files that your task allows.
 
+## Gate
+Specification work is open. Adapter code requires the Phase 2 exit approved by the owner (ADR-0001).
+
 ## Inputs
 Official SEF documentation, REGULATORY-BASELINE.md, SEF tables in the catalogue, U-06. A task file from `tasks/` with objective, allowed files and acceptance criteria; ask for it if it is missing.
 

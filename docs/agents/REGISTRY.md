@@ -64,7 +64,7 @@ Closed paths, for every agent: `src/`, `tests/`.
 | AGT-027 | [fiscalization-specialist](../../.claude/agents/regulatory/fiscalization-specialist.md) | Serbian Fiscalization Specialist | security-compliance-director | `docs/compliance/`<br>`docs/integrations/`<br>`docs/business-rules/` |  |
 | AGT-028 | [esir-pfr-specialist](../../.claude/agents/regulatory/esir-pfr-specialist.md) | ESIR/PFR Integration Specialist | security-compliance-director | `docs/integrations/`<br>`src/Adapters/Fiscalization/`<br>`tests/`<br>`prototypes/` | Phase 2 exit approved by the owner (ADR-0001). Before that: evaluation notes and throwaway prototypes only. |
 | AGT-029 | [smart-card-specialist](../../.claude/agents/regulatory/smart-card-specialist.md) | Smart Card Integration Specialist | security-compliance-director | `docs/integrations/`<br>`src/Adapters/Fiscalization/`<br>`tests/`<br>`prototypes/` | Phase 2 exit approved by the owner (ADR-0001). Before that: evaluation notes and throwaway prototypes only. |
-| AGT-030 | [sef-api-specialist](../../.claude/agents/regulatory/sef-api-specialist.md) | Serbian SEF API Specialist | security-compliance-director | `docs/integrations/`<br>`src/Adapters/Sef/`<br>`tests/`<br>`prototypes/` |  |
+| AGT-030 | [sef-api-specialist](../../.claude/agents/regulatory/sef-api-specialist.md) | Serbian SEF API Specialist | security-compliance-director | `docs/integrations/`<br>`src/Adapters/Sef/`<br>`tests/`<br>`prototypes/` | Specification work is open. Adapter code requires the Phase 2 exit approved by the owner (ADR-0001). |
 | AGT-031 | [legal-compliance-specialist](../../.claude/agents/regulatory/legal-compliance-specialist.md) | Serbian Legal Compliance Specialist | security-compliance-director | `docs/compliance/` |  |
 
 ## Quality
@@ -103,5 +103,5 @@ Closed paths, for every agent: `src/`, `tests/`.
 | ID | Agent | Role | Reports to | May write | Gate |
 |---|---|---|---|---|---|
 | AGT-048 | [documentation-agent](../../.claude/agents/knowledge/documentation-agent.md) | Documentation Agent | master-orchestrator | `README.md`<br>`PROJECT-STATUS.md`<br>`docs/batches/`<br>`docs/HANDOVER.md` |  |
-| AGT-049 | [knowledge-curator](../../.claude/agents/knowledge/knowledge-curator.md) | Project Knowledge Curator | master-orchestrator | `UNKNOWN-DATA.md`<br>`RISK-REGISTER.md`<br>`docs/discovery/`<br>`docs/agents/` |  |
+| AGT-049 | [knowledge-curator](../../.claude/agents/knowledge/knowledge-curator.md) | Project Knowledge Curator | master-orchestrator | `UNKNOWN-DATA.md`<br>`RISK-REGISTER.md`<br>`docs/discovery/` |  |
 | AGT-050 | [adr-agent](../../.claude/agents/knowledge/adr-agent.md) | Architecture Decision Records Agent | master-orchestrator | `docs/adr/`<br>`DECISIONS.md` |  |

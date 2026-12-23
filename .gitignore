@@ -26,3 +26,4 @@ bin/
 obj/
 .vs/
 .idea/
+.claude/worktrees/

@@ -5,11 +5,14 @@ A task moves forward only when the gate is met with evidence: a command and its 
 | Gate | From -> to | Requirement |
 |---|---|---|
 | G1 Ready | BACKLOG -> READY | Objective, allowed files, acceptance criteria and tests are written; dependencies are done; the agent's gate is open |
+| Start | READY -> IN_PROGRESS | The agent is assigned and no active task uses the same files |
 | G2 Self-review | IN_PROGRESS -> REVIEW | Author ran the required tests and listed known limitations |
 | G3 Independent review | REVIEW -> TESTING | A reviewer who did not take part gives APPROVE; no blocking finding is open |
 | G4 Tests | TESTING -> ACCEPTED | Tests repeated on the integrated branch; for HIGH risk the validator has signed off |
 | G5 Batch | ACCEPTED -> COMPLETED | Documents, registries and handover updated; pull request open |
 | G6 Owner | Pull request -> `main` | The owner approves. A phase change, an Accepted ADR and any production step need separate, explicit approval |
+
+Any open task goes to BLOCKED when a dependency fails, with the reason in `known_limitations`. It returns to the earlier status when the reason is resolved and recorded.
 
 A rejected task goes to REJECTED with the reason, then back to READY or closed.
 

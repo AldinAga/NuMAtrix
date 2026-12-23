@@ -42,7 +42,7 @@ Jedan repozitorij za cijeli proizvod. Direktoriji označeni sa * nastaju tek nak
 
 ## Pravila
 
-- `main` je zaštićen: pull request, prolazni testovi i pregled. Grane: `batch/NNNN-naziv`.
+- U `main` se ulazi samo kroz pull request, uz prolazne testove i pregled. GitHub to na trenutnom planu ne nameće tehnički ([Git tok rada](../agents/GIT-WORKFLOW.md)). Grane: `batch/NNNN-naziv`.
 - CI od početka: testovi alata, provjera linkova, skeniranje tajni. Kasnije: build, testovi arhitekture i testovi pariteta.
 - Modul smije zavisiti samo od ugovora drugog modula; to provjerava test arhitekture.
 - Oznake verzija (`v0.x`) od prvog pilota. Batch završava oznakom `batch-NNNN`.

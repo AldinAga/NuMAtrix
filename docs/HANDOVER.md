@@ -14,7 +14,7 @@ Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0001-AGE
 - Blockers B1 to B4 in `PROJECT-STATUS.md` are unchanged.
 - The VAT change of 1 January 2027 needs the vendor's written confirmation (R-01, U-08).
 - Two batches share the number 0001; see `tasks/README.md`.
-- Cloud project threads allow one layer of subagents. There the main session starts every agent itself.
+- Cloud project threads load the agent definitions but allow one layer of subagents and do not run the scope guard. There the main session starts every agent itself, and scope is checked by reviewer and validator.
 
 ## Next step
-After approval: set TASK-0002-009, 008, 004 and 003 to READY, and run at most three at once.
+After approval: remove the approval condition from the tasks, then set TASK-0002-009, 008, 004 and 003 to READY, and run at most three at once.

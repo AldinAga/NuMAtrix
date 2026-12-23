@@ -9,7 +9,7 @@ One JSON file per task: `tasks/<BATCH>/<TASK-ID>.json`. Overview: [BOARD.md](BOA
 | `batch`, `parent` | Batch name; parent is the batch or, for a subtask, its task |
 | `agent`, `reviewer`, `validator` | Names from the registry. `owner` may review or validate. `validator` is required for HIGH risk, otherwise `null` |
 | `inputs`, `allowed_files` | What to read; what may be written |
-| `dependencies` | Task IDs, or a condition in words such as `U-01` |
+| `dependencies` | Task IDs, or a condition in words such as `U-01`. Remove a condition when it is met and note it in `evidence`; a task cannot start with an open condition |
 | `expected_output`, `acceptance_criteria`, `required_tests` | The result and how it is checked |
 | `risk` | `LOW`, `MEDIUM`, `HIGH` |
 | `status` | `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `TESTING`, `ACCEPTED`, `REJECTED`, `COMPLETED` |

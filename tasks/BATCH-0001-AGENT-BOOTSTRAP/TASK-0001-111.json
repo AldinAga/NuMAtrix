@@ -22,7 +22,10 @@
   ],
   "risk": "LOW",
   "status": "REVIEW",
-  "evidence": [],
+  "evidence": [
+    "validate.py: 50 agents, 27 tasks, 0 errors",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second review pending"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": []

@@ -24,8 +24,13 @@
   ],
   "risk": "LOW",
   "status": "REVIEW",
-  "evidence": [],
+  "evidence": [
+    "GitHub API answered HTTP 403 for branch protection",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second review pending"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "main is protected by agreement only"
+  ]
 }

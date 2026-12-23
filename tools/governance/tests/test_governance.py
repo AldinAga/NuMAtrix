@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -7,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/governance"))
 
-from validate import check_agents, check_tasks, read_definition  # noqa: E402
+from validate import check_agents, check_closed, check_tasks, read_definition  # noqa: E402
 
 REGISTRY = json.loads((ROOT / "docs/agents/registry.json").read_text(encoding="utf-8"))
 AGENTS = REGISTRY["agents"]
@@ -23,7 +24,7 @@ def task(**changes):
 
 
 def errors_for(*tasks):
-    return " | ".join(check_tasks({t["id"]: t for t in tasks}, AGENTS))
+    return " | ".join(check_tasks({t["id"]: t for t in tasks}, AGENTS, REGISTRY["closed_paths"]))
 
 
 class TaskRules(unittest.TestCase):
@@ -54,6 +55,30 @@ class TaskRules(unittest.TestCase):
         b = task(id="TASK-0009-002", status="IN_PROGRESS", dependencies=["TASK-0009-001"])
         self.assertIn("is not done", errors_for(task(), b))
 
+    def test_open_condition_blocks_start(self):
+        self.assertIn("still open", errors_for(task(dependencies=["Owner's approval"])))
+        self.assertEqual(errors_for(task(dependencies=["Owner's approval"], status="BACKLOG")), "")
+
+    def test_self_dependency_and_unknown_parent(self):
+        self.assertIn("depends on itself", errors_for(task(dependencies=["TASK-0009-001"])))
+        self.assertIn("unknown parent", errors_for(task(parent="nonsense")))
+
+    def test_empty_content_is_rejected(self):
+        self.assertIn("empty acceptance_criteria", errors_for(task(acceptance_criteria=[])))
+
+    def test_path_tricks_are_rejected(self):
+        for path in ("docs/business-rules/../../SECURITY.md", "/etc/x", "docs\\x.md", "D:/x"):
+            self.assertIn("plain relative path", errors_for(task(allowed_files=[path])), path)
+
+    def test_started_task_cannot_use_closed_path(self):
+        t = task(agent="csharp-dotnet-specialist", allowed_files=["src/x.cs"])
+        self.assertIn("closed path", errors_for(t))
+        self.assertEqual(errors_for({**t, "status": "BACKLOG"}), "")
+
+    def test_files_in_closed_paths_are_reported(self):
+        self.assertEqual(check_closed(["src/README.md", "docs/x.md"], ["src/"]), [])
+        self.assertEqual(len(check_closed(["src/x.cs"], ["src/"])), 1)
+
     def test_batch_number_must_match(self):
         self.assertIn("does not match", errors_for(task(batch="BATCH-0008")))
 
@@ -75,6 +100,21 @@ class ScopeGuard(unittest.TestCase):
         result = subprocess.run([sys.executable, str(ROOT / ".claude/hooks/scope_guard.py")],
                                 input=json.dumps(event), capture_output=True, text=True, check=True)
         return "deny" in result.stdout
+
+    def test_utf8_content_is_checked_under_any_locale(self):
+        event = {"cwd": str(ROOT), "tool_name": "Write", "agent_type": "independent-code-reviewer", "agent_id": "1",
+                 "tool_input": {"file_path": str(ROOT / "SECURITY.md"), "content": "Đorđe, početni račun, š ž ć"}}
+        for encoding in ("cp1250", "cp1252", "utf-8"):
+            result = subprocess.run([sys.executable, str(ROOT / ".claude/hooks/scope_guard.py")],
+                                    input=json.dumps(event, ensure_ascii=False).encode("utf-8"), capture_output=True,
+                                    env={**os.environ, "PYTHONIOENCODING": encoding})
+            self.assertEqual(result.returncode, 0, encoding)
+            self.assertIn(b'"deny"', result.stdout, encoding)
+
+    def test_failure_blocks_the_edit(self):
+        result = subprocess.run([sys.executable, str(ROOT / ".claude/hooks/scope_guard.py")],
+                                input=b"not json", capture_output=True)
+        self.assertEqual(result.returncode, 2)
 
     def test_agent_is_held_to_its_scope(self):
         who = {"agent_type": "sql-business-logic-specialist", "agent_id": "1"}

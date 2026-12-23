@@ -12,14 +12,14 @@ Organizacija agenata postoji u repozitorijumu i Claude Code je učitava. Čine j
 |---|---|
 | Claude Code 2.1.357 pri pokretanju sesije u repozitorijumu | Naveo svih 50 definicija, nijedna ne nedostaje |
 | `python tools/governance/validate.py` | 50 agenata, 27 zadataka, 0 grešaka |
-| Testovi `tools/governance` | 14 od 14 prolazi |
+| Testovi `tools/governance` | 22 od 22 prolazi |
 | Testovi `tools/metadata` | 7 od 7 prolazi |
 | Ugnežđeno delegiranje u cloud sesiji | **Nije uspelo:** okruženje ograničava dubinu na 1, pa probni subagent nije imao alat za pokretanje drugih |
 | Nezavisan pregled | @@REVIEW@@ |
 
 ## Šta nije provereno
 
-- Rad agenta pod sopstvenim imenom. Definicije su nastale tokom ove sesije, a čitaju se samo na početku sesije. Pregled je radio opšti subagent koji je sledio definiciju recenzenta.
+- Rad agenta pod sopstvenim imenom. Ova sesija je pokrenuta jedan folder iznad repozitorijuma, pa nije mogla da pozove nove agente. Pregled je radio opšti subagent koji je sledio definiciju recenzenta.
 - Zaštita opsega (hook) u stvarnoj sesiji. Testirana je kao program, sa istim oblikom ulaza, ali ne uživo.
 - Rad na Windows računaru vlasnika. Potreban je Python dostupan kao `python`.
 
@@ -50,6 +50,7 @@ Zato zadaci TASK-0001-101, 103 i 106 ostaju u statusu TESTING. Postupak provere 
 
 ## Ograničenja
 
+- **U cloud threadovima ovog projekta zaštita opsega ne radi**, jer se tamo hookovi iz repozitorijuma ne izvršavaju. Tada važe pravila, pregled i validator, koji u CI prijavljuje svaki fajl u zatvorenom `src/`. Na tvom računaru zaštita radi nakon što potvrdiš poverenje folderu.
 - Zaštita opsega ne vidi fajlove koje upiše shell komanda. To proverava recenzent.
 - GitHub na trenutnom planu ne nudi zaštitu grane `main` za privatni repozitorijum.
 - Svaki delegiran zadatak troši poseban kontekst, pa je predlog najviše tri istovremeno.

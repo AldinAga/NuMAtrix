@@ -1,7 +1,7 @@
 """PreToolUse hook: keep file edits inside the scope that the agent registry allows.
 
 Covers the Edit, Write and NotebookEdit tools. It does not see files written by
-shell commands; reviewers check those in the diff.
+shell commands; reviewers check those in the diff. Any failure blocks the edit.
 """
 import json
 import sys
@@ -34,7 +34,8 @@ def decide(registry: dict, rel: str, agent: str | None, is_subagent: bool) -> st
 
 
 def main() -> int:
-    event = json.load(sys.stdin)
+    # Events are UTF-8; the default stdin encoding on Windows is not.
+    event = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     tool_input = event["tool_input"]
     target = tool_input.get("file_path") or tool_input.get("notebook_path")
     if not target:
@@ -57,4 +58,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as error:  # exit code 2 blocks; any other failure would let the edit through
+        print(f"Scope guard failed, edit blocked: {error!r}", file=sys.stderr)
+        sys.exit(2)

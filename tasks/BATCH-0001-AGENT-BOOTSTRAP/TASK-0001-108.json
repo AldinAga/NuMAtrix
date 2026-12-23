@@ -23,8 +23,13 @@
   ],
   "risk": "MEDIUM",
   "status": "REVIEW",
-  "evidence": [],
+  "evidence": [
+    "QUALITY-GATES.md covers every status transition",
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second review pending"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "CI result is visible only after the pull request is open"
+  ]
 }
