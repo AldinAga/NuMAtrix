@@ -4,7 +4,7 @@ TASK-0005-005. Read 2026-12-23 in the original public documents (section 14). A 
 
 **What a developer must not get wrong**
 
-1. The note must be registered **before** the goods move. Its issue date must be today in Serbia, and a start time in the past is refused. Only a paper note entered later may carry past dates.
+1. The note must be registered **before** the goods move. Its issue date must be today in Serbia, and a start time in the past is refused. Only a paper note entered later may carry past dates. If the carrier does not use the system, the signed or external view must be attached before departure too.
 2. An own transfer between factory, warehouses and shops needs an internal note from 2027-10-01, and then the full cycle: start, physical receipt, receipt advice, acceptance.
 3. `POST` returns no result, and no document says what a repeated `requestId` does. Ask O2 for **every** `requestId` ever used for the note. One success wins over any later failure.
 4. Silence of a private buyer creates an automatic receipt advice with **zero accepted**. Accepting it closes the note for good at zero. Never accept it automatically and never move stock on it.
@@ -39,13 +39,15 @@ L = Act, R = Rulebook (article.paragraph), T = technical instruction 1.6.0 (page
 | Carrier | Presents the note at a control | With the direction concerned | L 16 |
 | Paper note rules | | 2026-04-01 | 109/2025 art. 6, 7 |
 
-- **Active today:** wholesale to schools, municipalities and other public bodies. Whether the company has such buyers is `UNKNOWN` (Q1).
+- **Active today, both `UNKNOWN` for this company (Q1):**
+  - wholesale to schools, municipalities and other public bodies;
+  - **excise goods**: tobacco, nicotine products, coffee, alcohol, petroleum products (R 15.1). A private company that receives them "on any ground" must receive the note since 2026-01-01 (L 16.4), and one that takes part in their movement must be registered (F 2.1). Example: heating oil or coffee bought wholesale. If the buyer collects them itself, the buyer sends an Int note (F 3.6). Not covered: a retail purchase, also delivered to the company, and fuel filled into the tank (F 3.5, 3.2).
 - **Tolerance.** Errors *in the data* of sent notes and receipt advices were ignored in supervision from 2026-01-01 to 2026-06-30, and are ignored again from 2026-09-08 to 2027-01-01 inclusive (109/2025 art. 5; 80/2026 art. 6). A note that was never sent is not covered, and the time between is not mentioned.
 - **Fines** for a company: RSD 200,000 to 2,000,000, responsible person 50,000 to 150,000, for: not sending; not presenting; paper data entered late; signed or external view not attached; physical receipt late (L 13). Blocking inspection or showing a false note: RSD 300,000 and 50,000 (L 14). No fine for a missing receipt advice was found.
 
 ## 3. Which movements count
 
-The duty follows each movement of goods over which the entity has the right of disposal (L 3.1). Ext = to another party. Int = sender and recipient are the same. For a private company all "Yes" rows apply from 2027-10-01, except to public buyers.
+The duty follows each movement of goods over which the entity has the right of disposal (L 3.1). Ext = to another party. Int = sender and recipient are the same. For a private company all rows with a note apply from 2027-10-01; to public buyers and for excise goods they apply now.
 
 | Movement | Note? | Source or label |
 |---|---|---|
@@ -92,16 +94,24 @@ Collect ID card numbers only for methods 4 and 5, restrict access and keep them 
 | Situation | Driver shows | We do before the truck leaves | Source |
 |---|---|---|---|
 | Carrier uses the system | Note in MATP | Send the note | L 7.2; R 25 |
-| Carrier does not use it | Signed printed view | Attach the scan of the signed view (event 7) | L 4.8, 7.3; T 36 |
-| Carrier does not meet the conditions to use it | QR code or signed view | With the QR code: attach the external view | L 4.10, 7.4 |
+| Carrier does not use it | Signed printed view | Attach the scan of the signed view (event 7) and wait for its success in O2 | L 4.8, 7.3; T 36 |
+| Carrier does not meet the conditions to use it | QR code or signed view | With the QR code: attach the external view. How to do that by API is `UNKNOWN` (Q6) | L 4.10, 7.4 |
 | Postal operator | Address label with the note's unique ID | Send the note first, then print the label | L 4.11 |
 | Outage | Paper note with hologram | Section 9 | L 5 |
 
-The scan is optional in the format (T 37, AF q3). That does not lift the duty in the second row. Whether a courier is a postal operator depends on its licence (Q9).
+- **A registered note alone does not release rows 2 and 3.** A missing signed or external view is an offence of its own (L 13.1 pt. 4, 4a).
+- The scan is optional in the format (T 37, AF q3). That does not lift the duty.
+- The only field for a view attached after sending is the *signed* document in event 7 (T 36). Until Q6 is answered, let a row 3 driver sign the print, which L 4.10 allows, and use row 2 (`PROPOSED`).
+- Event 7 can be sent once, its attachment cannot be replaced (M 3.2.24), and event 8 is refused after it (AF e1). Send it only when vehicle and driver are final.
+- Whether a courier is a postal operator depends on its licence (Q9).
 
 ## 5. Data
 
 The law's list is in L 6.1, the minimum for processing in R 12.1. The instruction shows the original UBL cardinality struck through, and the stricter one applies.
+
+**All three messages:** the exact `cbc:CustomizationID` `urn:fdc:mfin.gov.rs:logistics:trns:<type>:1:2025.12`, with `<type>` = `despatch_advice`, `receipt_advice` or `application_response` (T 5-6); country code `RS` in every address (T 8-14, 21-27, 34); elements in the order of the examples (T 37); public bodies also with their JBKJS identifier.
+
+### Note
 
 | Element | UBL field | Rule (T 6-18) |
 |---|---|---|
@@ -118,12 +128,40 @@ The law's list is in L 6.1, the minimum for processing in R 12.1. The instructio
 | Lines | `DespatchLine/ID` | 1, 2, 3 without gaps; name, **own item code**, quantity and unit all required |
 | Unit | `@unitCode` | Closed list of 24, among them H87 piece, XKI set, KT kit, PR pair, KGM, MTR, MTK, MTQ |
 | GTIN | `StandardItemIdentification/ID` | Optional, digits, max 14; never an empty tag |
+| Excise goods | `AdditionalItemProperty` | Category, plus grams for coffee, litres for alcohol, density for petroleum products; more for tobacco and nicotine (R 15; T 17-18) |
 | Weight, volume, packages | `Gross...Measure`, `TotalTransportHandlingUnitQuantity` | Optional; a wrong unit is silently ignored |
 | Return, hologram | `sbt:GoodsReturn`, `sbt:OfflineZinNumber` | 1; two letters and nine digits. The extension has a fixed element order (T 37) |
 
 "Basis of the movement" (L 6.1 pt. 5) has **no field** in the format. Put it in the note text (`PROPOSED`).
 
-A receipt advice carries per line: received (counted, may exceed the note), rejected (returned by the same transport), and accepted as the difference (T 28-29).
+### Receipt advice
+
+| Element | UBL field | Rule (T 19-31) |
+|---|---|---|
+| Number | `cbc:ID` | Our own, unique per tax ID, max 500 characters |
+| Issue date, type | `cbc:IssueDate`, `ReceiptAdviceTypeCode` | Required; `Int` or `Ext` |
+| Shipment method | `sbt:ShipmentMethod` | Required, 1 to 5; carrier and plate, or person, as on the note |
+| Note | `DespatchDocumentReference`: `ID`, `IssueDate`, `IssuerParty/EndpointID` | Number, issue date and issuer, all required and exact |
+| Actual receipt | `Shipment/Delivery/ActualDeliveryDate`, `ActualDeliveryTime` | Both required, with offset. T 19 prints the date path twice; the time field is taken from example 5458 |
+| Parties | supplier, customer | As on the note |
+| Line | `ReceiptLine/ID`, `Item/Name`, `SellersItemIdentification/ID` | Required; the item code is the **seller's**, as on the note |
+| Received quantity | `ReceivedQuantity/@unitCode` | Required; as counted, may exceed the note |
+| Rejected quantity | `RejectedQuantity/@unitCode` | Required, also when 0; goes back with the same transport; not above received |
+| Accepted | none | Received minus rejected |
+| Note line | `DespatchLineReference/LineID` | Optional; always send (`PROPOSED`) |
+
+### Event
+
+| Element | UBL field | Rule (T 31-37) |
+|---|---|---|
+| Number | `cbc:ID` | Our own, unique per sender of events, max 500 characters |
+| Issue date, code | `cbc:IssueDate`, `Response/ResponseCode` | Required; codes in section 6 |
+| Sender, receiver | `SenderParty`, `ReceiverParty`: `EndpointID` | Required |
+| Referenced document | `DocumentReference`: `ID`, `IssueDate`, `IssuerParty/EndpointID` | Required; the note, for codes 3 and 4 the receipt advice |
+| Code 1 | `cbc:Note` | Reason for cancelling (example 5580) |
+| Code 5 | `sbt:TransShipment/ShipmentStage` | Per stage: carrier with address, plate, loading and unloading place |
+| Code 7 | `sbt:TransportationStart`: `StartDate`, `StartTime` | Both required, with offset; signed view in `SignedDocumentDA` |
+| Code 8 | `sbt:VehicleChange`: `LicensePlateID` | Plate required, driver optional |
 
 ## 6. Documents, states and actors
 
@@ -131,7 +169,7 @@ Three UBL 2.1 messages: DespatchAdvice, ReceiptAdvice, ApplicationResponse (even
 
 | Code | Event | Actor | Allowed when | Source |
 |---|---|---|---|---|
-| 1 | Cancel, reason required | Sender; system | Until physical receipt, also after the start | L 7.8; M 3.2.3; E 8 |
+| 1 | Cancel, reason required | Sender; system | Until physical receipt, also after the start | L 7.8; M 3.2.8; E 8 |
 | 2 | Seizure | Authority | | X |
 | 3, 4 | Accept, reject a receipt advice | Note sender; system rejects after 30 days | Receipt advice in Received; irreversible | M 3.2.20 |
 | 5 | Unplanned transshipment: replaces, adds or deletes stages | Sender | Until physical receipt; not for methods 4, 5 | R 16.5; M 3.2.11 |
@@ -141,7 +179,7 @@ Three UBL 2.1 messages: DespatchAdvice, ReceiptAdvice, ApplicationResponse (even
 
 **Note:** Sent (recipient sees Received), Delivered, Fulfilled, Cancelled, Seized (T 38). Draft, sending and invalid are legally **not sent** (R 20). "In transport" is an event, not a state (F 1.1.7).
 
-**Receipt advice:** the note sender sees Received, the recipient Sent; then Accepted, Rejected or Cancelled. A new one replaces the old until acceptance. Acceptance makes the note Fulfilled, after which nothing can be changed (R 22, 23; F 5.4). If it stays rejected, the note keeps its last state (R 23.5).
+**Receipt advice:** the note sender sees Received, the recipient Sent; then Accepted, Rejected (by a person, or "automatically rejected" after 30 days, R 22.7 pt. 4) or Cancelled. One sent before physical receipt is refused (AF e1; R 21.4). A new one replaces the old until acceptance. Acceptance makes the note Fulfilled, after which nothing can be changed (R 22, 23; F 5.4). If it stays rejected, the note keeps its last state (R 23.5).
 
 ### Deadlines and automatic steps
 
@@ -149,19 +187,19 @@ Three UBL 2.1 messages: DespatchAdvice, ReceiptAdvice, ApplicationResponse (even
 |---|---|---|
 | Before the goods move: sender sends | No later issue; fine | L 7.1; F 5.6 |
 | Day of takeover, at most 3 working days from the start of unloading: recipient confirms physical receipt | Fine | L 7.5, 13 |
-| 30 days from the actual start without physical receipt | System **cancels** on day 31: state Cancelled, `IsAutogenerated` true | L 7.6; RN 1.4.0 |
+| 30 days without physical receipt, counted from `ActualDespatchDate` in the note, not from event 7 | System **cancels** on day 31: state Cancelled, `IsAutogenerated` true | L 7.6; RN 1.4.0, 2.3 |
 | 8 calendar days from physical receipt: recipient sends the receipt advice | System creates one, once per note. **Public: everything accepted. Private: everything returned, accepted = 0.** It still waits for the note sender's answer | L 8; M 3.2.18 |
 | 30 days: note sender answers the receipt advice | The *receipt advice* is deemed rejected | L 8.4; M 3.2.20 |
 | First working day after reconnection: paper note entered, late receipt advice sent | Fine for the sender | L 5.5, 5.6, 13 |
 
 - Start of the last 30 days differs: arrival of the receipt advice (Act), sending (R 22.9), its `IssueDate` (manual). Use the earliest.
-- After a rejection the recipient has to send a new receipt advice (M 3.2.20).
+- After a rejection the recipient has to send a new receipt advice, or the system creates one (M 3.2.20). But the system creates one only once per note (M 3.2.18.2). Whether a correct one can still arrive after we reject an *automatic* one is a `HYPOTHESIS` (Q6); otherwise the note stays Delivered and is settled outside the system.
 - **Own transfers run the same clocks against us.** The official examples finish Int notes with physical receipt and an Int receipt advice (E 5, 7, 12) and with its acceptance (E 13). That makes five submissions per transfer.
 - Nothing has to be done on a note for goods that never came (F 5.5).
 
 ## 7. API contract
 
-Production host `api.eotpremnica.mfin.gov.rs`, demo `api.demoeotpremnica.mfin.gov.rs`, HTTPS 443. Header `Api-key`; one key per company, and another sender in the XML gives `CannotSendDocumentOnBehalfOfOtherCompany`. Renewing the key in the administrator module invalidates the old one at once. Keep it in the secret store, never in logs or archives. UTF-8.
+Production host `api.eotpremnica.mfin.gov.rs`, demo `api.demoeotpremnica.mfin.gov.rs`, HTTPS 443. Header `Api-key`; one key per company, and another sender in the XML gives `CannotSendDocumentOnBehalfOfOtherCompany`. Renewing the key in the administrator module ends the old one (6127, "API keys"). Keep it in the secret store, never in logs or archives. UTF-8.
 
 | # | Operation | Call | Result |
 |---|---|---|---|
@@ -173,7 +211,7 @@ Production host `api.eotpremnica.mfin.gov.rs`, demo `api.demoeotpremnica.mfin.go
 | O6 | One receipt advice | `GET .../{suppliers, customers}/receipt-advices/{id}` and downloads | State |
 | O7 | One event | `GET .../{role}/application-response/{id}/xml/download` | XML, for the start also the signed scan |
 | O8 | Check without registering | `POST /public/xml-validator/validate-document`; all codes: `GET /public/xml-validator/validation-messages?documentType=` | `isValid`, messages with `Error` or `Warning`; a warning does not block (T 87-89) |
-| O9 | Webhook subscription | `POST /public/webhook-notifications/subscribe` | Key and validity; 409 `WebhookNotConfigured` without a URL (RN 1.8.0) |
+| O9 | Webhook subscription, **not used in version 1** | `POST /public/webhook-notifications/subscribe` | Key and validity; 409 `WebhookNotConfigured` without a URL (RN 1.8.0) |
 | O10 | Record a hologram | `POST https://offline.eotpremnica.mfin.gov.rs/public/offline`, one PDF up to 10 MB, hologram QR on page 1 | 200 (T 90-91) |
 
 Documents contradict themselves here; the adapter must accept both forms, and the demo must settle them:
@@ -183,28 +221,34 @@ Documents contradict themselves here; the adapter must accept both forms, and th
 | Document ID in O2 | AF q4 says `documentId` is returned; T 43 shows only `"status": "Success"`. If missing, take it from O4 with the same `requestId` |
 | State after receipt | `Delivered` (T 38) or `DeliveryConfirmed` (T 50, 57) |
 | Path of O7 | `application-response` or, in the curl lines, `application-responses` |
+| Path of the full list in O3 | `/public/companies` or, in one curl line, `/public/documents/companies` (T 94) |
 | Path of O5 QR for carriers | `carriers` or `carrier` (T 96) |
 | Field names | Pull camelCase, push PascalCase; `bugetCompanyNumber` is their spelling |
 | Time stamps | Samples such as `...Z+01:00` are not valid ISO 8601 (T 80, 86) |
-| Carrier feed | Lists `DespatchAdviceFulfilled` (T 74), but says nothing arrives after physical receipt (T 86) |
+| Carrier feed | Lists `DespatchAdviceFulfilled` (T 74), but says nothing arrives after physical receipt (T 86). It has no `DespatchAdviceCancelled` (T 74): when we cancel, tell the carrier ourselves |
 
 ### Paging and days
 
 - A page holds **1000** changes, first page 0, newest first, with `totalCount` (T 41, 85). New events shift the pages: deduplicate by event ID and read again from page 0 until a pass brings nothing new (`PROPOSED`).
 - **Which day `date` means is not stated.** `date` in an event is "local time" (T 49), but samples in August carry `+01:00` instead of `+02:00`, and some show the same clock time as the UTC field beside it (T 74, 78). Webhook days are UTC (T 86).
-- Rule: for a request sent on Serbian day D, query **D-1, D and D+1** (once begun). If days are counted in UTC, a request sent shortly after midnight is found only under D-1. Poll the feeds with the same overlap.
+- `date` is the day of the **change**, not of sending (T 42, 49). A request sent on day D can finish days later.
+- Rule: for every `requestId` without a final result, query **every day from D-1 to today** (Serbian calendar), on each pass. D-1 is needed because a request sent shortly after midnight falls under the day before if days are counted in UTC. Tomorrow is not needed: neither UTC nor Serbian time is ever ahead of the Serbian date. The search in O4 uses the same days, and the feeds the same overlap.
 
 ### Idempotency
 
 - `requestId` is "mandatory and unique" (T 41). What a second call with the same ID does is `UNKNOWN`: instruction, API FAQ, all release notes from 1.0.0 to 1.8.0 and the manuals were searched. Do not carry over the SEF behaviour.
 - The usable guard is the document number: a second one gives `DocumentNumberAlreadyExists` (AF e2). **A retry never changes the number.**
-- **Success wins.** If a first request is processed late and its repeat fails as a duplicate of ourselves, the note has one `Succeeded` and one later `Failed`. Keep all `requestId`s of a note, query all of them, and call it refused only if none succeeded and none is pending.
+- **Success wins.** If a first request is processed late and its repeat fails as a duplicate of ourselves, the note has one `Succeeded` and one later `Failed`. Keep all `requestId`s of a note, query all of them, and call it refused only if none succeeded and none is pending. After the success, download the registered XML (O5) and store it with the winning `requestId`: a rebuilt note may differ from the one that won.
 - `DocumentNumberAlreadyExists` with no own success: find the note in O4, compare the XML, then take it over or alarm.
 - For events look at O4 or O5 before repeating. `TransportationAlreadyStarted` after an unknown outcome means the first call may have worked: check, then count as done. Whether event numbers are guarded as well is `UNKNOWN`.
 
 ### Webhook
 
-One subscription covers **only the next day** (sample validity 00:00:00Z to 23:59:59Z), so it must be renewed every day (T 85-86). The URL is set in the administrator module (RN 1.6.0). The body is a list of `{SubscriptionKey, Change}`, and header `X-eOtp-Type` names the types (T 79). No signature, expected answer, repeat or order is described. Compare the key, treat the call as a wake-up signal only, and read the truth through O4.
+**Version 1 polls O2 and O4 and does not subscribe** (`PROPOSED`, the same rule as for SEF). Nothing is lost: polling is the truth anyway.
+
+What the documents say: a subscription covers **only the next day** (sample validity 00:00:00Z to 23:59:59Z) and must be renewed daily (T 85-86). The URL is set in the administrator module (RN 1.6.0). The body is a list of `{SubscriptionKey, Change}`, and header `X-eOtp-Type` names the types (T 79). No signature, expected answer, repeat or order is described, so a call proves nothing.
+
+A later webhook would need a separate receiver outside the ERP network, HTTPS, limits on size and rate, a check of the key, and no payload or key in logs. Its only effect may be to queue a read through O4.
 
 ### Quotas
 
@@ -214,10 +258,10 @@ No limit, `429` or HTTP error other than 409 is documented (same documents searc
 
 | Operation | Timeout or lost answer | Retry | Duplicate |
 |---|---|---|---|
-| O1 note, receipt advice | `UNCERTAIN`; O2 for all IDs and three days | Only if O2 shows nothing after the waiting time; same ID, number and bytes | Success wins; take over the ID |
+| O1 note, paper entry, receipt advice | `UNCERTAIN`; O2 for all IDs, D-1 to today | Only if O2 shows nothing after the waiting time; same ID, number and bytes | Success wins; take over the ID |
 | O1 event | `UNCERTAIN`; O2, then O5 | Same, only if the state still allows it | Target state reached counts as done, after a check |
 | O2 to O8 | Nothing changed | Free, with pause | Harmless; dedupe by event ID |
-| O9 | Unknown; polling continues | Once, then alarm | `UNKNOWN`; receiver dedupes |
+| O9 (not in version 1) | Unknown; polling continues | Once, then alarm | `UNKNOWN`; receiver dedupes |
 | O10 | Unknown whether the hologram is recorded; check in MAKS or portal | Once with the same PDF | "Already used" after an unknown outcome is probably our own first call: person confirms |
 
 ### Business errors
@@ -233,57 +277,94 @@ No limit, `429` or HTTP error other than 409 is documented (same documents searc
 
 ## 8. Sending state machine (`PROPOSED`)
 
+**Our note**
+
 ```
 DRAFT -> CHECKED -> QUEUED -> SUBMITTED -> REGISTERED -> DEPARTED -> DELIVERED -> CLOSED
-                      |           |            |             |            |
-                      |           |            +-> CANCELLED <-+          +-> DISPUTED
-                      |           +-> UNCERTAIN -> (query) -> REGISTERED | QUEUED | REJECTED
-                      |           +-> REJECTED -> DRAFT
-                      +-> PAPER -> PAPER_ENTERED -> DELIVERED
+PAPER -> ENTRY_SUBMITTED -> PAPER_ENTERED -> DELIVERED
 ```
+
+| From | To | When |
+|---|---|---|
+| `SUBMITTED` | `UNCERTAIN` | Answer lost, or crash around the call |
+| `UNCERTAIN` | `REGISTERED`, `QUEUED`, `REJECTED`, `DISPUTED` | O2 and O4 for all IDs: success, nothing found after the waiting time, refused, number taken without a success of ours |
+| `SUBMITTED` | `REJECTED`, then `DRAFT` | Refused, and no other ID succeeded or is pending |
+| `QUEUED` | `PAPER` | Outage; the queued call is withdrawn in the same transaction |
+| `SUBMITTED`, `UNCERTAIN` | `PAPER` | Outage with an open outcome (F6); same number, the old IDs stay on the query list |
+| `PAPER` | `ENTRY_SUBMITTED` | After reconnection O2 shows that no earlier ID succeeded or is pending. The entry is an O1 of its own: new `requestId`, same number, hologram number |
+| `PAPER` | `DISPUTED` | An earlier ID did succeed: an electronic and a paper note for one load |
+| `ENTRY_SUBMITTED` | `PAPER_ENTERED`, `ENTRY_UNCERTAIN`, `DISPUTED` | Success; lost answer, then O2 as above; refused. The deadline of section 6 keeps running |
+| `REGISTERED` | `DEPARTED` | Start (event 7) succeeded, or seen in O4 from the driver's app |
+| `REGISTERED` | `DELIVERED` | Physical receipt without a recorded start; the sample in T 57 has `transportationStartDate` null. Alarm: start missing |
+| `REGISTERED`, `DEPARTED`, `PAPER_ENTERED` | `CANCELLED` | Our event 1 succeeded |
+| same three | `DISPUTED` | Automatic cancellation, or one we did not send. Also from `REGISTERED`: the start may be missing, not the journey |
+| same three, `DELIVERED` | `SEIZED` | State `Seized` (T 38). A person takes over; which steps still follow is `UNKNOWN` |
+| `DELIVERED` | `CLOSED`, `DISPUTED` | Receipt advice accepted; partial, rejected or automatic |
+| `DISPUTED` | `CLOSED`, `DELIVERED`, `CANCELLED`, `REGISTERED`, `PAPER_ENTERED`, `SETTLED` | Only by a recorded decision of a person, and only to the state that O5 confirms. `DELIVERED`: we rejected and wait for a new receipt advice. `SETTLED`: final, agreed outside the system while the note stays Delivered |
+
+**Our events and our receipt advices** (each its own O1, `requestId` and number)
+
+```
+QUEUED -> SUBMITTED -> DONE | REFUSED (person)
+          SUBMITTED -> UNCERTAIN -> (O2, then O5 or O6) -> DONE | QUEUED | REFUSED
+```
+
+One open action per note at a time. Order: event 8 before 7; event 6 before the receipt advice. `QUEUED` again only if the state still allows the action.
+
+**Notes we receive**, also our own Int notes, which run in both machines
+
+| From | To | When |
+|---|---|---|
+| `ARRIVED` | `CONFIRMED` | Goods counted in, our event 6 `DONE`. Never before the goods are there |
+| `ARRIVED` | `CANCELLED`, `SEIZED` | By the sender, automatically on day 31, or by the authority. If the goods are here: person |
+| `CONFIRMED` | `ADVISED` | Our receipt advice `DONE`, within 8 days |
+| `CONFIRMED` | `DISPUTED` | The system created one for us (accepted = 0) |
+| `ADVISED` | `CLOSED` | The sender accepted |
+| `ADVISED` | `DISPUTED` | Rejected, also automatically |
+| `DISPUTED` | `ADVISED`, `CLOSED`, `SETTLED` | Person: new receipt advice; accepted after all; agreed outside the system |
 
 | Rule | Reason |
 |---|---|
 | Document, XML, `requestId` and number are stored in one transaction before any call; the call runs outside it | ADR-0009 |
-| "Vehicle may leave" only in `REGISTERED`, or in `PAPER` with the hologram recorded | L 7.1; R 17 |
+| "Vehicle may leave" only in `REGISTERED` **and, for carriers of rows 2 and 3 in section 4, with the attachment confirmed by O2**, so in `DEPARTED` by event 7; or in `PAPER` with the hologram recorded | L 7.1, 7.3, 7.4; R 17 |
 | `REGISTERED` needs a success in O2, not a 200 from `POST` | Asynchronous |
 | A queued note is rebuilt when its start time has passed or at Serbian midnight: new times, new `requestId`, **same number**, after O2 for all earlier IDs | Date rules; the number still allows one note at most |
-| `CLOSED` only after acceptance of a receipt advice that a person or a quantity match approved | Irreversible |
+| Our note is `CLOSED` only after acceptance of a receipt advice that a person or a quantity match approved | Irreversible |
 | `isAutogenerated` always leads to `DISPUTED` | Section 6 |
 | Stock follows our own loading and return documents, never a deemed state | Section 6 |
 
-`DISPUTED` covers partial, rejected, automatic and automatically cancelled cases and always needs a person.
+`DISPUTED` covers partial, rejected, automatic, automatically cancelled and doubled cases and always needs a person.
 
 ## 9. Failure matrix
 
-Each row is also a mock scenario for `prototypes/mock-sef/`; this task ran none.
+Each row describes a mock scenario. "Built" names the test in `prototypes/mock-sef/test_eotpremnica.py` that runs it, or says no. A built test shows only how the mock behaves, not the real system.
 
-| ID | Failure | What the rules allow | System reaction | Mock scenario |
-|---|---|---|---|---|
-| F1 | Truck ready, **eOtpremnica** down | Paper, 3 copies, one hologram number on all; 1 stays, 2 go with the carrier, 1 of them to the recipient. Hologram recorded before departure (L 5; R 17) | `PAPER`: print, record by O10 or MAKS photo, allow departure, open "enter by the first working day after reconnection" | 503 on the main host, offline host up; entry later |
-| F2 | Truck ready, **our internet** down | Same; the Act names a broken connection too | Phone data first: portal or MAKS may still work, then no paper is needed | No route |
-| F2a | No connection at all, or offline host down | Recording before departure is required but impossible: not answered (Q7) | Truck waits; manager decides on written legal advice | Both hosts down |
-| F3 | Truck ready, **only our ERP** down | `HYPOTHESIS`: no case for paper, the state system is reachable | Portal or MAKS by hand; import later by number, do not send again | Note exists remotely |
-| F4 | No holograms left | No alternative found | Truck waits; warn early | Stock 0 |
-| F5 | Timeout after `POST` | | `UNCERTAIN`; O2; truck waits | Register, drop the answer |
-| F6 | F5, then the system goes down | Danger of a paper and an electronic note for one load | Paper with the **same number**; after reconnection query first. If the first succeeded, a person decides | F5 then 503 |
-| F7 | Stays `Pending` | | Alarm; truck waits; no second note | Pending forever |
-| F8 | Our own duplicate: early request succeeds late, repeat fails | `DocumentNumberAlreadyExists` | Success wins; one note | Succeeded plus later Failed, both orders of reading |
-| F9 | Power loss around the call | | On start `QUEUED` is sent, `SUBMITTED` becomes `UNCERTAIN` | Kill at both points |
-| F9a | Request sent between 00:00 and 02:00 | Day may be UTC | D-1, D, D+1 | Day counted in UTC |
-| F10 | Recipient not registered | Sending is technically impossible; the sender "cannot bear the consequences" (F 3.4, said for excise goods) | O3 at order entry and before loading; archive answer and time; ordinary dispatch note; person decides | False from O3; deleted company |
-| F11 | Other vehicle or driver before departure | Event 8. Another **carrier**: event 5 or cancel and resend | Wait for the result, then release | Event 8 after start: `InvalidDespatchAdviceStatus` |
-| F12 | Breakdown | One replacement: event 5. Load split over several vehicles: original ends at the breakdown, one new Ext per vehicle from there (E 2, 3) | Guided action | Transshipment, then receipt |
-| F13 | Error found after departure | **Quantity:** the receipt advice states the counted quantity, also a larger one (E 4). **Route, carrier, plate:** event 5. **Recipient or item:** cancelling works until physical receipt, but a replacement would have to precede movement: not answered (Q8) | Stop the vehicle, call the office. `PROPOSED`: cancel and send a new note from the place where it stands | Cancel after code 6 must fail |
-| F14 | Partial receipt | Rejected may not exceed received | `DISPUTED`; compare with the driver's signed copy; answer within 30 days | 10 sent, 8 accepted |
-| F15 | Refused at the door | Section 3 | Ask before the driver leaves; no receipt advice means an Int return note first | Both paths |
-| F16 | Never delivered | Recipient need not act (F 5.5); auto-cancel on day 31 | Cancel ourselves; stock back by our own document | Day 31, state Cancelled |
-| F17 | Private buyer silent after receipt | Automatic receipt advice, accepted = 0, waiting for us | Reminder on day 2 and 6; then `DISPUTED`: reject it and ask for a correct one | Clock moved; auto-accept must be impossible |
-| F18 | Wrong receipt advice accepted | Final (F 5.4) | Second look before accepting differences | Change after matching fails |
-| F19 | Webhook lost, doubled, reordered, not renewed | | Polling is the truth | Drop, repeat, reorder, skip a day |
-| F20 | Key renewed or revoked | Old key invalid at once | Stop the queue, alarm, portal by hand | 401 (assumed code) |
+| ID | Failure | What the rules allow | System reaction | Mock scenario | Built |
+|---|---|---|---|---|---|
+| F1 | Truck ready, **eOtpremnica** down | Paper, 3 copies, one hologram number on all; 1 stays, 2 go with the carrier, 1 of them to the recipient. Hologram recorded before departure (L 5; R 17) | `PAPER`: print, record by O10 or MAKS photo, allow departure, open "enter by the first working day after reconnection" | 503 on the main host, offline host up; entry later | no |
+| F2 | Truck ready, **our internet** down | Same; the Act names a broken connection too | Phone data first: portal or MAKS may still work, then no paper is needed | No route | no |
+| F2a | No connection at all, or offline host down | Recording before departure is required but impossible: not answered (Q7) | Truck waits; manager decides on written legal advice | Both hosts down | no |
+| F3 | Truck ready, **only our ERP** down | `HYPOTHESIS`: no case for paper, the state system is reachable | Portal or MAKS by hand; import later by number, do not send again | Note exists remotely | no |
+| F4 | No holograms left | No alternative found | Truck waits; warn early | Stock 0 | no |
+| F5 | Timeout after `POST` | | `UNCERTAIN`; O2; truck waits | Register, drop the answer | `test_every_fault_and_crash` |
+| F6 | F5, then the system goes down | Danger of a paper and an electronic note for one load | Paper with the **same number**; after reconnection query first. If the first succeeded, a person decides | F5 then 503 | `test_lost_answer_and_then_an_outage`, without the paper note |
+| F7 | Stays `Pending` | | Alarm; truck waits; no second note | Pending forever | `test_pending_for_ever` |
+| F8 | Our own duplicate: early request succeeds late, repeat fails | `DocumentNumberAlreadyExists` | Success wins; one note | Succeeded plus later Failed, both orders of reading | `test_success_wins_over_later_duplicate_failure`, `test_own_duplicate_failure_read_before_the_success` |
+| F9 | Power loss around the call | | On start `QUEUED` is sent, `SUBMITTED` becomes `UNCERTAIN` | Kill at both points | `test_every_fault_and_crash` |
+| F9a | Request sent between 00:00 and 02:00 | Day may be UTC | O2 from D-1 to today | Day counted in UTC; result days later | `test_request_after_midnight_with_days_in_utc`, `test_result_that_comes_days_later` |
+| F10 | Recipient not registered | Sending is technically impossible; the sender "cannot bear the consequences" (F 3.4, said for excise goods) | O3 at order entry and before loading; archive answer and time; ordinary dispatch note; person decides | False from O3; deleted company | no |
+| F11 | Other vehicle or driver before departure | Event 8. Another **carrier**: event 5 or cancel and resend | Wait for the result, then release | Event 8 after start: `InvalidDespatchAdviceStatus` | no |
+| F12 | Breakdown | One replacement: event 5. Load split over several vehicles: original ends at the breakdown, one new Ext per vehicle from there (E 2, 3) | Guided action | Transshipment, then receipt | no |
+| F13 | Error found after departure | **Quantity:** the receipt advice states the counted quantity, also a larger one (E 4). **Route, carrier, plate:** event 5. **Recipient or item:** cancelling works until physical receipt, but a replacement would have to precede movement: not answered (Q8) | Stop the vehicle, call the office. `PROPOSED`: cancel and send a new note from the place where it stands | Cancel after code 6 must fail | no |
+| F14 | Partial receipt | Rejected may not exceed received | `DISPUTED`; compare with the driver's signed copy; answer within 30 days | 10 sent, 8 accepted | no |
+| F15 | Refused at the door | Section 3 | Ask before the driver leaves; no receipt advice means an Int return note first | Both paths | no |
+| F16 | Never delivered | Recipient need not act (F 5.5); auto-cancel on day 31 | Cancel ourselves; stock back by our own document | Day 31, state Cancelled | `test_automatic_cancellation_does_not_move_stock` |
+| F17 | Private buyer silent after receipt | Automatic receipt advice, accepted = 0, waiting for us | Reminder on day 2 and 6; then `DISPUTED`: reject it and ask for a correct one. That a correct one can still come is a `HYPOTHESIS` (section 6, Q6) | Clock moved; auto-accept must be impossible | `test_automatic_receipt_advice_needs_a_person_and_moves_no_stock`, without the reminders |
+| F18 | Wrong receipt advice accepted | Final (F 5.4) | Second look before accepting differences | Change after matching fails | no |
+| F19 | Webhook lost, doubled, reordered, not renewed | Not in version 1 | Polling is the truth | Drop, repeat, reorder, skip a day | no |
+| F20 | Key renewed or revoked | Old key invalid at once | Stop the queue, alarm, portal by hand | 401 (assumed code) | `test_wrong_key_stops_only_this_authority` |
 
-**Entering a paper note later:** same data and number as on paper, the hologram number, the offline mark, a scan attached. Past dates are then allowed. The number must be assigned to the company and unused (R 18, 19; M 3.2.25). Whether recording by O10 already makes it "used" for this entry is `UNKNOWN` (Q6).
+**Entering a paper note later:** same data and number as on paper, the hologram number, a scan attached. Past dates are then allowed. The number must be assigned to the company and unused (R 18, 19; M 3.2.25). The rulebook and the portal have a separate offline mark (R 19.2; M 3.2.25.2), but the UBL format has no field for it, only `OfflineZinNumber`. That this number alone sets the mark is a `HYPOTHESIS` (Q6). Whether recording by O10 already makes it "used" for this entry is `UNKNOWN` (Q6).
 
 **Outage kit per site (`PROPOSED`):** hologram sets, a printer and a note template that work without the ERP server, MAKS on a phone with mobile data, two people with the role and ConsentID (MAKS accepts no password login, F 1.1.2), a one-page instruction.
 
@@ -334,18 +415,18 @@ The legacy side is in [regulatory-schema.md](../../database/regulatory-schema.md
 5. Holograms: sets of three, packs of 100 or 1,000 sets, RSD 140 per set without VAT. E-mail request, pro-forma payment, pick-up in Belgrade with a written authorisation (H).
 6. API key only when the adapter exists; first on demo.
 
-If the company supplies public bodies, steps 1 to 5 are due now, independent of the new ERP.
+If the company supplies public bodies, or receives or moves excise goods, steps 1 to 5 are due now, independent of the new ERP.
 
 ## 13. Open questions and limits
 
 | # | Question | Who answers |
 |---|---|---|
-| Q1 | Do we supply public bodies, and have notes been sent since 2026-01-01? | Owner, accountant |
+| Q1 | Do we supply public bodies? Do we receive or move excise goods (heating oil, wholesale coffee or alcohol)? Have notes been sent and received since 2026-01-01? | Owner, accountant |
 | Q2 | Is the company registered, with roles, carrier status and holograms? | Owner |
 | Q3 | Company buyer with an advance in the shop and later delivery from the warehouse; stock moved for a consumer order; undelivered consumer goods going back | Accountant, Ministry of Finance |
 | Q4 | Buyer collects: FAQ 3.6 or a seller's note with method 3? | Ministry of Finance |
 | Q5 | Move inside one complex without a public road; goods to subcontractors | Ministry of Finance |
-| Q6 | Same `requestId` twice; day and time zone of `date`; quotas; HTTP errors; webhook answer and repeats; number of a cancelled note; hologram "used" by O10 and then by entry | Technical support of the system |
+| Q6 | How to attach the unsigned external view (L 7.4) by API; new receipt advice after an automatic one was rejected; offline mark without a UBL field; same `requestId` twice; day and time zone of `date`; quotas; HTTP errors; webhook answer and repeats; number of a cancelled note; hologram "used" by O10 and then by entry | Technical support of the system |
 | Q7 | Paper note when nothing can be recorded before departure; failure of only our own ERP | Lawyer, Ministry |
 | Q8 | Replacement of a wrong note while the vehicle is on the road | Lawyer, Ministry |
 | Q9 | Is each courier a postal operator, and can it print the note ID? | Courier, lawyer |

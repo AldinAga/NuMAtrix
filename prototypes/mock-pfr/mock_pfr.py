@@ -9,7 +9,7 @@ import threading
 from collections import Counter, deque
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 
 from wire import dumps, loads, require_loopback
 
@@ -34,7 +34,7 @@ class MockPfr:
     lookup       keeps | lost_at_restart | always_empty      (keeps the last `keep`)
     not_found    204 | null | empty | 404
     last_number  correct | storage (what the PFR stored) | delayed (by `delay` reads) | missing
-    number_form  full (UID-UID-n) | plain (n)
+    number_form  full (UID-UID-n) | plain (n)     (the client must be told that the product uses it)
     new_card     absent | null | empty | 0        (last number before the first receipt)
     wrong_pin    423 | 200
     """
@@ -42,7 +42,7 @@ class MockPfr:
     DEFAULTS = dict(repeat="signs_again", lookup="keeps", keep=5, not_found="204",
                     last_number="correct", delay=3, number_form="full", new_card="absent", wrong_pin="423")
 
-    def __init__(self, host="127.0.0.1", **settings):
+    def __init__(self, host="127.0.0.1", threads=True, **settings):
         require_loopback(host)
         self.lock = threading.RLock()
         self.release_replies = threading.Event()
@@ -50,7 +50,7 @@ class MockPfr:
         self.reset(**settings)
         mock = self
 
-        class Server(ThreadingHTTPServer):
+        class Server(ThreadingHTTPServer if threads else HTTPServer):
             daemon_threads = True
 
             def server_bind(self):  # the base class would do a reverse DNS lookup
@@ -83,10 +83,12 @@ class MockPfr:
         if unknown:
             raise ValueError(f"unknown setting {unknown}")
         self.__dict__.update(self.DEFAULTS, **settings)
-        self.card, self.pin_ok, self.group = Card(), True, 1
+        self.card, self.pin_ok, self.serial = Card(), True, "MOCK-DEVICE-1"
         self.ledger, self.journal, self.recent = [], [], []
         self.faults, self.pending, self.requests = deque(), [], []
-        self.extra_codes, self.clock_offset = [], timedelta(0)
+        self.extra_codes, self.mssc_codes, self.clock_offset = [], [], timedelta(0)
+        now = datetime.now(timezone.utc)
+        self.valid_from = {1: datetime(2022, 5, 1, tzinfo=timezone.utc), 2: now + timedelta(days=365)}
         self.visible, self.reads_left = {}, 0
         self.owner = {}  # RequestId -> operation, told by the test rig: no field of a real receipt says it
 
@@ -104,6 +106,16 @@ class MockPfr:
             self.pin_ok, self.pending = False, []
             if self.lookup == "lost_at_restart":
                 self.recent = []
+
+    def switch_rates(self):
+        """The second rate group becomes valid now."""
+        self.valid_from[2] = self._now()
+
+    def _group(self, body=None):
+        """Rate group valid now, or at the time of the referenced receipt."""
+        at = (body or {}).get("referentDocumentDT")
+        at = datetime.fromisoformat(at).astimezone() if at else self._now()
+        return max((g for g, start in self.valid_from.items() if start <= at), default=1)
 
     def remove_card(self):
         with self.lock:
@@ -140,7 +152,8 @@ class MockPfr:
         self.visible[card.uid] = max(self.visible[card.uid], card.counter)
         card.counter += 1
         self.reads_left = self.delay
-        n, rates = card.counter, RATES[self.group]
+        n, group = card.counter, self._group(body)
+        rates = RATES[group]
         total, taxes = Decimal(0), {}
         for item in body["items"]:
             amount = Decimal(item["totalAmount"])
@@ -160,7 +173,7 @@ class MockPfr:
             "totalCounter": n, "transactionTypeCounter": of_type, "totalAmount": total,
             "taxItems": [{"label": k, "categoryName": "MOCK", "categoryType": 0, "rate": rates[k],
                           "amount": v.quantize(four, ROUND_HALF_UP)} for k, v in sorted(taxes.items())],
-            "taxGroupRevision": self.group,
+            "taxGroupRevision": group,
             "verificationUrl": f"https://mock.invalid/not-a-receipt/{n}",
             "verificationQRCode": "MOCK-NO-QR",
             "journal": f"{NOT_FISCAL}\nРеф. број: {reference}\nMOCK-TOTAL {total}\n{NOT_FISCAL}",
@@ -171,7 +184,7 @@ class MockPfr:
         }
         raw = dumps(receipt).encode()
         self.ledger.append({"key": self.owner.get(rid), "uid": card.uid, "n": n, "rid": rid,
-                            "raw": raw, "stored": store})
+                            "raw": raw, "body": body})
         if store:
             self.journal.append(self.ledger[-1])
             self.recent = (self.recent + [(rid, raw)])[-self.keep:]
@@ -196,12 +209,20 @@ class MockPfr:
         for i, item in enumerate(body.get("items", [])):
             if not item.get("labels"):
                 errors.append((f"items[{i}].labels", "2807"))
-            elif any(label not in RATES[self.group] for label in item["labels"]):
+            elif any(label not in RATES[self._group(body)] for label in item["labels"]):
                 errors.append((f"items[{i}].labels", "2310"))
         return errors
 
     def _time(self):
-        return (datetime.now(timezone.utc) + self.clock_offset).isoformat()
+        return self._now().isoformat()
+
+    def _now(self):
+        return datetime.now(timezone.utc) + self.clock_offset
+
+    def _rate_group(self, g):
+        return {"groupId": g, "validFrom": self.valid_from[g].isoformat(), "taxCategories": [
+            {"name": "MOCK", "categoryType": 0, "orderId": 1,
+             "taxRates": [{"label": k, "rate": v} for k, v in RATES[g].items()]}]}
 
     # ---- HTTP ----
 
@@ -239,7 +260,7 @@ class MockPfr:
             if path == "environment-parameters":
                 if self.card is None:
                     return self._code(h, "1300")
-                return self._reply(h, 200, dumps({"organizationName": "MOCK", "supportedLanguages": ["sr-Latn-RS"]}).encode())
+                return self._reply(h, 200, dumps({"organizationName": "MOCK", "supportedLanguages": ["sr-Cyrl-RS"]}).encode())
             if path.startswith("invoices/"):
                 if self.card is None:
                     return self._code(h, "1300")
@@ -264,12 +285,10 @@ class MockPfr:
         if "0220" not in codes:
             codes.append("0210")
         status = {"isPinRequired": not self.pin_ok, "auditRequired": "1400" in codes or "2210" in codes,
-                  "sdcDateTime": self._time(), "gsc": codes, "mssc": [],
-                  "currentTaxRates": {"groupId": self.group, "taxCategories": [
-                      {"name": "MOCK", "categoryType": 0, "orderId": 1,
-                       "taxRates": [{"label": k, "rate": v} for k, v in RATES[self.group].items()]}]},
-                  "allTaxRates": [{"groupId": g} for g in RATES], "protocolVersion": "MOCK",
-                  "deviceSerialNumber": "MOCK", "make": "MOCK", "model": "MOCK"}
+                  "sdcDateTime": self._time(), "gsc": codes, "mssc": self.mssc_codes,
+                  "currentTaxRates": self._rate_group(self._group()),
+                  "allTaxRates": [self._rate_group(g) for g in RATES], "protocolVersion": "MOCK",
+                  "deviceSerialNumber": self.serial, "make": "MOCK", "model": "MOCK"}
         if card:
             status["uid"] = card.uid
             n = card.counter
@@ -360,7 +379,7 @@ class MockPfr:
         if kind == "http":
             return self._reply(h, arg)
         if kind == "rates_switch":
-            self.group = 2
+            self.switch_rates()
 
         # from here on the card has signed
         reply = self._sign(body, rid, store=kind != "power_before_store")

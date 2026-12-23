@@ -5,7 +5,7 @@ TASK-0005-004. Read 2026-12-23 in the complete originals: API document of 31.07.
 **A developer must not get wrong:**
 
 1. Store `requestId` and the exact bytes before the first call. After an unclear outcome: wait, search SEF, and only then repeat the same bytes with the same `requestId`.
-2. A refusal of a repeat does not prove that the first attempt failed. Search before writing REFUSED.
+2. A refusal of a repeat does not prove that the first attempt failed, and an empty search does not prove it either. After any unclear attempt the document is never REFUSED: found means ACKNOWLEDGED, not found means a person decides.
 3. Only the uploads take a `requestId`. Cancel, storno, accept and VAT records must read the state before they are repeated.
 4. SEF is closed every night from 01:00 to 06:00, and changes of the current day are visible only through callbacks or by reading an invoice. Both are normal.
 5. No operation finds an outgoing invoice by its number, and the short answer does not contain it. The number must be read from the UBL.
@@ -43,10 +43,11 @@ The documents describe **no error body and no HTTP codes** for the general API; 
 | `AllAttachedInvoicesToThisInvoiceMustBeCancelledFirst` | Linked documents first |
 | `InvoiceDeliveryDateMissing`, `InvoicePeriodDescriptionCodeNotDefined`, `...NotNeeded` | Mapping error |
 | `ErrorAmountDeltaExceedAmountTolerance` | Totals; the tolerance is not published |
+| `IssueDateCannotBeDifferentFromTodays` | Named in 1.79, effect not documented. It could refuse frozen bytes that are repeated after midnight; the first attempt may still have succeeded, so sending rule 7 applies |
 | `SearchDateBiggerThanYesterday` | `changes` asked for today |
 | `UBLFiscalInvoiceImportFiscalBillsAlreadyInvoiced`, `NotAllFiscalBillsInDateRangeAddedToInvoice` | Corporate cards, below |
 
-Store the raw answer and the code. An unknown code goes to a person, never to an automatic repeat (`PROPOSED`).
+Store the raw answer and the code. **Only a recognised SEF validation code in the body is an orderly failure.** An unknown code, an empty body, and every other 4xx (404, 408, 409, 413) may come from a proxy after SEF did the work: treat it as unclear, alert once, continue with sending rule 5 (`PROPOSED`).
 
 ## Reliable transfer
 
@@ -105,6 +106,7 @@ Paths follow `/api/publicApi`, unless a full path is given.
 | 1.70, 1.71 | POST `/Company/CheckIfCompanyRegisteredOnEfaktura`, GET `/getAllCompanies`, no key | Can the buyer receive an e-invoice? |
 | 1.28 | POST `/subscribe` | See [Notifications](#notifications-and-polling) |
 | 1.58 to 1.69 | Contract signers and CRF: assignment, history, acceptance by CRF ID | Public sector only |
+| 1.73 | PUT `/company/update-company` | Refreshes our own company data from the state registers. After a change of address or name, by a person |
 | 1.74 | GET `/getEfakturaVersion` | Daily check; a new version alerts the maintainer (`PROPOSED`) |
 | 1.81 to 1.86 | Import customs declarations: list, changes, versions, items | Input for import VAT |
 | 1.37 to 1.57, 1.87 to 1.90 | VAT records, fiscal receipts, input VAT, notice, preliminary return | [VAT-RECORDS.md](VAT-RECORDS.md) |
@@ -123,8 +125,10 @@ Names are from the enumerations in 1.79; transitions from 1.10 to 1.14 and [2] 3
 | Draft, New, Mistake | Cancelled | We. Not possible while Sending |
 | Sent | Approved or Rejected | Buyer, or by law, see below |
 | Rejected | Approved | Buyer, later ([3] Art. 10) |
+| Approved | Rejected | Central Information Intermediary, for a **public** buyer whose last day to answer fell in an outage ([4] Art. 30(5) to (7)) |
 | Sent, Approved, Rejected | Storno | We |
 
+- **Only Cancelled and Storno are final.** Approved and Rejected can still change, so they are polled further.
 - The enumeration also has Paid, OverDue, Archived, Deleted and Unknown, without explanation. "Send error" is `Mistake` in the API.
 - Incoming: New, Seen, ReNotified, Approved, Rejected, Storno.
 - An unlisted value stops automatic processing of that invoice and alerts. Never map it to the nearest state (`PROPOSED`).
@@ -150,9 +154,11 @@ A received invoice can also be annulled by its issuer ([4] Art. 16). Repeating a
 | Silence of a public buyer | Accepted after 15 days | [3] Art. 10 |
 | Silence of a private buyer | New notice after 15 days, then 5 more days, then **rejected** | [3] Art. 10 |
 | Outage | Delivered when service is restored | [4] Art. 30 |
-| VAT recording deadline falls in an outage | Next working day after restoration | [4] Art. 30 |
-| Keeping, private sector | 10 years from the end of the year of issue, in SEF or at an intermediary | [3] Art. 15 |
+| Outage on the last day for recording the VAT calculation, which prevented it | At the latest the next working day after restoration. Input VAT and the preliminary return are not mentioned | [4] Art. 30 |
+| Keeping, private sector | 10 years from the end of the year of issue, in SEF or at an intermediary | [3] Art. 15(2), (3) |
+| Keeping, invoices issued or received by a public body | Permanently, in SEF | [3] Art. 15(1) |
 | Fine, legal person | 200,000 to 2,000,000 RSD | [3] Art. 18 |
+| Error in a VAT record, corrected before an inspection starts | Not an offence | [3] Art. 18(4) |
 
 Silence therefore turns a sold and delivered invoice into a rejected one after 20 days. Alert sales before day 15 and before day 20 (`PROPOSED`). Deadlines are dated configuration with a legal source, not constants.
 
@@ -162,22 +168,24 @@ Silence therefore turns a sold and delivered invoice into a rejected one after 2
 |---|---|---|
 | PREPARED | Document posted; outbox row holds `requestId`, bytes and SHA-256, in one transaction | IN_FLIGHT |
 | IN_FLIGHT | Attempt number and time stored **before** the call | ACKNOWLEDGED, REFUSED, UNKNOWN |
-| UNKNOWN | Timeout, broken connection, 5xx, unreadable answer, or restart found IN_FLIGHT | Rule 5 |
-| REFUSED | Orderly failure, and no earlier unclear attempt or a complete search found nothing | Corrected document, new row, new ID |
+| UNKNOWN | Timeout, broken connection, 5xx, unreadable answer, any 4xx without a recognised code, or restart found IN_FLIGHT | Rule 5 |
+| REFUSED | Orderly failure with a recognised SEF validation code, **and no earlier unclear attempt** | Corrected document, new row, new ID |
 | ACKNOWLEDGED | All IDs and the raw answer stored | FOLLOWING |
-| FOLLOWING | Status is polled until final | CLOSED or MANUAL |
+| FOLLOWING | Status is polled until Cancelled or Storno; old Approved and Rejected invoices less often | CLOSED or MANUAL |
 | MANUAL | A person decides, with evidence on screen | any, with an audit entry |
 
 1. Unique key on (company, environment, kind, number, year) for documents not in REFUSED.
 2. Unique `requestId`. Bytes and hash cannot change after PREPARED.
 3. One worker holds a lease. A worker whose lease expired neither sends nor writes.
-4. A new `requestId` for the same document only from REFUSED. No button bypasses this.
+4. A new `requestId` for the same document only from REFUSED, or from MANUAL after a person has confirmed in the SEF user interface that no invoice exists. No button bypasses this.
 5. **Before every repeat:** wait a configured time, then search. Found and equal: ACKNOWLEDGED. Found but different: MANUAL. Nothing found: repeat the same bytes and ID. Search incomplete or failed: wait again, do not send.
 6. **Search:** ask `ids` once per status, from the day before the first attempt to today, in **life-cycle order** (Draft, New, Sending, Mistake, Sent, Approved, Rejected, Cancelled, Storno), so an invoice that moves on during the search is met later and not missed. Read the UBL of each unknown ID and compare number, buyer and total. Remember IDs already read.
-7. **Refusal of a repeat:** if any earlier attempt was unclear, or the code reports a duplicate, search first. A duplicate that cannot be found goes to MANUAL. Never renumber.
+7. **Refusal of a repeat:** if any earlier attempt was unclear, or the code reports a duplicate, search first. Found and equal: ACKNOWLEDGED. **Not found: MANUAL, never REFUSED**, because the search may be blind or late. Never renumber.
 8. **Age counts from the first attempt**, because repeats do not renew the ID at SEF. Past the limit and not found: MANUAL.
-9. 401 or 403 is not REFUSED: stop the queue of that system and alert. **Exception: `subscribe`.** Its header is contradictory, so its 401 is only counted and never stops invoices.
+9. 401 or 403 is not REFUSED: the row becomes UNKNOWN, the queue of that system stops, and an alert is raised. No document says that such a call was not processed. **Exception: `subscribe`.** Its header is contradictory, so its 401 is only counted and never stops invoices.
 10. ACIS and the new ERP never send for the same series. ACIS invoices are imported as already sent.
+
+**Limits of the search (`UNKNOWN`):** which date `ids` filters (issue, creation or sending), whether it returns invoices in Draft, New, Sending and Mistake, and how soon a new invoice appears. If the search is blind **and** SEF has forgotten the `requestId`, a repeat creates a second invoice; only the daily reconciliation finds it. Settle these points in demo before the adapter is written.
 
 ## Failure matrix (`PROPOSED`)
 
@@ -187,23 +195,27 @@ Silence therefore turns a sold and delivered invoice into a rejected one after 2
 | Connection lost, before or after sending; crash before storing; 5xx | UNKNOWN, rule 5 | `requestId` and search |
 | First request is processed only after the repeat | SEF returns the first answer, or two exist: reconciliation finds it | `requestId` |
 | Duplicate number reported | Rule 7 | Search |
-| Too many calls (code assumed 429) | Slow the whole queue, honour `Retry-After` | Row unchanged |
-| Orderly validation error, first attempt | REFUSED, show the raw message | Rule 4 |
+| Too many calls (code assumed 429) | Slow the whole queue, honour `Retry-After`; the row becomes UNKNOWN | Rule 5 |
+| Recognised validation code, no earlier unclear attempt | REFUSED, show the raw message | Rule 4 |
+| Recognised validation code after an unclear attempt | Rule 7 | Search, then a person |
+| 404, 408, 409, 413 or an unknown code | UNKNOWN, alert once, rule 5 | `requestId` and search |
 | 01:00 to 06:00 | Pause without an alert; alert if closed after 06:00 | Row unchanged |
 | Key replaced | Stop, alert, resume with the new key, old IDs and rule 5 | Search |
 | Notification lost, repeated or false | It only triggers a read; polling finds the rest | Not affected |
 | Status sync stopped half way | The watermark moves only after a full day; repeating a day is harmless | Not affected |
-| Cancel, storno, accept unclear | Read the status; repeat only if unchanged and still allowed | State check |
+| Cancel, storno, accept unclear | Read the status; repeat only if unchanged and still allowed; after an age limit MANUAL with an alert | State check |
+| Known ID not found, or one invoice unreadable | Go on with the others. Not found: alert at once. Unreadable: alert after an age limit. Never send again because of it | Not affected |
 
 [1] 1.79 asks for unique numbers by code name, and [2] table 1 says the number "мора бити јединствен у оквиру једног ПИБ-а". Whether the API enforces it, and whether cancelled numbers count, is `UNKNOWN`.
 
 ## Notifications and polling
 
+- **Version 1 uses polling only** (`PROPOSED`). A callback needs a public address, so it needs a separate receiver outside the ERP network: HTTPS, limits on size and rate, no payload or token in logs, and no other effect than queueing a read. The rest of this section is for a later version.
 - `subscribe` covers **the next day** only and returns an identifier. Its table says header `ApiKey`, its example `Token` (1.28). Try in demo.
 - Without a callback an ERP "не преузима промене које настају текућег дана" (1.1).
 - 1.79 has a payload schema with `authorizationToken`, internal and client invoice numbers, previous and new status. How the callback is delivered, repeated, or how the token is checked is not described (`UNKNOWN`, searched [1], [2], release notes). Before 4.3.0 automatic rejections arrived with `EventId` 0, so **do not deduplicate by `EventId` alone**.
 - A notification is an untrusted hint: read the invoice with our own key and never change a state from the payload (`PROPOSED`).
-- Daily after 06:00: renew the subscription, load `changes`, read open invoices by ID. After an outage longer than the month of history, read every open invoice (`PROPOSED`).
+- Daily after 06:00: load `changes`, read open invoices by ID. After an outage longer than the month of history, read every open invoice (`PROPOSED`).
 
 ## Clock (`PROPOSED`)
 
@@ -219,6 +231,7 @@ Store UTC; compute document dates in `Europe/Belgrade`. The zone of `date`, `dat
 
 ## Corporate cards and the public sector
 
+- A **corporate card** is issued by the seller itself, under a written contract, with the debt settled per calendar month or a shorter period within it (rulebook on receipt types, Art. 2a). A bank card is not one. SEF shows only receipts paid as "Ваучер", for public bodies also "Остало" ([2] 2.87): a wrong payment type hides the receipt.
 - Retail needs no e-invoice, **except** sales and advances to corporate card holders, and sales to public bodies that ask within 7 days ([3] Art. 3). The e-invoice is never issued before the fiscal receipt.
 - It is a normal upload with a period (BT-73, BT-74) and **all** receipts of that buyer in the period, each as `FISR:` and the receipt number, see [UBL-MAPPING.md](UBL-MAPPING.md). One period stays within one calendar month in the user interface ([2] 3.9).
 - SEF refuses a receipt that is already invoiced: a second protection against duplicates.
@@ -228,7 +241,7 @@ Store UTC; compute document dates in `Europe/Belgrade`. The zone of `date`, `dat
 
 ## Archive
 
-SEF keeps the originals; the decree [5] adds no format of its own. A private company's printed copy is valid if it carries all elements, the SEF mark, the identifier and the sending time (Art. 5). `PROPOSED`: also keep the sent bytes, hash, raw answers, signed file, UBL and status history PDF ourselves for the accounting period.
+SEF keeps the originals. A private company may print an invoice in a way that secures origin and content, and such a copy stays valid after the period ([3] Art. 15(7), (8)). That the decree [5] requires all elements, the SEF mark, the identifier and the sending time on it (Art. 5) is `REPORTED`: its text was not available in the original. `PROPOSED`: also keep the sent bytes, hash, raw answers, signed file, UBL and status history PDF ourselves for the accounting period.
 
 ## Release notes that change the contract
 
@@ -256,7 +269,9 @@ From the DDL export, `VERIFIED` as structure only; all SEF generators are 0 in t
 2. The company's representative opens the account, demo first: demo and production are separate systems.
 3. In the settings, since 4.0.0 in the **SEF Admin module**, open API management and generate the key. The [illustrated guide](https://www.efaktura.gov.rs/tekst/448/generisanje-api-kljuca.php) could not be downloaded.
 4. The key goes directly into the secret store, never through chat, e-mail or this repository.
-5. Production key only after the phase gate, demo tests and owner approval. Whether a new key ends the old one is `UNKNOWN`; check first, or ACIS could stop sending.
+5. Production key only after the phase gate, demo tests and owner approval.
+
+**Never press "Обнови" while ACIS is sending.** In the Admin module of **eOtpremnica**, renewal ends the existing key (`VERIFIED`, guide 6127, which also lists "СЕФ Админ" among the applications). The SEF keys moved to the SEF Admin module in 4.0.0; that renewal works the same there is a `HYPOTHESIS`: assume it. Either the existing key is read and used, or both systems switch together in a planned step. During a parallel run ACIS and the new ERP share one key, so its loss or renewal stops both.
 
 ## Open questions
 
@@ -264,11 +279,14 @@ From the DDL export, `VERIFIED` as structure only; all SEF generators are 0 in t
 |---|---|
 | `requestId`: lifetime, other content, concurrent repeat, key change | SEF support, then demo |
 | Is a duplicate number refused, also after cancel or storno? | SEF support, then demo |
+| `ids`: which date, which states, what delay? | SEF support, then demo |
+| Which codes appear only when nothing was stored? Effect of `IssueDateCannotBeDifferentFromTodays`? | SEF support, then demo |
 | Error body, HTTP codes, rate and size limits, demo API base | Demo |
 | Callback delivery, token check, `Token` or `ApiKey` | SEF support |
 | Status after upload: Draft or New | Demo |
 | Ledger effect of cancel, storno, credit note, silent rejection | Accountant |
-| Is an intermediary used, who holds the key, does a new key end the old one? | Owner, Art Computer |
+| Is an intermediary used, and who holds the key? | Owner, Art Computer |
+| Does a new SEF key end the old one? | SEF support |
 
 ## Not checked
 
@@ -282,7 +300,7 @@ Official (Z), read 2026-12-23.
 2. [Internal technical instruction, 01.10.2026](https://efaktura.gov.rs/extfile/sr/8679/СЕФ%2001%20okt%202026.pdf)
 3. Act on electronic invoicing, consolidated to 80/2026, document 11026 on efaktura.gov.rs
 4. [Rulebook on electronic invoicing, consolidated to 129/2026](https://www.efaktura.gov.rs/tekst/11719/pravilnik-o-izmenama-i-dopunama-pef-18122026.php), document 11728
-5. [Decree on storing e-invoices](https://efaktura.gov.rs/tekst/429/uredba-o-uslovima-i-nacinu-cuvanja-i-stavljanja-na-uvid-elektronskih-faktura.php), 69/2021 to 46/2022, read through an automatic extract
+5. [Decree on storing e-invoices](https://efaktura.gov.rs/tekst/429/uredba-o-uslovima-i-nacinu-cuvanja-i-stavljanja-na-uvid-elektronskih-faktura.php), 69/2021 to 46/2022. Only the page was read, not the text of the decree
 6. Release notes [4.0.0](https://efaktura.gov.rs/extfile/sr/10702/%D0%A1%D0%95%D0%A4%20%D0%94%D0%B5%D1%82%D0%B0%D1%99%D0%B8%20%D0%BD%D0%BE%D0%B2%D0%B5%20%D0%B2%D0%B5%D1%80%D0%B7%D0%B8%D1%98%D0%B5%204.0.0%20%20.pdf), [4.1.0](https://www.efaktura.gov.rs/extfile/sr/10816/%D0%A1%D0%95%D0%A4%20%D0%B4%D0%B5%D1%82%D0%B0%D1%99%D0%B8%20%D0%BD%D0%BE%D0%B2%D0%B5%20%D0%B2%D0%B5%D1%80%D0%B7%D0%B8%D1%98%D0%B5_%204.1.0.pdf), [4.1.1](https://efaktura.gov.rs/extfile/sr/10960/СЕФ%20детаљи%20нове%20исправке%20%204.1.1.pdf), [4.2.1](https://efaktura.gov.rs/extfile/sr/11467/СЕФ%20детаљи%20нове%20исправке%20%204.2.1.pdf), [4.3.0](https://efaktura.gov.rs/extfile/sr/11704/СЕФ%20детаљи%20нове%20верзије%204.3.0.pdf); versions and dates from [the versions page](https://efaktura.gov.rs/tekst/5421/sef-azuriranja-i-verzije.php)
 7. [Preliminary return page](https://www.efaktura.gov.rs/tekst/11500/preliminarna-poreska-prijava-pdv.php): forms, sources and instruction of the preliminary return
 8. [SEF home page and questions](https://www.efaktura.gov.rs/): demo address

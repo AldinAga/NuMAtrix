@@ -43,7 +43,8 @@ class NoteTests(MockCase):
         self.assertEqual(self.stock(), [(note, "CHAIR", -10)])
 
     def test_every_fault_and_crash(self):
-        faults = ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit")
+        faults = ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit",
+                  "status_404", "status_408", "status_409")
         points = ("before_send", "sent", "answered", "before_store")
         for what in faults + points:
             for _ in self.each_variant():
@@ -75,6 +76,90 @@ class NoteTests(MockCase):
                 self.assertEqual(self.state(note, "notes"), "REGISTERED")
                 self.assertSafe()
 
+    def test_own_duplicate_failure_read_before_the_success(self):
+        """F8, the other order of reading: at first only the failed repeat can be seen."""
+        for style in ("event", "state"):
+            with self.subTest(style=style):
+                self.start(pending_style=style)
+                note = self.client.prepare_note("D-1")
+                self.mock.fault("late", POST, "POST", seconds=405)
+                self.client.run_once()
+                self.clock.advance(400)
+                self.client.run_once()               # nothing found: queued again
+                self.clock.advance(1)
+                self.mock.fault("late", POST, "POST", seconds=10)
+                plain, hide = self.client.read, [True]
+
+                def read(system, method, path, query=None):
+                    answer = plain(system, method, path, query)
+                    items = [e for e in answer.get("items", []) if not (
+                        hide and e["type"].endswith((".Succeeded", ".DespatchAdviceCreated")))]
+                    return {**answer, "items": items, "totalCount": len(items)}
+                self.client.read = read
+                self.settle(2)
+                self.assertIn(self.state(note, "notes"), ("SUBMITTED", "UNCERTAIN"))
+                hide.clear()
+                self.settle(3)
+                self.assertEqual(self.state(note, "notes"), "REGISTERED")
+                self.assertSafe()
+
+    def test_lost_answer_and_then_an_outage(self):
+        """F6: after the outage the client asks first. The paper note itself is not built."""
+        note = self.client.prepare_note("D-1")
+        self.mock.fault("drop_after", POST, "POST")
+        self.client.run_once()
+        self.mock.closed = True
+        self.settle(20)
+        self.assertEqual(self.state(note, "notes"), "UNCERTAIN")
+        self.assertEqual(sum("no result can be read" in a for a in self.client.alerts()), 1)
+        with self.assertRaises(ValueError):
+            self.client.depart(note)
+        self.mock.closed = False
+        self.settle(3)
+        self.assertEqual((self.state(note, "notes"), self.mock.calls.count(("POST", POST))), ("REGISTERED", 1))
+        self.assertSafe()
+
+    def test_result_that_comes_days_later(self):
+        self.start(processing_time=3 * DAY)
+        sent = self.mock.serbian_day()
+        self.mock.serbian_day = lambda: sent         # the issue date is judged by the day of sending
+        note = self.client.prepare_note("D-1")
+        self.settle(5, DAY)
+        self.assertEqual((self.state(note, "notes"), self.mock.calls.count(("POST", POST))), ("REGISTERED", 1))
+        self.assertSafe()
+
+    def test_first_request_wins_after_the_note_was_rebuilt(self):
+        """Two XML versions were sent. The valid content is the one that succeeded, not the last one."""
+        self.clock.advance(4.9 * 3600)               # 23:54 in Serbia
+        note = self.client.prepare_note("D-1")
+        first = self.client.row(note, "notes")["body"]
+        self.mock.fault("late", POST, "POST", seconds=355)
+        self.client.run_once()
+        plain = self.client.read                     # the first result stays invisible until the repeat is out
+        self.client.read = lambda *a, **k: {"items": [], "totalCount": 0}
+        self.settle(2)
+        self.client.read = plain
+        self.settle(3)
+        kept = [r["body"] for r in self.client.rows("SELECT body FROM note_requests ORDER BY day")]
+        self.assertEqual((len(kept), kept[0] == first, kept[1] == first), (2, True, False))
+        self.assertEqual(self.client.row(note, "notes")["body"], first)
+        self.assertSafe()
+
+    def test_feed_with_many_pages_and_a_shift_while_reading(self):
+        for n in range(5):
+            self.mock.add_note(f"X-{n}")
+        plain, shifted = self.client.read, []
+
+        def read(system, method, path, query=None):
+            answer = plain(system, method, path, query)
+            if not shifted:
+                shifted.append(self.mock.add_note("NEW"))
+            return answer
+        self.client.read = read
+        numbers = [e["data"]["despatchAdvice"]["documentNumber"]
+                   for e in self.client._feed("/suppliers/changes", self.mock.serbian_day())]
+        self.assertEqual(sorted(numbers), ["NEW"] + [f"X-{n}" for n in range(5)])
+
     def test_lost_before_midnight(self):
         """A new date needs a new requestId, but the number stays, so one note at most."""
         for fault in ("drop_before", "drop_after", "late"):
@@ -92,6 +177,24 @@ class NoteTests(MockCase):
         note = self.client.prepare_note("D-1")
         self.settle(3)
         self.assertEqual((self.state(note, "notes"), len(self.mock.notes)), ("MANUAL", 1))
+        self.assertSafe()
+
+    def test_number_exists_with_our_own_content(self):
+        """The result of our request is not shown, but the registered XML is one that we sent."""
+        note = self.client.prepare_note("D-1")
+        self.mock.add_note("D-1", xml=self.client.row(note, "notes")["body"])
+        self.settle(3)
+        self.assertEqual((self.state(note, "notes"), len(self.mock.notes)), ("REGISTERED", 1))
+        self.assertSafe()
+
+    def test_number_exists_but_cannot_be_found(self):
+        note = self.client.prepare_note("D-1")
+        self.mock.add_note("D-1")
+        self.mock.supplier_feed.clear()
+        self.settle(3)
+        self.assertNotEqual(self.state(note, "notes"), "MANUAL")
+        self.settle(6)
+        self.assertEqual((self.state(note, "notes"), self.mock.calls.count(("POST", POST))), ("MANUAL", 1))
         self.assertSafe()
 
     def test_pending_for_ever(self):
@@ -148,13 +251,19 @@ class NoteTests(MockCase):
                 self.assertEqual(sum("DISPUTED" in a for a in self.client.alerts()), 1)
 
     def test_automatic_cancellation_does_not_move_stock(self):
-        note = self.registered()
-        self.client.depart(note)
-        before = self.stock()
-        self.clock.advance(31 * DAY)
-        self.client.sync_notes()
-        self.assertEqual((self.state(note, "notes"), self.stock()), ("DISPUTED", before))
-        self.assertIn("Cancelled", self.client.row(note, "notes")["remote_state"])
+        """A person decides, also without a recorded departure: the start may be missing, not the journey."""
+        for departed in (True, False):
+            with self.subTest(departed=departed):
+                self.start()
+                note = self.registered()
+                if departed:
+                    self.client.depart(note)
+                before = self.stock()
+                self.clock.advance(31 * DAY)
+                self.client.sync_notes()
+                self.assertEqual((self.state(note, "notes"), self.stock()), ("DISPUTED", before))
+                self.assertIn("Cancelled", self.client.row(note, "notes")["remote_state"])
+                self.assertSafe()
 
 
 if __name__ == "__main__":

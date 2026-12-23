@@ -25,7 +25,7 @@ CRASHES = [None, "before_intent", "intent_saved", "sending_saved", "no_reply", "
 class Matrix(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.mock = MockPfr()
+        cls.mock = MockPfr(threads=False)
 
     @classmethod
     def tearDownClass(cls):
@@ -51,6 +51,7 @@ class Matrix(unittest.TestCase):
             rig.step("K1/refund")
             self.assertEqual(problems(rig), [])
             rig.drain()
+            self.mock.finish_late()  # nothing may still be waiting inside the PFR
             self.assertEqual(problems(rig), [])
             self.assertEqual([len(self.mock.signed_for(k)) for k in rig.docs], [1, 1])
             rids = [r[2] for r in self.mock.posts()]
@@ -59,7 +60,13 @@ class Matrix(unittest.TestCase):
             rig.close()
 
     def test_every_setting_and_fault(self):
-        for repeat, lookup, missing, fault in itertools.product(REPEATS, LOOKUPS, NOT_FOUND, SOUND_FAULTS):
+        """Lookup x fault. The client reads all forms of "not found" alike and never repeats a RequestId, so these
+        two settings rotate; every form of "not found" meets every fault when the lookup is always empty."""
+        repeats = itertools.cycle(REPEATS)
+        for lookup, missing, (i, fault) in itertools.product(LOOKUPS, NOT_FOUND, enumerate(SOUND_FAULTS)):
+            if lookup != "always_empty" and missing != NOT_FOUND[(LOOKUPS.index(lookup) + i) % len(NOT_FOUND)]:
+                continue
+            repeat = next(repeats)
             with self.subTest(repeat=repeat, lookup=lookup, not_found=missing, fault=fault):
                 self.scenario(fault, None, repeat=repeat, lookup=lookup, not_found=missing)
 
@@ -95,7 +102,7 @@ class RandomSequences(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.mock = MockPfr()
+        cls.mock = MockPfr(threads=False)
 
     @classmethod
     def tearDownClass(cls):

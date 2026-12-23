@@ -9,6 +9,7 @@ What a developer must not get wrong:
 3. **An empty lookup does not prove that nothing was signed.** Compare the PFR's last receipt number with the number read before sending. Without proof, a person decides.
 4. One request at a time per security element, for all tills together. Otherwise the comparison in point 3 is worthless.
 5. Save the complete response before printing. A printer fault never leads back to the PFR.
+6. After an advance the final receipt shows the full value, but its payments hold only the rest (section 5). Check **both** documents of a closing before the Advance-Refund is sent.
 
 ## 1. How far to trust this document
 
@@ -60,7 +61,7 @@ TaxCore names: POS = ESIR, SDC = PFR, E-SDC = L-PFR, V-SDC = V-PFR, SE = securit
 
 So a shop may stop after two days, not five (U-14). Ask before buying a product.
 
-**PROPOSED for a shop:** one L-PFR per till is simplest, because no till can disturb another. If tills share one L-PFR, a single local *issuing service* is the only client of that L-PFR and serialises all requests. A spare device is still needed.
+**PROPOSED for a shop:** one L-PFR per till is simplest, because no till can disturb another. One local *issuing service* per shop is the only client of all its L-PFRs, serialises the requests per element, and holds **the one operation store of the shop**. Separate stores per till could not see the same sale issued twice. A till that is cut off from the service cannot issue, so the service needs its own recovery plan. A spare device is still needed.
 
 ## 3. Transport and authentication
 
@@ -75,7 +76,13 @@ So a shop may stop after two days, not five (U-14). Ask before buying a product.
 
 - The PIN must not be stored outside RAM and must be entered again after a restart ([1] L-PFR 18.4, VERIFIED). No unattended restart is possible.
 - ESIR and PFR must authenticate each other at start ([1] ESIR 10.2). For the L-PFR the official test does this by connecting and entering the PIN ([4] ESIR test, VERIFIED); nothing else is described. PROPOSED in addition: stop if the `uid` in the status is not the element registered for the till.
-- No other login is described in [2]. Anyone who reaches the port can issue receipts once the PIN is entered, and the PIN travels unencrypted. PROPOSED: bind to localhost; on a LAN, a firewall rule that admits only the issuing service.
+- No other login is described in [2]. Anyone who reaches the port can issue receipts once the PIN is entered, the PIN travels unencrypted, and five wrong PINs lock the card (SECURITY-ELEMENT.md section 5). **Localhost is not enough:** every program on the machine reaches the port, and perhaps a web page opened there (HYPOTHESIS; settled by the vendor's answer or a test). PROPOSED:
+  - Bind to localhost. On a LAN, a firewall rule admits only the issuing service.
+  - Enter the PIN only on the machine that runs the L-PFR, never over the LAN.
+  - No general web browsing and no foreign programs on that machine.
+  - Ask the vendor: can the port be bound, can callers be restricted, and is the `Origin` header checked?
+  - Never log the body of `/pin` or the `PAC` header, also not in a proxy or trace.
+- **PIN count (PROPOSED).** The ERP counts an attempt before it sends it, so a crash or a lost reply counts too. `0100` resets the count; `1300` (no card) does not count. After two failures a manager has one attempt, after that nobody: spare card.
 
 **Client rules (PROPOSED):**
 
@@ -100,7 +107,7 @@ Paths are relative to the server. Paths and codes marked Z are from [2] TEST3 to
 | Header | Rule | Label |
 |---|---|---|
 | `RequestId` | Optional, created by the ESIR ([4] VSDC submitter). At most 32 characters [6][10]. **We always send it:** 32 hexadecimal characters, new for each attempt | Optional VERIFIED; length REPORTED; use PROPOSED |
-| `Accept-Language` | Language of the journal. Send exactly one: `sr-Cyrl-RS`, `sr-Latn-RS` or `en-US` [7]. Unsupported value: 406 [5][7] | REPORTED |
+| `Accept-Language` | Language of the journal. Send exactly one: `sr-Cyrl-RS`, `sr-Latn-RS` or `en-US` [7]. Unsupported value: 406 [5][7]. We send `sr-Cyrl-RS`, because the official type marks are Cyrillic (section 6) | Values REPORTED; choice PROPOSED |
 | `Content-Type` | `application/json` for requests; codes come back as `text/plain; charset=utf-8` or as JSON ([2] p. 20) | VERIFIED |
 | `Accept` | `application/json` [5] | REPORTED |
 
@@ -138,12 +145,18 @@ Names are VERIFIED from the requests in [2] pp. 22-24 and [1] section 9. Limits 
 | `payment[]` | At least one | Y | `amount` decimal, `paymentType` below |
 | `invoiceNumber` | Text, 60 | Y for us | **The ESIR number: approval number and software version, for example `123/1.0`, and no other value** ([1] ESIR 16.5; [4] ESIR test). **Never our sale number** |
 | `referentDocumentNumber` | Text, 50, `requestedBy-signedBy-number` | C | Copy, refund, and sales after an advance or proforma ([1] ESIR 10.12, 10.13, 16.6, VERIFIED) |
-| `referentDocumentDT` | ISO 8601 | C | PFR time of the referenced receipt, only together with the number. **We always send both** |
+| `referentDocumentDT` | ISO 8601 | C | PFR time of the referenced receipt, only together with the number. **Refund and copy: always. Sale (AP, PP): rule below** |
 | `items[]` | At least one; 250 must be supported, 500 recommended [5] | Y | |
 | `options` | `omitQRCodeGen`, `omitTextualRepresentation`: `"0"` or `"1"` (Z) | N | Leave the journal on: section 9 needs it. The QR may be omitted only if we draw it from the URL |
 
 - **`invoiceNumber`.** That this field is the printed ESIR number follows from [2], where the request sends `null` (p. 24) and the journal shows an empty "ЕСИР број" (p. 27); vendor [7] says it directly. Consequence: **no field of a receipt carries our sale key.** The link between sale and receipt exists only in our store, through the `RequestId`.
 - **`referentDocumentDT` selects the tax rates.** Without it the PFR uses its current time and today's rates, which breaks a refund of an old receipt after a rate change ([4] ESIR test). The L-PFR refuses a label that was not active when the referenced document was issued ([1] L-PFR 18.2). VERIFIED.
+- **When to send it (PROPOSED).** The help page "Референтно време" names only refunds and copies, but the official advance examples show the time on AP and PP too ([1] 9.1.2, 9.1.3, VERIFIED). On a new sale it could select old rates.
+
+| Receipt | `referentDocumentDT` | Labels are checked against |
+|---|---|---|
+| Refund, copy | Always. Without it the ERP refuses to send | The group valid at that time. If neither the status nor our stored groups contain it, the PFR decides (2310) |
+| AP or PP with a reference | Sent, as long as no newer rate group has become valid since that time. Otherwise **stop, nothing is sent**, until the Tax Administration has answered (section 15) | The current group |
 
 | `items[]` | Type and limit | Req. |
 |---|---|---|
@@ -152,7 +165,7 @@ Names are VERIFIED from the requests in [2] pp. 22-24 and [1] section 9. Limits 
 | `quantity` | Decimal(14,3), at least 0.001 | Y |
 | `unitPrice` | Decimal(14,2), gross, **after discount** ([4] issuing in ESF), not used for tax | Y |
 | `totalAmount` | Decimal(14,2), gross line value, used for tax ([1] L-PFR 10.16) | Y |
-| `labels` | At least one, no duplicates; must exist in the active rates (2310) | Y |
+| `labels` | At least one, no duplicates; must exist in the rates that apply to this receipt (2310) | Y |
 
 `paymentType`: 0 other cashless, 1 cash, 2 card, 3 cheque, 4 transfer, 5 voucher, 6 instant payment ([1] ESIR 10.7; [4] JSON reply, VERIFIED). Several entries, also of the same type, are allowed. The official examples use numbers and names side by side (`"invoiceType": 0, "transactionType": "Sale"`); send numbers unless the product says otherwise.
 
@@ -169,9 +182,23 @@ Invented example:
 }
 ```
 
-**Checks before saving the intent (PROPOSED):** every limit above; label in the current rates; `totalAmount` = quantity x price after discount, rounded half up to 2 decimals (official cases: 0.123 x 9.90 = 1.22; 0.123 x 9.95 = 1.22 [4]); reference and its time present where required. Serialise decimals as numbers with a dot and never through binary floating point.
+**Checks before saving the intent (PROPOSED):** every limit above; label in the rates that apply; `totalAmount` = quantity x price after discount, rounded half up to 2 decimals (official cases: 0.123 x 9.90 = 1.22; 0.123 x 9.95 = 1.22 [4]); reference and its time as above; payments as below. Serialise decimals as numbers with a dot and never through binary floating point.
 
-**The PFR does not check payments:** in [2] pp. 24-25 a receipt over 21.10 with 20.00 paid was signed. So the ERP must: the sum may exceed the total only by change, and change only comes from cash (PROPOSED; the official receipt example pays 400.00 for 349.90 and shows 50.10 as change, [1] ESIR 16.9).
+**The PFR does not check payments:** in [2] pp. 24-25 a receipt over 21.10 with 20.00 paid was signed. So the ERP must (PROPOSED):
+
+- `due = total - A`. `A` is the total of the signed Advance-Refund that this PP refers to, **read from the store, never typed**. For every other receipt and reference `A = 0`. `A` must lie between 0 and the total.
+- One Advance-Refund lowers the amount due of one PP only. A second PP may use it only after the first was cancelled by a refund.
+
+| Receipt | Rule for the sum of `payment[]` |
+|---|---|
+| Sale | At least `due`. The excess is change and may not be higher than the cash part. Official example: 400.00 for 349.90, change 50.10 ([1] ESIR 16.9) |
+| Refund (PR, AR) | Exactly the total. No change |
+| PP with an advance and `due` = 0 | **Stop:** [1] 9.1.2 shows "за уплату 0", but which payment line to send is UNKNOWN (section 15) |
+| Refund or copy of a PP that had an advance | **Stop:** its payments are lower than its total, and what to send is an open question (section 15) |
+
+Example: wardrobe 120,000.00, advances 80,000.00. The PP carries 120,000.00 in items and 40,000.00 in payments; 39,999.99 is refused.
+
+**Closing an advance:** both documents pass all these checks, and the labels of the PP are in the current rates, before the Advance-Refund is sent. Afterwards an error in the PP would leave the advance closed without a final receipt.
 
 ### Rounding
 
@@ -184,7 +211,7 @@ The PFR rounds sums to **four decimals, half up** ([1] L-PFR 16.4, VERIFIED). Re
 | 99.99 | 10 | 9.0900 |
 | 0.01 | 20 | 0.0017 |
 
-The ERP recalculates as a check only. The amounts in `taxItems` are the ones on the receipt. If totals differ, the receipt stays valid and signed; raise an alert.
+The ERP recalculates as a check only. The amounts in `taxItems` are the ones on the receipt. If only the **tax amounts** differ, the receipt stays valid and signed; raise an alert. Another `totalAmount` means that the reply may not be ours: `HUMAN_REVIEW` (section 9).
 
 ## 6. Response
 
@@ -213,7 +240,7 @@ Field names are VERIFIED from the full response in [2] p. 23, except `district`,
 |---|---|---|---|---|
 | ПП / ПР | АП / АР | ОП / ОР | КП / КР | РП / РР |
 
-English-language output shows other letters (`NS` in [2] and [4]; `CR`, `TS` in [5]). The product test records the ten marks for the language that we send. A mark outside that table does not match (section 9).
+English-language output shows other letters (`NS` in [2] and [4]; `CR`, `TS` in [5]). The product test records the ten marks for the language that we send. A mark outside that table does not match; section 9 says how a manager can still accept the receipt.
 
 **Journal and QR.** Print PFR data without omitting or changing anything ([1] ESIR 9.2, 9.3). Advertising goes only outside the start and end lines ([1] ESIR 16) and in a smaller font ([13] Art. 12). Copy, proforma and training carry the "not a fiscal receipt" text at least twice as large ([1] ESIR 16.10). QR size 40 x 40 to 50 x 50 mm, without a picture or logo ([13] Art. 10); on an electronic receipt a link replaces it. All VERIFIED. Treat `verificationUrl` as opaque: encode exactly that text, never build or shorten it. Without it a receipt is not fiscal ([4]), and a wrong QR can bring a one-year ban (RULES.md section 11).
 
@@ -240,14 +267,14 @@ REPORTED [5][6]; [1] and [2] name the command and the codes but not the fields.
 | `sdcDateTime` | Compare with the till's clock |
 | `gsc[]`, `mssc[]` | Codes from section 7 |
 | `currentTaxRates`, `allTaxRates` | Groups with `validFrom`, `groupId`, `taxCategories[]` (`name`, `categoryType`, `orderId`, `taxRates[]` with `rate` and `label`) |
-| `supportedLanguages`, `protocolVersion`, `softwareVersion`, `hardwareVersion`, `secureElementVersion`, `deviceSerialNumber`, `make`, `model`, `taxCoreApi` | Diagnostics; record on change |
+| `supportedLanguages`, `protocolVersion`, `softwareVersion`, `hardwareVersion`, `secureElementVersion`, `deviceSerialNumber`, `make`, `model`, `taxCoreApi` | Diagnostics; record on change. `deviceSerialNumber` is saved in each attempt: no counter proof after a change of device |
 
 **`lastInvoiceNumber`:**
 
 | Case | Rule (PROPOSED) |
 |---|---|
 | Format | The PFR number, `UID-UID-n` (`CL4KBJCE-CL4KBJCE-1` in [5]). Both JIDs must be the expected `uid`; use the digits after the last hyphen. A bare number is accepted only if the product documents it. Anything else is "missing" |
-| New card | Vendor [6] says "or empty". The administrator registers a new element with the start value 0 and the evidence for it. Only then does empty, `null` or absent count as 0, and only when issuing, **never during recovery**. The first receipt must be number 1 |
+| New card | Vendor [6] says "or empty". The administrator registers a new element with the start value 0 and the evidence for it. Only then does empty, `null`, absent or `0` count as 0, and only when issuing, **never during recovery**. The first receipt must be number 1 |
 | Card with history | The start value is the last number from ESF or the old system. Empty is "missing" |
 | Missing when issuing | Stop before the intent is saved. Nothing is sent |
 | Lower than the ERP's last known number | Alert; counter proof off for this product. Issuing may go on, with the known number as baseline |
@@ -311,11 +338,13 @@ Codes 2000 to 2011 exist in [6] for readout, licence and advance-chain errors of
 - The ERP maps product to tax category to label. A label without a mapping blocks the sale; there is no default.
 - If the rate changes while a cart is open, recalculate and show the new price before saving the intent. After signing, compare `taxGroupRevision` and `taxItems` with the expectation.
 - An L-PFR that was offline may not have the new rates. Before the effective date, confirm that each L-PFR lists them.
-- Refund **after** a change: `referentDocumentDT` selects the old rates (section 5). Closing an advance after a change: the Advance-Refund takes the old rates that way, the final Sale refers to today's Advance-Refund and so takes the new ones. Whether that is the right tax is for the accountant.
+- Refund **after** a change: `referentDocumentDT` selects the old rates (section 5). Closing an advance after a change: the Advance-Refund takes the old rates that way, the final Sale refers to today's Advance-Refund and so takes the new ones. Whether that is the right tax is for the accountant. If the change falls between the Advance-Refund and the final Sale, section 5 stops the final Sale: avoid closings over midnight on such a day.
 
 ## 9. State machine for one receipt
 
-One **operation** is one legally required receipt: for example "sale 123, final receipt". Its key is unique in the database. An operation has one or more **attempts**; each attempt has its own `RequestId` and a request that is never changed. **At most one attempt may be open, and at most one may ever be signed.** An operation without an open or signed attempt is `PLANNED` (still owed), `REJECTED`, `NOT_SIGNED` or `CANCELLED`. Advance closing is two operations in a fixed order (RULES.md section 6), saved together as `PLANNED` before the first is sent.
+One **operation** is one legally required receipt: for example "sale 123, final receipt". Its key is unique in the database. An operation has one or more **attempts**; each attempt has its own `RequestId` and a request that is never changed. **At most one attempt may be open, and at most one may ever be signed.** An operation without an open or signed attempt is `PLANNED` (still owed), `REJECTED`, `NOT_SIGNED` or `CANCELLED`. Advance closing is two operations in a fixed order (RULES.md section 6), checked and saved together as `PLANNED` before the first is sent.
+
+**Changing the content.** An operation that is `PLANNED` may get other content as a recorded change (user, time, old content): the customer pays by card instead of cash, or a rate has changed. Its key, its type and the operation it follows stay. After `REJECTED` or `NOT_SIGNED`, other content means a new attempt. In every other state other content is an error.
 
 The store must be local to the shop and durable (write reaches the disk before the call returns), because the shop issues without the VPN.
 
@@ -328,9 +357,9 @@ stateDiagram-v2
   SENDING --> SIGNED: complete, matching response saved
   SENDING --> CHECK_REJECT: listed pre-signing code
   SENDING --> UNKNOWN: anything else, or program restart
-  CHECK_REJECT --> REJECTED: lookup empty
+  CHECK_REJECT --> REJECTED: lookup empty, last number not moved
   CHECK_REJECT --> SIGNED: lookup returns the receipt
-  CHECK_REJECT --> UNKNOWN: lookup fails, another receipt, or program restart
+  CHECK_REJECT --> UNKNOWN: number moved or missing, lookup fails, another receipt, or restart
   UNKNOWN --> SIGNED: lookup returns the matching receipt
   UNKNOWN --> NOT_SIGNED: proof by counter
   UNKNOWN --> SIGNED_NOT_RECOVERED: number exactly +1, lookup empty
@@ -340,6 +369,8 @@ stateDiagram-v2
   HUMAN_REVIEW --> NOT_SIGNED: manager records the evidence
   SIGNED_NOT_RECOVERED --> SIGNED: full data obtained
   SIGNED_NOT_RECOVERED --> HUMAN_REVIEW: the number belongs to another sale
+  REJECTED --> HUMAN_REVIEW: an unexplained number appears
+  NOT_SIGNED --> HUMAN_REVIEW: an unexplained number appears
   REJECTED --> [*]: corrected data means a new attempt
   NOT_SIGNED --> [*]: a new attempt is allowed
   CANCELLED --> [*]: an owed operation returns to PLANNED
@@ -350,26 +381,26 @@ stateDiagram-v2
 |---|---|---|
 | `INTENT_SAVED` | Held | Send, or cancel |
 | `SENDING` | Held | Wait. After a program restart it becomes `UNKNOWN`, without exception |
-| `CHECK_REJECT` | Held | One lookup. After a restart also `UNKNOWN`: the saved code is evidence, not a decision |
+| `CHECK_REJECT` | Held | One lookup, then one status: is the last number still the baseline? After a restart also `UNKNOWN`: the saved code is evidence, not a decision |
 | `UNKNOWN` | Held | Recovery steps below |
 | `HUMAN_REVIEW` | Held | Manager. This till or element issues nothing else until decided |
 | `SIGNED_NOT_RECOVERED` | Released | **The operation is closed for issuing.** Get the data from the ESIR or L-PFR journal, or ESF. It stays an open task, and the sale is not completed, until the data is here |
 | `SIGNED` | Released | Print; the sale may be completed |
-| `REJECTED`, `NOT_SIGNED` | Released | Correct and create a new attempt with a new `RequestId` |
-| `CANCELLED` | Released | Possible **only** from `INTENT_SAVED`. A plain sale is closed. **An operation that is owed returns to `PLANNED` and stays on the open list:** after a signed Advance-Refund the final receipt must follow, whatever the cashier cancels. If the unsent Advance-Refund itself is cancelled, nothing fiscal has happened and the whole closing may be dropped |
+| `REJECTED`, `NOT_SIGNED` | Released | Correct and create a new attempt with a new `RequestId`. If an unexplained number above the baseline appears: back to `HUMAN_REVIEW` |
+| `CANCELLED` | Released | Possible **only** from `INTENT_SAVED`. A plain sale is closed; if the customer returns, the same key gets a new attempt, because nothing was ever sent. **An operation that is owed returns to `PLANNED` and stays on the open list:** after a signed Advance-Refund the final receipt must follow, whatever the cashier cancels. If the unsent Advance-Refund itself is cancelled, nothing fiscal has happened and the whole closing may be dropped |
 
-**Return from `SIGNED_NOT_RECOVERED` to `HUMAN_REVIEW`** happens when a person finds that the assumed number belongs to another receipt:
+**Return to `HUMAN_REVIEW`** happens in two cases: from `SIGNED_NOT_RECOVERED`, when a person finds that the assumed number belongs to another receipt; from `REJECTED` or `NOT_SIGNED`, when an unexplained number above the attempt's baseline appears, because it may be this receipt, signed late. If the operation has several attempts, choose the one whose `RequestId`, time and content fit. Then the found receipt is attached (`SIGNED`) instead of a second one being signed.
 
 1. Wait until the element is free. If another attempt is open, finish that one first; meanwhile this operation stays closed for issuing.
-2. In one transaction: take the lock again, mark the number as unexplained, block the element, set `HUMAN_REVIEW`.
-3. `NOT_SIGNED` is possible only when **every** number above the attempt's baseline is assigned to another receipt or explained, with name and evidence.
-4. Release the element. Then a new attempt may start.
+2. In one transaction: take the lock again, mark the number as unexplained if it is not yet, block the element, set `HUMAN_REVIEW`.
+3. `NOT_SIGNED` is possible only when **every** number above the attempt's baseline is assigned to another receipt or explained, with name and evidence, and the evidence table below is met.
+4. Release the element. Then a new attempt may start, if there is still no receipt.
 
 ### Issuing
 
 1. Take the lock for the security element. The lock survives a restart: it is the row of the open attempt.
 2. `GET status`. Stop unless the card is ready, `uid` is the expected one, the clock is within tolerance, the rates are known and `lastInvoiceNumber` is readable. If it is **higher** than the last number the ERP knows, block: a receipt exists that we cannot explain.
-3. In one transaction save: operation key, attempt, `RequestId`, exact request bytes and their hash, `uid`, baseline number, time. State `INTENT_SAVED`.
+3. In one transaction save: operation key, attempt, `RequestId`, exact request bytes and their hash, `uid`, device serial number, baseline number, time. State `INTENT_SAVED`.
 4. Save `SENDING`, then `POST` once.
 5. Save the raw response and `SIGNED` in one transaction. Release the lock. Only then print.
 
@@ -384,6 +415,8 @@ stateDiagram-v2
 | `referentDocumentNumber`, if sent, stands complete in the journal ("Реф. број"); no response field holds it | Frozen request |
 | `totalCounter` is higher than the baseline | Attempt |
 
+**Type mark, override (PROPOSED).** A genuine receipt with an unknown mark could otherwise never be stored. A manager may accept it with written evidence, for example the vendor's answer, but only if the mark is **none** of the ten: a mark that the table gives to another type is another receipt. JIDs, number, total, reference and baseline can never be overridden. A receipt whose number is already stored for another operation is refused.
+
 **It must be exactly baseline + 1.** A larger step means that the element signed a receipt we do not know: keep this one as `SIGNED`, block the element and look for the missing number at once. With the V-PFR, count per pair of JIDs; whether its signing element can change between receipts is UNKNOWN.
 
 ### Recovery from `UNKNOWN`
@@ -393,19 +426,32 @@ stateDiagram-v2
 | R1 | Wait until `attention` answers. Then `status`; ask for the card or PIN if needed | Not available: stay in `UNKNOWN`, show it, try again. Other `uid`: `HUMAN_REVIEW` |
 | R2 | `GET /invoices/{requestId}` | Matching receipt: `SIGNED`. Different receipt: `HUMAN_REVIEW`. Error: back to R1. Empty: R3 |
 | R3 | Wait for the settling time, which is longer than the product's documented maximum processing time. Repeat R2 once, then read `status` twice | **Exactly baseline + 1:** `SIGNED_NOT_RECOVERED`. **More than + 1:** `HUMAN_REVIEW`, all these numbers are unexplained and the element is blocked (F-17). Lower or missing: `HUMAN_REVIEW`. Unchanged both times: R4 |
-| R4 | Is **counter proof** approved for this product (section 13), and was the lock held without a break? | Yes: `NOT_SIGNED`. No: `HUMAN_REVIEW` |
+| R4 | Is **counter proof** approved for this product (section 13), was the lock held without a break, and is the device serial number the one of the attempt? | Yes: `NOT_SIGNED`. No: `HUMAN_REVIEW` |
 
 **Exactly + 1 is an assumption, not proof.** If our request was never signed and one foreign program issued one receipt, the picture is the same. The number counts as ours only after a person or a full record has confirmed it.
 
 Counter proof is **off by default**. It holds only if the issuing service is the sole client of the element and the product updates the number at once and keeps it after power loss.
 
-**An empty lookup is never permission to issue again.** This rule prevails over other documents; row C-04 (card removed while signing) of SECURITY-ELEMENT.md follows it. In `CHECK_REJECT` the listed code is the reason for `REJECTED`; the lookup is only a second look. If a product gives a false code, the next status read shows the extra number and blocks the element before a new attempt.
+**An empty lookup is never permission to issue again.** This rule prevails over other documents; row C-04 (card removed while signing) of SECURITY-ELEMENT.md follows it. In `CHECK_REJECT` the listed code is the reason for `REJECTED`; the lookup and the last number are a second look. If a product gives a false code and shows the number late, the next status read finds it, blocks the element before a new attempt, and the operation returns to `HUMAN_REVIEW`.
 
-**`HUMAN_REVIEW`:** the manager looks in the L-PFR or ESIR journal and then in ESF, which can search by PFR number, counter and cashier ([4] receipt search). The receipt does not name our sale, so compare number, time, cashier, items and total. **Absence from ESF proves nothing** while the L-PFR has unsent receipts. The evidence, name and time are recorded. The same sale must not be issued on another till, by V-PFR or by hand in the ESIR while it is open. What the customer may take away in the meantime is a question for the lawyer; the default is that the sale is not completed.
+**`HUMAN_REVIEW`:** the manager looks in the L-PFR or ESIR journal and then in ESF, which can search by PFR number, counter and cashier ([4] receipt search). The receipt does not name our sale, so compare number, time, cashier, items and total. **Absence from ESF proves nothing** while the L-PFR has unsent receipts. The evidence, name and time are recorded.
+
+| Decision | Evidence needed (PROPOSED) |
+|---|---|
+| Signed, data complete | The full receipt, checked like a response |
+| Signed, data missing | Its number: above the baseline, not assigned to another receipt, and **not higher than the last number that the PFR shows**, so that a typing error cannot create a number. Without a readable last number, wait |
+| Not signed | A last number read **from the same card, or from the journal of the device** that had the request. It must not be below the baseline, and every number above the baseline must be explained. **"Not in ESF" is refused as evidence** |
+
+A card in another L-PFR counts as "the same card" only if product test 5 (section 13) has shown that the device reads the number from the card and not from its own storage.
+
+While the operation is open, the same sale must not be issued on another till, by V-PFR or by hand in the ESIR. What the customer may take away in the meantime is a question for the lawyer; the default is that the sale is not completed.
 
 ## 10. Printing and delivery
 
-A separate state on the signed receipt: `PENDING`, `SENT_TO_PRINTER`, `CONFIRMED`, `FAILED`.
+A separate state on the signed receipt: `PENDING`, `SENT_TO_PRINTER`, `FAILED`, and as end states `CONFIRMED`, `DELIVERED` (electronic) and `NOT_FOR_CUSTOMER`.
+
+- **A receipt that is not in an end state is an open item** of the shop and of the daily check. Otherwise nobody notices a receipt that was signed, but never handed over (P-7, P-8, F-18).
+- **Exception:** the Advance-Refund of a closing is not given to the customer ([1] 9.1.1, VERIFIED). It gets `NOT_FOR_CUSTOMER` and never enters the print queue. An Advance-Refund that returns money is a normal receipt for the customer.
 
 - Printing uses only stored data. It never calls the PFR.
 - **The receipt is issued to the customer in one copy** ([13] Art. 13). Printing the same receipt again after issue is done by issuing a **Copy** ([14], question on printing from an ERP). VERIFIED. So the ERP has no "print again" button for a receipt that came out complete.
@@ -428,7 +474,7 @@ Each row has one next step (PROPOSED). "R" means recovery from section 9.
 | P-4 | Request sent, L-PFR loses power before signing | `UNKNOWN` | R, after the L-PFR has its PIN again |
 | P-5 | Signed, L-PFR loses power before replying | `UNKNOWN` | R. The L-PFR must store the audit data before it replies ([1] L-PFR 13.7), in memory that survives power loss (10.15; [4] persistent memory). That this covers the `RequestId` lookup is UNKNOWN |
 | P-6 | Reply received, not saved | `UNKNOWN` | R |
-| P-7 | Reply saved, not printed | `SIGNED`, `PENDING` | Print the stored receipt |
+| P-7 | Reply saved, not printed | `SIGNED`, `PENDING` | On the open list; print the stored receipt |
 | P-8 | During printing | `SIGNED`, `SENT_TO_PRINTER` | Ask the cashier, section 10 |
 | P-9 | Printed, not yet copied to the centre | `SIGNED` | Send to the centre again; the centre ignores a known PFR number |
 | P-10 | After Advance-Refund, before the final Sale | First operation `SIGNED`, second `PLANNED` | Continue with the second only. It cannot be dropped |
@@ -447,39 +493,43 @@ Each row has one next step (PROPOSED). "R" means recovery from section 9.
 | F-07 | L-PFR restarted with an open attempt | Connection lost | R. Never repeat the POST |
 | F-08 | Card removed, nothing open | 1300. The L-PFR must stop working ([2] TEST1) | Insert, PIN (required again, [2] TEST2), check `uid` |
 | F-09 | Card removed during a request | 1300, 2220 or timeout | R with the **same** card; the lookup does not work without it. Empty is no permission to repeat |
-| F-10 | Card dead or replaced with an open attempt | Other `uid` | `HUMAN_REVIEW`: data from the L-PFR storage or ESF |
+| F-10 | Card dead or replaced with an open attempt | Other `uid` | `HUMAN_REVIEW`. A receipt found in the L-PFR storage or ESF proves `SIGNED`. `NOT_SIGNED` only with the last number from the same card or the device journal; card dead and journal unreadable: stays open, vendor |
 | F-11 | Card limit reached | 2210 | In the status: nothing is sent. On POST: `REJECTED`. Readout, then a new attempt |
 | F-12 | Till clock wrong | Differs from `sdcDateTime` by more than 2 min | Block before the intent; correct the till. PFR time counts |
 | F-13 | PFR clock wrong | 1999, or it differs from two other clocks | Block; administrator. Never set the L-PFR clock back by hand |
-| F-14 | Rates changed before sending | New `groupId` or 2310 | Recalculate, customer accepts the price, new attempt |
+| F-14 | Rates changed before sending | New `groupId` or 2310 | Recalculate, customer accepts the price. `PLANNED`: recorded change. After 2310: new attempt. Final Sale after a signed Advance-Refund: section 5 stops it |
 | F-15 | Rates changed between saving and signing | `taxGroupRevision` differs after signing | Receipt is valid. Alert; accountant decides whether to cancel it |
 | F-16 | Two tills, one L-PFR | Shared lock | Second till waits its turn. If the first is `UNKNOWN`, the second waits too; use another L-PFR for other sales |
 | F-17 | Another program uses the same L-PFR | Number moved outside the lock, or by more than 1 during an attempt | Block and alert. Counter proof is invalid; an open attempt goes to `HUMAN_REVIEW`. One foreign receipt during an open attempt shows as + 1, see R3 |
-| F-18 | Printer failure | Printer or cashier | Stay `SIGNED`; repair, print the stored receipt |
+| F-18 | Printer failure | Printer or cashier | Stay `SIGNED`, on the open list; repair, print the stored receipt |
 | F-19 | Cashier presses "issue" twice, or the ERP sends twice | Unique operation key | Return the existing operation and its state |
 | F-20 | Reply belongs to another sale | Match check fails | `HUMAN_REVIEW`; block the element |
-| F-21 | Local store lost or restored from backup | Start check: `status` is higher than the last number in the store | Block; import missing receipts from the L-PFR, ESIR or ESF; then release |
+| F-21 | Local store lost or restored from backup | Start check: `status` is higher than the last number in the store | Block. Import each missing receipt from the L-PFR or ESIR under the key of its sale, if a person can match it: complete data, our JID, number not yet stored; if the old copy still plans that sale, the receipt must match it. Ask whether the customer has the paper. ESF gives no full response: there the number is explained instead. Then release |
 | F-22 | Local disk full or read-only | Save of the intent fails | Do not send |
 | F-23 | Reply saved, but the database reports an error | Commit result unclear | Read the row again; if not `SIGNED`: R |
-| F-24 | L-PFR itself dies with an open attempt | No reply | `HUMAN_REVIEW`. The sale stays with this operation. The official advice is to put the **same** card into the spare device ([14]); the lookup there will be empty and proves nothing. Unsent receipts stay in the dead device: vendor |
+| F-24 | L-PFR itself dies with an open attempt | No reply | `HUMAN_REVIEW`. The sale stays with this operation. The official advice is to put the **same** card into the spare device ([14]); the lookup there will be empty and proves nothing, and the other serial number rules out counter proof. For `NOT_SIGNED` see the evidence table in section 9. Unsent receipts stay in the dead device: vendor |
 | F-25 | Wrong receipt was signed correctly | Cashier | Cancel by refund (RULES.md section 7). Not a technical retry |
 | F-26 | Last number missing or unreadable | Status before the intent | Nothing is sent; block, vendor |
 
-**Why no second receipt can pass unnoticed.** The operation key stops a second operation. The state machine allows a new attempt only after `REJECTED` or `NOT_SIGNED`. If a product nevertheless signed the first attempt late, the counter shows a number that the ERP does not know: at the next receipt (baseline + 1 check), at the next baseline read (F-17), at the next start (F-21), or at the latest in the daily check. The duplicate is then cancelled by a refund. This rests on `lastInvoiceNumber` being reliable, hence the product test.
+**Which second receipts are noticed.** Two different cases:
+
+- **Same operation.** The key stops a second operation, and a new attempt exists only after `REJECTED` or `NOT_SIGNED`. If a product nevertheless signed the first attempt late, the counter shows a number that the ERP does not know: at the next receipt (baseline + 1 check), at the next baseline read (F-17), at the next start (F-21), or at the latest in daily check 1. Before a new attempt the found receipt is attached; after one, the duplicate is cancelled by a refund. This rests on `lastInvoiceNumber` being reliable, hence the product test.
+- **Same sale typed again under a new key**, on this or another till or L-PFR. Every number is then known, so **no counter shows it.** Only daily check 3 can, and it is a comparison, not proof: it misses a sale that was retyped with other items, or later than its time window. Prevention: the ERP asks before issuing content that equals an open operation of the shop.
 
 ## 12. Daily reconciliation (PROPOSED)
 
-Per element (pair of JIDs) and day, automatic, before the office closes the shop's day:
+Automatic, daily, before the office closes the shop's day. Checks 1, 5 and 6 run per element (pair of JIDs), the others over **all tills and elements of the shop**:
 
 | # | Check | If it fails |
 |---|---|---|
 | 1 | `totalCounter` runs without gaps from yesterday's last number to `lastInvoiceNumber`. Include copies, training, proforma and every ESIR on that element | Missing number: look it up in the journal or ESF; treat it as a possible duplicate |
 | 2 | Every sale and advance has exactly the receipts it needs, all `SIGNED` | Open operation: manager's task, same day |
-| 3 | No operation has two signed attempts, and no two receipts have the same till, total, items and buyer within 15 minutes | Person checks; duplicate is cancelled by refund |
+| 3 | No operation has two signed attempts, and no two receipts of the shop, **whatever the till or element**, have the same type, total, items and buyer within 15 minutes, or within 24 hours if one of them was ever `UNKNOWN`, `HUMAN_REVIEW`, `REJECTED` or `NOT_SIGNED`. An imported receipt is compared by type and total | Person checks; duplicate is cancelled by refund |
 | 4 | Totals by receipt type, payment method and tax label: ERP = sum of responses, at four decimals | Difference list for the accountant |
 | 5 | Every receipt has reached SUF; age of the oldest unsent. ESF lists the **gaps per pair of JIDs** ("Неприспели рачуни") | Alerts from SECURITY-ELEMENT.md section 9 |
 | 6 | Same receipts and totals in ESF, once sent, and none with an error status (signature, rates, revoked certificate, PFR time, missing URL) | Difference: accountant and administrator. Error status: vendor at once |
 | 7 | Every Advance-Refund for a delivery has its final receipt, also when it was cancelled on the till | Finish the second operation |
+| 8 | Every receipt is in an end state of section 10 | Hand it over, or record why the customer does not have it |
 
 **Files from ESF** ([4] daily report, receipt search; VERIFIED). Receipt search exports XLSX, JSON or XML with premises, PFR number, counter, PFR time, type, transaction, total and tax: enough for checks 1, 5 and 6. The daily report exports XLSX, JSON or HTML, covers at most 48 hours, and is incomplete while it contains scanned receipts. A card login shows only that card's premises. A person makes the export; the help describes no interface for software (UNKNOWN).
 
@@ -487,10 +537,10 @@ Per element (pair of JIDs) and day, automatic, before the office closes the shop
 
 | Record | Content |
 |---|---|
-| Operation | Unique key, sale or advance, kind, order, state, shop, till, cashier |
-| Attempt | `RequestId`, exact request bytes, hash, baseline number, `uid`, times, HTTP status, raw reply also for errors, state changes with user |
+| Operation | Unique key, content and its recorded changes, sale or advance, kind, order, state, shop, till, cashier |
+| Attempt | `RequestId`, exact request bytes, hash, baseline number, `uid`, device serial number, times, HTTP status, raw reply also for errors, state changes with user |
 | Receipt | Raw response unchanged; separately the searchable fields: PFR number, `signedBy`, `totalCounter`, PFR time, type, total, `taxItems`, URL, reference |
-| Print | Each print: time, printer, result, original or copy |
+| Print | Each print or delivery: time, printer, result, original or copy |
 | Rates | Every group seen, per L-PFR, with dates |
 | Evidence | Decisions from `HUMAN_REVIEW` |
 
@@ -504,7 +554,7 @@ Records are append-only. Unique constraints: operation key; `RequestId`; (`reque
 2. Same `RequestId` sent twice, same and different content: what happens?
 3. Lookup after sign, after 1, 5, 10 and 100 more receipts, after a restart, after card removal.
 4. Kill the L-PFR at random moments, 500 times: does `lastInvoiceNumber` always equal the last receipt signed **by the card**, also when the L-PFR died before storing it? The next receipt's `totalCounter` shows it.
-5. Move the card to a second L-PFR: which last number does that one show?
+5. Move the card to a second L-PFR, also one that has worked with another card: which last number does that one show? Only a number read from the card is evidence for `NOT_SIGNED`.
 6. Form of "not found". Maximum processing time. Error format, text or JSON.
 7. The ten values of `invoiceCounterExtension` in the language that we send.
 8. 48 hours without internet: does it still issue?
@@ -520,10 +570,12 @@ Real HTTP server, endpoints of section 4, JSON of sections 5 and 6, clearly inve
 | Not found | 204 / 200 `null` / 200 empty / 404 |
 | Fault point | before reading, before signing, after signing before reply, half a reply, reply after the client's timeout |
 | `lastInvoiceNumber` | correct / what the PFR stored / delayed / missing; full or bare number; on a new card absent, `null`, empty or 0 |
-| Card, PIN, limit, clock, rates | each code of section 7; second rate group with a future `validFrom` |
+| Card, PIN, limit, clock, rates | each code of section 7, also in `mssc`; second rate group with a future `validFrom`; group chosen by `referentDocumentDT`; other device serial number |
 | Wrong PIN | HTTP 423 / HTTP 200, both with 2100 |
 
-**Acceptance:** for every combination of repeated-`RequestId`, lookup, not-found and fault setting, and every moment P-1 to P-11, the mock's list holds at most one signed receipt per operation, and every signed receipt is known to the ERP or shown as open. With `lastInvoiceNumber` set to delayed, counter proof must be off; the same run with it on must be caught by daily check 1. With it missing, nothing may be sent.
+The mock keeps each request body, so that the tests compare it with what they ordered and not with what the client stored.
+
+**Acceptance:** for every fault with every lookup setting, every "not found" form with an always empty lookup, and every moment P-1 to P-11, the mock's list holds at most one signed receipt per operation with the ordered content, and every signed receipt is known to the ERP or shown as open. With `lastInvoiceNumber` set to delayed, counter proof must be off; the same run with it on must be caught by daily check 1. With it missing, nothing may be sent. The three answers to a repeated `RequestId` are tested directly: the client never repeats one, so they cannot change its result.
 
 ## 14. Feed an approved ESIR, or build our own
 
@@ -546,11 +598,24 @@ The same port in both designs. No PFR or vendor names cross it.
 
 | Operation | Result |
 |---|---|
-| `Issue(operationKey, document)` | `Signed(receipt)`, `Rejected(reasons)` or `Unknown`. Same key with the same content returns the current state; other content is an error |
-| `Find(operationKey)` | `Signed`, `NotSigned(proof)` or `Unknown`. Empty is never translated to `NotSigned` |
+| `Plan(operations[])` | Checks and saves all operations of one task, or none |
+| `Change(operationKey, document, user)` | Only while `PLANNED`; recorded |
+| `Issue(operationKey, document)` | One of the results below. Same key with the same content returns the current state. Other content is accepted only after `REJECTED` or `NOT_SIGNED`, as a new attempt; otherwise it is an error |
+| `Find(operationKey)` | One of the results below, or `NotSigned(proof)`. Empty is never translated to `NotSigned` |
+| `Cancel(operationKey, user)` | Only from `INTENT_SAVED`. In every other state an error |
+| `Resolve(operationKey, evidence, user)` | A person's decision of section 9: signed, exists without data, not signed, reopen, import. Refused if the evidence is not sufficient |
 | `GetReadiness()` | Ready or reason, element, last number, rates, unsent count and age |
 | `ListIssued(element, from, to)` | All receipts, for reconciliation |
 | `Print(receipt)` | Print state; never issues |
+
+| Result | State in section 9 | Caller |
+|---|---|---|
+| `Signed(receipt)` | `SIGNED` | Print, complete the sale |
+| `Rejected(reasons)` | `REJECTED` | Correct, issue again |
+| `NotSent(reason)` | None, `PLANNED` or `INTENT_SAVED` | Issue again or cancel |
+| `Unknown` | `SENDING`, `CHECK_REJECT`, `UNKNOWN` | Wait, `Find`. Never issue elsewhere |
+| `SignedDataMissing(number)` | `SIGNED_NOT_RECOVERED` | Closed for issuing; get the data |
+| `NeedsPerson(reason)` | `HUMAN_REVIEW` | Manager, then `Resolve` |
 
 In A the ESIR owns sections 4 to 9 and our adapter keeps the operation record and the same states towards the ESIR. In B we own everything.
 
@@ -579,6 +644,11 @@ An ESIR vendor's interface is **UNKNOWN until the product is chosen (U-18)**. In
 | 9 | Is there an interface for ESF exports, and may software call the public receipt check in bulk? | Tax Administration |
 | 10 | How does ACIS react to a lost reply, does it store the `RequestId`, and what does it send as `invoiceNumber`? | Art Computer |
 | 11 | V-PFR production address, headers and errors; can its signing JID change? | Current protocol, vendor |
+| 12 | Which payment line is sent on a PP whose advance covers the full value? | ESIR vendor, Tax Administration |
+| 13 | Which payments are sent on a refund or copy of a PP that had an advance? | Tax Administration, accountant |
+| 14 | AP or PP that refers to a receipt from before a rate change: send `referentDocumentDT` or not, and which rates apply? | Tax Administration, accountant |
+| 15 | Can the L-PFR port be bound to localhost, can callers be restricted, and is `Origin` checked? | L-PFR vendor |
+| 16 | How is a `REJECTED` or `NOT_SIGNED` sale closed when the customer has left? Until decided it stays on the open list | Owner, accountant |
 
 ## 16. Not checked
 

@@ -9,6 +9,7 @@ TASK-0005-004. Read 2026-12-23 in the originals listed below. Labels as in [API.
 3. A reduction or storno of an S20 or S10 **e-invoice** does not lower the return by itself. It must be entered in the collective record.
 4. There is one collective record per period, only for a finished period, with a number of at least two characters.
 5. `0` is an amount, `null` means "not used". "Recorded" is `10` in VAT records and `20` in input VAT.
+6. **An annulled individual record still counts in the return.** Annulling it and making a new one doubles the VAT, unless the reversal is entered in the storno block of the collective record.
 
 Rules of the 2027 regime are in `docs/compliance/VAT-2027.md` (branch `claude/project-thread-rmqkuv`), rows V-01 to V-22.
 
@@ -18,11 +19,41 @@ Rules of the 2027 regime are in `docs/compliance/VAT-2027.md` (branch `claude/pr
 |---|---|---|
 | Collective record | After the period ends, to the **12th** of the next month | [3] Art. 4, [4] Art. 18 |
 | Individual record | Also during the period, to the 12th | [4] Art. 18 |
-| Input VAT, first recording | To the 12th, 09:00 to 24:00. Automatic values are those of the day before, after the 10th those of the 10th. Later only correction | [4] Art. 28a, 28d, 28đ |
+| Input VAT, first recording | To the 12th, 09:00 to 24:00. Later only correction | [4] Art. 28a, 28d, 28đ |
+| Automatic input VAT values, start | From the day the **previous** period was recorded. From the 11th of the month after that period if it was not recorded, or its tax return was not filed on time | [4] Art. 28v |
+| Automatic input VAT values, end | The day before the entry; after the 10th, the state of the 10th | [4] Art. 28v |
 | Preliminary return | Within the time for the tax return, 09:00 to 24:00, with data of the day before | [4] Art. 29, 29a |
-| Deadline falls in an outage | Next working day after restoration | [4] Art. 30 |
+| Outage on the **last day** that prevented recording | VAT calculation records: at the latest the next working day after restoration | [4] Art. 30 |
+
+The outage rule names only the recording of the VAT calculation. It does not mention input VAT or the preliminary return, and an outage on an earlier day moves nothing. The return takes the collective record "најкасније закључно са 12. даном" ([4] Art. 29a), so whether a record entered later under the outage rule reaches it is an open question. `PROPOSED`: finish by the 10th.
 
 ## Collective and individual records
+
+### Which record, and when
+
+| Our event | Record | Source |
+|---|---|---|
+| Supply or advance received, **for consideration**, buyer is a company or entrepreneur, we owe the VAT, no e-invoice showing VAT | **Individual**, supply. In practice: buyers who are not VAT payers, because VAT payers get an e-invoice | [3] Art. 4(4)(2), 4(6); [4] Art. 20a |
+| The same, but a retail sale under the Fiscalization Act | Collective | [3] Art. 4(5); [4] Art. 20a |
+| Purchase or advance paid where **we owe the VAT**, for example services from abroad | **Individual**, internal invoice; feeds section 2 of the return | [3] Art. 4(4)(1); [4] Art. 20, 29a |
+| First transfer of new buildings, retail or not | **Individual** | [3] Art. 4(4)(3); [4] Art. 20a |
+| Consumers, supplies without consideration, tourist and used goods schemes | Collective | [4] Art. 19, 20a |
+| E-invoice showing VAT was issued, also without a duty to issue it | None | [3] Art. 4(2), 4(6) |
+
+**Increases and reductions** of both individual kinds are made as individual records and **also** entered in the collective record. Only the collective record carries them into the return: 1.5, 1.6 and 1.9 for supplies, 2.4, 2.5 and 2.8 for purchases ([4] Art. 22, 24, 29a; [6]). From the individual records the return takes only invoices and advances.
+
+### Annulling an individual record
+
+The return takes individual records in status "евидентирано" **and "сторнирано"** ([4] Art. 29a). So the amounts of an annulled record stay in it, and the reversal goes into the storno block of the collective record of the corresponding period:
+
+| Annulled record | Block | Certainty |
+|---|---|---|
+| Purchase (internal invoice) | `stornoReceiverTaxDebtorTurnover` | Expressly: [4] Art. 19, on item 10 |
+| Supply | `stornoSupplierTaxDebtorTurnover` | Follows from [4] Art. 19(1)(9), 29a and [6]; no express sentence. Accountant confirms |
+
+Never annul and enter again without this step. After every annulment compare the system values of the return with our books (`PROPOSED`).
+
+### Operations
 
 Prefix `/api/v2/publicApi`, header `ApiKey` ([1] 1.37 to 1.57).
 
@@ -38,7 +69,7 @@ Prefix `/api/v2/publicApi`, header `ApiKey` ([1] 1.37 to 1.57).
 - Two paths are written `vatrecording`, but their own examples use `vat-recording`. Use the hyphen, keep paths in configuration, check in demo.
 - `dateFrom` and `dateTo` are mandatory for the group list and filter by **change date**, not by period.
 - The schema names answer fields `groupVatId`, the example `GroupVatId`. Read names without regard to case.
-- A correction makes a new version; storno annuls all versions. An individual record is corrected only for party, number and links; for wrong amounts storno it ([4] Art. 21).
+- A correction makes a new version; storno annuls all versions. An individual record is corrected only for party, number and links; wrong amounts need storno and a new record ([4] Art. 21), **with the reversal in the collective record** as described above.
 - No `requestId` on any of these operations.
 - Ignore sections 1.29 to 1.36: the interface before September 2024.
 
@@ -49,6 +80,7 @@ Prefix `/api/v2/publicApi`, header `ApiKey` ([1] 1.37 to 1.57).
 | A recorded collective record already exists for the period; the message names its number | `GroupVatRecordAlreadyExistsForTaxPeriod` | [2] 2.44, 2.46, since 01.04.2026 |
 | Future period | `GroupVatRecordCannotSelectFutureTaxPeriod` | same |
 | Current period | `GroupVatRecordCannotSelectCurrentTaxPeriod` | [5] 4.1.0 |
+| Future period, individual record | `IndividualVatRecordCannotSelectFutureTaxPeriod` | [2] 2.37, 2.40, since 01.04.2026 |
 | Period in which VAT activity began or ended | `CannotSelectTaxPeriodForVatActivityStartDate`, `...EndDate` | [5] 4.1.0 |
 | Record number shorter than two characters, both kinds | No code published | [5] 4.3.0 |
 
@@ -101,14 +133,23 @@ From the official source list [6] and [4] Art. 29a. E-invoices count **regardles
 | S20 or S10 invoice, increase | Yes: 1.2, 1.5 | No |
 | S20 or S10 advance invoice | Yes: 1.8 | No |
 | VAT on a final invoice after an advance | Yes, VAT **reduced by the advance** | No |
+| Individual record of a supply or advance | No e-invoice; the record feeds 1.2 or 1.8 | Only for increase, reduction, storno |
 | S20 or S10 credit note, base and VAT | **No** | **Yes**, reduction: 1.6 |
 | Reduction of an S20 or S10 advance | **No** | **Yes**, advance reduction: 1.9 |
-| Storno of an S20 or S10 invoice or advance | **No** | **Yes**, storno block: 1.6, 1.9 |
+| Storno of an S20 or S10 invoice, debit note or advance | **No** | **Yes**, storno block, reduction: 1.6, for an advance 1.9 |
+| Storno of an S20 or S10 **credit note** | **No** | **Yes**, storno block, **increase**: 1.5, for an advance 1.8 |
 | AE20 or AE10, also reductions and storno | Yes: 1.3 to 1.9 | No |
 | Shop sale on a fiscal receipt | No e-invoice | Yes: 1.2 |
-| Shop advance; its reduction or use | No e-invoice | Yes: 1.8; exact entry at final sale: accountant |
+| Shop advance | No e-invoice | Yes: 1.8, VAT in the period of payment |
+| Final shop sale after an advance | No e-invoice | Yes: 1.2, only the **difference** in VAT, in the period of supply ([4] Art. 25). Which base to enter: accountant |
+| Shop advance returned | No e-invoice | Yes, advance reduction: 1.9 |
 
-VAT may be reduced only in the period in which the seller holds the buyer's notice or proof ([4] Art. 22). So base and VAT of one credit note can fall in different periods.
+The base is reduced in the period of the reduction. The VAT is reduced only in the period in which the conditions are met ([4] Art. 22), so the two can fall in different periods:
+
+| Buyer | Condition for reducing VAT |
+|---|---|
+| VAT payer | The seller holds the buyer's notice about input VAT |
+| Not a VAT payer | The document on reduction, **confirmed by the buyer where that is prescribed**. If it went through SEF, acceptance there is the confirmation; otherwise it is confirmed outside SEF (Art. 22(5) to (7)). No notice |
 
 ## Input VAT record
 
@@ -136,7 +177,7 @@ SEF fills `Invoice_*` in 1.1 and 1.2, and `Invoice_Base` in 1.4 and 1.6 for peri
 
 ## Notice to the supplier about input VAT
 
-When a supplier reduces or annuls, **we as buyer** correct our deduction and send this notice; as seller we wait for the customer's notice before reducing VAT. POST `/api/publicApi/recipients-notice-on-input-vat/sender/send`; reading by ID, date range and PDF for `sender` and `recipient` ([1] 1.89). Fields: `noticeNumber` (unique), `totalVatAmount` above 0, origin, basis (`CreditNoteIssued`, `Storno`), related document, dates, recipient. A daily job matches received notices to open reductions (`PROPOSED`).
+When a supplier reduces or annuls, **we as buyer** correct our deduction and send this notice; as seller we wait for the notice of a customer who is a VAT payer. The notice **may** go through SEF ([4] Art. 22(3)), so one received outside SEF must be enterable too. POST `/api/publicApi/recipients-notice-on-input-vat/sender/send`; reading by ID, date range and PDF for `sender` and `recipient` ([1] 1.89). Fields: `noticeNumber` (unique), `totalVatAmount` above 0, origin, basis (`CreditNoteIssued`, `Storno`), related document, dates, recipient. A daily job matches received notices to open reductions, and reads GET `.../sender/mistake-status`, which returns our notices in status "Грешка у слању"; each one goes to a person (`PROPOSED`).
 
 ## Preliminary return
 
@@ -153,11 +194,11 @@ When a supplier reduces or annuls, **we as buyer** correct our deduction and sen
 - After delivery nothing new can be prepared that day; after filing or the deadline not at all (Art. 29b).
 - Amounts are whole dinars, so compare with rounding.
 
-`PROPOSED`: preparing and delivering are deliberate actions of an authorised person, never a scheduled job and never repeated blindly. Read `system-calculation` daily from the 1st, match the analytics to our books by SEF ID, and store each prepared version. Corrections of e-invoices must finish a day earlier; corrected VAT records count only if corrected **by the 12th** ([4] Art. 29a).
+`PROPOSED`: preparing and delivering are deliberate actions of an authorised person, never a scheduled job and never repeated blindly. Read `system-calculation` daily from the 1st, match the analytics to our books by SEF ID, and store each prepared version. E-invoices must be issued or annulled at least a day earlier. Input VAT is the exception: on the day of preparing it is recorded, updated or corrected, after the 12th only updated or corrected ([4] Art. 28d). Corrected VAT records count only if corrected **by the 12th** ([4] Art. 29a).
 
 ## Fiscalization data
 
-[1] 1.87: GET `/api/publicApi/efiscalization/sales/fiscal-bill/{number}` or `/{yyyy-mm-dd}`; `purchase` instead of `sales` for receipts we received. It holds **only** receipts to corporate card holders and to public bodies, with status 0 available or 1 already on an e-invoice. It checks that corporate card receipts were invoiced. It **cannot** check shop turnover.
+[1] 1.87: GET `/api/publicApi/efiscalization/sales/fiscal-bill/{number}` or `/{yyyy-mm-dd}`; `purchase` instead of `sales` for receipts we received. It holds **only** receipts to corporate card holders paid as "Ваучер", and to public bodies paid as "Ваучер" or "Остало" ([2] 2.87), with status 0 available or 1 already on an e-invoice. **A wrong payment type on the receipt hides it here**, so compare the list with our own card sales. It checks that corporate card receipts were invoiced. It **cannot** check shop turnover.
 
 ## Preventing duplicate records (`PROPOSED`)
 
@@ -175,6 +216,8 @@ When a supplier reduces or annuls, **we as buyer** correct our deduction and sen
 
 ## Corporate cards: count once
 
+A **corporate card** is issued by the seller itself under a written contract with the holder, and the debt is settled per calendar month or a shorter period within it ([7] Art. 2a). A bank card, also one in a company's name, is not issued by the seller and is an ordinary payment.
+
 A receipt goes into the e-invoice, or into the collective record if no e-invoice was issued by the deadline ([4] Art. 25a). The collective total therefore excludes receipts already on an e-invoice. An e-invoice issued later for the same receipts counts twice unless the collective record is corrected (`HYPOTHESIS`, accountant).
 
 ## Legacy ACIS
@@ -186,7 +229,9 @@ Tables exist for collective and individual records (`SEF_ZBIRNA_EVID`, `SEF_POJE
 | Question | Who answers |
 |---|---|
 | Delivery of the return: only in the user interface? | SEF support |
-| Shop advance, final receipt and return: which collective fields? | Accountant |
+| Final shop sale after an advance: which base goes beside the VAT difference? | Accountant |
+| Reversal of an annulled individual **supply** record in the storno block | Accountant |
+| Does a collective record entered under the outage rule after the 12th enter the preliminary return? What moves for input VAT and the return? | Ministry of Finance |
 | Is a repeated record number refused? Mandatory fields? | Demo |
 | Late corporate card e-invoice after the collective record | Accountant, Tax Administration |
 | Does ACIS send records today, or are they typed in? | Owner, Art Computer |
@@ -205,3 +250,4 @@ Official (Z), read 2026-12-23.
 4. [Rulebook on electronic invoicing, to 129/2026](https://www.efaktura.gov.rs/tekst/11719/pravilnik-o-izmenama-i-dopunama-pef-18122026.php)
 5. Release notes 4.1.0 and 4.3.0, listed in [API.md](API.md#sources)
 6. [Sources of Annex 1](https://www.efaktura.gov.rs/extfile/sr/11512/ППП%20ПДВ_Прилог%201%20_Извори.pdf), from [the official page](https://www.efaktura.gov.rs/tekst/11500/preliminarna-poreska-prijava-pdv.php)
+7. [Rulebook on receipt and transaction types](https://www.purs.gov.rs/upload/media/2025/2/4/376528/Pravilnikovrstamafiskalnihraunatipovimatransakcija.pdf)

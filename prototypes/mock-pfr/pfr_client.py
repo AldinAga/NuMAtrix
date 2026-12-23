@@ -1,6 +1,6 @@
-"""Throwaway reference client for PFR-PROTOCOL.md sections 7, 9, 10 and 12. Not production code.
+"""Throwaway reference client for PFR-PROTOCOL.md sections 5, 7, 9, 10 and 12. Not production code.
 
-One `Store` belongs to one issuing service (section 2). One `Client` serves one security element.
+One `Store` per shop, held by the issuing service (section 2). One `Client` serves one security element.
 `hook(point)` is called at named moments, so that a test can kill the program there.
 """
 import hashlib
@@ -12,7 +12,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
 from wire import dumps, loads, require_loopback
@@ -26,6 +26,9 @@ ESIR_NUMBER = "000/0.0-MOCK"  # a real ESIR sends its approval number and versio
 # invoiceCounterExtension that proves the receipt type. Taken from the help article; confirm per product.
 MARKS = {(0, 0): "ПП", (0, 1): "ПР", (1, 0): "РП", (1, 1): "РР", (2, 0): "КП", (2, 1): "КР",
          (3, 0): "ОП", (3, 1): "ОР", (4, 0): "АП", (4, 1): "АР"}
+SALE, ADVANCE_REFUND = (0, 0), (4, 1)
+IMPORTED = "null"  # content of an operation that is known only from its receipt
+DELIVERED = ("CONFIRMED", "DELIVERED", "NOT_FOR_CUSTOMER")
 COMPLETE = ("invoiceNumber", "totalCounter", "transactionTypeCounter", "invoiceCounter", "invoiceCounterExtension",
             "requestedBy", "signedBy", "sdcDateTime", "totalAmount", "taxItems",
             "taxGroupRevision", "verificationUrl", "signature", "journal")
@@ -36,7 +39,7 @@ CREATE TABLE IF NOT EXISTS operation(key TEXT PRIMARY KEY, content TEXT NOT NULL
   till TEXT, created TEXT);
 CREATE TABLE IF NOT EXISTS attempt(id INTEGER PRIMARY KEY, op TEXT NOT NULL REFERENCES operation(key),
   request_id TEXT NOT NULL UNIQUE, body BLOB NOT NULL, body_hash TEXT NOT NULL, uid TEXT NOT NULL,
-  baseline INTEGER, base INTEGER NOT NULL, rates INTEGER, state TEXT NOT NULL, http INTEGER, reply BLOB);
+  baseline INTEGER, base INTEGER NOT NULL, rates INTEGER, device TEXT, state TEXT NOT NULL, http INTEGER, reply BLOB);
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_per_element ON attempt(uid)
   WHERE state IN ('INTENT_SAVED','SENDING','CHECK_REJECT','UNKNOWN','HUMAN_REVIEW');
 CREATE UNIQUE INDEX IF NOT EXISTS one_live_per_operation ON attempt(op)
@@ -75,10 +78,38 @@ class _NoReply(Exception):
     pass
 
 
+def total_of(doc):
+    return sum((i["totalAmount"] for i in doc["items"]), Decimal(0))
+
+
+def paid_of(doc, *methods):
+    return sum((p["amount"] for p in doc["payment"] if not methods or p["paymentType"] in methods), Decimal(0))
+
+
+def kind_of(doc):
+    return doc["invoiceType"], doc["transactionType"]
+
+
+def when(text):
+    """Time with offset; a text without one is local time."""
+    return datetime.fromisoformat(text).astimezone()
+
+
+def labels_of(group):
+    return {r["label"] for c in group["taxCategories"] for r in c["taxRates"]}
+
+
 class Store:
     def __init__(self, path, durable=True):
         self.lock = threading.RLock()
         self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False, timeout=0)
+        try:
+            self._open(durable)
+        except BaseException:
+            self.db.close()
+            raise
+
+    def _open(self, durable):
         self.db.row_factory = sqlite3.Row
         # Exclusive: a second issuing service on the same store must not start.
         self.db.execute("PRAGMA locking_mode=EXCLUSIVE")
@@ -122,13 +153,13 @@ class Store:
 
 
 class Client:
-    def __init__(self, store, url, uid, *, start=None, counter_proof=False, timeout=2.0, settle=lambda: None,
+    def __init__(self, store, url, uid, *, start=None, counter_proof=False, bare_number=False, timeout=2.0, settle=lambda: None,
                  hook=lambda point: None, now=lambda: datetime.now(timezone.utc)):
         parts = urlsplit(url)
         if parts.scheme != "http":
             raise ValueError("this prototype speaks only plain http to a loopback mock")
         self.host, self.port = require_loopback(parts.hostname or ""), parts.port
-        self.store, self.uid, self.counter_proof = store, uid, counter_proof
+        self.store, self.uid, self.counter_proof, self.bare_number = store, uid, counter_proof, bare_number
         self.timeout, self.settle, self.hook, self.now = timeout, settle, hook, now
         with store.tx():
             store.db.execute("INSERT OR IGNORE INTO element(uid,start) VALUES(?,?)", (uid, start))
@@ -165,12 +196,19 @@ class Client:
         return {str(c) for c in (status.get("gsc") or []) + (status.get("mssc") or [])}
 
     def _number(self, status):
-        """Last number of OUR element ("UID-UID-n", or a bare "n"), or None when it is missing or unreadable."""
+        """Last number of OUR element, or None when it is missing or unreadable. "UID-UID-n"; a bare "n" only
+        for a product that documents it."""
         value = status.get("lastInvoiceNumber")
         head, _, tail = ("" if value is None else str(value)).rpartition("-")
-        if not re.fullmatch(r"[0-9]+", tail) or head not in ("", f"{self.uid}-{self.uid}"):
+        if not re.fullmatch(r"[0-9]+", tail) or head != f"{self.uid}-{self.uid}" and not (
+                self.bare_number and value in (tail, int(tail))):
             return None
         return int(tail)
+
+    def _last_number(self):
+        """Read now, from our element; None when that is not possible."""
+        status = self._status()
+        return self._number(status) if status and status.get("uid") == self.uid else None
 
     # ---- bookkeeping ----
 
@@ -181,7 +219,9 @@ class Client:
         return self.store.one("SELECT * FROM operation WHERE key=?", key)
 
     def _attempt(self, key):
-        return self.store.one("SELECT * FROM attempt WHERE op=? ORDER BY id DESC LIMIT 1", key)
+        """The live attempt (there is at most one), otherwise the last."""
+        return self.store.one("SELECT * FROM attempt WHERE op=? "
+                              "ORDER BY state IN ('REJECTED','NOT_SIGNED','CANCELLED'), id DESC LIMIT 1", key)
 
     def state(self, key):
         op = self._operation(key)
@@ -212,19 +252,38 @@ class Client:
     # ---- issuing ----
 
     def plan(self, operations, till="T1"):
-        """Save several operations of one task before the first is sent: [(key, document, after), ...]."""
+        """Save several operations of one task before the first is sent: [(key, document, after), ...].
+
+        All documents are checked here: after a signed Advance-Refund it would be too late.
+        """
         with self.store.tx():
             for key, doc, after in operations:
+                if self._operation(key):
+                    raise Conflict(f"{key} exists")
                 self.store.db.execute("INSERT INTO operation VALUES(?,?,?,?,?,?)",
                                       (key, dumps(doc), after, "PLANNED", till, self.now().isoformat()))
                 self.store.note(key, "PLANNED")
+            for key, doc, after in operations:
+                self._check(key, doc, after)
+
+    def change(self, key, doc, who):
+        """Other content for an operation that is still owed, for example card instead of cash. Recorded."""
+        with self.store.tx():
+            op = self._operation(key)
+            if op is None or op["state"] != "PLANNED":
+                raise Conflict("only a planned operation can be changed")
+            if kind_of(loads(op["content"])) != kind_of(doc):
+                raise Conflict("this would be another receipt")
+            self.store.db.execute("UPDATE operation SET content=? WHERE key=?", (dumps(doc), key))
+            self._check(key, doc, op["after"])
+            self.store.note(key, "CHANGED", who, "before: " + op["content"])
 
     def issue(self, key, doc, till="T1", rates=None):
         """Same key and content: the current state, never a second request."""
         with self.store.lock:
             op = self._operation(key)
             if op:
-                if op["content"] != dumps(doc):
+                if op["content"] not in (dumps(doc), IMPORTED):
                     raise Conflict("this operation exists with other content")
                 if op["state"] != "PLANNED":
                     return op["state"]
@@ -236,46 +295,111 @@ class Client:
                 raise Conflict(f"a new attempt is not allowed in state {self.state(key)}")
             return self._start(key, doc, till, rates)
 
-    def _validate(self, doc):
+    def _source(self, reference):
+        """What the store knows about a referenced receipt: "@operation" or a PFR number. Never typed amounts."""
+        key = reference[1:] if reference.startswith("@") else None
+        row = self.store.one("SELECT r.*, o.content FROM receipt r JOIN operation o ON o.key=r.op "
+                             "WHERE r.op=? OR r.pfr_number=?", key, reference)
+        op = self._operation(key) if key else None
+        if row:
+            receipt, doc = loads(row["raw"]), loads(row["content"])
+            kind = kind_of(doc) if doc else next((k for k, m in MARKS.items() if m == receipt["invoiceCounterExtension"]), None)
+            return {"number": row["pfr_number"], "time": receipt["sdcDateTime"], "kind": kind,
+                    "total": Decimal(receipt["totalAmount"]), "paid": paid_of(doc) if doc else None}
+        if op and op["content"] != IMPORTED:  # planned in the same task, not signed yet
+            doc = loads(op["content"])
+            return {"number": None, "kind": kind_of(doc), "total": total_of(doc), "paid": paid_of(doc)}
+        if key:
+            raise NotReady("referenced receipt is not stored")
+        return None
+
+    def _check(self, key, doc, after):
+        """Section 5. Returns the document to freeze, and those that follow it in the same task."""
+        reference = doc.get("referentDocumentNumber") or ""
+        if after and reference != "@" + after:
+            raise NotReady(f"must refer to {after}")
+        source = self._source(reference)
+        frozen = dict(doc)
+        if source and source["number"]:
+            frozen["referentDocumentNumber"] = source["number"]
+            frozen["referentDocumentDT"] = source["time"]
+        self._validate(frozen, source)
+        following = [loads(r["content"]) for r in
+                     self.store.all("SELECT content FROM operation WHERE after=? AND state='PLANNED'", key)]
+        for other in following:
+            self._validate(other, {"kind": kind_of(doc), "total": total_of(doc), "paid": paid_of(doc)})
+        return frozen, following
+
+    @staticmethod
+    def _validate(doc, source):
         if not doc.get("items") or not doc.get("payment"):
             raise NotReady("items or payment missing")
-        total = sum((i["totalAmount"] for i in doc["items"]), Decimal(0))
-        change = sum((p["amount"] for p in doc["payment"]), Decimal(0)) - total
-        cash = sum((p["amount"] for p in doc["payment"] if p["paymentType"] == 1), Decimal(0))
-        if change < 0 or change > cash:  # the PFR does not check this
-            raise NotReady("payments below the total, or change that is not cash")
-        if (doc["invoiceType"] == 2 or doc["transactionType"] == 1) and not doc.get("referentDocumentNumber"):
-            raise NotReady("reference missing")
+        total, paid, refund, copy = total_of(doc), paid_of(doc), doc["transactionType"] == 1, doc["invoiceType"] == 2
+        reference, at = doc.get("referentDocumentNumber"), doc.get("referentDocumentDT")
+        if at and not reference or (refund or copy) and not (reference and (at or reference.startswith("@"))):
+            raise NotReady("reference or its time missing")
+        if min(p["amount"] for p in doc["payment"]) < 0:
+            raise NotReady("negative payment")
+        # The PFR checks none of the following.
+        if (refund or copy) and source and source["kind"] == SALE and None is not source["paid"] < source["total"]:
+            raise NotReady("payments on a refund or copy of a sale after an advance: open question")
+        if refund:
+            if paid != total:
+                raise NotReady("payments of a refund must equal its total")
+            return
+        advance = source["total"] if source and source["kind"] == ADVANCE_REFUND and kind_of(doc) == SALE else Decimal(0)
+        due = total - advance
+        if due < 0:
+            raise NotReady("the advance is higher than the sale")
+        if advance and due == 0:
+            raise NotReady("payment line of a fully prepaid sale: open question")
+        if not 0 <= paid - due <= paid_of(doc, 1):
+            raise NotReady("payments below the amount due, or change that is not cash")
 
-    def _ready(self, doc, rates):
-        """Section 9, issuing, step 2. Returns (raw baseline, effective baseline, rate group)."""
+    def _ready(self, docs, rates):
+        """Section 9, issuing, step 2. Returns the values of the attempt: baseline, base, rates, device."""
         busy = self.store.one("SELECT op,state FROM attempt WHERE uid=? AND state IN (%s)" % ",".join("?" * 5),
                               self.uid, *OPEN)
         if busy:
             raise Busy(f"{busy['op']} is {busy['state']}")
-        return self._ready_now(doc, rates)
+        return self._ready_now(docs, rates)
 
-    def _ready_now(self, doc, rates):
+    def _rates(self, status, docs, rates):
+        """The first document is issued now, the others follow it. Returns the expected rate group, if known."""
+        current, doc = status["currentTaxRates"], docs[0]
+        labels_of(current)  # not readable: stop
+        group, at = current, doc.get("referentDocumentDT")
+        if at and (doc["transactionType"] == 1 or doc["invoiceType"] == 2):  # the rates of that day
+            valid = [g for g in status.get("allTaxRates") or [current] if when(g["validFrom"]) <= when(at)]
+            group = max(valid, key=lambda g: (when(g["validFrom"]), g["groupId"]), default=None)
+        elif at and when(current["validFrom"]) > when(at):
+            raise NotReady("rates changed since the referenced receipt: which ones apply is an open question")
+        if group and rates is not None and rates != group["groupId"]:
+            raise NotReady("rates changed: recalculate the cart")
+        for d, g in zip(docs, [group] + [current] * len(docs)):  # an unlisted old group: the PFR decides (2310)
+            if g and not all(set(i["labels"]) <= labels_of(g) for i in d["items"]):
+                raise NotReady("tax label not in the rates")
+        return group["groupId"] if group else None
+
+    def _ready_now(self, docs, rates):
         if self._element()["blocked"]:
             raise Blocked(self._element()["blocked"])
         status = self._status()
         if status is None:
             raise NotReady("PFR not reachable")
-        bad = self._codes(status) & BLOCKING_STATUS
-        if bad or status.get("isPinRequired"):
-            raise NotReady("PFR not ready: " + ",".join(sorted(bad) or ["1500"]))
-        if status.get("uid") != self.uid:
-            raise NotReady("other security element")
-        if abs(datetime.fromisoformat(status["sdcDateTime"]) - self.now()) > timedelta(minutes=2):
-            raise NotReady("clock differs")
-        current = status["currentTaxRates"]
-        if rates is not None and rates != current["groupId"]:
-            raise NotReady("rates changed: recalculate the cart")
-        labels = {r["label"] for c in current["taxCategories"] for r in c["taxRates"]}
-        if doc and not all(set(i["labels"]) <= labels for i in doc["items"]):
-            raise NotReady("tax label not in the current rates")
+        try:
+            bad = self._codes(status) & BLOCKING_STATUS
+            if bad or status.get("isPinRequired"):
+                raise NotReady("PFR not ready: " + ",".join(sorted(bad) or ["1500"]))
+            if status.get("uid") != self.uid:
+                raise NotReady("other security element")
+            if abs(datetime.fromisoformat(status["sdcDateTime"]) - self.now()) > timedelta(minutes=2):
+                raise NotReady("clock differs")
+            group = self._rates(status, docs, rates)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:
+            raise NotReady(f"status not readable: {e!r}") from e
         number, known = self._number(status), self.known()
-        if number is None and known == 0 and status.get("lastInvoiceNumber") in (None, ""):
+        if number is None and known == 0 and status.get("lastInvoiceNumber") in (None, "", 0, "0"):
             number = 0  # a new card, registered with start 0
         if number is None:
             raise NotReady("last number missing or unreadable")
@@ -287,32 +411,27 @@ class Client:
             with self.store.tx():
                 self._block("last number went back: counter proof is not valid for this product")
             raise Blocked("last number went back")
-        return number, known, current["groupId"]
+        return number, known, group, status.get("deviceSerialNumber")
 
     def _start(self, key, doc, till, rates):
         op = self._operation(key)
         after = op["after"] if op else None
         if after and self.state(after) != "SIGNED":
             raise NotReady(f"{after} must be signed first")
-        frozen = dict(doc)
-        if str(doc.get("referentDocumentNumber", "")).startswith("@"):  # PFR number of an earlier operation
-            source = self.store.one("SELECT pfr_number, raw FROM receipt WHERE op=?", doc["referentDocumentNumber"][1:])
-            if not source:
-                raise NotReady("referenced receipt is not stored")
-            frozen["referentDocumentNumber"] = source["pfr_number"]
-            frozen["referentDocumentDT"] = loads(source["raw"])["sdcDateTime"]  # selects the rates of that day
+        frozen, following = self._check(key, doc, after)
+        if frozen.get("referentDocumentNumber", "").startswith("@"):
+            raise NotReady("referenced receipt is not stored")
         frozen["invoiceNumber"] = ESIR_NUMBER
-        self._validate(frozen)
-        baseline, base, group = self._ready(frozen, rates)
+        values = self._ready([frozen] + following, rates)
         body = dumps(frozen).encode()
         self.hook("before_intent")
         with self.store.tx():
             db = self.store.db
             db.execute("INSERT INTO operation VALUES(?,?,NULL,'PLANNED',?,?) ON CONFLICT(key) DO UPDATE SET "
                        "content=excluded.content, till=excluded.till", (key, dumps(doc), till, self.now().isoformat()))
-            cur = db.execute("INSERT INTO attempt(op,request_id,body,body_hash,uid,baseline,base,rates,state) "
-                             "VALUES(?,?,?,?,?,?,?,?,'INTENT_SAVED')",
-                             (key, uuid.uuid4().hex, body, hashlib.sha256(body).hexdigest(), self.uid, baseline, base, group))
+            cur = db.execute("INSERT INTO attempt(op,request_id,body,body_hash,uid,baseline,base,rates,device,state) "
+                             "VALUES(?,?,?,?,?,?,?,?,?,'INTENT_SAVED')",
+                             (key, uuid.uuid4().hex, body, hashlib.sha256(body).hexdigest(), self.uid, *values))
             self.store.move({"id": cur.lastrowid, "op": key}, "INTENT_SAVED")
         self.hook("intent_saved")
         return self._send(self._attempt(key))
@@ -323,9 +442,11 @@ class Client:
             att = self._attempt(key)
             if att["state"] != "INTENT_SAVED":
                 return att["state"]
-            baseline, base, group = self._ready_now(loads(att["body"]), att["rates"])
+            following = self.store.all("SELECT content FROM operation WHERE after=? AND state='PLANNED'", key)
+            values = self._ready_now([loads(att["body"])] + [loads(r["content"]) for r in following], att["rates"])
             with self.store.tx():
-                self.store.db.execute("UPDATE attempt SET baseline=?, base=? WHERE id=?", (baseline, base, att["id"]))
+                self.store.db.execute("UPDATE attempt SET baseline=?, base=?, rates=?, device=? WHERE id=?",
+                                      (*values, att["id"]))
             return self._send(self._attempt(key))
 
     def cancel(self, key, who):
@@ -340,7 +461,7 @@ class Client:
     def _post(self, att):
         return self._http("POST", "invoices", att["body"], {
             "RequestId": att["request_id"], "Content-Type": "application/json",
-            "Accept": "application/json", "Accept-Language": "sr-Latn-RS"})
+            "Accept": "application/json", "Accept-Language": "sr-Cyrl-RS"})
 
     def _send(self, att):
         with self.store.tx():
@@ -365,7 +486,10 @@ class Client:
         self.hook("check_reject")
         found, raw, receipt = self._lookup(att)
         if found == "empty":
-            return self._to(att, "REJECTED", "listed code, lookup empty")
+            number = self._last_number()
+            if number is None or number > att["base"]:
+                return self._to(att, "UNKNOWN", "listed code, but the last number moved or is not readable")
+            return self._to(att, "REJECTED", "listed code, lookup empty, last number not moved")
         if found == "receipt" and self._mismatch(att, receipt) is None:
             return self._accept(att, raw, receipt)
         return self._to(att, "UNKNOWN", "lookup after a rejection was not empty")
@@ -383,33 +507,50 @@ class Client:
         except ValueError:
             body = None
         if code == 200:
-            if isinstance(body, dict) and all(body.get(f) not in (None, "") for f in COMPLETE):
-                return "receipt", body
-            return "unknown", None
+            return ("receipt", body) if Client._complete(body) else ("unknown", None)
         if code == 406:
             return "rejected", None
         if not 400 <= code < 500 or code in NEVER_REJECTED_HTTP:
             return "unknown", None
         if isinstance(body, dict):
-            state = body.get("modelState")
-            codes = [str(c) for e in state for c in e.get("errors", [])] if isinstance(state, list) else []
+            try:
+                codes = [str(c) for e in body["modelState"] for c in e["errors"]]
+            except (KeyError, TypeError, AttributeError):
+                codes = []  # one unreadable entry could hide a code that is not a rejection
         else:
             codes = re.findall(r"\d+", raw.decode("utf-8", "replace"))
         return ("rejected" if codes and all(c in REJECT_CODES for c in codes) else "unknown"), None
 
-    def _mismatch(self, att, r):
-        """None when the receipt can belong to this attempt, else the reason."""
-        sent = loads(att["body"])
-        total = sum((Decimal(i["totalAmount"]) for i in sent["items"]), Decimal(0))
+    @staticmethod
+    def _complete(r):
+        try:
+            when(r["sdcDateTime"])
+            return (all(r[f] not in (None, "") for f in COMPLETE) and type(r["totalCounter"]) is int
+                    and Decimal(r["totalAmount"]).is_finite() and isinstance(r["journal"], str))
+        except (KeyError, TypeError, ValueError, InvalidOperation):
+            return False
+
+    @staticmethod
+    def _inconsistent(uid, r):
         n = r["totalCounter"]
-        mark = MARKS[sent["invoiceType"], sent["transactionType"]]
-        if not r["requestedBy"] == r["signedBy"] == att["uid"]:
+        if not r["requestedBy"] == r["signedBy"] == uid:
             return "other element"
-        if not isinstance(n, int) or r["invoiceNumber"] != f"{att['uid']}-{att['uid']}-{n}":
+        if r["invoiceNumber"] != f"{uid}-{uid}-{n}":
             return "number and counter disagree"
-        if Decimal(r["totalAmount"]) != total:
+        if r["invoiceCounter"] != f"{r['transactionTypeCounter']}/{n}{r['invoiceCounterExtension']}":
+            return "counter and type disagree"
+        return None
+
+    def _mismatch(self, att, r, any_mark=False):
+        """None when the receipt can belong to this attempt, else the reason."""
+        sent, n, mark = loads(att["body"]), r["totalCounter"], r["invoiceCounterExtension"]
+        problem = self._inconsistent(att["uid"], r)
+        if problem:
+            return problem
+        if Decimal(r["totalAmount"]) != total_of(sent):
             return "other total"
-        if r["invoiceCounterExtension"] != mark or r["invoiceCounter"] != f"{r['transactionTypeCounter']}/{n}{mark}":
+        # A person may accept a mark that the table does not know, never the mark of another type.
+        if mark != MARKS[kind_of(sent)] and not (any_mark and mark not in MARKS.values()):
             return "other type"
         reference = sent.get("referentDocumentNumber")
         if reference and reference not in r["journal"].split():  # no response field, only the journal line
@@ -440,14 +581,13 @@ class Client:
                 db.execute("INSERT INTO receipt(uid,n,op,pfr_number,raw) VALUES(?,?,?,?,?)",
                            (self.uid, n, op, r["invoiceNumber"], raw))
                 self._log(n, "SIGNED", op)
-                db.execute("INSERT INTO print(op,state) VALUES(?,'PENDING')", (op,))
+                closing = self.store.one("SELECT 1 FROM operation WHERE after=?", op)  # not given to the customer
+                db.execute("INSERT INTO print(op,state) VALUES(?,?)", (op, "NOT_FOR_CUSTOMER" if closing else "PENDING"))
                 self.store.move(att, "SIGNED", who=who)
-                if att["rates"] != r["taxGroupRevision"]:
+                if att["rates"] not in (None, r["taxGroupRevision"]):
                     self.store.note(op, "ALERT", note="rates changed between saving and signing")
                 self.hook("before_commit")
             self.hook("signed_saved")
-        except sqlite3.IntegrityError:
-            raise
         except sqlite3.Error as e:  # F-23: the result of the commit is unclear, so read the row again
             if self.state(op) != "SIGNED":
                 try:
@@ -501,6 +641,7 @@ class Client:
             if status is None or status.get("uid") != att["uid"]:
                 return "UNKNOWN"
             numbers.append(self._number(status))
+            same_device = att["device"] and status.get("deviceSerialNumber") == att["device"]
         base = att["base"]
         if None in numbers or min(numbers) < base:
             return self._to(att, "HUMAN_REVIEW", "last number missing or lower")
@@ -515,7 +656,7 @@ class Client:
                 self._unexplained(base + 1, base + moved, "several numbers during one attempt")
                 self.store.move(att, "HUMAN_REVIEW", "several numbers")
             return "HUMAN_REVIEW"
-        if self.counter_proof:
+        if self.counter_proof and same_device:
             return self._to(att, "NOT_SIGNED", f"counter still {base}")
         return self._to(att, "HUMAN_REVIEW", "no proof possible")
 
@@ -531,41 +672,97 @@ class Client:
         with self.store.lock:
             return self._to(self._in_state(key, "UNKNOWN"), "HUMAN_REVIEW", evidence, who)
 
-    def decide_signed(self, key, raw, who):
+    def decide_signed(self, key, raw, who, other_mark=""):
+        """`other_mark`: evidence for a type mark that the table does not know. Nothing else can be overridden."""
         with self.store.lock:
             att = self._in_state(key, "HUMAN_REVIEW", "SIGNED_NOT_RECOVERED")
-            receipt = loads(raw)
-            problem = self._mismatch(att, receipt)
+            receipt = self._found(raw)
+            problem = self._mismatch(att, receipt, any_mark=bool(other_mark))
             if problem:
                 raise Conflict(problem)
+            if other_mark:
+                with self.store.tx():
+                    self.store.note(key, "OTHER_MARK", who, f"{receipt['invoiceCounterExtension']}: {other_mark}")
             return self._accept(att, raw, receipt, who)
 
-    def decide_exists(self, key, number, who, evidence):
-        with self.store.tx():
-            att = self._in_state(key, "HUMAN_REVIEW")
-            row = self.store.one("SELECT kind FROM number_log WHERE uid=? AND n=?", self.uid, number)
-            if number <= att["base"] or (row and row["kind"] in ("SIGNED", "NOT_RECOVERED")):
-                raise Conflict("this number cannot belong to the attempt")
-            self._unexplained(att["base"] + 1, number - 1, f"gap before {key}")
-            self._log(number, "NOT_RECOVERED", key, f"{who}: {evidence}")
-            self.store.move(att, "SIGNED_NOT_RECOVERED", evidence, who)
+    def _found(self, raw):
+        kind, receipt = self._classify(200, raw)
+        if kind != "receipt":
+            raise Conflict("the receipt is incomplete")
+        if self.store.one("SELECT 1 FROM receipt WHERE uid=? AND n=?", self.uid, receipt["totalCounter"]):
+            raise Conflict("this number is stored for another operation")
+        return receipt
 
-    def decide_not_signed(self, key, who, evidence):
+    def import_receipt(self, key, raw, who, evidence):
+        """F-21: a receipt that the store has lost. The operation is unknown, or still planned in an old copy."""
+        with self.store.lock:
+            op, receipt = self._operation(key), self._found(raw)
+            if op and op["state"] not in ("PLANNED", "CANCELLED"):
+                raise Conflict(f"{key} is {op['state']}")
+            n, start = receipt["totalCounter"], self._element()["start"]
+            if op:
+                body = dumps(self._check(key, loads(op["content"]), op["after"])[0])
+                problem = self._mismatch({"body": body, "uid": self.uid, "base": start}, receipt)
+            else:
+                problem = self._inconsistent(self.uid, receipt) or ("older than the register" if n <= start else None)
+            if problem:
+                raise Conflict(problem)
+            with self.store.tx():
+                self._unexplained(self.known() + 1, n - 1, f"gap before {key}")
+                self.store.db.execute("INSERT INTO operation VALUES(?,?,NULL,'SIGNED',NULL,?) ON CONFLICT(key) "
+                                      "DO UPDATE SET state='SIGNED'", (key, IMPORTED, self.now().isoformat()))
+                self.store.db.execute("INSERT INTO receipt(uid,n,op,pfr_number,raw) VALUES(?,?,?,?,?)",
+                                      (self.uid, n, key, receipt["invoiceNumber"], raw))
+                self._log(n, "SIGNED", key, "imported")
+                self.store.db.execute("INSERT INTO print(op,state) VALUES(?,'SENT_TO_PRINTER')", (key,))  # ask
+                self.store.note(key, "SIGNED", who, "imported: " + evidence)
+
+    def decide_exists(self, key, number, who, evidence):
+        with self.store.lock:
+            att, last = self._in_state(key, "HUMAN_REVIEW"), self._last_number()
+            if last is None or not att["base"] < number <= last:
+                raise Conflict("the number must lie between the baseline and the last number of the PFR")
+            row = self.store.one("SELECT kind FROM number_log WHERE uid=? AND n=?", self.uid, number)
+            if row and row["kind"] in ("SIGNED", "NOT_RECOVERED"):
+                raise Conflict("this number belongs to another operation")
+            with self.store.tx():
+                self._unexplained(att["base"] + 1, number - 1, f"gap before {key}")
+                self._log(number, "NOT_RECOVERED", key, f"{who}: {evidence}")
+                self.store.move(att, "SIGNED_NOT_RECOVERED", evidence, who)
+
+    def decide_not_signed(self, key, who, evidence, source, last_number):
+        """Needs the last number, read from the same card or from the journal of the device. ESF is no proof."""
+        if source not in ("card", "device journal"):
+            raise Conflict("absence proves nothing there")
         with self.store.lock:
             att = self._in_state(key, "HUMAN_REVIEW")
-            if self.store.one("SELECT 1 FROM number_log WHERE uid=? AND n>? AND kind='UNEXPLAINED'", self.uid, att["base"]):
+            if not att["base"] <= last_number <= max(att["base"], self._last_number() or last_number):
+                raise Conflict("behind the baseline, or higher than the number that the PFR shows")
+            with self.store.tx():
+                self._unexplained(att["base"] + 1, last_number, f"{source}, read for {key}")
+            if self._unexplained_after(att["base"]):
                 raise Conflict("explain the unknown number first: it may be this receipt")
-            return self._to(att, "NOT_SIGNED", evidence, who)
+            return self._to(att, "NOT_SIGNED", f"{source}, last number {last_number}: {evidence}", who)
 
-    def reopen(self, key, who, evidence):
-        """SIGNED_NOT_RECOVERED turned out to be somebody else's number. Needs the element to be free."""
+    def _unexplained_after(self, n):
+        return self.store.one("SELECT 1 FROM number_log WHERE uid=? AND n>? AND kind='UNEXPLAINED'", self.uid, n)
+
+    def reopen(self, key, who, evidence, request_id=None):
+        """Back to HUMAN_REVIEW. Either the number assumed for this operation is somebody else's, or an unexplained
+        number may be a receipt of an attempt that counted as REJECTED or NOT_SIGNED. The element must be free."""
         with self.store.tx():
-            att = self._in_state(key, "SIGNED_NOT_RECOVERED")
+            att = self._in_state(key, "SIGNED_NOT_RECOVERED", "REJECTED", "NOT_SIGNED")
+            if request_id:  # an earlier attempt of the same operation
+                att = self.store.one("SELECT * FROM attempt WHERE op=? AND request_id=? AND "
+                                     "state IN ('REJECTED','NOT_SIGNED')", key, request_id) or att
             if self.store.one("SELECT 1 FROM attempt WHERE uid=? AND state IN (%s)" % ",".join("?" * 5), self.uid, *OPEN):
                 raise Busy("another attempt is open")
-            for row in self.store.all("SELECT n FROM number_log WHERE uid=? AND op=?", self.uid, key):
-                self._log(row["n"], "UNEXPLAINED", note=f"not {key}: {evidence}")
-            self._block("unexplained number: wrong assumption")
+            if att["state"] == "SIGNED_NOT_RECOVERED":
+                for row in self.store.all("SELECT n FROM number_log WHERE uid=? AND op=?", self.uid, key):
+                    self._log(row["n"], "UNEXPLAINED", note=f"not {key}: {evidence}")
+                self._block("unexplained number: wrong assumption")
+            elif not self._unexplained_after(att["base"]):
+                raise Conflict("no unexplained number after this attempt")
             self.store.move(att, "HUMAN_REVIEW", evidence, who)
 
     def explain(self, number, who, evidence):
@@ -583,20 +780,29 @@ class Client:
             self.store.note(None, "RELEASED", who, evidence)
 
     def enter_pin(self, pin, manager=False):
-        """Sent once per call, never stored. After two failures only a manager may go on."""
+        """Sent once per call, never stored. After two failures a manager has one attempt, then nobody."""
         if not re.fullmatch(r"[0-9]{4}", pin):
             raise NotReady("PIN must have four digits")
-        if self._element()["pin_failures"] >= 2 and not manager:
-            raise NotReady("two wrong PINs: call the manager")
-        try:
-            _, raw = self._http("POST", "pin", pin.encode("ascii"), {"Content-Type": "text/plain"})
-        except (_NotConnected, _NoReply):
-            return "NO_REPLY"
-        code = raw.decode("ascii", "replace").strip()  # the HTTP status differs between products
-        change = {"0100": "0", "2100": "pin_failures+1"}.get(code, "pin_failures")
+        with self.store.lock:
+            failures = self._element()["pin_failures"]
+            if failures >= (3 if manager else 2):
+                raise NotReady("too many wrong PINs: " + ("use the spare card" if manager else "call the manager"))
+            self._pin_failures(failures + 1)  # before sending: a crash or a lost reply counts as an attempt
+            try:
+                _, raw = self._http("POST", "pin", pin.encode("ascii"), {"Content-Type": "text/plain"})
+            except _NotConnected:
+                self._pin_failures(failures)
+                return "NO_REPLY"
+            except _NoReply:
+                return "NO_REPLY"
+            code = raw.decode("ascii", "replace").strip()  # the HTTP status differs between products
+            if code in ("0100", "1300"):  # correct, or no card that could count it
+                self._pin_failures(0 if code == "0100" else failures)
+            return code
+
+    def _pin_failures(self, count):
         with self.store.tx():
-            self.store.db.execute(f"UPDATE element SET pin_failures={change} WHERE uid=?", (self.uid,))
-        return code
+            self.store.db.execute("UPDATE element SET pin_failures=? WHERE uid=?", (count, self.uid))
 
     # ---- printing and centre: only stored data ----
 
@@ -608,8 +814,8 @@ class Client:
         receipt = self.store.one("SELECT raw FROM receipt WHERE op=?", key)
         if receipt is None:
             raise Conflict("no stored receipt")
-        if self.print_state(key) in ("SENT_TO_PRINTER", "CONFIRMED"):
-            raise Conflict("ask the cashier first; another paper for the customer is a Copy")
+        if self.print_state(key) not in ("PENDING", "FAILED"):
+            raise Conflict("not for the customer, or ask the cashier first; another paper for the customer is a Copy")
         self._print_row(key, "SENT_TO_PRINTER")
         self.hook("print_saved")
         try:
@@ -622,6 +828,12 @@ class Client:
         if self.print_state(key) != "SENT_TO_PRINTER":
             raise Conflict("no doubtful print")
         self._print_row(key, "CONFIRMED" if complete else "FAILED")
+
+    def delivered(self, key):
+        """Handed over electronically, with the customer's consent."""
+        if self.print_state(key) not in ("PENDING", "FAILED"):
+            raise Conflict("nothing to deliver")
+        self._print_row(key, "DELIVERED")
 
     def _print_row(self, key, state):
         with self.store.tx():
@@ -642,6 +854,9 @@ class Client:
                  self.store.all("SELECT key,state FROM operation WHERE state NOT IN ('SIGNED','CANCELLED')")]
         items += [(r["n"], "UNEXPLAINED") for r in
                   self.store.all("SELECT n FROM number_log WHERE uid=? AND kind='UNEXPLAINED'", self.uid)]
+        items += [(r["op"], r["state"]) for r in self.store.all(
+            "SELECT op,state FROM print WHERE id IN (SELECT max(id) FROM print GROUP BY op) "
+            "AND state NOT IN (?,?,?)", *DELIVERED)]
         if self._element()["blocked"]:
             items.append((self.uid, "BLOCKED"))
         return items
@@ -649,8 +864,7 @@ class Client:
     def reconcile(self):
         """Section 12, checks 1, 2, 3 and 7. Returns a list of findings; empty means clean."""
         with self.store.lock:
-            status, findings = self._status(), []
-            number = self._number(status) if status and status.get("uid") == self.uid else None
+            number, findings = self._last_number(), []
             if number is None:
                 findings.append(("last number not available", self.uid))
             start, top = self._element()["start"], max(self.known(), number or 0)
@@ -659,13 +873,23 @@ class Client:
                 if row is None:
                     findings.append(("number unknown to the ERP", n))
             findings += [("open", item) for item in self.open_items()]
-            seen = {}
-            for row in self.store.all("SELECT r.*, o.till FROM receipt r JOIN operation o ON o.key=r.op WHERE uid=? ORDER BY n", self.uid):
-                r = loads(row["raw"])
-                sent = loads(self._attempt(row["op"])["body"])
-                same = (row["till"], sent["invoiceType"], sent["transactionType"], dumps(sent["items"]), sent.get("buyerId"))
-                at = datetime.fromisoformat(r["sdcDateTime"])
-                if same in seen and at - seen[same][1] <= timedelta(minutes=15):
-                    findings.append(("possible duplicate", (seen[same][0], row["op"])))
-                seen[same] = (row["op"], at)
-            return findings
+            return findings + self._lookalikes()
+
+    def _lookalikes(self):
+        """Check 3 over all tills and elements of the shop. After any doubt about one of the two, for a whole day."""
+        seen, findings = [], []
+        for row in self.store.all(
+                "SELECT op, raw, (SELECT body FROM attempt a WHERE a.op=r.op AND a.state='SIGNED') body, "
+                "EXISTS(SELECT 1 FROM history h WHERE h.op=r.op AND h.state IN "
+                "('UNKNOWN','HUMAN_REVIEW','REJECTED','NOT_SIGNED')) doubt FROM receipt r"):
+            r, sent = loads(row["raw"]), loads(row["body"] or "null")
+            seen.append((when(r["sdcDateTime"]), row["op"], (r["invoiceCounterExtension"], Decimal(r["totalAmount"])),
+                         sent and (sent["items"], sent.get("buyerId")), row["doubt"]))
+        seen.sort(key=lambda s: s[0])
+        for i, (at, op, amount, content, doubt) in enumerate(seen):
+            for at2, op2, amount2, content2, doubt2 in seen[i + 1:]:
+                window = timedelta(days=1) if doubt or doubt2 else timedelta(minutes=15)
+                # An imported receipt has no request to compare: type and total must do.
+                if at2 - at <= window and amount == amount2 and (not content or not content2 or content == content2):
+                    findings.append(("possible duplicate", (op, op2)))
+        return findings

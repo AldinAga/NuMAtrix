@@ -4,12 +4,14 @@ import json
 import sqlite3
 import unittest
 
-from mock_server import SEF, VAT
-from reference_client import Unclear
+from mock_server import SEF, VAT, error
+from reference_client import Client, Unclear
 from support import MockCase
 
 UBL = SEF + "/sales-invoice/ubl"
 DAY = 86400
+FAULTS = ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit",
+          "status_401", "status_404", "status_408", "status_409", "status_413")
 # Every combination of the four unknowns that decide whether a repeated upload is safe.
 VARIANTS = [dict(zip(("request_memory", "request_scope", "duplicate_number", "search_lag"), v)) for v in
             itertools.product((None, 0), ("company", "key"), ("accept", "refuse"), (0, 100))]
@@ -58,11 +60,14 @@ class InvoiceTests(MockCase):
                     self.assertSafe()
 
     def test_every_network_fault(self):
-        for fault in ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit"):
+        for fault in FAULTS:
             for switches in self.each_variant():
                 with self.subTest(fault=fault):
                     row = self.client.prepare_invoice("1")
                     self.mock.fault(fault, UBL)
+                    self.client.run_once()
+                    self.assertNotEqual(self.state(row), "REFUSED")
+                    self.client.replace_key("SEF", "sef-key-1")   # after the false 401
                     self.settle()
                     self.assertEqual(self.state(row), "ACKNOWLEDGED")
                     self.assertSafe()
@@ -141,9 +146,111 @@ class InvoiceTests(MockCase):
         row = self.client.prepare_invoice("1")
         with self.assertRaises(sqlite3.IntegrityError):
             self.client.prepare_invoice("1")
-        for change in ("request_id='x'", "body=x'00'"):
+        for change in ("request_id='x'", "body=x'00'", "sha='x'"):
             with self.assertRaises(sqlite3.IntegrityError), self.client.db:
                 self.client.db.execute(f"UPDATE outbox SET {change} WHERE id=?", (row,))
+
+    def test_refused_repeat_of_an_unclear_upload_needs_a_person(self):
+        """The first upload exists, the search cannot see it yet, and the repeat is refused for another reason."""
+        self.start(request_memory=0, search_lag=7200)
+        row = self.client.prepare_invoice("1")
+        self.mock.fault("drop_after", UBL)
+        self.settle(1)
+        self.mock._upload = lambda q, body: error(400, "InvoiceDeliveryDateMissing")
+        self.settle(1)
+        del self.mock._upload
+        self.assertEqual((self.uploads(), self.state(row)), (2, "MANUAL"))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.client.prepare_invoice("1", total="1300.00")
+        self.assertSafe()
+
+    def test_refused_repeat_finds_our_own_first_upload(self):
+        """As above, but the search can see the first upload by the time the repeat is refused."""
+        self.start(request_memory=0, search_lag=360)
+        row = self.client.prepare_invoice("1")
+        self.mock.fault("drop_after", UBL)
+        self.settle(1, 345)
+        self.mock._upload = lambda q, body: error(400, "InvoiceDeliveryDateMissing")
+        self.client.hook = lambda point: point == "before_send" and self.clock.advance(30)
+        self.client.run_once()
+        self.assertEqual((self.uploads(), self.state(row)), (2, "ACKNOWLEDGED"))
+        self.assertSafe()
+
+    def test_unrecognised_refusal_is_unclear(self):
+        """An unknown code, or a known code in an answer that is no error object, proves nothing."""
+        for answer in (error(400, "SomethingNew"), (400, b"InvoiceDeliveryDateMissing"), (400, b"[]")):
+            with self.subTest(answer=answer):
+                self.start()
+                row = self.client.prepare_invoice("1")
+                self.mock._upload = lambda q, body: answer
+                self.settle(3)
+                self.assertEqual(self.state(row), "UNKNOWN")
+                self.assertEqual(sum("not recognised" in a for a in self.client.alerts()), 1)
+                del self.mock._upload
+                self.settle(4)
+                self.assertEqual(self.state(row), "ACKNOWLEDGED")
+                self.assertSafe()
+
+    def test_the_checks_see_a_refused_row_whose_invoice_exists(self):
+        row = self.client.prepare_invoice("1")
+        self.client.run_once()
+        self.client.db.execute("UPDATE outbox SET state='REFUSED' WHERE id=?", (row,))
+        self.client.alert("1")
+        self.assertEqual(self.violations(), ["1 is REFUSED here, but the authority has it"])
+
+    def test_our_number_with_another_buyer_or_total_is_not_adopted(self):
+        for buyer, total in (("Other Buyer", "1200.00"), ("Buyer Example", "1200.50")):
+            with self.subTest(buyer=buyer, total=total):
+                self.start()
+                self.mock.add_invoice("1", buyer, total)
+                row = self.client.prepare_invoice("1")
+                self.mock.fault("drop_before", UBL)
+                self.settle(4)
+                self.assertEqual((self.state(row), len(self.mock.invoices)), ("MANUAL", 1))
+                self.assertSafe()
+
+    def test_total_keeps_its_decimals(self):
+        self.client.prepare_invoice("1", total="1200.55")
+        self.client.run_once()
+        self.assertEqual(next(iter(self.mock.invoices.values()))["Total"], "1200.55")
+        self.assertSafe()
+
+    def test_search_reaches_back_over_midnight(self):
+        self.start(request_memory=0)
+        self.clock.advance(4.97 * 3600)              # 23:58 in Serbia
+        row = self.client.prepare_invoice("1")
+        self.mock.fault("drop_after", UBL)
+        self.settle(4)
+        self.assertEqual((self.state(row), self.uploads()), ("ACKNOWLEDGED", 1))
+        self.assertSafe()
+
+    def test_retry_after_is_honoured(self):
+        self.client.prepare_invoice("1")
+        self.client.prepare_invoice("2")
+        self.mock.fault("limit", UBL)
+        self.client.run_once()
+        self.clock.advance(119)
+        self.client.run_once()
+        self.assertEqual(len(self.mock.calls), 1)
+        self.clock.advance(1)
+        self.client.run_once()
+        self.assertGreater(len(self.mock.calls), 1)
+        self.settle()
+        self.assertSafe()
+
+    def test_every_answer_of_a_write_is_archived(self):
+        self.client.prepare_invoice("1")
+        self.mock.fault("error_after", UBL)
+        self.settle(1)
+        self.client.prepare_invoice("2")
+        self.settle(1)
+        kept = [(r["status"], b"SalesInvoiceId" in r["body"]) for r in self.client.rows("SELECT * FROM archive")]
+        self.assertEqual(kept, [(500, False), (200, True)])
+
+    def test_store_is_durable_unless_a_test_says_otherwise(self):
+        client = Client(self.path, self.mock.url, "k", "k", self.clock)
+        self.addCleanup(client.close)
+        self.assertEqual(client.db.execute("PRAGMA synchronous").fetchone()[0], 2)     # FULL
 
     def test_old_unknown_goes_to_a_person_counted_from_the_first_attempt(self):
         row = self.client.prepare_invoice("1")
@@ -187,7 +294,7 @@ class InvoiceTests(MockCase):
         self.clock.advance(6.5 * 3600)               # 01:30 in Serbia
         row = self.client.prepare_invoice("1")
         self.settle(3)
-        self.assertEqual((self.state(row), len(self.mock.invoices)), ("UNKNOWN", 0))
+        self.assertEqual((self.state(row), self.mock.calls), ("PREPARED", []))     # paused, nothing sent
         self.clock.advance(5 * 3600)
         self.settle()
         self.assertEqual(self.state(row), "ACKNOWLEDGED")
@@ -293,6 +400,25 @@ class CommandTests(MockCase):
         self.settle(3)
         self.assertEqual((self.state(cmd, "commands"), self.mock.storno_applied), ("MANUAL", 0))
         self.assertTrue(any("status is Sent" in a for a in self.client.alerts()))
+
+    def test_cancel_that_came_too_late_does_not_block_a_storno(self):
+        row = self.acknowledged("Sent")
+        self.client.request_command(row, "cancel", "invented reason")
+        self.settle(1)
+        cmd = self.client.request_command(row, "storno", "invented reason")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.client.request_command(row, "storno", "invented reason")
+        self.settle(1)
+        self.assertEqual((self.state(cmd, "commands"), self.mock.storno_applied), ("DONE", 1))
+
+    def test_storno_is_not_repeated_for_ever(self):
+        cmd = self.client.request_command(self.acknowledged("Sent"), "storno", "invented reason")
+        for _ in range(100):
+            self.mock.fault("error_before", "/storno")
+            self.client.run_once()
+            self.clock.advance(1200)
+        self.assertEqual(self.state(cmd, "commands"), "MANUAL")
+        self.assertEqual(sum("storno of 1" in a for a in self.client.alerts()), 1)
 
     def test_no_command_while_the_invoice_is_unsettled(self):
         row = self.client.prepare_invoice("1")
@@ -416,6 +542,56 @@ class StatusTests(MockCase):
         self.client.run_once()
         self.assertEqual(self.state(cmd, "commands"), "DONE")
 
+    def test_one_unreadable_invoice_does_not_stop_the_others(self):
+        for fault, alarm in (("missing", "not found"), ("status_408", "unreadable")):
+            with self.subTest(fault=fault):
+                self.start()
+                rows = self.sent("1", "2")
+                self.change(rows[1], "Rejected")
+                first = self.client.row(rows[0])["remote_id"]
+                if fault == "missing":
+                    del self.mock.invoices[first]
+                for _ in range(3):
+                    if fault != "missing":
+                        self.mock.fault(fault, SEF + "/sales-invoice", "GET")
+                    self.client.poll_open()
+                    self.clock.advance(DAY)
+                self.assertEqual(self.client.row(rows[1])["remote_status"], "Rejected")
+                self.assertEqual([alarm in a for a in self.client.alerts()], [True])
+
+    def test_invoice_that_disappears_after_a_failed_read_is_reported(self):
+        row, = self.sent("1")
+        self.mock.fault("status_408", SEF + "/sales-invoice", "GET")
+        self.client.poll_open()
+        self.assertEqual(self.client.alerts(), [])
+        self.mock.invoices.clear()
+        self.client.poll_open()
+        self.client.poll_open()
+        self.assertEqual(sum("not found" in a for a in self.client.alerts()), 1)
+
+    def test_unreadable_invoice_does_not_stop_the_sync(self):
+        rows = self.sent("1", "2")
+        for r in rows:
+            self.change(r, "Sent")
+        del self.mock.invoices[self.client.row(rows[0])["remote_id"]]
+        self.clock.advance(DAY)
+        self.client.sync_changes()
+        self.assertEqual(self.client.row(rows[1])["remote_status"], "Sent")
+        self.assertEqual(self.client.meta("watermark"), "2027-01-11")
+
+    def test_reconcile_names_what_is_only_at_the_authority(self):
+        self.sent("1")
+        self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
+        self.client.run_once()
+        period = "2027-01-10", "2027-01-12"
+        self.assertEqual(self.client.reconcile(*period), [])
+        self.mock.add_invoice("FOREIGN", "Buyer Example", "1.00")
+        self.mock.add_vat({"year": 2026, "vatPeriod": 11, "calculationNumber": "PORTAL", "baseAmount20": 5})
+        problems = self.client.reconcile(*period)
+        self.assertEqual([p.split()[:3] for p in problems], [["invoice", "FOREIGN", problems[0].split()[2]],
+                                                             ["VAT", "record", "PORTAL"]])
+        self.assertEqual(self.client.alerts(), problems)
+
     def test_unknown_status_stops_that_invoice_only(self):
         rows = self.sent("1", "2")
         self.change(rows[0], "Teleported")
@@ -433,11 +609,13 @@ class VatTests(MockCase):
                 yield
 
     def test_every_fault_gives_one_record(self):
-        for fault in ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit"):
+        for fault in FAULTS:
             for _ in self.each_variant():
                 with self.subTest(fault=fault):
                     row = self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
                     self.mock.fault(fault, VAT, "POST")
+                    self.client.run_once()
+                    self.client.replace_key("SEF", "sef-key-1")
                     self.settle()
                     self.assertEqual(self.state(row), "ACKNOWLEDGED")
                     self.assertEqual(len(self.mock.vat), 1)

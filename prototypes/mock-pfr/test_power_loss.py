@@ -1,5 +1,6 @@
 """PFR-PROTOCOL.md section 11, rows P-1 to P-10, one by one and with a durable store."""
 import unittest
+from decimal import Decimal
 
 from support import Rig, closing, problems, sale
 
@@ -9,6 +10,9 @@ class PowerLoss(unittest.TestCase):
         rig = Rig(durable=True, **settings)
         self.addCleanup(rig.close)
         return rig
+
+    def test_these_tests_use_a_durable_store(self):
+        self.assertEqual(self.rig().store.one("PRAGMA synchronous")[0], 3)  # EXTRA
 
     def once(self, rig, key="S1"):
         self.assertEqual(len(rig.mock.signed_for(key)), 1)
@@ -95,6 +99,7 @@ class PowerLoss(unittest.TestCase):
     def test_p07_saved_not_printed(self):
         rig = self.crash("signed_saved")
         self.assertEqual((rig.client.state("S1"), rig.client.print_state("S1")), ("SIGNED", "PENDING"))
+        self.assertIn(("open", ("S1", "PENDING")), rig.client.reconcile())  # nobody may forget it
         requests, paper = len(rig.mock.requests), []
         rig.client.print_receipt("S1", paper.append)
         self.assertEqual(len(paper), 1)
@@ -108,7 +113,7 @@ class PowerLoss(unittest.TestCase):
         requests, paper = len(rig.mock.requests), []
         rig.armed = "printed"
         self.assertEqual(rig.run("print_receipt", "S1", paper.append), "CRASH")
-        self.assertEqual(rig.client.print_state("S1"), "SENT_TO_PRINTER")
+        self.assertEqual(rig.client.open_items(), [("S1", "SENT_TO_PRINTER")])
         self.assertEqual(rig.run("print_receipt", "S1", paper.append), "Conflict")  # ask the cashier first
         rig.client.answer_print("S1", complete=False)
         rig.client.print_receipt("S1", paper.append)
@@ -151,6 +156,9 @@ class AdvanceClosing(unittest.TestCase):
         self.assertEqual([len(rig.mock.signed_for(k)) for k in rig.docs], [1, 1])
         refund, final = rig.mock.ledger
         self.assertIn(f"Реф. број: MOCKSE01-MOCKSE01-{refund['n']}", final["raw"].decode())
+        self.assertEqual(rig.client.print_state("K1/refund"), "NOT_FOR_CUSTOMER")
+        self.assertEqual(rig.run("print_receipt", "K1/refund", print), "Conflict")
+        rig.deliver()
         self.assertEqual((problems(rig), rig.client.reconcile()), ([], []))
 
     def test_final_waits_until_the_refund_is_signed_with_data(self):
@@ -163,6 +171,34 @@ class AdvanceClosing(unittest.TestCase):
         self.assertEqual(rig.issue("K1/final"), "NotReady")
         rig.drain()
         self.assertEqual(problems(rig), [])
+
+    def test_card_instead_of_cash_after_the_refund_is_signed(self):
+        rig, card = self.rig, [{"amount": Decimal("40000.00"), "paymentType": 2}]
+        rig.step("K1/refund")
+        final = dict(rig.docs["K1/final"], payment=card)
+        self.assertEqual(rig.run("issue", "K1/final", final), "Conflict")  # only as a recorded change
+        self.assertEqual(rig.run("change", "K1/final", dict(final, transactionType=1), "Test Kasir"), "Conflict")
+        self.assertEqual(rig.run("change", "K1/final", dict(final, referentDocumentNumber="X"), "Test Kasir"), "NotReady")
+        self.assertIsNone(rig.run("change", "K1/final", final, "Test Kasir"))
+        self.assertIn('"paymentType":1', rig.store.one("SELECT note FROM history WHERE state='CHANGED'")["note"])
+        rig.docs["K1/final"] = final
+        self.assertEqual(rig.step("K1/final"), "SIGNED")
+        self.assertEqual(rig.client._operation("K1/final")["after"], "K1/refund")
+        self.assertEqual(problems(rig), [])
+        self.assertEqual(rig.run("change", "K1/final", final, "Test Kasir"), "Conflict")
+
+    def test_rates_change_after_the_refund_is_signed(self):
+        rig = self.rig
+        rig.step("K1/refund")
+        rig.mock.switch_rates()
+        self.assertEqual(rig.step("K1/final"), "NotReady")  # it refers to a receipt from before the change
+        self.assertEqual((len(rig.mock.posts()), rig.client.state("K1/final")), (1, "PLANNED"))
+
+    def test_label_of_the_final_is_checked_before_the_refund_is_sent(self):
+        rig = self.rig
+        rig.docs["K1/final"]["items"][0]["labels"] = ["Ж"]
+        self.assertIsNone(rig.run("change", "K1/final", rig.docs["K1/final"], "Test Kasir"))
+        self.assertEqual((rig.step("K1/refund"), rig.mock.posts()), ("NotReady", []))
 
     def test_cancelling_the_unsent_final_keeps_it_owed(self):
         rig = self.rig

@@ -8,7 +8,8 @@ from mock_server import Clock, MockAuthority
 from reference_client import Client, NotNow, Unclear
 from support import BlindClient, Crash, MockCase
 
-FAULTS = ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit")
+FAULTS = ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit",
+          "status_404", "status_408", "status_409")
 POINTS = ("before_send", "sent", "answered", "before_store", "mid_sync")
 
 
@@ -74,6 +75,8 @@ class RandomFaultTests(MockCase):
             prepare()
         self.mock.closed, self.crash_point = False, None
         self.mock.faults.clear()
+        while self.mock.is_night():
+            self.clock.advance(1200)
         self.settle(25)
 
     def test_nothing_doubled_and_nothing_lost(self):

@@ -1,10 +1,10 @@
 """Shared test helpers: simulated crashes, a fresh client on the same store, and the final checks."""
-import json
 import os
 import tempfile
 import time
 import unittest
 import uuid
+import xml.etree.ElementTree as ET
 from collections import Counter
 
 from mock_server import Clock, MockAuthority
@@ -41,6 +41,7 @@ class MockCase(unittest.TestCase):
         self.mock = MockAuthority(self.clock, **switches)
         self.path = os.path.join(self.folder.name, f"{uuid.uuid4()}.db")
         self.crash_point = None
+        self.asked = {}                              # (table, row ID) -> what the test asked for
         self.keys = ["sef-key-1", "eot-key-1"]
         self.client = self.connect()
 
@@ -54,7 +55,28 @@ class MockCase(unittest.TestCase):
     def connect(self, **settings):
         client = self.client_class(self.path, self.mock.url, *self.keys, self.clock, self.hook, **settings)
         client.db.execute("PRAGMA synchronous=OFF")  # speed; we simulate a dead process, not a dead disk
+        self._record(client)
         return client
+
+    def _record(self, client):
+        """Remember the request outside the client, so that a client which alters it is caught."""
+        invoice, vat, note = client.prepare_invoice, client.prepare_vat, client.prepare_note
+
+        def prepare_invoice(number, buyer="Buyer Example", total="1200.00"):
+            row_id = invoice(number, buyer, total)
+            self.asked["outbox", row_id] = {"Number": number, "Buyer": buyer, "Total": total}
+            return row_id
+
+        def prepare_vat(year, period, number, **amounts):
+            row_id = vat(year, period, number, **amounts)
+            self.asked["outbox", row_id] = {"year": year, "vatPeriod": period, "calculationNumber": number, **amounts}
+            return row_id
+
+        def prepare_note(number, customer="Customer Example", **values):
+            note_id = note(number, customer, **values)
+            self.asked["notes", note_id] = {"ID": number, "Customer": customer}
+            return note_id
+        client.prepare_invoice, client.prepare_vat, client.prepare_note = prepare_invoice, prepare_vat, prepare_note
 
     def hook(self, point):
         if point == "before_send":
@@ -104,19 +126,25 @@ class MockCase(unittest.TestCase):
         alerts = "\n".join(c.alerts())
         for r in c.rows("SELECT * FROM outbox"):
             if r["state"] == "ACKNOWLEDGED":
-                remote = (self.mock.invoices if r["kind"] == "INVOICE" else self.mock.vat).get(r["remote_id"], {})
-                if remote.get("Number", remote.get("calculationNumber")) != r["number"]:
+                remote = (self.mock.invoices if r["kind"] == "INVOICE" else self.mock.vat).get(r["remote_id"])
+                if not remote:
                     bad.append(f"{r['number']} acknowledged, but the authority does not have it")
-                elif r["kind"] == "INVOICE" and remote["xml"] != r["body"]:
-                    bad.append(f"{r['number']} differs from what was stored")
-                elif r["kind"] == "VAT" and any(remote.get(k) != v for k, v in json.loads(r["body"]).items()):
-                    bad.append(f"{r['number']} differs from what was stored")
+                elif any(remote.get(k) != v for k, v in self.asked["outbox", r["id"]].items()):
+                    bad.append(f"{r['number']} differs from what was asked for")
+            elif r["state"] == "REFUSED" and (
+                    any(i["rid"] == r["request_id"] for i in self.mock.invoices.values()) if r["kind"] == "INVOICE"
+                    else any(v["calculationNumber"] == r["number"] for v in self.mock.vat.values())):
+                bad.append(f"{r['number']} is REFUSED here, but the authority has it")
             elif r["state"] not in ("MANUAL", "REFUSED") or r["number"] not in alerts:
                 bad.append(f"{r['number']} silently stuck in {r['state']}")
         for n in c.rows("SELECT * FROM notes"):
             if n["state"] in ("REGISTERED", "DEPARTED"):
-                if self.mock.notes.get(n["document_id"], {}).get("Number") != n["number"]:
+                remote = self.mock.notes.get(n["document_id"])
+                if not remote:
                     bad.append(f"note {n['number']} registered, but the authority does not have it")
+                elif remote["xml"] != n["body"] or any(ET.fromstring(remote["xml"]).findtext(k) != v
+                                                       for k, v in self.asked["notes", n["id"]].items()):
+                    bad.append(f"note {n['number']} differs from what was sent or asked for")
             elif n["state"] not in ("MANUAL", "REJECTED", "DISPUTED") or n["number"] not in alerts:
                 bad.append(f"note {n['number']} silently stuck in {n['state']}")
         if len(c.rows("SELECT * FROM ledger")) != len({r["doc_key"] for r in c.rows("SELECT doc_key FROM outbox")}):

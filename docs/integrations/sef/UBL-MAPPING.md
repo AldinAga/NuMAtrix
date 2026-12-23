@@ -131,7 +131,7 @@ Extension `xmlns:sbt="http://mfin.gov.rs/srbdt/srbdtext"` ([1] table 2):
 |---|---|---|
 | Advance, one or several deliveries | 386, then 380 for each delivery | Demo |
 | Cancelled order after an advance | 381 or storno of the 386 | Accountant |
-| Return after delivery | 381 to the 380; the seller lowers VAT only with the buyer's notice ([2] Art. 22) | Accountant |
+| Return after delivery | 381 to the 380. The seller lowers VAT with the notice of a buyer who is a VAT payer; for another buyer with the document confirmed where that is prescribed, and acceptance in SEF confirms it ([2] Art. 22) | Accountant |
 | Wrong buyer after sending | Storno and a new number | Accountant |
 | Free replacement or gift | Category N or a VAT record | Accountant |
 

@@ -5,9 +5,10 @@ from decimal import Decimal
 
 from mock_pfr import MockPfr
 from pfr_client import Client, Conflict, NotReady, Store
-from wire import loads
+from wire import dumps, loads
 
 UID = "MOCKSE01"
+EARLIER = {"referentDocumentNumber": "MOCKSE01-MOCKSE01-90", "referentDocumentDT": "2026-12-01T10:00:00.0000000+01:00"}
 
 
 class Crash(BaseException):
@@ -24,10 +25,15 @@ def sale(amount="1200.00", label="Ђ", **more):
     return doc
 
 
-def closing(name, advance="MOCKSE01-MOCKSE01-90"):
-    """Advance closing: Advance-Refund, then the final Sale that refers to it."""
-    return [(name + "/refund", sale("80000.00", invoiceType=4, transactionType=1, referentDocumentNumber=advance), None),
-            (name + "/final", sale("120000.00", referentDocumentNumber="@" + name + "/refund"), name + "/refund")]
+def cash(amount):
+    return [{"amount": Decimal(amount), "paymentType": 1}]
+
+
+def closing(name, paid="40000.00"):
+    """Advance closing: Advance-Refund, then the final Sale that refers to it. Only the rest is paid now."""
+    return [(name + "/refund", sale("80000.00", invoiceType=4, transactionType=1, **EARLIER), None),
+            (name + "/final", sale("120000.00", buyerId="10:000000000", payment=cash(paid),
+                                   referentDocumentNumber="@" + name + "/refund"), name + "/refund")]
 
 
 class Rig:
@@ -39,7 +45,8 @@ class Rig:
         self.dir = tempfile.TemporaryDirectory(dir=ram)
         self.path = os.path.join(self.dir.name, "store.db")
         self.client_class, self.durable = client_class, durable
-        self.options = {"start": 100, "settle": self.mock.finish_late, "hook": self._hook, **(client or {})}
+        self.options = {"start": 100, "settle": self.mock.finish_late, "hook": self._hook,
+                        "bare_number": settings.get("number_form") == "plain", **(client or {})}
         self.armed, self.docs, self.explained = None, {}, []
         self.store = None
         self.reopen()
@@ -107,6 +114,10 @@ class Rig:
         """An honest manager who sees the L-PFR journal, and nothing else, decides what is open."""
         c = self.client
         journal = {r["n"]: r for r in self.mock.journal if r["uid"] == UID}
+        for n, _ in [i for i in c.open_items() if i[1] == "UNEXPLAINED" and i[0] in journal]:
+            key = journal[n]["key"]  # signed although the attempt counted as not signed
+            if key in self.docs and c.state(key) in ("REJECTED", "NOT_SIGNED"):
+                self.run("reopen", key, "Test Manager", f"{n} is in the journal", journal[n]["rid"])
         for n, kind in c.open_items():
             if kind != "UNEXPLAINED":
                 continue
@@ -126,12 +137,24 @@ class Rig:
             if mine:
                 self.run("decide_signed", key, mine[0]["raw"], "Test Manager")
             elif state == "HUMAN_REVIEW":
-                self.run("decide_not_signed", key, "Test Manager", "not in the L-PFR journal")
+                source, last = "device journal", max(journal, default=self.options["start"])
+                if last < base:  # the journal has lost receipts: only the card can tell
+                    source, last = "card", self.mock.card.counter
+                self.run("decide_not_signed", key, "Test Manager", "not in the L-PFR journal", source, last)
             else:
                 self.run("reopen", key, "Test Manager", "the number is not this sale")
         if "counter proof" in (c._element()["blocked"] or ""):  # the product failed: the setting must go
             c.counter_proof = self.options["counter_proof"] = False
         self.run("release", "Test Manager", "all numbers explained")
+
+    def deliver(self):
+        """Every receipt that is waiting reaches its customer."""
+        for key, state in self.client.open_items():
+            if state == "SENT_TO_PRINTER":
+                self.client.answer_print(key, complete=False)
+            if state in ("SENT_TO_PRINTER", "PENDING", "FAILED"):
+                self.client.print_receipt(key, lambda text: None)
+                self.client.answer_print(key, complete=True)
 
     def step(self, key):
         """The next allowed step for one operation, as an operator would press it."""
@@ -151,12 +174,23 @@ class Rig:
         for _ in range(12):
             self.heal()
             self.manager()
+            self.deliver()
             todo = [k for k in self.docs if self.client.state(k) != "SIGNED"]
             if not todo and not self.client.open_items():
                 return
             for key in todo:
                 self.step(key)
         raise AssertionError(f"not finished: {self.client.open_items()}")
+
+
+def asked(rig, key):
+    """What must have reached the PFR for this operation, built from the test's own document."""
+    doc = dict(rig.docs[key], invoiceNumber="000/0.0-MOCK")
+    reference = doc.get("referentDocumentNumber", "")
+    if reference.startswith("@"):
+        source = loads(rig.store.one("SELECT raw FROM receipt WHERE op=?", reference[1:])["raw"])
+        doc.update(referentDocumentNumber=source["invoiceNumber"], referentDocumentDT=source["sdcDateTime"])
+    return loads(dumps(doc))
 
 
 def problems(rig, strict=True):
@@ -168,6 +202,8 @@ def problems(rig, strict=True):
     log = {r["n"]: r for r in rig.store.all("SELECT * FROM number_log WHERE uid=?", UID)}
     shown = {k for k, _ in client.open_items()}
     for record in rig.mock.ledger:
+        if record["key"] in rig.docs and record["body"] != asked(rig, record["key"]):
+            found.append(("signed with other content than ordered", record["n"], record["key"]))
         if record["uid"] != UID:
             found.append(("signed by an unexpected element", record["key"]))
             continue

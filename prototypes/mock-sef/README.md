@@ -14,17 +14,26 @@ python -m unittest discover -s prototypes/mock-sef
 | `support.py` | Simulated crashes, `BlindClient` (broken on purpose), and the final checks |
 | `test_sef.py`, `test_eotpremnica.py`, `test_random.py` | Named cases, and 60 random sequences with fixed seeds |
 
+**The limit of the whole approach:** a repeat is protected by the `requestId` memory of SEF and by the search. If SEF has
+forgotten the ID *and* the search does not show the first invoice, nothing prevents a second one. Only `reconcile` finds it.
+
 ## What it shows
-Within the mock, for every fault and crash point and every listed switch combination:
+Within the mock, for the named faults and crash points. The invoice tests run them with the 16 combinations of four
+switches (ID memory, its scope, duplicate numbers, search delay), the dispatch note tests with 12 or 24 combinations of
+theirs. The other switches are set in single tests and mixed at random in 60 fixed sequences. Not every combination runs.
 
 - One document gives one invoice, one active VAT record or one dispatch note; otherwise it ends in
-  MANUAL, REFUSED, REJECTED or DISPUTED with an alert.
+  MANUAL, REFUSED, REJECTED, CANCELLED or DISPUTED with an alert.
 - A repeat uses the stored `requestId` and bytes. If SEF forgets the ID, the search still protects;
-  if the search is blind, the ID still protects. If both fail at once, nothing does.
+  if the search is blind, the ID still protects.
+- REFUSED, which allows a new `requestId`, needs a known validation code and no earlier unclear attempt. Any other
+  4xx is unclear, also 401 and 429. A refused repeat that the search cannot explain goes to a person.
+- One unreadable invoice does not stop the others, and a storno is not repeated for ever.
 - Cancel and storno have no `requestId`: the client reads the state, then repeats if still allowed.
 - Lost, repeated, reordered or forged callbacks change nothing that polling would not find.
 - A 401 on `subscribe` does not stop invoices; a send error after three hours in Sending raises an alert.
-- An automatic receipt advice or cancellation of a dispatch note goes to a person and moves no stock.
+- An automatic receipt advice or cancellation of a dispatch note raises an alert and moves no stock.
+- For a dispatch note every sent XML is kept; the one that succeeded is the valid content.
 - The checks work: `BlindClient` repeats under a new ID without searching and is caught.
 
 ## What it cannot show
@@ -34,9 +43,11 @@ Within the mock, for every fault and crash point and every listed switch combina
 - Real power loss, disk failure, or two servers. A crash is an exception, and time is a virtual clock.
 - Summer time. Dates use a fixed UTC+1.
 - Callbacks over HTTP. They are handed to the client directly.
-- Not built: Draft invoices, incoming invoices, credit notes, advances, fiscal receipt references, individual
-  and input VAT records, preliminary return, quarters, dispatch events and times, paper notes, our own
-  receipt advice.
+- Not built, SEF: Draft invoices, incoming invoices, credit notes, advances, fiscal receipt references, individual
+  and input VAT records, preliminary return, quarters.
+- Not built, eOtpremnica: operations O3 (partner check) and O6 to O10 (receipt advice, events, validator, webhook,
+  hologram), customer and carrier feeds, a buyer's own receipt advice with partial or rejected quantities, the 30 day
+  rejection of a receipt advice, seizure, dispatch events and times, paper notes. F6 is tested without the paper note.
 
 ## Known limits of the design
 - A first request that SEF processes late cannot double a **collective** VAT record: SEF allows one per

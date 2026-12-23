@@ -112,7 +112,8 @@ class MockAuthority:
         """One-shot fault for the next matching call.
 
         drop_before, error_before, limit: not processed. drop_after, error_after, garbage: processed,
-        answer lost or useless. late: the caller sees a broken connection, processing happens
+        answer lost or useless. status_404, status_408 and so on: processed, but something on the way
+        answers with that code and no body. late: the caller sees a broken connection, processing happens
         `seconds` later.
         """
         self.faults.append((name, path, method, seconds))
@@ -172,6 +173,8 @@ class MockAuthority:
             return None
         if name == "error_after":
             return 500, b"", {}
+        if name and name.startswith("status_"):
+            return int(name[7:]), b"", {}
         if name == "garbage":
             return 200, b"<html>proxy page", {}
         return status, data, {}
@@ -295,17 +298,17 @@ class MockAuthority:
             return error(400, "InvalidDocument")
         if self.sw["duplicate_number"] == "refuse" and any(i["Number"] == number for i in self.invoices.values()):
             return error(400, "InvoiceNumberNotUnique")        # DOC: name of the code
-        inv = self.add_invoice(number, buyer, total, body)
+        inv = self.add_invoice(number, buyer, total, body, rid)
         purchase = self.new_id()                                  # DOC: InvoiceId is the purchase ID, a trap
         answer = json.dumps({"InvoiceId": purchase, "PurchaseInvoiceId": purchase,
                              "SalesInvoiceId": inv["InvoiceId"]}).encode()
         self.memory[key] = {"at": self.time(), "hash": hashlib.sha256(body).digest(), "answer": answer}
         return 200, answer
 
-    def add_invoice(self, number, buyer, total, xml=b""):
+    def add_invoice(self, number, buyer, total, xml=b"", rid=None):
         xml = xml or f"<Invoice><ID>{number}</ID><Buyer>{buyer}</Buyer><Total>{total}</Total></Invoice>".encode()
         inv = {"InvoiceId": self.new_id(), "Number": number, "Buyer": buyer, "Total": total,
-               "Status": "New", "created": self.time(), "since": self.time(), "xml": xml}
+               "Status": "New", "created": self.time(), "since": self.time(), "xml": xml, "rid": rid}
         self.invoices[inv["InvoiceId"]] = inv
         return inv
 
@@ -379,7 +382,10 @@ class MockAuthority:
             return 200, self._page(self.supplier_feed, q)
         prefix = EOT + "/suppliers/despatch-advices/"
         if method == "GET" and path.startswith(prefix):           # DOC: neither number nor receipt advice inside
-            note = self.notes.get(path[len(prefix):])
+            note_id, _, download = path[len(prefix):].partition("/")
+            note = self.notes.get(note_id)
+            if note and download == "xml/download":                # DOC; the real file also has an envelope
+                return 200, note["xml"]
             return (200, {"id": note["Id"], "status": note["State"], "cancelReason": note["reason"]}) \
                 if note else error(404, "NotFound")
         return error(404, "NoSuchOperation")

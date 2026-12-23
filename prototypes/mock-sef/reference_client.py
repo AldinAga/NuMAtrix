@@ -5,7 +5,8 @@ of the mock. Five ideas carry it:
 
   1. requestId and bytes are stored before the first call and never change.
   2. After an unclear outcome: wait, search, and only then repeat the same bytes with the same ID.
-  3. A definite refusal of a repeat is not trusted before a search.
+  3. Only a known validation code is a refusal. If an earlier attempt was unclear, a refused repeat
+     that the search cannot explain goes to a person, never to a new requestId.
   4. Whatever cannot be decided goes to MANUAL with an alert. Nothing disappears.
   5. Stock follows our own loading document, never a state of the authority.
 """
@@ -28,6 +29,11 @@ STATUSES = ("Draft", "New", "Sending", "Mistake", "Sent", "Approved", "Rejected"
 FINAL = ("Cancelled", "Storno")
 DUPLICATE = ("InvoiceNumberNotUnique", "EInvoiceNumberDublicate", "GroupVatRecordAlreadyExistsForTaxPeriod",
              "DuplicateCalculationNumber")  # the last one is the mock's own name
+REFUSALS = DUPLICATE + (
+    "InvoiceDeliveryDateMissing", "GroupVatRecordCannotSelectFutureTaxPeriod",
+    "GroupVatRecordCannotSelectCurrentTaxPeriod", "InvoiceForCancellationNotInSpecificStatus",
+    "InvoiceCannotBeStornoCancelled",
+    "InvalidDocument", "CalculationNumberTooShort")  # the last two are the mock's own names
 COMMANDS = {  # allowed states from API.md
     "cancel": ("cancelComments", ("Draft", "New", "Mistake"), "Cancelled"),
     "storno": ("stornoComment", ("Sent", "Approved", "Rejected"), "Storno"),
@@ -37,18 +43,20 @@ CREATE TABLE IF NOT EXISTS ledger(doc_key TEXT PRIMARY KEY, amount TEXT);
 CREATE TABLE IF NOT EXISTS outbox(
   id INTEGER PRIMARY KEY, kind TEXT, doc_key TEXT, number TEXT, request_id TEXT UNIQUE, body BLOB, sha TEXT,
   state TEXT DEFAULT 'PREPARED', maybe INTEGER DEFAULT 0, attempt INTEGER DEFAULT 0, first_attempt REAL,
-  next_at REAL DEFAULT 0, lease_until REAL DEFAULT 0, remote_id INTEGER, all_ids TEXT, remote_status TEXT, reason TEXT);
+  next_at REAL DEFAULT 0, lease_until REAL DEFAULT 0, remote_id INTEGER, all_ids TEXT, remote_status TEXT, reason TEXT,
+  unread_since REAL);
 CREATE UNIQUE INDEX IF NOT EXISTS one_document ON outbox(kind, doc_key) WHERE state <> 'REFUSED';
 CREATE TRIGGER IF NOT EXISTS frozen BEFORE UPDATE OF request_id, body, sha ON outbox
   BEGIN SELECT RAISE(ABORT, 'request and bytes are frozen'); END;
 CREATE TABLE IF NOT EXISTS commands(
-  id INTEGER PRIMARY KEY, outbox_id INTEGER UNIQUE, kind TEXT, comment TEXT, state TEXT DEFAULT 'PREPARED',
-  next_at REAL DEFAULT 0, reason TEXT);
+  id INTEGER PRIMARY KEY, outbox_id INTEGER, kind TEXT, comment TEXT, state TEXT DEFAULT 'PREPARED',
+  first_attempt REAL, next_at REAL DEFAULT 0, reason TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS one_command ON commands(outbox_id) WHERE state <> 'MANUAL';
 CREATE TABLE IF NOT EXISTS notes(
   id INTEGER PRIMARY KEY, number TEXT UNIQUE, customer TEXT, public INTEGER, item TEXT, qty INTEGER,
   issue_date TEXT, request_id TEXT, body BLOB, state TEXT DEFAULT 'QUEUED', first_attempt REAL,
   last_attempt REAL, next_at REAL DEFAULT 0, document_id TEXT, remote_state TEXT, reason TEXT, alarmed INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS note_requests(request_id TEXT PRIMARY KEY, note_id INTEGER, day TEXT);
+CREATE TABLE IF NOT EXISTS note_requests(request_id TEXT PRIMARY KEY, note_id INTEGER, day TEXT, body BLOB);
 CREATE TABLE IF NOT EXISTS stock_moves(note_id INTEGER PRIMARY KEY, item TEXT, qty INTEGER);
 CREATE TABLE IF NOT EXISTS status_history(event_id INTEGER PRIMARY KEY, remote_id INTEGER, status TEXT);
 CREATE TABLE IF NOT EXISTS remote_docs(remote_id INTEGER PRIMARY KEY, number TEXT, buyer TEXT, total TEXT);
@@ -85,6 +93,18 @@ def local_day(t):
     return datetime.fromtimestamp(t + 3600, timezone.utc).date()
 
 
+def night(t):
+    """SEF is closed every day from 01:00 to 06:00."""
+    return 1 <= datetime.fromtimestamp(t + 3600, timezone.utc).hour < 6
+
+
+def error_code(raw):
+    try:
+        return json.loads(raw)["code"]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def days(first, last):
     return [first + timedelta(days=n) for n in range((last - first).days + 1)]
 
@@ -103,6 +123,7 @@ class Client:
         self.rng = random.Random(1)
         self.db = sqlite3.connect(db)
         self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA synchronous=FULL")      # an unclear attempt must survive a power loss
         self.db.executescript(SCHEMA)
 
     def close(self):
@@ -160,9 +181,9 @@ class Client:
             raise NotNow(status)
         if status == 200:
             return raw
-        if 400 <= status < 500:
-            raise Refused(raw.decode(errors="replace"))
-        raise Unclear(f"HTTP {status}")
+        if status == 400 and error_code(raw) in REFUSALS:
+            raise Refused(error_code(raw))
+        raise Unclear(f"HTTP {status}" + (", not recognised" if 400 <= status < 500 else ""))
 
     def read(self, system, method, path, query=None):
         """A read whose answer must be complete JSON; anything else proves nothing."""
@@ -172,6 +193,8 @@ class Client:
             raise Unclear(f"unusable read: {e}") from e
 
     def runnable(self, system):
+        if system == "SEF" and night(self.now()):
+            return False
         return self.meta("stopped:" + system) is None and self.now() >= float(self.meta("paused:" + system, 0))
 
     def replace_key(self, system, key):
@@ -242,11 +265,14 @@ class Client:
             if self.now() >= row["lease_until"]:
                 return                               # another worker may own the row now
             self._post(row)
-        except NotNow:                               # definitely not processed (assumed for 401 and 429)
+        except NotNow:                               # raised by the search; _post handles its own
             self._finish(row, "UNKNOWN" if row["maybe"] else "PREPARED")
             raise
         except Unclear as e:
             sent = str(e) != "search"
+            if "not recognised" in str(e) and str(e) != row["reason"]:
+                with self.db:
+                    self.alert(f"{row['kind']} {row['number']}: {e}, treated as unclear")
             self._finish(row, "UNKNOWN" if sent or row["maybe"] else "PREPARED", maybe=int(sent or row["maybe"]),
                          next_at=self.later(row["attempt"]), reason=str(e))
 
@@ -265,8 +291,12 @@ class Client:
             duplicate = any(code in str(e) for code in DUPLICATE)
             if (row["maybe"] or duplicate) and self._settle_by_search(row):
                 return
-            # A reported duplicate that we cannot find belongs to a person. Never renumber.
-            return self._finish(row, "MANUAL" if duplicate else "REFUSED", reason=str(e))
+            # REFUSED allows a new requestId. So it needs a first attempt that was answered in order.
+            # A search that finds nothing proves nothing, and a duplicate is never renumbered.
+            return self._finish(row, "MANUAL" if duplicate or row["maybe"] else "REFUSED", reason=str(e))
+        except NotNow:                               # that 401 or 429 were not processed is stated nowhere
+            self._finish(row, "UNKNOWN", maybe=1, next_at=self.later(row["attempt"]))
+            raise
         try:
             ids = json.loads(raw)
             if row["kind"] == "VAT":
@@ -366,7 +396,8 @@ class Client:
             status = self.refresh(invoice)
             if status in allowed:
                 with self.db:
-                    self.db.execute("UPDATE commands SET state='UNKNOWN' WHERE id=?", (command_id,))
+                    self.db.execute("UPDATE commands SET state='UNKNOWN', first_attempt=COALESCE(first_attempt, ?) "
+                                    "WHERE id=?", (self.now(), command_id))
                 self.hook("before_send")
                 try:
                     self.call("SEF", "POST", f"{SEF}/sales-invoice/{cmd['kind']}",
@@ -380,9 +411,13 @@ class Client:
                 self.db.execute("UPDATE commands SET state=?, reason=? WHERE id=?", (state, reason, command_id))
                 if state == "MANUAL":
                     self.alert(f"{cmd['kind']} of {invoice['number']}: {reason}")
-        except Unclear:
+        except Unclear as e:
+            old = self.now() - (self.row(command_id, "commands")["first_attempt"] or self.now()) > self.max_age
             with self.db:
-                self.db.execute("UPDATE commands SET next_at=? WHERE id=?", (self.later(), command_id))
+                self.db.execute("UPDATE commands SET next_at=?, state=CASE WHEN ? THEN 'MANUAL' ELSE state END, "
+                                "reason=? WHERE id=?", (self.later(), old, str(e), command_id))
+                if old:
+                    self.alert(f"{cmd['kind']} of {invoice['number']}: no clear result, too old to repeat")
 
     # --- status: notification is a hint, polling is the truth -----------------------------------
     def refresh(self, row):
@@ -390,7 +425,7 @@ class Client:
         remote = self.read("SEF", "GET", SEF + "/sales-invoice", {"invoiceId": row["remote_id"]})
         status, ok = remote["Status"], remote["InvoiceId"] == row["remote_id"]
         with self.db:
-            self.db.execute("UPDATE outbox SET remote_status=? WHERE id=?", (status, row["id"]))
+            self.db.execute("UPDATE outbox SET remote_status=?, unread_since=NULL WHERE id=?", (status, row["id"]))
             if not ok or status not in STATUSES:     # never map to the nearest known state
                 self.db.execute("UPDATE outbox SET state='MANUAL', reason=? WHERE id=?",
                                 (f"unexpected status {status} or ID", row["id"]))
@@ -402,12 +437,27 @@ class Client:
     def on_notification(self, payload):
         """Untrusted: it may only cause a read of an invoice that we already know."""
         for row in self.rows("SELECT * FROM outbox WHERE kind='INVOICE' AND remote_id=?", payload.get("SalesInvoiceId")):
+            self._poll(row)
+
+    def _poll(self, row):
+        """One unreadable invoice must not stop the others. One alert: at once if SEF does not know the
+        ID, otherwise when it has been unreadable for longer than the age limit."""
+        try:
             self.refresh(row)
+        except Unclear as e:
+            since, now, missing = row["unread_since"], self.now(), "HTTP 404" in str(e)
+            with self.db:
+                if since is None:
+                    self.db.execute("UPDATE outbox SET unread_since=? WHERE id=?", (now, row["id"]))
+                if since != -1 and (missing or now - (since or now) > self.max_age):
+                    # -1 marks the alert as given until the next successful read
+                    self.db.execute("UPDATE outbox SET unread_since=-1 WHERE id=?", (row["id"],))
+                    self.alert(f"INVOICE {row['number']}: {'not found at SEF' if missing else 'unreadable'}, {e}")
 
     def poll_open(self):
         for row in self.rows("SELECT * FROM outbox WHERE kind='INVOICE' AND state='ACKNOWLEDGED' "
                              "AND COALESCE(remote_status,'') NOT IN (?,?)", *FINAL):
-            self.refresh(row)
+            self._poll(row)
 
     def sync_changes(self):
         """Load finished days, one day of overlap. The watermark moves only after a complete day."""
@@ -486,8 +536,11 @@ class Client:
                 self._submit(note_id)
             else:
                 self._resolve(n)
-        except Unclear:
-            self._set_note(note_id, self.row(note_id, "notes")["state"], next_at=self.now() + 60)
+        except Unclear as e:
+            n = self.row(note_id, "notes")
+            late = self.now() - (n["last_attempt"] or self.now()) > self.pending_limit and not n["alarmed"]
+            self._set_note(note_id, n["state"], late, next_at=self.now() + 60, alarmed=int(late or n["alarmed"]),
+                           reason=f"no result can be read: {e}")
 
     def _submit(self, note_id):
         with self.db:                                # everything is stored before the call
@@ -496,60 +549,81 @@ class Client:
             n = self.row(note_id, "notes")
             self.db.execute("UPDATE notes SET state='UNCERTAIN', first_attempt=COALESCE(first_attempt,?), "
                             "last_attempt=?, next_at=0 WHERE id=?", (self.now(), self.now(), note_id))
-            self.db.execute("INSERT OR IGNORE INTO note_requests VALUES(?,?,?)",
-                            (n["request_id"], note_id, n["issue_date"]))
+            self.db.execute("INSERT OR IGNORE INTO note_requests VALUES(?,?,?,?)",
+                            (n["request_id"], note_id, n["issue_date"], n["body"]))
         self.hook("before_send")
         edge = uuid.uuid4().hex
         body = (f'--{edge}\r\nContent-Disposition: form-data; name="RequestId"\r\n\r\n{n["request_id"]}\r\n'
                 f'--{edge}\r\nContent-Disposition: form-data; name="File"; filename="note.xml"\r\n'
                 f'Content-Type: application/xml\r\n\r\n').encode() + n["body"] + f"\r\n--{edge}--\r\n".encode()
-        try:
-            self.call("EOT", "POST", EOT + "/requests", body=body, ctype=f"multipart/form-data; boundary={edge}")
-        except Refused:
-            return                                   # stays UNCERTAIN: only the query decides
+        # Any answer but 200 raises and leaves the note UNCERTAIN: only the query decides.
+        self.call("EOT", "POST", EOT + "/requests", body=body, ctype=f"multipart/form-data; boundary={edge}")
         self.hook("before_store")
         self._set_note(note_id, "SUBMITTED")         # taken for processing, still no note
 
-    def _results(self, note_id):
-        """Results of every request ever made for this note, from the day before to the day after."""
-        events, today = {}, local_day(self.now())
+    def _changes(self, path, note_id):
+        """Events of every request ever made for this note. A result is filed under the day on which it
+        came, so each day is read from the one before the request (UTC days) to today."""
+        events = {}
         for r in self.rows("SELECT * FROM note_requests WHERE note_id=?", note_id):
-            day = date.fromisoformat(r["day"])
-            for d in days(day - timedelta(days=1), min(today, day + timedelta(days=1))):
-                events.update((e["id"], e) for e in self._feed("/requests/changes", d, r["request_id"]))
+            for d in days(date.fromisoformat(r["day"]) - timedelta(days=1), local_day(self.now())):
+                events.update((e["id"], e) for e in self._feed(path, d, r["request_id"]))
         return list(events.values())
 
     def _feed(self, path, day, request_id=None):
-        page, events = 0, []
-        while True:
-            query = {"date": day, "page": page, **({"requestId": request_id} if request_id else {})}
-            answer = self.read("EOT", "GET", EOT + path, query)
-            events += answer["items"]
-            page += 1
-            if not answer["items"] or len(events) >= answer["totalCount"]:
+        """Newest first, so a new event shifts the pages. Read again until one pass was undisturbed."""
+        for _ in range(5):
+            page, events, totals = 0, [], set()
+            while True:
+                query = {"date": day, "page": page, **({"requestId": request_id} if request_id else {})}
+                answer = self.read("EOT", "GET", EOT + path, query)
+                events += answer["items"]
+                totals.add(answer["totalCount"])
+                page += 1
+                if not answer["items"] or len(events) >= answer["totalCount"]:
+                    break
+            if totals == {len({e["id"] for e in events})}:
                 return events
+        raise Unclear("the feed keeps moving")
 
     def _document_ids(self, note_id, events):
         """The result may name the document or not; the supplier feed names it under the same requestId."""
         ids = {e["data"].get("documentId") for e in events}
-        if None not in ids:
-            return ids
-        for r in self.rows("SELECT * FROM note_requests WHERE note_id=?", note_id):
-            day = date.fromisoformat(r["day"])
-            for d in days(day - timedelta(days=1), min(local_day(self.now()), day + timedelta(days=1))):
-                ids |= {e["data"]["despatchAdvice"]["id"] for e in self._feed("/suppliers/changes", d, r["request_id"])
-                        if e["type"].endswith(".DespatchAdviceCreated")}
+        if None in ids:
+            ids |= {e["data"]["despatchAdvice"]["id"] for e in self._changes("/suppliers/changes", note_id)
+                    if e["type"].endswith(".DespatchAdviceCreated")}
         if ids == {None}:
             raise Unclear("success without a document ID")
         return ids - {None}
 
+    def _register(self, n, document_id, sent):
+        """The valid content is the XML of the request that won, not the last one that we built."""
+        self._set_note(n["id"], "REGISTERED", document_id=document_id, reason=None,
+                       request_id=sent["request_id"], body=sent["body"], issue_date=sent["day"])
+
+    def _number_exists(self, n):
+        """Our number is registered, but none of our requests shows a success. Whose note is it?"""
+        sent = self.rows("SELECT * FROM note_requests WHERE note_id=? ORDER BY day", n["id"])
+        ids = {e["data"]["despatchAdvice"]["id"]
+               for d in days(date.fromisoformat(sent[0]["day"]) - timedelta(days=1), local_day(self.now()))
+               for e in self._feed("/suppliers/changes", d) if e["data"]["despatchAdvice"]["documentNumber"] == n["number"]}
+        if not ids and self.now() - n["last_attempt"] < self.pending_limit:
+            return self._set_note(n["id"], n["state"], next_at=self.now() + 60)      # our success may still appear
+        for document_id in ids:
+            xml = self.call("EOT", "GET", f"{EOT}/suppliers/despatch-advices/{document_id}/xml/download")
+            for r in sent:
+                if r["body"] == xml:
+                    return self._register(n, document_id, r)
+        self._set_note(n["id"], "MANUAL", True, reason="number exists, but not with our content")
+
     def _resolve(self, n):
-        events = self._results(n["id"])
+        events = self._changes("/requests/changes", n["id"])
         kind = {k: [e for e in events if e["type"].endswith("." + k)] for k in ("Succeeded", "Failed", "Pending")}
         ids = self._document_ids(n["id"], kind["Succeeded"]) if kind["Succeeded"] else set()
         if len(ids) == 1:
             # One success wins over any later failure: a repeat may fail as a duplicate of ourselves.
-            return self._set_note(n["id"], "REGISTERED", document_id=ids.pop(), reason=None)
+            return self._register(n, ids.pop(), self.db.execute(
+                "SELECT * FROM note_requests WHERE request_id=?", (kind["Succeeded"][0]["requestId"],)).fetchone())
         if ids:
             return self._set_note(n["id"], "MANUAL", True, reason="several documents for one note")
         if len(kind["Pending"]) > len(kind["Failed"]):
@@ -558,7 +632,7 @@ class Client:
                                   reason="still pending; the truck waits, no second note")
         codes = {m["code"] for e in kind["Failed"] for m in e["data"]["businessMessages"]}
         if "DocumentNumberAlreadyExists" in codes:
-            return self._set_note(n["id"], "MANUAL", True, reason="number exists, but not from our request")
+            return self._number_exists(n)
         if codes - {"IssueDateDoesNotMatchCurrentCalendarDate"}:
             return self._set_note(n["id"], "REJECTED", True, reason=", ".join(sorted(codes)))
         if self.now() - n["last_attempt"] < self.settle:
@@ -589,7 +663,7 @@ class Client:
         for n in notes:
             status = self.read("EOT", "GET", f"{EOT}/suppliers/despatch-advices/{n['document_id']}")["status"]
             view = "/".join(filter(None, (status, automatic.get(n["document_id"]))))
-            if n["document_id"] in automatic or status == "Cancelled":
+            if n["document_id"] in automatic or status == "Cancelled":    # never ours; a start may have gone unrecorded
                 self._set_note(n["id"], "DISPUTED", True, remote_state=view, reason=f"automatic or cancelled: {view}")
             else:
                 self._set_note(n["id"], n["state"], remote_state=view)

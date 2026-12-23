@@ -16,18 +16,18 @@ Related: [RULES.md](RULES.md), [PFR-PROTOCOL.md](PFR-PROTOCOL.md) (requests, cod
 
 ## 1. Renewal: what the owner does now
 
-Official rules (VERIFIED):
+Rules:
 
-| Rule | Source |
-|---|---|
-| The certificate lasts at least 1 and at most 4 years. After expiry the element cannot be used | [2] Art. 7 |
-| Elements are issued for **3 years**; the notice reaches the ePorezi tax mailbox **90 days** before expiry | [6] T, notice of 13.12.2024, read through WebFetch |
-| ESF warns at each login in a "configured period", and more strongly in a "critical period". The help gives no number of days for either | [1a] |
-| With renewal, no new request is made. The Tax Administration makes the new element before the old one expires | [1a], [6] |
-| The separate route, a **new request**, may be filed "within 30 days before expiry" | [2] Art. 7, [3] p. 18, [4] |
-| Elements are made within 7 days of the request | [2] Art. 6, [3] p. 18 |
+| Rule | Source | Label |
+|---|---|---|
+| The certificate lasts at least 1 and at most 4 years. After expiry the element cannot be used | [2] Art. 7 | VERIFIED |
+| Elements are issued for **3 years**; the notice reaches the ePorezi tax mailbox **90 days** before expiry | [6] T, reprint of the notice of 13.12.2024, read through WebFetch; not in any original read | REPORTED |
+| ESF warns at each login in a "configured period", and more strongly in a "critical period". The help gives no number of days for either | [1a] | VERIFIED |
+| Renewal is a request for review, **not guaranteed**: a notice follows "ако је обнављање одобрено", the element "у догледно време". No date is promised. While it is pending, do not request a new element | [1a] | VERIFIED |
+| The separate route, a **new request**, may be filed "within 30 days before expiry" | [2] Art. 7, [3] p. 18, [4] | VERIFIED |
+| Elements are made within 7 days of the request | [2] Art. 6, [3] p. 18 | VERIFIED |
 
-**Dates.** Expiry = date of the decision on issue + 3 years, unless ESF shows otherwise. Seen from 2026-12-23, every three-year element issued from 2023-12-23 to 2024-03-23 expires within 90 days, so its notice should already be in the mailbox. One issued before 2023-12-23 and never renewed has expired. Example for expiry on 2027-03-23: notice 2026-12-23, 30-day point 2027-02-21, our latest swap 2027-03-16 (PROPOSED).
+**Dates.** The date in ESF decides. Until it is read, estimate expiry as the date of the decision on issue + 3 years (REPORTED). Seen from 2026-12-23, every three-year element issued from 2023-12-23 to 2024-03-23 expires within 90 days, so its notice should already be in the mailbox. One issued before 2023-12-23 and never renewed has probably expired; check in ESF. Example for expiry on 2027-03-23: notice 2026-12-23, 30-day point 2027-02-21, our latest swap 2027-03-16 (PROPOSED).
 
 **Steps** ([1a], VERIFIED):
 
@@ -40,6 +40,7 @@ Official rules (VERIFIED):
 4. Click **Potvrdi**. For a card, set the new PIN, the pickup place and, if wanted, another person to collect it. For a file, set the password and PAC. A shared PIN for all cards is possible, but the help advises against it.
 5. Click **Obnovi**, then **Da**. Do **not** also file a request for a new element.
 6. Wait for the message in the tax mailbox, collect the card (section 4), then swap it (below).
+7. **Renewal refused or no answer (PROPOSED).** Check the mailbox weekly. No approval 45 days before expiry: ask the Tax Administration in writing. Refused, or still no answer at the 30-day point: ask whether to file a new request, and file it as soon as they agree; the 30 days before expiry are the period the rulebook gives for it. A refusal goes to the owner the same day.
 
 **Swap (PROPOSED).** After closing time: old card fully read out and no missing receipts in ESF; new card in, PIN, status ready, JID entered in the ERP; first real receipt the next morning. Then request revocation of the old card, wait for the confirmation and return it. The L-PFR must keep sending stored data after a card change ([5] L-PFR 10, P22), but a clean swap is easier to check.
 
@@ -75,11 +76,11 @@ A card can also be used with the V-PFR if the ESIR supports it ([5] ESIR 5, P2),
 | One card for each L-PFR; one file for each ESIR that works with the V-PFR | [1b] |
 | None can be ordered for premises registered as the taxpayer's **seat** | [1b] |
 | At least one L-PFR per sales premises, even if the V-PFR is also used. Only online-only sellers are exempt | [4], RULES.md FR-07 |
-| **If a device fails, its card goes into the spare device** | [4] |
+| **If a device fails, its card goes into the spare device** ("неопходно") | [4] other 11 |
 
 All VERIFIED. So "one element per premises" is wrong: each element has one premises, but a premises may have many elements.
 
-**Planning number (PROPOSED):** one card per L-PFR, counting a spare L-PFR in each shop as a device with its own card, plus one PFX per ESIR that can switch to the V-PFR. The spare card matters because moving a card does not help when the card itself is dead. Current numbers are unknown (U-18).
+**Planning number (PROPOSED):** one card per L-PFR, counting a spare L-PFR in each shop as a device with its own card, plus one PFX per ESIR that can switch to the V-PFR. The spare card matters because moving a card does not help when the card itself is dead. The FAQ speaks only of moving the broken device's element; that a spare may work with its own card is our reading (HYPOTHESIS, question 9). Current numbers are unknown (U-18).
 
 ## 4. Life cycle
 
@@ -96,8 +97,9 @@ All VERIFIED. So "one element per premises" is wrong: each element has one premi
 | Change of premises name | The name is stored in the element; it needs a new element | [4] |
 | Change of address | New PGJO, after 24 hours order the new element; after collecting it, delete the old PGJO and revoke the old element | [4] |
 | **Deregistering premises or company** | **All its elements are revoked automatically** and its open requests are refused | [1g], [1j] |
-| Theft, damage, destruction | Report on the portal **within 3 days** for deactivation. The FAQ gives the same answer for loss | [2] Art. 8, [4] |
+| Theft, damage, destruction | Report on the portal **within 3 days** of the event for deactivation; the text does not count from discovery. The FAQ gives the same answer for loss | [2] Art. 8, [4] |
 | Revocation | ESF, premises details, list of JIDs, "Zahtevaj opoziv". An officer approves or refuses; answer in the tax mailbox | [1j] |
+| Seizure | If the company's PIB is temporarily withdrawn, the Tax Administration takes the element by decision; no appeal | Act Art. 13(2)-(3) [9] |
 | Return | After confirmed revocation, at **any** branch: damaged, PIN forgotten, blocked, expired, wrong size, premises closed. The counter can read out what has not reached SUF | [3] p. 19, 29 |
 
 All VERIFIED. Three consequences:
@@ -148,7 +150,7 @@ Rules for our software and people (PROPOSED):
 
 Advances and closing receipts for furniture are large, so the limit may be reached sooner than net turnover suggests (HYPOTHESIS; compare with one card's status).
 
-**Two official descriptions of the proof.** The general article says that it confirms that *all* receipts of the element are stored [1l]. The article on current strategies says that in Serbian production it is issued after **every valid request**, without that condition [1n]. Follow the second. A released card is therefore no evidence for the 5-day duty, and a package may be deleted although SUF lacks it (HYPOTHESIS). Check "Broj neprispelih računa" per element in ESF; it can be exported as JSON or XML [1g].
+**Three official descriptions of the proof.** The general article says that it confirms that *all* receipts of the element are stored [1l]. The article on current strategies says that in Serbian production it is issued after **every valid request**, without that condition [1n]. The guide of February 2026 says that a transfer is successful when ESF has verified it, made basic checks and generated the proof, and that the duty to keep the data in the device then ends ([3] p. 30). For the state of the card, follow the second. A released card is therefore no evidence for the 5-day duty, and a package may be deleted although SUF lacks it (HYPOTHESIS). As our own precaution, keep the data until "Broj neprispelih računa" in ESF shows none missing (PROPOSED). What the proof means legally if a receipt is missing: Tax Administration, lawyer (question 10). Check that number per element in ESF; it can be exported as JSON or XML [1g].
 
 **Over the internet** the L-PFR reads out by itself, oldest package first, one file per receipt.
 
@@ -157,12 +159,12 @@ Advances and closing receipts for furniture are large, so the limit may be reach
 1. Insert a USB stick or SD card into the L-PFR; it copies the packages.
 2. ESF > Lokalno iščitavanje > **Otpremi račune**: select the `.json` files. Compressed files are not accepted.
 3. **Preuzmi komande**: enter the JID, check the premises, take "Neizvršene komande".
-4. Save them on the stick.
+4. Save them on the stick **in the folder named by the JID** of that element: `{JID}\{JID}.commands`. The L-PFR reads them from there ([5] L-PFR 13, P6 and 14, P5; [11] p. 10).
 5. Insert the stick into the **same** L-PFR. The card is released only here.
 6. The L-PFR writes a result file to the stick.
 7. **Otpremi status komandi**: upload that file.
 
-Without internet, the tax office does steps 2 to 4 and 7 from the stick. A login with the card itself is enough for these ESF pages [1k]. Folder: `{JID}`; packages: `{JID}-{JID}-{number}.json`; result: `{JID}.results`. The audit file is `{JID}.arp` in the 2021 test manual [11], but `ARP.bin` in a subfolder `Audit` in the newer instruction v1.17 ([5] L-PFR 14, P2, P3), so do not hard-code names. Nobody edits, renames or deletes the files. Use a stick kept only for this.
+Without internet, the tax office does steps 2 to 4 and 7 from the stick. A login with the card itself is enough for these ESF pages [1k]. Folder: `{JID}`; packages: `{JID}-{JID}-{number}.json`, in v1.17 inside its subfolder `Audit`; commands: `{JID}.commands` and result: `{JID}.results`, both directly in `{JID}`. The audit file is `{JID}.arp` in the 2021 test manual [11], but `ARP.bin` in a subfolder `Audit` in the newer instruction v1.17 ([5] L-PFR 14, P2, P3), so do not hard-code names. Nobody edits, renames or deletes the files. Use a stick kept only for this.
 
 **48-hour clock rule.** The L-PFR must correct its clock from an NTP server at least once every 48 hours, and may drift at most 3 minutes a year. A software L-PFR must provide a documented alternative control, for example that no receipt is dated before the previous one ([5] L-PFR 11, VERIFIED). The text does **not** say that signing stops after 48 hours; one product does so (PFR-PROTOCOL.md section 2, REPORTED). Plan for a stop after two days offline until the vendor denies it.
 
@@ -208,8 +210,8 @@ Rules for all states:
 | C-15 | Readout uploaded, commands not returned | Iščitavanje nije završeno. Vratite USB na istu kasu. | Task stays open | Steps 3 to 7 of the local readout | Manager |
 | C-16 | L-PFR storage nearly full (1100) | Memorija za iščitavanje je skoro puna. | Alert | Readout; vendor if it stays | Administrator |
 | C-17 | Card of another shop or company | Ova kartica ne pripada ovoj prodavnici. | Block if the JID differs from the register | Insert the right card; investigate how it was moved | Manager |
-| C-18 | Revoked | Kartica je opozvana. Koristite rezervnu karticu. | Block; urgent alert | Check the tax mailbox, ESF and the PGJO of the premises; ask the Tax Administration; order a new one | Authorised person |
-| C-19 | Lost or stolen | Prijavite nestanak odmah. Rok je 3 dana. | Ban the JID in the ERP; start the deadline | Revoke in ESF, spare card, police report if stolen, watch ESF for receipts of that JID, order a new one | Manager, authorised person |
+| C-18 | Revoked or seized | Kartica je opozvana. Koristite rezervnu karticu. | Block; urgent alert | Check the tax mailbox, ESF and the PGJO of the premises; ask the Tax Administration; order a new one. **PIB temporarily withdrawn** (Act 13(2)-(3)): treat every element of the company as unusable, spares too; inform owner and lawyer at once | Authorised person |
+| C-19 | Lost or stolen | Prijavite nestanak odmah. Rok je 3 dana. | Ban the JID in the ERP; start the deadline from the event, or from the last time the card was seen | Revoke in ESF, spare card, police report if stolen, watch ESF for receipts of that JID, order a new one | Manager, authorised person |
 | C-20 | Damaged or unreadable | Kartica se ne može pročitati. Koristite rezervnu karticu. | Block; after C-02 is ruled out | Report within 3 days, revoke, return, order a new one | Authorised person |
 | C-21 | Not configured, or protocol mismatch (2400, 2230) | Fiskalni program nije podešen. Pozovite podršku. | Block | Initialization commands, vendor support | Administrator, vendor |
 | C-22 | Unknown code (e.g. 1999) | Nepoznata greška kartice: {kod}. Pozovite podršku. | Block; never guess that it is ready | Check contact, reader and clock, then the vendor | Administrator |
@@ -220,19 +222,19 @@ Certificate file (V-PFR):
 
 | ID | State | Operator message | Automatic reaction | Recovery | Who |
 |---|---|---|---|---|---|
-| F-01 | Wrong password or PAC | PAK ili lozinka nije ispravna. | No retry | Check the secret store. PAC lost: change it in ESF. Password lost: revoke, order again | Administrator |
+| F-01 | Wrong password or PAC | PAK ili lozinka nije ispravna. | No retry | Check the secret store. PAC lost: change it in ESF, active within about an hour [1h]. The help also lists a forgotten PAC as a reason to revoke [1j]; try the change first (PROPOSED). Password lost: revoke, order again | Administrator |
 | F-02 | No internet or V-PFR unreachable | Virtuelni procesor nije dostupan. | Nothing sent: wait, or shop uses the L-PFR. Request sent: C-04 rule | Restore the connection, then PFR-PROTOCOL.md section 9 | Administrator |
 | F-03 | Download link expired or used | Link za sertifikat je istekao. | Task | Request a new link in ESF, premises details | Authorised person |
-| F-04 | File, password or PAC exposed | Sertifikat je ugrožen. Izdavanje je zaustavljeno. | Disable the V-PFR route | Revoke in ESF now, order a new one, review receipts for that JID in ESF | Authorised person |
+| F-04 | File, password or PAC exposed | Sertifikat je ugrožen. Izdavanje je zaustavljeno. | Disable the V-PFR route | Only the PAC exposed: change it, wait until the new one is active (about an hour). File or password: revoke in ESF now, order a new one, review receipts for that JID in ESF | Authorised person |
 | F-05 | Expiring or expired | Sertifikat ističe za {n} dana. / Sertifikat je istekao. | As C-10 and C-11 | Section 1, install, delete the old file | Administrator |
 
-The FAQ names the V-PFR as an additional way to keep a shop working when a device fails, provided that the premises has at least one L-PFR [4]. It needs a PFX for that premises, prepared in advance, and an ESIR approved for both. It does not say whether an L-PFR without a usable card is enough.
+The FAQ names the V-PFR as an additional way to keep a shop working when a device fails, provided that the premises has at least one L-PFR [4]. It needs a PFX for that premises, prepared in advance, and an ESIR approved for both. It does not say whether a broken L-PFR, or one without a usable card, is enough. **Selling on the V-PFR alone is a legal risk:** Act 6(4) requires a working device with its own processor in each premises, and Art. 15(1)4 fines its absence with 300,000 to 2,000,000 RSD [9]. Prefer the spare L-PFR until question 9 is answered.
 
 ## 9. Warning thresholds (PROPOSED)
 
 | Subject | Notice | Warning | Critical |
 |---|---|---|---|
-| Certificate expiry | 90 days, same as the official notice | 60 days if renewal is not requested; 30 days if the new element is not collected | 14 days, then daily. Swap at least 7 days before expiry |
+| Certificate expiry | 90 days, same as the reported official notice | 60 days if renewal is not requested; 45 days if it is not approved; 30 days if the new element is not collected | 14 days, then daily. Swap at least 7 days before expiry |
 | Card limit used | 50% | 75% | 90% |
 | Oldest unsent receipt | 4 hours | 24 hours (ESF lists the element as silent) | 72 hours: start a local readout. The legal limit is 5 days |
 | Last clock check of the L-PFR | 12 hours | 24 hours | 40 hours. The rule is 48 hours |
@@ -260,21 +262,23 @@ A hash of a four-digit PIN is no protection: there are only 10,000 values. A ren
 | Card in use | In the reader at the till; reader in a locked housing or the till locked after hours | Shift staff | Not applicable |
 | Spare card | Sealed and numbered, in the shop's safe | Manager; opening is recorded | Not applicable |
 | PIN | Sealed envelope in a **different** place from the card, plus one entry in the company password vault | Named PIN holders per shop, at least two | Person enters it into the L-PFR |
-| PFX file | Windows certificate store of the V-PFR machine, private key not exportable. The help installs it for "Local Machine" [1h], so restrict the key to the service account | Service account only | Certificate store, not a file share, e-mail or table |
+| PFX file | Windows certificate store of the V-PFR machine, private key not exportable. The help installs it for "Local Machine" [1h], so restrict the key to the service account. Cleanup below | Service account only | Certificate store, not a file share, e-mail or table |
 | PFX password | Password vault; needed only during installation | Two administrators | Not needed at run time |
 | PAC | Attended till: the person enters it. Unattended web shop: a secret store that releases it only to the service account and logs each read | Service account, two administrators | Central vault or Windows DPAPI. The product is chosen by ADR |
 | Local readout stick | With the manager | Manager, administrator | |
 | ePorezi access for ESF | Personal authorisation and qualified certificate for each person | At least two authorised people | No shared login |
 
+- **PFX import.** Download on the machine that will issue receipts; the link works once. After the import and one successful check of the certificate, delete the zip and the `.p12`, also from Downloads, the recycle bin and any USB stick. The help allows sending the file by e-mail or USB [1h]; never use e-mail. The help says nothing about cleanup.
 - On staff departure: withdraw the ePorezi authorisation and collect cards on the same day. No PIN change is described, so the company decides whether to replace the card.
 - Because the L-PFR may not store the PIN, **each till needs a PIN holder after every restart or power cut**. Plan shifts accordingly, and refuse a product that offers to remember it.
-- If a PIN, PAC or file appears in chat, e-mail, a ticket or Git, treat the element as exposed: change the PAC or revoke first, clean up afterwards.
+- If a PIN, PAC or file appears in chat, e-mail, a ticket or Git, act first, clean up afterwards. PIN, PFX file or PFX password: revoke. PAC alone: change it; the new one is active within about an hour, so issue nothing with that certificate until then.
 
 ## 12. Test and production
 
 - Test elements come from the separate **sandbox** ("Razvojno okruženje"). Registration is free and open to anyone with correct company data; the Tax Administration approves it. The e-mail then brings a main PFX certificate with JID, password and PAC [1m]. (VERIFIED)
 - **Test cards** are ordered on the sandbox by the registered vendor as additional certificates, with PIN, size and pickup branch, and collected at a branch [1q]. (VERIFIED) Validity, quantity and limit of a test card: UNKNOWN.
 - Who may register: one article says only vendors of fiscal devices [1m], the glossary says also taxpayers [1r]. The owner decides whether to register; nothing has been submitted.
+- The sandbox login needs its RCA and ICA certificates in the Local Machine store, RCA as a trusted root [1s]. Install them **only on test machines**, never on a till or production server: a trusted root vouches for anything it signs (PROPOSED).
 - Production cards, PFX files and PINs never enter a test, not even training receipts (AGENTS.md, rule 7).
 - Automated tests use a simulator that returns the codes of section 8. Locking a card on purpose is allowed only there, or on a test card with the vendor's written consent.
 - Keep a list of permitted test JIDs. The test build refuses every other JID, and the production build refuses every test JID.
@@ -287,7 +291,7 @@ A hash of a four-digit PIN is no protection: there are only 10,000 values. A ren
 | Card removed before and after signing, reply lost, lookup empty | No second receipt for one sale |
 | Receipt that crosses the limit | Signed and stored; the next is blocked until the proof |
 | Proof received, receipt missing in ESF | C-24 raised, 5-day clock keeps running |
-| Expiry at 90, 60, 30, 14, 0 days; clock at 24, 40, 48 hours; offline at 4, 24, 72 hours and 5 days | Right level, once per threshold, correct across a daylight-saving change |
+| Expiry at 90, 60, 45, 30, 14, 0 days; clock at 24, 40, 48 hours; offline at 4, 24, 72 hours and 5 days | Right level, once per threshold, correct across a daylight-saving change |
 | Search of logs, dumps, database and settings for the test PIN and PAC | No match |
 
 ## 13. Open questions
@@ -302,15 +306,15 @@ A hash of a four-digit PIN is no protection: there are only 10,000 values. A ren
 | 6 | How long are the "configured" and "critical" periods? May a new request be filed earlier than 30 days before expiry? | Tax Administration |
 | 7 | Does a correct PIN reset the count? Is there a PIN change or PUK? Attempts for PAC and password? | Tax Administration |
 | 8 | Limit of our cards, what counts (refunds, advances), and can it be raised for expensive goods? | Tax Administration, L-PFR vendor |
-| 9 | May a shop continue on the V-PFR while its only card is being replaced? | Tax Administration, lawyer |
-| 10 | Does the simplified proof strategy still apply, and may the L-PFR then delete receipts that SUF lacks? | Tax Administration, L-PFR vendor |
-| 11 | When do the 3 days start if a loss is found later? | Lawyer |
+| 9 | May a shop sell on the V-PFR while its only L-PFR or card is down? May a spare L-PFR work with its own card, instead of the broken device's card? | Tax Administration, lawyer |
+| 10 | Does the simplified proof strategy still apply, and may the L-PFR then delete receipts that SUF lacks? Does the proof end our duty to keep them ([3] p. 30)? | Tax Administration, L-PFR vendor, lawyer |
+| 11 | The 3 days run from the event ([2] Art. 8, "od nastanka"). What applies if a theft or loss is found later? What follows a seizure under Act 13(2)? | Lawyer |
 | 12 | Does the product stop without a clock check, and does it report expiry, percentage of the limit, unsent count, last clock check and remaining PIN attempts? | L-PFR vendor |
 | 13 | Does ACIS or its fiscal program store a PIN or PAC, and is the fiscal device password column in `KORISNIK` used? | Art Computer, administrator |
 
 ## 14. Not checked
 
-- The official guide "Uputstvo za obnovu bezbednosnih elemenata" [14]: the page shows only its title, no file link. The renewal steps come from the current help instead; the 3 years and 90 days rest on publishers' copies of the notice.
+- The official guide "Uputstvo za obnovu bezbednosnih elemenata" [14]: the page shows only its title, no file link. The renewal steps come from the current help instead; the 3 years and 90 days rest on publishers' copies of the notice (REPORTED).
 - The Government decree on automatic suspension and reuse of the element (Act Art. 6): no readable text was found. It may add rules on the limit.
 - Five help articles are listed but were empty when downloaded: JID, L-PFR, "What is a security element", "What is a PFX certificate", and one of the two on card and PIN problems. The other one describes the sandbox only.
 - The reader tool's GitHub page (rate limit on both tries).
@@ -321,7 +325,7 @@ A hash of a four-digit PIN is no protection: there are only 10,000 values. A ren
 
 Read 2026-12-23. Z unless marked.
 
-1. [Official help](https://tap.sandbox.suf.purs.gov.rs/Help), version 3.6.13.0. Articles, by number in `/Help/view/`: a) 1393988046 Zahtev za obnovu; b) 1172941471 Zahtevanje dodatnih bezbednosnih elemenata; c) 75437184 PIN pametne kartice; d) 618077019 Lozinka PFX sertifikata, PAK; e) 1461537751 Limit bezbednosnog elementa; f) 1003916733 Izdavanje računa putem ESF; g) 1172941471 Detalji o poslovnom prostoru, 1373490027 Detalji o bezbednosnom elementu; h) 729920758 Preuzimanje i instaliranje digitalnih sertifikata; i) 139989042 Otpremi račune, Preuzmi komande, Otpremi status komandi; j) 1172941471 Zahtev za opoziv; k) 2103711393 Prijavljivanje na ESF; l) 1387002025 Dokaz iščitavanja; m) 1823707607 Registracija za Razvojno okruženje; n) 1499757383 Trenutno važeće nestandardne strategije; o) 1387002025 Lokalno iščitavanje, with i); p) 158067203 Čitač bezbednosnog elementa; q) 952709572 Zahtevanje dodatnih sertifikata; r) 598783764 Razvojno okruženje, Iščitavanje, Paket za iščitavanje
+1. [Official help](https://tap.sandbox.suf.purs.gov.rs/Help), version 3.6.13.0. Articles, by number in `/Help/view/`: a) 1393988046 Zahtev za obnovu; b) 1172941471 Zahtevanje dodatnih bezbednosnih elemenata; c) 75437184 PIN pametne kartice; d) 618077019 Lozinka PFX sertifikata, PAK; e) 1461537751 Limit bezbednosnog elementa; f) 1003916733 Izdavanje računa putem ESF; g) 1172941471 Detalji o poslovnom prostoru, 1373490027 Detalji o bezbednosnom elementu; h) 729920758 Preuzimanje i instaliranje digitalnih sertifikata; i) 139989042 Otpremi račune, Preuzmi komande, Otpremi status komandi; j) 1172941471 Zahtev za opoziv; k) 2103711393 Prijavljivanje na ESF; l) 1387002025 Dokaz iščitavanja; m) 1823707607 Registracija za Razvojno okruženje; n) 1499757383 Trenutno važeće nestandardne strategije; o) 1387002025 Lokalno iščitavanje, with i); p) 158067203 Čitač bezbednosnog elementa; q) 952709572 Zahtevanje dodatnih sertifikata; r) 598783764 Razvojno okruženje, Iščitavanje, Paket za iščitavanje; s) 909118154 Instaliranje RCA i ICA sertifikata
 2. [Rulebook on the security element, Official Gazette 31/2021 and 96/2021](https://www.paragraf.rs/propisi/pravilnik-o-uslovima-i-proceduri-izdavanja-i-nacinu-koriscenja-bezbednosnog-elementa.html) (T, consolidated). [First version, 31/2021](https://www.mfin.gov.rs//upload/media/ZdcYXo_60ec28deb6205.pdf) (Z)
 3. "Obaveze obveznika fiskalizacije", February 2026, pp. 15-20 and 28-30, file under `purs.gov.rs/upload/media/2026/2/2/760611/`
 4. [Tax Administration FAQ](https://www.purs.gov.rs/eFiskalizacija/odgovori_najcesca_pitanja.html), sections on the security element, premises and device failure
