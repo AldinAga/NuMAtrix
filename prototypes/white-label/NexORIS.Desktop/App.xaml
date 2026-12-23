@@ -1,7 +1,15 @@
 <Application x:Class="NexORIS.Desktop.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NexORIS.Desktop"
+             ShutdownMode="OnMainWindowClose">
   <Application.Resources>
-    <ResourceDictionary Source="Styles.xaml" />
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Theme/Theme.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <local:VisibleWhen x:Key="ShownWhenTrue" Value="True" />
+      <local:VisibleWhen x:Key="HiddenWhenTrue" Value="False" />
+    </ResourceDictionary>
   </Application.Resources>
 </Application>

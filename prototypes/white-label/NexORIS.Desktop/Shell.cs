@@ -1,17 +1,34 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using NexORIS.Branding;
 using NexORIS.Core;
+using NexORIS.Desktop.Theme;
 
 namespace NexORIS.Desktop;
 
 public sealed record Kpi(string Label, string Value, string Note);
 
-public sealed record Payment(string Due, string Partner, string Document, string Amount, string Status);
+public sealed record Payment(string Due, string Partner, string Document, string Amount, string Kind, string Status);
+
+/// <param name="Kind">Success, Warning, Danger or Neutral: picks the icon and its color.</param>
+public sealed record Notice(string Kind, string Text);
+
+/// <summary>One week of the cash flow, in RSD.</summary>
+public sealed record FlowWeek(string Week, decimal Receipts, decimal Obligations, string Detail)
+{
+    private const decimal PixelsPerMillion = 60;
+    public double InHeight => (double)(Receipts / 1_000_000 * PixelsPerMillion);
+    public double OutHeight => (double)(Obligations / 1_000_000 * PixelsPerMillion);
+    public string In => Amount(Receipts);
+    public string Out => Amount(Obligations);
+    internal static string Amount(decimal value) => (value / 1_000_000).ToString("0.00", CultureInfo.GetCultureInfo("sr-Latn-RS"));
+}
 
 public sealed class ModuleRow(ModuleDefinition module, string name, Action changed)
 {
@@ -32,7 +49,7 @@ public sealed class ModuleRow(ModuleDefinition module, string name, Action chang
 }
 
 /// <summary>
-/// State of the window. It knows profiles only as data: there is no "if Numatrix" anywhere in this program.
+/// State of the window. It knows profiles only as data: no company or edition is named anywhere in this program.
 /// </summary>
 public sealed class Shell : INotifyPropertyChanged
 {
@@ -41,17 +58,20 @@ public sealed class Shell : INotifyPropertyChanged
     private readonly JsonObject _defaults = Read("config/defaults/branding.json");
     private readonly ModuleCatalog _catalog = ModuleCatalog.Load(Path.Combine(Home, "config/defaults/modules.json"));
     private readonly Dictionary<string, string> _texts;
-    private readonly string _language;
+    private readonly string _language, _data;
     private BrandHistory _history = null!;
-    private string _profileId = "", _page;
+    private string _profileId = "", _page, _moduleSearch = "";
     private bool _dark;
 
-    public Shell(string language, string profile, bool dark, string page)
+    /// <param name="profile">Empty means the installed company, or the plain product when there is not exactly one.</param>
+    /// <param name="data">Folder for the brand versions; tests pass their own.</param>
+    public Shell(string language, string profile, bool dark, string page, string? data = null)
     {
+        _data = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexORIS.Prototype");
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
         Profiles = ["nexoris", .. Directory.GetDirectories(Path.Combine(Home, "config/company-profiles")).Select(d => Path.GetFileName(d)!).Order()];
-        ProfileId = profile;
+        ProfileId = profile.Length > 0 ? profile : Profiles.Count == 2 ? Profiles[1] : Profiles[0];
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -66,9 +86,9 @@ public sealed class Shell : INotifyPropertyChanged
         set
         {
             _profileId = value;
-            var folder = Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexORIS.Prototype"));
+            Directory.CreateDirectory(_data);
             var changes = value == "nexoris" ? new JsonObject() : Read($"config/company-profiles/{value}/branding.json");
-            _history = new BrandHistory(Path.Combine(folder.FullName, value + ".jsonl"), _defaults, changes, Assets);
+            _history = new BrandHistory(Path.Combine(_data, value + ".jsonl"), _defaults, changes, Assets);
             Modules = [];
             LoadEditor();
             Show(_history.Profile);
@@ -85,6 +105,9 @@ public sealed class Shell : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Reads the tokens again, for example after Windows switched high contrast on.</summary>
+    public void Reload() => Show(Brand);
+
     public string Page
     {
         get => _page;
@@ -97,11 +120,20 @@ public sealed class Shell : INotifyPropertyChanged
 
     // What the active profile gives to the window
     public ImageSource? Logo => Image(_dark ? Brand.Assets.LogoDark : Brand.Assets.LogoLight);
+    public ImageSource? LoginLogo => Brand.Assets.LoginImage is null ? Logo : Image(Brand.Assets.LoginImage);
+    /// <summary>The splash screen uses the navigation color as its background.</summary>
+    public ImageSource? SplashLogo => Image(Brand.Assets.SplashImage ?? Brand.Assets.LogoDark);
+    public string SplashTitle => Text(Brand.Splash.Title);
+    public string SplashSubtitle => Text(Brand.Splash.Subtitle);
+    public string Tagline => Brand.Tagline(_language) ?? "";
+    public ImageSource? WindowIcon => Brand.Assets.WindowsIcon is { } icon ? BitmapFrame.Create(new Uri(Path.Combine(Assets, icon)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad) : null;
     /// <summary>The navigation is dark in every theme, so it takes the logo for dark surfaces.</summary>
     public ImageSource? NavigationLogo => Image(Brand.Assets.LogoDark);
     /// <summary>Paper is always light, whatever theme the screen uses.</summary>
-    public ImageSource? PaperLogo => Image(Brand.Assets.LogoLight);
-    /// <summary>A document is issued by the company, not by the program.</summary>
+    public ImageSource? PaperLogo => Image(Brand.Assets.CompanyLogo ?? (Brand.Identity.CompanyName is null ? Brand.Assets.LogoLight : null));
+    public Visibility PaperLogoVisibility => PaperLogo is null ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility PaperNameVisibility => PaperLogo is null ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>A document is issued by the company, not by the program, so a program logo never stands for the company.</summary>
     public string PaperName => Brand.Identity.CompanyName ?? ProductName;
     public Brush PaperBrush => new SolidColorBrush((Color)ColorConverter.ConvertFromString(Brand.Palette.Primary));
     public string ProductName => Brand.Identity.ProductName;
@@ -126,13 +158,50 @@ public sealed class Shell : INotifyPropertyChanged
 
     public IReadOnlyList<Payment> Payments =>
     [
-        new("18.12.2026.", "Dobavljač A (demo)", "UF-0001", "540.000,00", this["st.overdue"]),
-        new("21.12.2026.", "Dobavljač B (demo)", "UF-0002", "400.000,00", this["st.overdue"]),
-        new("28.12.2026.", "Dobavljač C (demo)", "UF-0003", "1.250.000,00", this["st.approved"]),
-        new("05.01.2027.", "Dobavljač D (demo)", "UF-0004", "685.000,00", this["st.planned"]),
-        new("15.01.2027.", "Dobavljač A (demo)", "UF-0005", "2.100.000,00", this["st.planned"]),
-        new("20.01.2027.", "Dobavljač E (demo)", "UF-0006", "1.900.000,00", this["st.planned"]),
+        new("18.12.2026.", "Dobavljač A (demo)", "UF-0001", "540.000,00", "Danger", this["st.overdue"]),
+        new("21.12.2026.", "Dobavljač B (demo)", "UF-0002", "400.000,00", "Danger", this["st.overdue"]),
+        new("28.12.2026.", "Dobavljač C (demo)", "UF-0003", "1.250.000,00", "Success", this["st.approved"]),
+        new("05.01.2027.", "Dobavljač D (demo)", "UF-0004", "685.000,00", "Neutral", this["st.planned"]),
+        new("15.01.2027.", "Dobavljač A (demo)", "UF-0005", "2.100.000,00", "Neutral", this["st.planned"]),
+        new("20.01.2027.", "Dobavljač E (demo)", "UF-0006", "1.900.000,00", "Neutral", this["st.planned"]),
     ];
+
+    /// <summary>Overdue items are not here: they are in the table and in their own figure.</summary>
+    public IReadOnlyList<FlowWeek> Flow => [Week("23.12.", 1.42m, 1.25m), Week("30.12.", 0.98m, 0.685m), Week("06.01.", 1.13m, 0), Week("13.01.", 1.24m, 2.1m), Week("20.01.", 0.54m, 1.9m)];
+
+    /// <summary>What a screen reader says instead of the picture.</summary>
+    public string FlowSummary => $"{this["flow.title"]}. {this["flow.unit"]}. " + string.Join("; ", Flow.Select(f => f.Detail.Replace("\n", ", ")));
+
+    private FlowWeek Week(string from, decimal receipts, decimal obligations) => new(from, receipts * 1_000_000, obligations * 1_000_000,
+        $"{this["flow.week"]} {from}\n{this["flow.in"]}: {FlowWeek.Amount(receipts * 1_000_000)}\n{this["flow.out"]}: {FlowWeek.Amount(obligations * 1_000_000)}");
+
+    // Components page
+    public double Progress { get; private set; } = 40;
+    public string ProgressText => $"{this["cmp.progress"]}: {Progress:0}%";
+
+    public void Advance()
+    {
+        Progress = Progress >= 100 ? 0 : Progress + 20;
+        Refresh();
+    }
+
+    // Notification
+    public Notice? Notice { get; private set; }
+    public Visibility NoticeVisibility => Notice is null ? Visibility.Collapsed : Visibility.Visible;
+
+    public void Notify(string kind, string text)
+    {
+        Notice = null;
+        Refresh();
+        Notice = new(kind, text);
+        Refresh();
+    }
+
+    public void CloseNotice()
+    {
+        Notice = null;
+        Refresh();
+    }
 
     // Branding page
     public string EditProduct { get; set; } = "";
@@ -143,7 +212,7 @@ public sealed class Shell : INotifyPropertyChanged
     public string EditNavigation { get; set; } = "";
     public string EditAccent { get; set; } = "";
     public string EditReason { get; set; } = "";
-    public IReadOnlyList<string> Findings { get; private set; } = [];
+    public IReadOnlyList<Notice> Findings { get; private set; } = [];
     public IReadOnlyList<BrandVersion> Versions => [.. _history.Versions.Reverse()];
     public BrandVersion? SelectedVersion { get; set; }
 
@@ -165,14 +234,16 @@ public sealed class Shell : INotifyPropertyChanged
             EditReason = "";
             Show(_history.Profile);
             Findings = Describe(_history.Validate(_history.Current.Changes));
-            Refresh();
+            Notify("Success", $"{this["br.published"]} {_history.Current.Number}.");
         }
         catch (Exception e) when (e is InvalidOperationException or ArgumentException or BrandConflictException)
         {
-            Findings = [e.Message];
-            Refresh();
+            Findings = [new("Danger", e.Message)];
+            Notify("Danger", this["br.refused"]);
         }
     }
+
+    public DialogText RestoreQuestion => new(this["br.confirm"], this["br.confirm.t"], this["br.back"], this["cancel"]);
 
     public void Restore()
     {
@@ -181,16 +252,29 @@ public sealed class Shell : INotifyPropertyChanged
         _history.Rollback(SelectedVersion.Number, this["user"]);
         LoadEditor();
         Show(_history.Profile);
+        Notify("Success", $"{this["br.restored"]} {_history.Current.Number}.");
     }
 
     // Modules page
+    public string ModuleSearch
+    {
+        get => _moduleSearch;
+        set
+        {
+            _moduleSearch = value;
+            Refresh();
+        }
+    }
+    public IReadOnlyList<ModuleRow> VisibleModules =>
+        [.. Modules.Where(m => m.Name.Contains(_moduleSearch, StringComparison.CurrentCultureIgnoreCase) || m.Id.Contains(_moduleSearch, StringComparison.OrdinalIgnoreCase))];
+
     public IReadOnlyList<ModuleRow> Modules { get; private set; } = [];
-    public string ModuleCheck
+    public Notice ModuleCheck
     {
         get
         {
             var problems = _catalog.Check(Modules.Where(m => m.Active).Select(m => m.Id).ToHashSet());
-            return problems.Count == 0 ? this["mod.ok"] : "⚠ " + string.Join("; ", problems);
+            return problems.Count == 0 ? new("Success", this["mod.ok"]) : new("Warning", string.Join("; ", problems));
         }
     }
 
@@ -204,10 +288,11 @@ public sealed class Shell : INotifyPropertyChanged
 
     private void Refresh() => PropertyChanged?.Invoke(this, new(null));
 
-    private IReadOnlyList<string> Describe(IEnumerable<BrandFinding> findings)
+    private IReadOnlyList<Notice> Describe(IReadOnlyList<BrandFinding> findings)
     {
-        var lines = findings.Select(f => $"{(f.Severity == Severity.Error ? "⛔ " + this["br.error"] : "⚠ " + this["br.warning"])}: {f.Path}. {f.Message}").ToList();
-        return findings.Any(f => f.Severity == Severity.Error) ? lines : [this["br.ok"], .. lines];
+        var lines = findings.Select(f => f.Severity == Severity.Error
+            ? new Notice("Danger", $"{this["br.error"]}: {f.Path}. {f.Message}") : new Notice("Warning", $"{this["br.warning"]}: {f.Path}. {f.Message}")).ToList();
+        return findings.Any(f => f.Severity == Severity.Error) ? lines : [new("Success", this["br.ok"]), .. lines];
     }
 
     private void LoadEditor()
@@ -235,14 +320,7 @@ public sealed class Shell : INotifyPropertyChanged
     private void Show(BrandProfile profile)
     {
         Brand = profile;
-        var theme = _dark ? profile.Themes.Dark : profile.Themes.Light;
-        var resources = Application.Current.Resources;
-        foreach (var token in typeof(BrandTheme).GetProperties().Where(p => p.PropertyType == typeof(string)))
-            resources[token.Name + "Brush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString((string)token.GetValue(theme)!));
-        var hover = (Color)ColorConverter.ConvertFromString(theme.OnNavigation);
-        hover.A = 32;
-        resources["NavigationHoverBrush"] = new SolidColorBrush(hover);
-        resources["BrandFont"] = new FontFamily(string.Join(", ", profile.Typography.Usable()));
+        ThemeResources.Apply(Application.Current.Resources, profile, _dark, SystemParameters.HighContrast, Path.Combine(Home, "assets", "fonts"));
         var inactive = Modules.Where(m => !m.Active).Select(m => m.Id).ToHashSet();
         Modules = [.. _catalog.Modules.Select(m => new ModuleRow(m, profile.ModuleName(m.Id, m.Name), Refresh) { Active = !inactive.Contains(m.Id) })];
         Refresh();

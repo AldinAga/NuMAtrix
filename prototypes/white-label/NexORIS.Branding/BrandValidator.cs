@@ -36,7 +36,7 @@ public static partial class BrandValidator
             return (null, [new(Severity.Error, e.Path ?? "$", "Missing, unknown or wrong value: " + e.Message.Split(" Path:")[0])]);
         }
         return (profile, [.. CheckTheme("themes.light", profile.Themes.Light), .. CheckTheme("themes.dark", profile.Themes.Dark),
-            .. CheckPalette(profile.Palette), .. CheckTexts(JsonMergePatch.Apply(defaults, changes), "$"), .. CheckAssets(profile, assetRoot), .. CheckFont(profile.Typography)]);
+            .. CheckPalette(profile.Palette), .. CheckTexts(JsonMergePatch.Apply(defaults, changes), "$"), .. CheckAssets(profile, assetRoot), .. CheckFont(profile.Typography), .. CheckSizes(profile)]);
     }
 
     private static IEnumerable<BrandFinding> CheckPalette(BrandPalette p) =>
@@ -49,7 +49,8 @@ public static partial class BrandValidator
         [
             ("background", t.Background), ("surface", t.Surface), ("surfaceAlt", t.SurfaceAlt), ("text", t.Text), ("textMuted", t.TextMuted),
             ("border", t.Border), ("action", t.Action), ("onAction", t.OnAction), ("navigation", t.Navigation),
-            ("onNavigation", t.OnNavigation), ("navigationAccent", t.NavigationAccent), ("focus", t.Focus),
+            ("onNavigation", t.OnNavigation), ("navigationAccent", t.NavigationAccent), ("focus", t.Focus), ("success", t.Success), ("warning", t.Warning),
+            ("danger", t.Danger), ("series1", t.Series1), ("series2", t.Series2),
         ];
         var invalid = colors.Where(c => !Color().IsMatch(c.Value)).ToList();
         foreach (var c in invalid)
@@ -65,6 +66,10 @@ public static partial class BrandValidator
             ("onNavigation on navigation", t.OnNavigation, t.Navigation, TextContrast),
             ("navigationAccent on navigation", t.NavigationAccent, t.Navigation, ControlContrast),
             ("action on surface", t.Action, t.Surface, ControlContrast), ("focus on surface", t.Focus, t.Surface, ControlContrast),
+            ("success on surface", t.Success, t.Surface, ControlContrast), ("success on surfaceAlt", t.Success, t.SurfaceAlt, ControlContrast),
+            ("warning on surface", t.Warning, t.Surface, ControlContrast), ("warning on surfaceAlt", t.Warning, t.SurfaceAlt, ControlContrast),
+            ("danger on surface", t.Danger, t.Surface, ControlContrast), ("danger on surfaceAlt", t.Danger, t.SurfaceAlt, ControlContrast),
+            ("series1 on surface", t.Series1, t.Surface, ControlContrast), ("series2 on surface", t.Series2, t.Surface, ControlContrast),
         ];
         foreach (var p in pairs)
         {
@@ -100,6 +105,24 @@ public static partial class BrandValidator
         }
     }
 
+    /// <summary>The same limits as in the JSON Schema: a value outside them breaks the layout.</summary>
+    private static IEnumerable<BrandFinding> CheckSizes(BrandProfile p)
+    {
+        (string Path, int Value, int Minimum, int Maximum)[] sizes =
+        [
+            ("corners.window", p.Corners.Window, 0, 32), ("corners.card", p.Corners.Card, 0, 32), ("corners.control", p.Corners.Control, 0, 24),
+            ("corners.small", p.Corners.Small, 0, 9), ("corners.navigation", p.Corners.Navigation, 0, 24), ("corners.indicator", p.Corners.Indicator, 0, 100),
+            ("spacing.page", p.Spacing.Page, 12, 48), ("spacing.card", p.Spacing.Card, 8, 40), ("spacing.gap", p.Spacing.Gap, 4, 32),
+            ("spacing.controlX", p.Spacing.ControlX, 8, 32), ("spacing.controlY", p.Spacing.ControlY, 4, 20),
+            ("motion.fast", p.Motion.Fast, 0, 300), ("motion.normal", p.Motion.Normal, 0, 600),
+        ];
+        foreach (var s in sizes.Where(s => s.Value < s.Minimum || s.Value > s.Maximum))
+            yield return new(Severity.Error, s.Path, $"Must be between {s.Minimum} and {s.Maximum}");
+        var w = p.Typography.Weights;
+        foreach (var weight in new[] { w.Light, w.Book, w.Medium, w.Bold }.Where(v => v is < 100 or > 900 || v % 100 != 0))
+            yield return new(Severity.Error, "typography.weights", $"{weight} is not a font weight from 100 to 900");
+    }
+
     private static IEnumerable<BrandFinding> CheckFont(BrandTypography t)
     {
         if (t.Fallbacks.Count == 0)
@@ -130,7 +153,7 @@ public static partial class BrandValidator
         {
             using var reader = XmlReader.Create(file, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1_000_000 });
             var root = XDocument.Load(reader).Root!;
-            var element = root.DescendantsAndSelf().FirstOrDefault(e => e.Name.LocalName is not ("svg" or "g" or "path" or "title" or "desc"));
+            var element = root.DescendantsAndSelf().FirstOrDefault(e => e.Name.LocalName is not ("svg" or "g" or "path" or "rect" or "title" or "desc"));
             if (element is not null)
                 return $"element <{element.Name.LocalName}> is not allowed";
             var attribute = root.DescendantsAndSelf().Attributes().FirstOrDefault(a =>

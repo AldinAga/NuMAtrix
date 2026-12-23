@@ -1,0 +1,22 @@
+<Window x:Class="NexORIS.Desktop.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:t="clr-namespace:NexORIS.Desktop.Theme"
+        Title="{Binding ProductName}" Width="560" Height="340" WindowStartupLocation="CenterScreen" ShowInTaskbar="False" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        FontFamily="{DynamicResource BrandFont}" FontWeight="{DynamicResource BookWeight}" FontSize="13" UseLayoutRounding="True">
+  <Border Background="{DynamicResource NavigationBrush}" CornerRadius="{DynamicResource WindowCorner}" Padding="48,40" Margin="20" t:Motion.Enter="True">
+    <DockPanel LastChildFill="False">
+      <Image DockPanel.Dock="Top" Source="{Binding SplashLogo}" Visibility="{Binding LogoVisibility}" Height="68" HorizontalAlignment="Left" Margin="0,16,0,0" AutomationProperties.Name="{Binding ProductName}" />
+      <TextBlock DockPanel.Dock="Top" Text="{Binding SplashTitle}" Visibility="{Binding NameVisibility}" Style="{StaticResource Title}" Foreground="{DynamicResource OnNavigationBrush}" />
+      <TextBlock DockPanel.Dock="Top" Text="{Binding SplashSubtitle}" FontSize="17" FontWeight="{DynamicResource LightWeight}" Foreground="{DynamicResource OnNavigationBrush}" Margin="0,16,0,0" />
+      <DockPanel DockPanel.Dock="Bottom">
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Attribution}" Foreground="{DynamicResource OnNavigationBrush}" />
+        <TextBlock Text="{Binding Edition}" Foreground="{DynamicResource OnNavigationBrush}" />
+      </DockPanel>
+      <ProgressBar DockPanel.Dock="Bottom" x:Name="Bar" Height="6" Foreground="{DynamicResource NavigationAccentBrush}" Margin="0,0,0,16" AutomationProperties.Name="{Binding [splash.load]}">
+        <ProgressBar.Background><SolidColorBrush Color="White" Opacity="0.2" /></ProgressBar.Background>
+      </ProgressBar>
+    </DockPanel>
+  </Border>
+</Window>

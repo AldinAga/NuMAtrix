@@ -33,7 +33,12 @@
       "navigation": "#101827",
       "onNavigation": "#F8FAFC",
       "navigationAccent": "#22C6B7",
-      "focus": "#0D9488"
+      "focus": "#0D9488",
+      "success": "#15803D",
+      "warning": "#B45309",
+      "danger": "#B91C1C",
+      "series1": "#0D9488",
+      "series2": "#4F63C6"
     },
     "dark": {
       "background": "#101827",
@@ -47,7 +52,12 @@
       "navigation": "#0B1120",
       "onNavigation": "#F8FAFC",
       "navigationAccent": "#22C6B7",
-      "focus": "#22C6B7"
+      "focus": "#22C6B7",
+      "success": "#4ADE80",
+      "warning": "#FBBF24",
+      "danger": "#F87171",
+      "series1": "#14A396",
+      "series2": "#6F80DD"
     }
   },
   "typography": {
@@ -56,7 +66,33 @@
     "fallbacks": [
       "Segoe UI",
       "Arial"
-    ]
+    ],
+    "weights": {
+      "light": 300,
+      "book": 400,
+      "medium": 600,
+      "bold": 700
+    }
+  },
+  "corners": {
+    "window": 8,
+    "card": 8,
+    "control": 6,
+    "small": 4,
+    "navigation": 6,
+    "indicator": 4
+  },
+  "spacing": {
+    "page": 28,
+    "card": 18,
+    "gap": 12,
+    "controlX": 16,
+    "controlY": 8
+  },
+  "motion": {
+    "enabled": true,
+    "fast": 120,
+    "normal": 200
   },
   "splash": {
     "title": "{product}",

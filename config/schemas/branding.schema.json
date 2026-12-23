@@ -53,6 +53,21 @@
         },
         "focus": {
           "$ref": "#/$defs/color"
+        },
+        "success": {
+          "$ref": "#/$defs/color"
+        },
+        "warning": {
+          "$ref": "#/$defs/color"
+        },
+        "danger": {
+          "$ref": "#/$defs/color"
+        },
+        "series1": {
+          "$ref": "#/$defs/color"
+        },
+        "series2": {
+          "$ref": "#/$defs/color"
         }
       }
     }
@@ -109,7 +124,10 @@
             "pattern": "^[a-z]{2}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$"
           },
           "additionalProperties": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "minLength": 1,
             "maxLength": 200
           }
@@ -139,6 +157,9 @@
           "$ref": "#/$defs/asset"
         },
         "loginImage": {
+          "$ref": "#/$defs/asset"
+        },
+        "companyLogo": {
           "$ref": "#/$defs/asset"
         }
       }
@@ -190,6 +211,158 @@
             "minLength": 1,
             "maxLength": 60
           }
+        },
+        "weights": {
+          "description": "Font weight of each role",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "book": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "medium": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "bold": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            }
+          }
+        }
+      }
+    },
+    "corners": {
+      "description": "Corner radius in device-independent pixels. A radius above half the height gives a pill.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "control": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "small": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "navigation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "indicator": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "spacing": {
+      "description": "Distances in device-independent pixels",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 48
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 40
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 32
+        },
+        "controlX": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 32
+        },
+        "controlY": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 20
+        }
+      }
+    },
+    "motion": {
+      "description": "Animation. The Windows setting that turns animations off always wins.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "fast": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "normal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
         }
       }
     },

@@ -1,0 +1,165 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using NexORIS.Desktop.Theme;
+
+namespace NexORIS.Desktop.Tests;
+
+public class BehaviorTests(Ui ui)
+{
+    private static void Click(DependencyObject root, string text)
+    {
+        var button = Ui.Visible<Button>(root).Single(b => b.Content as string == text);
+        ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+        Ui.Settle();
+    }
+
+    private static Color Token(string name) => ((SolidColorBrush)Application.Current.Resources[name + "Brush"]).Color;
+
+    [Fact]
+    public void Unreadable_color_is_refused_and_a_good_one_is_published() => ui.Run(() =>
+    {
+        var shell = ui.Shell("nexoris", page: "branding");
+        var window = new MainWindow(shell);
+        Ui.With(window, () =>
+        {
+            var before = Token("Action");
+            (shell.EditAction, shell.EditReason) = ("#EEEEEE", "Trial");
+            Click(window, shell["br.publish"]);
+            Assert.Equal(("Danger", 1, before), (shell.Notice!.Kind, shell.Versions.Count, Token("Action")));
+
+            shell.EditAction = "#0B5C55";
+            Click(window, shell["br.publish"]);
+            Assert.Equal(("Success", 2, "#FF0B5C55"), (shell.Notice!.Kind, shell.Versions.Count, Token("Action").ToString()));
+
+            shell.SelectedVersion = shell.Versions.Single(v => v.Number == 1);
+            shell.Restore();
+            Assert.Equal((3, before), (shell.Versions.Count, Token("Action")));
+        });
+    });
+
+    [Fact]
+    public void Switching_the_brand_changes_every_token_in_the_open_window() => ui.Run(() =>
+    {
+        var shell = ui.Shell("nexoris");
+        var window = new MainWindow(shell);
+        Ui.With(window, () =>
+        {
+            shell.ProfileId = "numanovic";
+            Ui.Settle();
+            Assert.Equal(shell.Brand.Themes.Light.Navigation, "#" + Token("Navigation").ToString()[3..]);
+            Assert.Equal(shell.Brand.Corners.Card, Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Max(b => b.CornerRadius.TopLeft));
+            Assert.StartsWith(shell.Brand.Dashboard.Title.Replace("{product}", shell.ProductName), shell.PageTitle);
+            Assert.NotNull(window.Icon);
+        });
+    });
+
+    [Fact]
+    public void Search_filters_modules_by_visible_name() => ui.Run(() =>
+    {
+        var shell = ui.Shell("numanovic", page: "modules");
+        Ui.With(new MainWindow(shell), () =>
+        {
+            shell.ModuleSearch = "trea";
+            Assert.Equal("treasury", Assert.Single(shell.VisibleModules).Id);
+        });
+    });
+
+    [Fact]
+    public void Tab_reaches_every_control_of_the_editor() => ui.Run(() =>
+    {
+        var window = new MainWindow(ui.Shell("numanovic", page: "branding"));
+        Ui.With(window, () =>
+        {
+            window.Activate();
+            var boxes = Ui.Visible<TextBox>(window).ToHashSet();
+            var buttons = Ui.Visible<Button>(window).ToHashSet();
+            window.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+            for (var i = 0; i < 60 && FocusManager.GetFocusedElement(window) is UIElement focused; i++)
+            {
+                boxes.Remove((focused as TextBox)!);
+                buttons.Remove((focused as Button)!);
+                focused.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+            }
+            Assert.Empty(boxes);
+            Assert.Empty(buttons);
+        });
+    });
+
+    [Fact]
+    public void Dialog_answers_to_Enter_and_Esc() => ui.Run(() =>
+    {
+        var dialog = new MessageDialog(ui.Shell("numanovic").RestoreQuestion);
+        Ui.With(dialog, () =>
+        {
+            var buttons = Ui.Visible<Button>(dialog).ToList();
+            Assert.Single(buttons, b => b.IsCancel);
+            Assert.Single(buttons, b => b.IsDefault);
+        });
+    });
+
+    [Fact]
+    public void Nothing_animates_when_motion_is_reduced() => ui.Run(() =>
+    {
+        var target = new Border { Opacity = 1 };
+        Motion.Animate(target, UIElement.OpacityProperty, 0, 200);
+        Assert.False(target.HasAnimatedProperties);
+        Assert.Equal(0, target.Opacity);
+
+        Motion.Off = false;
+        try
+        {
+            Motion.Animate(target, UIElement.OpacityProperty, 1, 0);
+            Assert.False(target.HasAnimatedProperties);
+            if (SystemParameters.ClientAreaAnimation)
+            {
+                Motion.Animate(target, UIElement.OpacityProperty, 0, 200);
+                Assert.True(target.HasAnimatedProperties);
+            }
+        }
+        finally
+        {
+            Motion.Off = true;
+        }
+    });
+
+    [Fact]
+    public void High_contrast_uses_the_colors_of_Windows() => ui.Run(() =>
+    {
+        var target = new ResourceDictionary();
+        ThemeResources.Apply(target, ui.Shell("numanovic").Brand, dark: false, highContrast: true, Path.GetTempPath());
+        Assert.Equal(SystemColors.WindowTextColor, ((SolidColorBrush)target["TextBrush"]).Color);
+        Assert.Equal(SystemColors.WindowColor, ((SolidColorBrush)target["NavigationBrush"]).Color);
+    });
+
+    /// <summary>The pack holds each logo as SVG and PNG, so the PNG shows whether the program draws the SVG correctly.</summary>
+    [Theory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    [InlineData("icon")]
+    [InlineData("stacked")]
+    [InlineData("symbol")]
+    [InlineData("mono-black")]
+    public void Logo_is_drawn_like_the_supplied_picture(string name) => ui.Run(() =>
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "assets", "branding", "numatrix");
+        var expected = new FormatConvertedBitmap(BitmapFrame.Create(new Uri(Path.Combine(folder, $"Numatrix-{name}.png"))), PixelFormats.Pbgra32, null, 0);
+        var (width, height) = (expected.PixelWidth, expected.PixelHeight);
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
+            context.DrawImage(SvgLogo.Load(Path.Combine(folder, $"Numatrix-{name}.svg")), new Rect(0, 0, width, height));
+        var actual = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        actual.Render(visual);
+
+        var (a, b) = (new byte[width * height * 4], new byte[width * height * 4]);
+        expected.CopyPixels(a, width * 4, 0);
+        actual.CopyPixels(b, width * 4, 0);
+        var different = Enumerable.Range(0, a.Length).Count(i => Math.Abs(a[i] - b[i]) > 64) / (double)a.Length;
+        Assert.True(different < 0.005, $"{different:P2} of the picture differs");
+    });
+}

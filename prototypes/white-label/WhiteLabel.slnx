@@ -4,4 +4,5 @@
   <Project Path="NexORIS.Configuration/NexORIS.Configuration.csproj" />
   <Project Path="NexORIS.Desktop/NexORIS.Desktop.csproj" />
   <Project Path="NexORIS.Prototype.Tests/NexORIS.Prototype.Tests.csproj" />
+  <Project Path="NexORIS.Desktop.Tests/NexORIS.Desktop.Tests.csproj" />
 </Solution>

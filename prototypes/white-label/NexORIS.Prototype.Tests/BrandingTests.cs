@@ -36,12 +36,41 @@ public class BrandingTests
     }
 
     [Fact]
-    public void Numatrix_never_shows_the_NexORIS_logo_as_its_own()
+    public void Numatrix_uses_only_its_own_logo_files()
     {
-        var assets = BrandProfile.Compose(Repo.BrandDefaults, Repo.Numatrix).Assets;
-        Assert.Null(assets.LogoLight);
-        Assert.Null(assets.LogoDark);
+        var numatrix = BrandProfile.Compose(Repo.BrandDefaults, Repo.Numatrix);
+        Assert.Equal(5, numatrix.Assets.All().Count());
+        Assert.All(numatrix.Assets.All(), asset => Assert.StartsWith("numatrix/", asset));
+        Assert.Equal("Celokupno poslovanje. Jedan sistem.", numatrix.Tagline("sr-Latn-RS"));
+        Assert.Null(numatrix.Tagline("en"));
     }
+
+    [Fact]
+    public void Numatrix_is_rounded_and_the_product_default_is_not_changed_by_it()
+    {
+        var nexoris = BrandProfile.Compose(Repo.BrandDefaults, null).Corners;
+        var numatrix = BrandProfile.Compose(Repo.BrandDefaults, Repo.Numatrix).Corners;
+        Assert.True(numatrix.Window > nexoris.Window && numatrix.Card > nexoris.Card && numatrix.Control > nexoris.Control && numatrix.Indicator > nexoris.Indicator);
+    }
+
+    /// <summary>Another company must be able to replace the whole look, so the client may not know any brand.</summary>
+    [Fact]
+    public void Desktop_program_names_no_edition_and_contains_no_brand_color()
+    {
+        var folder = Path.Combine(Repo.Root, "prototypes/white-label/NexORIS.Desktop");
+        var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Where(f => Path.GetExtension(f) is ".cs" or ".xaml" or ".json" && !f.Contains("/bin/") && !f.Contains("/obj/")).ToList();
+        Assert.True(files.Count > 15);
+        foreach (var file in files)
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotMatch("(?i)numatrix|numanovi", text);
+            if (file.EndsWith(".xaml"))
+                Assert.All(System.Text.RegularExpressions.Regex.Matches(text, "#[0-9A-Fa-f]{6,8}"), m => Assert.Equal(PaperInk, m.Value));
+        }
+    }
+
+    private const string PaperInk = "#1C1A20";
 
     [Fact]
     public void Unlicensed_font_is_not_used()
@@ -60,6 +89,10 @@ public class BrandingTests
     [InlineData("""{"identity":{"companyName":"Numanović"}}""", "exactly as NUMANOVIĆ")]
     [InlineData("""{"assets":{"icon":"../../SECURITY.md"}}""", "Not allowed")]
     [InlineData("""{"assets":{"icon":"nexoris/missing.svg"}}""", "File not found")]
+    [InlineData("""{"corners":{"card":33}}""", "corners.card Must be between 0 and 32")]
+    [InlineData("""{"motion":{"normal":5000}}""", "motion.normal")]
+    [InlineData("""{"typography":{"weights":{"bold":750}}}""", "not a font weight")]
+    [InlineData("""{"themes":{"light":{"series2":"#C7A96B"}}}""", "Contrast of series2 on surface")]
     [InlineData("""{"vatRate":20}""", "unknown")]
     [InlineData("""{"identity":{"productName":null}}""", "Missing")]
     public void Bad_profile_is_refused(string changes, string expected) => AssertError(expected, Check(changes));
@@ -78,13 +111,23 @@ public class BrandingTests
         AssertError("x/logo.svg", Check("""{"assets":{"logoLight":"x/logo.svg"}}""", folder.Path));
     }
 
-    [Fact]
-    public void Official_logos_are_unchanged()
+    [Theory]
+    [InlineData("nexoris", 4)]
+    [InlineData("numatrix", 18)]
+    public void Official_logos_are_unchanged(string brand, int count)
     {
-        var official = (JsonObject)Repo.Json("assets/branding/nexoris/manifest.json")["official"]!;
-        Assert.Equal(4, official.Count);
+        var official = (JsonObject)Repo.Json($"assets/branding/{brand}/manifest.json")["official"]!;
+        Assert.Equal(count, official.Count);
         foreach (var (name, hash) in official)
-            Assert.Equal((string?)hash, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(Repo.Assets, "nexoris", name)))));
+            Assert.Equal((string?)hash, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(Repo.Assets, brand, name)))));
+    }
+
+    /// <summary>The repository is public and most commercial fonts may not be redistributed.</summary>
+    [Fact]
+    public void Every_font_folder_has_an_open_licence()
+    {
+        var fonts = Path.Combine(Repo.Root, "assets/fonts");
+        Assert.All(Directory.GetDirectories(fonts), f => Assert.Contains("SIL Open Font License", File.ReadAllText(Path.Combine(f, "OFL.txt"))));
     }
 
     [Fact]
