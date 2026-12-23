@@ -1,0 +1,38 @@
+{
+  "id": "TASK-0006-002",
+  "title": "Receivables, payables and payment matching",
+  "batch": "BATCH-0006",
+  "parent": "BATCH-0006",
+  "agent": "financial-accounting-specialist",
+  "objective": "Describe how open items, payments, matching, compensation, assignment, advances, interest, and exchange rates are recorded and which part the database computes.",
+  "business_context": "Wrong matching gives a wrong customer balance and wrong reminders.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/discovery/BUSINESS-LOGIC-METHODOLOGY.md",
+    "docs/business-rules/statutory-books/ (card format)"
+  ],
+  "allowed_files": [
+    "docs/business-rules/receivables-payables/"
+  ],
+  "dependencies": [],
+  "expected_output": "FIN rule cards BR-FIN-200 and up, suspected defects, questions",
+  "acceptance_criteria": [
+    "Likvidatura, placanje, kompenzacija, cesija, kamata, kurs, avans link and ERR_ZADUZENJA/ERR_OBAVEZE objects are covered or listed as out of scope with a reason",
+    "The part of matching that the database does not contain is named explicitly",
+    "Each statement is marked as proven by code, executed, inferred, or visible only in the client or real data"
+  ],
+  "required_tests": [
+    "Examples executed on an empty Firebird 3 database with invented rows",
+    "Reviewer re-reads the bodies; validator recomputes the examples independently"
+  ],
+  "risk": "HIGH",
+  "status": "IN_PROGRESS",
+  "evidence": [
+    "2026-12-23: the owner asked for agents to work on everything that needs no decision from them; the coordinator chose this scope"
+  ],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}
