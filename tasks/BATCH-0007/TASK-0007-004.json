@@ -1,0 +1,30 @@
+{
+  "id": "TASK-0007-004",
+  "title": "First benchmark round",
+  "batch": "BATCH-0007",
+  "parent": "BATCH-0007",
+  "agent": "firebird-reverse-engineer",
+  "objective": "Script that answers task 0002-015 for B-01, B-03, B-04 and B-06.",
+  "business_context": "BATCH-0002 part B waits on the isolated copy; every question answered by a script saves the administrator a manual step.",
+  "inputs": [
+    "docs/plans/BENCHMARK-PLAN.md"
+  ],
+  "allowed_files": [
+    "tools/verification/isolated-copy/benchmark.py"
+  ],
+  "dependencies": [],
+  "expected_output": "Percentiles, plans and duplicate numbers",
+  "acceptance_criteria": [
+    "Two rounds of 30 samples with their spread",
+    "Writes go only to a temporary second file"
+  ],
+  "required_tests": [
+    "tests/test_kit.py"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

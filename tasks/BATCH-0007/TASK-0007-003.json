@@ -1,0 +1,30 @@
+{
+  "id": "TASK-0007-003",
+  "title": "Stock balances against document lines",
+  "batch": "BATCH-0007",
+  "parent": "BATCH-0007",
+  "agent": "data-integrity-specialist",
+  "objective": "Script that answers task 0002-013 by the rules BR-INV-001, 002, 003 and 005.",
+  "business_context": "BATCH-0002 part B waits on the isolated copy; every question answered by a script saves the administrator a manual step.",
+  "inputs": [
+    "docs/business-rules/stock-valuation (PR 4)"
+  ],
+  "allowed_files": [
+    "tools/verification/isolated-copy/stock.py"
+  ],
+  "dependencies": [],
+  "expected_output": "Summary and list of differences under pseudonyms",
+  "acceptance_criteria": [
+    "No difference on balances written by the legacy procedure itself",
+    "Planted defects are found and nothing else"
+  ],
+  "required_tests": [
+    "Validator derives the arithmetic independently"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": []
+}
