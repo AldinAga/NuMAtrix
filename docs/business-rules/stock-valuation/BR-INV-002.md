@@ -8,7 +8,13 @@
 
 ## Pravilo
 
-Za svaku od šest cena (nabavna, fakturna i prodajna, bez poreza i sa porezom):
+Za svaku od šest cena, bez poreza i sa porezom (`*` = `BEZ_P` ili `SA_P`):
+
+| Cena | Kolona stavke | Upisuje se u |
+|---|---|---|
+| nabavna | `NAB_CENA_*` | `PROSECNA_NAB_CENA_*` |
+| fakturna | `FAK_CENA_*`: cena **pre rabata** dobavljača, ne `FAK_C_BEZRAB_*` | `PROSECNA_FAK_CENA_*` |
+| prodajna | `PROD_CENA_*`: cena pre rabata kupcu | `PROSECNA_PROD_CENA_*` |
 
 ```
 saldo   = Σ (ULAZ × cena stavke) - Σ (IZLAZ × cena stavke) + korekcija (BR-INV-005)

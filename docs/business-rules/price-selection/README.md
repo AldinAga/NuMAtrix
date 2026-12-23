@@ -4,7 +4,7 @@ Zadatak TASK-0002-003. Status svega u ovom folderu: **HYPOTHESIS**. Opis je izve
 
 - [POKRIVENOST.md](POKRIVENOST.md): sve 64 procedure `P_NADJI_*`
 - [PROTIVRECNOSTI.md](PROTIVRECNOSTI.md): gde slične procedure rade različito
-- [SUMNJE.md](SUMNJE.md): sumnje na greške, D-01 do D-30
+- [SUMNJE.md](SUMNJE.md): sumnje na greške, D-01 do D-31
 
 Obim: izabrana cena, rabat, marža, rok i način plaćanja. Pretvaranje u iznose reda, uključujući unos vrednosti i ručni unos cene, obrađuje zadatak 001.
 
@@ -23,7 +23,7 @@ Obim: izabrana cena, rabat, marža, rok i način plaćanja. Pretvaranje u iznose
 | Naknadno | akcija po količini (259), pa po iznosu (260) zamenjuje cenu i rabate | nema |
 
 Kada je 170 = 0, korak 1 ne postoji, a vrsta 1 je prva u koraku 2.
-\* Firma se preskače za interni dokument ako je 159 = 1. † Procedura je prazna, pa korak nema efekta. ‡ Uz 520 = 1 rezultat akcije „svi artikli“ se odlaže i tada se traže još samo akcije grupe partnera (BR-PRC-007).
+\* Firma se preskače za interni dokument ako je 159 = 1. † Procedura je prazna, pa korak nema efekta. ‡ Uz 520 = 1, na eksternom dokumentu, rezultat akcije „svi artikli“ poslovnog partnera se odlaže i traži se akcija grupe partnera. Ako se ne nađe, a odloženi rezultat nema ni rabat ni bruto cenu, traženje ide dalje do firme (BR-PRC-007).
 Rabat iz koraka 1–2 ostaje i kada cena dođe iz koraka 3–4.
 
 | Druga vrednost | Redosled | Staje | Uključuje je |
@@ -82,7 +82,7 @@ Ista cena se može ponoviti samo ako su isti i svi ovi ulazi:
 | 259, 260 | akcije po količini i po iznosu |
 | 266, 267 | uobičajena marža artikla na ulazu |
 | 325 | planska cena kao nabavna na izlazu |
-| 520 | akcija „svi artikli“ ustupa mesto akciji grupe partnera |
+| 520 | akcija „svi artikli“ poslovnog partnera ustupa mesto akciji grupe partnera |
 | 544 | interni dokument koristi i akcije partnera |
 
 Opisi su izvedeni iz naziva promenljivih i koda. Stvarne vrednosti nisu poznate.

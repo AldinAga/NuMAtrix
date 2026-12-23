@@ -16,7 +16,7 @@ Da li greška pogađa firmu zavisi od podataka i parametara koje nemamo.
 | D-08 | Rang cene 1 i veći od 3 ne čitaju cenovnik | `P_IZRAC_CENU_ZA_IZLAZ`, linije 220–503 | model | Kupac dobija cenu iz stanja | 008 |
 | D-09 | Vrste 7, 8 i 9 se ne traže | `P_NADJI_CENU_IZLAZ`, pozivi 170–951 | model | Akcije po distributeru, brendu i listi ne važe | 002 |
 | D-10 | Uslov „nađeno“ dva puta proverava neto cenu | `P_NADJI_CENU_IZLAZ`, linija 182 i dalje | model | Neto i bruto iz različitih akcija; osnovica i cena sa PDV-om se ne slažu | 005 |
-| D-11 | Uz 520 = 1 cena se zaokružuje na 2 decimale | `P_NADJI_CENU_IZLAZ`, linije 71–72 | model | 99,9960 umesto 99,9900 po komadu | 007 |
+| D-11 | Uz 520 = 1 cena iz akcije „svi artikli“ poslovnog partnera se zaokružuje na 2 decimale | `P_NADJI_CENU_IZLAZ`, linije 71–72 | model | 99,9960 umesto 99,9900 po komadu | 007 |
 | D-12 | Dve oznake objekta čitaju se u istu promenljivu; provera fakturne cene gleda nabavnu, i na ulazu | `P_IZRAC_CENU_ZA_IZLAZ`, linije 1064–1065 i 1116; `P_IZRAC_CENU_ZA_ULAZ`, linija 545 | model | Pogrešna nabavna vrednost izlaza i razlika u ceni | 014 |
 | D-13 | Neto i bruto ulazne akcije su zamenjeni | `P_IZRAC_CENU_ZA_ULAZ`, linije 131–133 i 335–337 | model | Neto 120, bruto 100 | 016 |
 | D-14 | Ulazni cenovnik nema uslov datuma | `P_IZRAC_CENU_ZA_ULAZ`, linije 181–210 i 385–414 | model | Buduća cena važi odmah | 015 |
@@ -36,6 +36,7 @@ Da li greška pogađa firmu zavisi od podataka i parametara koje nemamo.
 | D-28 | Posebna akcija koja ima samo prag blokira opštu akciju | `P_NADJI_CENU_IZLAZ_PP`, linije 232–249 | model | Kupac ostaje bez opšteg rabata | 003 |
 | D-29 | Objekat kupca se za zaduženje kontakta nikada ne učita, pa 186 nema učinak | `P_NADJI_CENU_PO_CENOVNIKU`, linije 57–64 i 75–86 | čitanje; obrazac potvrđen testom | Pogrešan cenovnik zaduženja uz 186 = 1 | 022 |
 | D-30 | Pri unosu novog zaduženja cena se ne traži | `KONTAKT_ZADUZENJE_OBRACUN_BIU0`, linija 9 | čitanje | Zaduženje ostaje bez cene ako je ne upiše klijent | 022 |
+| D-31 | Uz 520 = 1 na vraćenu cenu „svi artikli“ bez bruto cene dodaje se rabat firme ili grupe | `P_NADJI_CENU_IZLAZ`, linija 804 | model | Rabat 8 % umesto 0 na istu neto cenu 47,12 | 007 |
 
 ## Šta prvo proveriti na kopiji
 
