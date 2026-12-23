@@ -26,9 +26,10 @@
     "Reviewer re-reads the bodies; validator recomputes the examples independently"
   ],
   "risk": "HIGH",
-  "status": "IN_PROGRESS",
+  "status": "REVIEW",
   "evidence": [
-    "2026-12-23: the owner asked for agents to work on everything that needs no decision from them; the coordinator chose this scope"
+    "2026-12-23: the owner asked for agents to work on everything that needs no decision from them; the coordinator chose this scope",
+    "2026-12-23: author ran the examples on an empty Firebird 3.0.11 copy with invented rows; limitations are in the folder README"
   ],
   "reviewer": "sql-business-logic-specialist",
   "validator": "financial-reconciliation-specialist",
