@@ -1,6 +1,18 @@
-# Architecture
+# NexORIS architecture
 
 Status: **proposal**. Nothing here has been benchmarked. ADR states are in `DECISIONS.md`.
+
+## Product and editions
+
+NexORIS is one codebase for several companies; Numatrix is configuration for NUMANOVIĆ (ADR-0012). The logical components, from NexORIS Core to NexORIS Integrations, are boundaries inside the modular monolith and are listed in [WHITE-LABEL-ARCHITECTURE.md](docs/architecture/WHITE-LABEL-ARCHITECTURE.md).
+
+| Concern | Document | Decision |
+|---|---|---|
+| Branding | [Specification](docs/branding/BRANDING-SPECIFICATION.md) | ADR-0014 |
+| Company settings | [Company configuration](docs/architecture/COMPANY-CONFIGURATION.md) | ADR-0014 |
+| Isolation of companies | [Tenant isolation](docs/architecture/TENANT-ISOLATION.md) | ADR-0013 |
+| Languages and national law | [Localization](docs/architecture/LOCALIZATION-STRATEGY.md) | ADR-0015 |
+| Modules and entitlements | [Modules](docs/product/PRODUCT-MODULES.md) | ADR-0016 |
 
 ## Legacy system as evidenced by the DDL
 
@@ -16,14 +28,14 @@ Status: **proposal**. Nothing here has been benchmarked. ADR states are in `DECI
 ```mermaid
 flowchart LR
   subgraph Site["Store or office"]
-    C["Windows client (WPF)"]
+    C["NexORIS Desktop (WPF)"]
     P["L-PFR and smart card"]
     C --> P
   end
   subgraph HQ["Central server"]
-    B["Application backend: modular monolith"]
-    W["Background worker: reports, mail, outbox"]
-    D[("New database")]
+    B["NexORIS backend with Gateway: modular monolith"]
+    W["NexORIS Worker: reports, mail, outbox"]
+    D[("Database of one company")]
     B --> D
     W --> D
   end
@@ -38,7 +50,7 @@ The dependence of the store on the central server is the largest open question (
 
 ## Module boundaries
 
-Candidate modules: Item Master, Partners, Pricing, Trading Documents, Stock Ledger, Finance, Tax and Statutory Books, Fiscalization, E-documents, Production, Payroll and HR, Reporting, Identity and Audit.
+Technical modules (how they map to the product modules is in [PRODUCT-MODULES.md](docs/product/PRODUCT-MODULES.md)): Item Master, Partners, Pricing, Trading Documents, Stock Ledger, Finance, Tax and Statutory Books, Fiscalization, E-documents, Production, Payroll and HR, Reporting, Identity and Audit.
 
 Rules:
 1. A module owns its tables. Other modules use its public contract, never its tables.
@@ -46,6 +58,7 @@ Rules:
 3. Pricing is a pure calculation: same input, same output, no hidden parameter reads.
 4. Posting a document and writing its ledger entries happen in one transaction.
 5. External calls never run inside that transaction; they go through an outbox (ADR-0009).
+6. No module depends on branding, on a company name or on a country. The tenant comes from the server session only.
 
 The current coupling and the difficult seams are described in `docs/discovery/MODULE-DEPENDENCIES.md`.
 
@@ -60,4 +73,6 @@ Targets are set after the baseline. Until then, the rule is: no key operation ma
 | Browser client | Contradicts the owner's requirement (ADR-0002) |
 | Microservices | Adds distributed transactions to a domain that needs atomic stock and finance posting, with no measured need |
 | Client talking directly to the database | Repeats the legacy weakness: credentials on workstations and chatty SQL over VPN |
+| A fork or branch per customer | Every fix would be repeated, and versions would drift apart (ADR-0012) |
+| Shared database for all customers | One missing filter exposes financial data (ADR-0013) |
 | Porting the triggers line by line | Preserves accidental complexity and carries licensing risk (ADR-0007) |

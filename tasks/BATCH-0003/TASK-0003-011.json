@@ -1,0 +1,32 @@
+{
+  "id": "TASK-0003-011",
+  "title": "Add the product specialists",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "master-orchestrator",
+  "objective": "Section 14 of the request.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    ".claude/agents/product/",
+    "docs/agents/"
+  ],
+  "dependencies": [],
+  "expected_output": ".claude/agents/product/, docs/agents/",
+  "acceptance_criteria": [
+    "Eight definitions pass the validator"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "READY",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

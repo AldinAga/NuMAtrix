@@ -1,0 +1,225 @@
+<Window x:Class="NexORIS.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding WindowTitle}" Width="1280" Height="820" MinWidth="1024" MinHeight="700" WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource BrandFont}" FontSize="13" UseLayoutRounding="True">
+  <Grid Background="{DynamicResource BackgroundBrush}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="232" /><ColumnDefinition /></Grid.ColumnDefinitions>
+
+    <Border Background="{DynamicResource NavigationBrush}">
+      <DockPanel LastChildFill="False">
+        <StackPanel DockPanel.Dock="Top" Margin="20,22,20,22">
+          <Image Source="{Binding NavigationLogo}" Visibility="{Binding LogoVisibility}" Height="50" HorizontalAlignment="Left" AutomationProperties.Name="{Binding ProductName}" />
+          <TextBlock Text="{Binding ProductName}" Visibility="{Binding NameVisibility}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource OnNavigationBrush}" />
+          <TextBlock Text="{Binding Edition}" Visibility="{Binding NameVisibility}" FontSize="12" Foreground="{DynamicResource NavigationAccentBrush}" />
+        </StackPanel>
+        <StackPanel x:Name="Navigation" DockPanel.Dock="Top">
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="executive" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.executive]}" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="branding" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.branding]}" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="modules" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.modules]}" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="document" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.document]}" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="login" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.login]}" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Attribution}" Margin="20,0,20,18" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" />
+      </DockPanel>
+    </Border>
+
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="28,10">
+        <DockPanel LastChildFill="False">
+          <TextBlock Text="{Binding [demo]}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding [user]}" VerticalAlignment="Center" />
+          <CheckBox DockPanel.Dock="Right" Content="{Binding [theme]}" IsChecked="{Binding Dark}" Margin="0,0,24,0" VerticalAlignment="Center" />
+          <ListBox DockPanel.Dock="Right" ItemsSource="{Binding Profiles}" SelectedItem="{Binding ProfileId}" Margin="0,0,20,0" AutomationProperties.Name="{Binding [brand]}">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          </ListBox>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding [brand]}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        </DockPanel>
+      </Border>
+
+      <Grid x:Name="Pages" Margin="28,22,28,24">
+        <DockPanel Tag="executive">
+          <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
+          <TextBlock DockPanel.Dock="Top" Text="{Binding [exec.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
+          <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Kpis}" Margin="-6,0,-6,10" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Card}" Margin="6">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" />
+                    <TextBlock Text="{Binding Value}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,2" />
+                    <TextBlock Text="{Binding Note}" Style="{StaticResource Muted}" FontSize="12" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Style="{StaticResource Card}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{Binding [pay.title]}" Style="{StaticResource Heading}" />
+              <DataGrid ItemsSource="{Binding Payments}" AutomationProperties.Name="{Binding [pay.title]}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{Binding DataContext[pay.due], Source={x:Reference Navigation}}" Binding="{Binding Due}" Width="110" />
+                  <DataGridTextColumn Header="{Binding DataContext[pay.partner], Source={x:Reference Navigation}}" Binding="{Binding Partner}" Width="*" />
+                  <DataGridTextColumn Header="{Binding DataContext[pay.doc], Source={x:Reference Navigation}}" Binding="{Binding Document}" Width="120" />
+                  <DataGridTextColumn Header="{Binding DataContext[pay.amount], Source={x:Reference Navigation}}" Binding="{Binding Amount}" Width="150" HeaderStyle="{StaticResource NumberHeader}">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextAlignment" Value="Right" /></Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
+                  <DataGridTextColumn Header="{Binding DataContext[pay.status], Source={x:Reference Navigation}}" Binding="{Binding Status}" Width="130" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </Border>
+        </DockPanel>
+
+        <DockPanel Tag="branding">
+          <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
+          <TextBlock DockPanel.Dock="Top" Text="{Binding [br.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="16" /><RowDefinition /></Grid.RowDefinitions>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="20" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                  <StackPanel>
+                  <TextBlock Text="{Binding [br.product]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditProduct}" AutomationProperties.Name="{Binding [br.product]}" />
+                  <TextBlock Text="{Binding [br.edition]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditEdition}" AutomationProperties.Name="{Binding [br.edition]}" />
+                  <TextBlock Text="{Binding [br.company]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditCompany}" AutomationProperties.Name="{Binding [br.company]}" />
+                  <TextBlock Text="{Binding [br.reason]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditReason}" AutomationProperties.Name="{Binding [br.reason]}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                  <TextBlock Text="{Binding [br.primary]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditAction}" AutomationProperties.Name="{Binding [br.primary]}" />
+                  <TextBlock Text="{Binding [br.on]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditOnAction}" AutomationProperties.Name="{Binding [br.on]}" />
+                  <TextBlock Text="{Binding [br.nav]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditNavigation}" AutomationProperties.Name="{Binding [br.nav]}" />
+                  <TextBlock Text="{Binding [br.accent]}" Style="{StaticResource Muted}" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EditAccent}" AutomationProperties.Name="{Binding [br.accent]}" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                  <Button Content="{Binding [br.preview]}" Click="Preview" Margin="0,0,10,0" />
+                  <Button Content="{Binding [br.publish]}" Click="Publish" Style="{StaticResource Primary}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource Card}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding [br.check]}" Style="{StaticResource Heading}" />
+                <ItemsControl ItemsSource="{Binding Findings}" Focusable="False">
+                  <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,6" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Grid.RowSpan="3" Style="{StaticResource Card}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding [br.history]}" Style="{StaticResource Heading}" />
+                <Button DockPanel.Dock="Bottom" Content="{Binding [br.back]}" Click="Restore" Margin="0,12,0,0" />
+                <ListBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" AutomationProperties.Name="{Binding [br.history]}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel>
+                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Reason, Mode=OneWay}" /></TextBlock>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12"><Run Text="{Binding By, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding At, Mode=OneWay, StringFormat=dd.MM.yyyy. HH:mm}" /></TextBlock>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </Border>
+          </Grid>
+        </DockPanel>
+
+        <DockPanel Tag="modules">
+          <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
+          <TextBlock DockPanel.Dock="Top" Text="{Binding [mod.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <TextBlock Text="{Binding ModuleCheck}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding [mod.server]}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+          </StackPanel>
+          <Border Style="{StaticResource Card}">
+            <DataGrid ItemsSource="{Binding Modules}" AutomationProperties.Name="{Binding [nav.modules]}">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="{Binding DataContext[mod.name], Source={x:Reference Navigation}}" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="{Binding DataContext[mod.id], Source={x:Reference Navigation}}" Binding="{Binding Id}" Width="160" />
+                <DataGridTextColumn Header="{Binding DataContext[mod.needs], Source={x:Reference Navigation}}" Binding="{Binding Requires}" Width="230" />
+                <DataGridTemplateColumn Header="{Binding DataContext[mod.active], Source={x:Reference Navigation}}" Width="100">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate><CheckBox IsChecked="{Binding Active, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{Binding Name}" /></DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+        </DockPanel>
+
+        <DockPanel Tag="document">
+          <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
+          <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
+          <Viewbox HorizontalAlignment="Center">
+            <!-- Paper is always white, so it uses fixed ink colors in both themes. -->
+            <Border Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Width="595" Height="620" Padding="44,36">
+              <Border.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1C1A20" /></Style></Border.Resources>
+              <DockPanel LastChildFill="False">
+                <DockPanel DockPanel.Dock="Top">
+                  <Image Source="{Binding PaperLogo}" Visibility="{Binding LogoVisibility}" Height="46" DockPanel.Dock="Left" />
+                  <TextBlock Text="{Binding PaperName}" Visibility="{Binding NameVisibility}" FontSize="24" FontWeight="SemiBold" Foreground="{Binding PaperBrush}" />
+                  <StackPanel HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding DocumentHeader}" FontWeight="SemiBold" TextAlignment="Right" />
+                    <TextBlock Text="{Binding Website}" TextAlignment="Right" />
+                  </StackPanel>
+                </DockPanel>
+                <Rectangle DockPanel.Dock="Top" Height="3" Fill="{Binding PaperBrush}" Margin="0,14,0,26" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.title]}" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.buyer]}" Margin="0,8,0,24" />
+                <Grid DockPanel.Dock="Top">
+                  <Grid.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1C1A20" /><Setter Property="Margin" Value="0,7" /></Style></Grid.Resources>
+                  <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="60" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                  <TextBlock Text="{Binding [doc.item]}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding [doc.qty]}" FontWeight="SemiBold" TextAlignment="Right" />
+                  <TextBlock Grid.Column="2" Text="{Binding [doc.value]}" FontWeight="SemiBold" TextAlignment="Right" />
+                  <TextBlock Grid.Row="1" Text="{Binding [doc.row1]}" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="1" TextAlignment="Right" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="85.000,00" TextAlignment="Right" />
+                  <TextBlock Grid.Row="2" Text="{Binding [doc.row2]}" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="1" TextAlignment="Right" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="3.000,00" TextAlignment="Right" />
+                  <TextBlock Grid.Row="3" Text="{Binding [doc.total]}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="3" Grid.Column="2" Text="88.000,00" FontWeight="SemiBold" TextAlignment="Right" />
+                </Grid>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding DocumentFooter}" FontSize="11" TextAlignment="Center" />
+              </DockPanel>
+            </Border>
+          </Viewbox>
+        </DockPanel>
+
+        <Grid Tag="login">
+          <Border Style="{StaticResource Card}" Width="400" Padding="36" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+              <Image Source="{Binding Logo}" Visibility="{Binding LogoVisibility}" Height="70" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding LoginTitle}" Visibility="{Binding NameVisibility}" FontSize="32" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Edition}" Visibility="{Binding NameVisibility}" Style="{StaticResource Muted}" />
+              <TextBlock Text="{Binding [login.user]}" Style="{StaticResource Muted}" Margin="0,24,0,4" />
+              <TextBox AutomationProperties.Name="{Binding [login.user]}" />
+              <TextBlock Text="{Binding [login.pass]}" Style="{StaticResource Muted}" Margin="0,12,0,4" />
+              <TextBox IsEnabled="False" AutomationProperties.Name="{Binding [login.pass]}" />
+              <Button Content="{Binding [login.go]}" Style="{StaticResource Primary}" IsEnabled="False" Margin="0,20,0,0" />
+              <TextBlock Text="{Binding [login.note]}" Style="{StaticResource Muted}" FontSize="12" Margin="0,14,0,0" />
+              <TextBlock Text="{Binding LoginMessage}" Style="{StaticResource Muted}" FontSize="12" Margin="0,14,0,0" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+    </DockPanel>
+  </Grid>
+</Window>

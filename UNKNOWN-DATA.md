@@ -42,3 +42,18 @@
 | U-24 | Vaga, POS štampači, PDA i ostali uređaji |
 | U-25 | Tok narudžbi sa numanovic.com danas |
 | U-26 | Rokovi čuvanja dokumentacije po vrsti; potvrđuje računovođa |
+
+## Proizvod i izdanje Numatrix
+
+Ne blokira Discovery. Dodato u BATCH-0003.
+
+| ID | Pitanje | Dok ne stigne odgovor |
+|---|---|---|
+| U-27 | Ranije definisani zahtevi za kontrolnu tablu uprave: pominju se, ali nisu u projektu | Važi spisak iz zahteva od 23.12.2026. |
+| U-28 | Licenca za Gotham Rounded, uključujući ugradnju u program i PDF | Segoe UI |
+| U-29 | Logo za Numatrix | Naziv ispisan slovima |
+| U-30 | Podaci firme: pun naziv, PIB, matični broj, adresa, status u PDV-u, lokacije. Ne slati u repozitorijum | Profil je `draft` |
+| U-31 | Zvanična NexORIS ikona za tamnu podlogu | Ikona se slabo vidi na tamnoj Windows traci |
+| U-32 | Poslovni model: naplata, podrška, ponašanje po isteku licence | Licenciranje se ne razvija |
+| U-33 | Moduli potrebni firmi NUMANOVIĆ i njihov redosled | Prototip prikazuje sve |
+| U-34 | Od kada se primenjuje novi Zakon o zaštiti potrošača (izvori se razlikuju) i šta traži od programa | Bez dizajna reklamacija |

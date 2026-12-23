@@ -1,0 +1,31 @@
+{
+  "id": "TASK-0003-010",
+  "title": "Build the two-brand desktop prototype",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "localization-specialist",
+  "objective": "Task 12.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/",
+  "acceptance_criteria": [
+    "Both brands run from the same build"
+  ],
+  "required_tests": [
+    "Run the client in both brands and themes; publish, refuse and roll back a change"
+  ],
+  "risk": "LOW",
+  "status": "READY",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

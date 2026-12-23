@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0003-006",
+  "title": "Define the company configuration schema and change policy",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "company-configuration-specialist",
+  "objective": "Task 8.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "config/",
+    "tools/config/",
+    "docs/architecture/COMPANY-CONFIGURATION.md",
+    "prototypes/white-label/NexORIS.Configuration/"
+  ],
+  "dependencies": [],
+  "expected_output": "config/, tools/config/, docs/architecture/COMPANY-CONFIGURATION.md, prototypes/white-label/NexORIS.Configuration/",
+  "acceptance_criteria": [
+    "Each setting has a change class; accounting settings lock after the first posting"
+  ],
+  "required_tests": [
+    "CompanyConfigurationTests",
+    "tools/config tests"
+  ],
+  "risk": "HIGH",
+  "status": "READY",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "owner",
+  "known_limitations": []
+}

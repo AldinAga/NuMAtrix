@@ -20,3 +20,8 @@ Vjerovatnoća i uticaj: N nizak, S srednji, V visok. Ocjene su stručna procjena
 | R-14 | Projekat zavisi od jedne osobe i jednog AI alata | Privatni projekat | S | V | Dokumentacija u repozitoriju, ponovljivi alati, vanjski pregled finansijskih dijelova | Vlasnik |
 | R-15 | Testna kopija sadrži lične i platne podatke | Modul zarada ima 174 tabele | V | V | Pseudonimizacija prije korištenja, pristup po potrebi | Projekat |
 | R-16 | Baza se ne može obnoviti iz SQL eksporta | Firebird 3.0.11 odbija 55 procedura iz eksporta zbog predugih naziva | S | V | Oslanjati se samo na provjeren `gbak` backup; probni restore u BATCH-0002 | Administrator |
+| R-17 | Podaci jedne firme postanu vidljivi drugoj | Platforma je namenjena za više firmi; pravi backend još ne postoji | N | V | Posebna baza po firmi, provera na serveru, testovi izolacije (ADR-0013) | Projekat |
+| R-18 | Priprema za druge kupce uspori zamenu ACIS-a | Obim proizvoda je proširen pre kraja Discovery faze | S | V | Samo tačke proširenja; druga firma tek posle dokazanog rada u prvoj | Vlasnik, projekat |
+| R-19 | Font ili slika bez odgovarajuće licence | Licenca za Gotham Rounded nije dostavljena | S | S | Font se ne koristi i ne stavlja u repozitorijum dok licenca nije potvrđena | Vlasnik |
+| R-20 | Šablon firme izostavi obavezan element računa | Provera šablona još ne postoji | S | V | Obavezni elementi dolaze iz paketa propisa; šablon bez njih se odbija | Projekat, računovođa |
+| R-21 | Izmena podešavanja naruši knjiženja iz prošlosti | Zaokruživanje, vrednovanje i početak godine su podešavanja | S | V | Zaključavanje posle prvog knjiženja, odobrenje druge osobe (ADR-0014) | Računovođa, projekat |

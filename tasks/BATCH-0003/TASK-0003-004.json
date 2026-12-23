@@ -1,0 +1,32 @@
+{
+  "id": "TASK-0003-004",
+  "title": "Import the official logo and build the Windows icon",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "branding-design-system-specialist",
+  "objective": "Task 6.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "assets/branding/",
+    "docs/branding/BRANDING-SPECIFICATION.md"
+  ],
+  "dependencies": [],
+  "expected_output": "assets/branding/, docs/branding/BRANDING-SPECIFICATION.md",
+  "acceptance_criteria": [
+    "Originals are unchanged; the ICO holds nine sizes"
+  ],
+  "required_tests": [
+    "Official_logos_are_unchanged"
+  ],
+  "risk": "LOW",
+  "status": "READY",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

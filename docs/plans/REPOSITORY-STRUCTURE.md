@@ -12,6 +12,9 @@ Jedan repozitorij za cijeli proizvod. Direktoriji označeni sa * nastaju tek nak
 ├── tasks/                  zadaci po batchevima i pregled (BOARD.md)
 ├── docs/
 │   ├── adr/                odluke
+│   ├── architecture/       white-label, podešavanja, izolacija, jezici
+│   ├── branding/           specifikacija brenda i slike
+│   ├── product/            identitet, moduli, izdanja, prodaja
 │   ├── agents/             registar, delegiranje, Git tok rada
 │   ├── batches/            prijedlozi i izvještaji
 │   ├── benchmarks/         izmjereni rezultati
@@ -23,20 +26,26 @@ Jedan repozitorij za cijeli proizvod. Direktoriji označeni sa * nastaju tek nak
 │   ├── plans/              planovi
 │   ├── testing/            kontrolne tačke kvaliteta
 │   └── ux/                 istraživanje, dizajn i metrike
+├── assets/branding/        zvanični logotipi i izvedene ikone
+├── config/                 šeme, podrazumevane vrednosti i početni profili firmi
 ├── data/catalog/           izvedeni katalog, bez SQL tijela i podataka
 ├── tools/
+│   ├── branding/           izrada ikona iz vektora
+│   ├── config/             provera podešavanja
 │   ├── governance/         provjera agenata, registra i zadataka
 │   ├── metadata/           parser i katalog
 │   └── verification/       upiti samo za čitanje, za izolovanu kopiju
 ├── parity/                 testovi pariteta sa pseudonimizovanim podacima
 ├── prototypes/             odbacivi prototipi iz faze 2
 ├── src/ *
-│   ├── Client.Wpf/
-│   ├── Server.Host/
-│   ├── Worker.Host/
-│   ├── Modules/<Modul>/    domen, ugovor, baza i testovi modula
-│   └── Adapters/           Fiscalization, Sef, Eotpremnica, AcisRead, WooCommerce
-├── tests/ *
+│   ├── NexORIS.Core/       firma, dozvole, moduli, zajednički tipovi
+│   ├── NexORIS.Domain/     poslovna pravila, folder po modulu
+│   ├── NexORIS.Application/    radnje i ugovori modula
+│   ├── NexORIS.Infrastructure/ baza, fajlovi, serverski i pozadinski proces
+│   ├── NexORIS.Desktop/    WPF klijent
+│   ├── NexORIS.Branding/, NexORIS.Configuration/, NexORIS.Reporting/
+│   └── NexORIS.Integrations/   Fiscalization, Sef, Eotpremnica, AcisRead, WooCommerce
+├── tests/ *                unit, integration, security, financial-reconciliation, tenant-isolation
 └── infrastructure/         planovi i skripte za izolovane okoline
 ```
 
@@ -46,3 +55,5 @@ Jedan repozitorij za cijeli proizvod. Direktoriji označeni sa * nastaju tek nak
 - CI od početka: testovi alata, provjera linkova, skeniranje tajni. Kasnije: build, testovi arhitekture i testovi pariteta.
 - Modul smije zavisiti samo od ugovora drugog modula; to provjerava test arhitekture.
 - Oznake verzija (`v0.x`) od prvog pilota. Batch završava oznakom `batch-NNNN`.
+- Nalazi o ACIS-u ostaju u `docs/discovery` i `data/catalog`. Predloženi `docs/legacy-acis` nije uveden, da se postojeći linkovi i alati ne kvare.
+- Podela `src/` na projekte je predlog i potvrđuje se zajedno sa ADR-0003 i ADR-0004.

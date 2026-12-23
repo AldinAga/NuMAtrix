@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0003-013",
+  "title": "Update registries and report",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "documentation-agent",
+  "objective": "Tasks 14 and 15.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "README.md",
+    "PROJECT-STATUS.md",
+    "docs/batches/",
+    "docs/HANDOVER.md"
+  ],
+  "dependencies": [],
+  "expected_output": "README.md, PROJECT-STATUS.md, docs/batches/, docs/HANDOVER.md",
+  "acceptance_criteria": [
+    "The report states what was not checked"
+  ],
+  "required_tests": [
+    "Internal link check"
+  ],
+  "risk": "LOW",
+  "status": "READY",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

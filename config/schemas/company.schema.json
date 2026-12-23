@@ -1,0 +1,576 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NexORIS company configuration",
+  "description": "x-change says who may change a value: standard = administrator; approval = also a named business owner; locked = approval before the first posting, afterwards only through a separate controlled procedure. A child without x-change inherits it. null means not yet known; an active company may not have null in a value listed in x-required-for-activation.",
+  "x-required-for-activation": [
+    "/identity/legalName",
+    "/identity/registeredAddress",
+    "/identity/taxId",
+    "/identity/registrationNumber",
+    "/identity/vatRegistered",
+    "/regional/fiscalYearStart",
+    "/operational/enabledModules",
+    "/operational/inventoryValuation"
+  ],
+  "x-change": "standard",
+  "$defs": {
+    "secretRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^secret://[a-z0-9-]+(/[a-z0-9-]+)+$",
+      "description": "Name of a secret in the protected store. Never the secret itself."
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "enum": [
+            "store",
+            "warehouse",
+            "showroom",
+            "office",
+            "production"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "kind"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "companyId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,39}$",
+      "x-change": "locked"
+    },
+    "lifecycle": {
+      "enum": [
+        "draft",
+        "active"
+      ],
+      "x-change": "approval"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "legalName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "commercialName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "x-change": "standard"
+        },
+        "registeredAddress": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "taxId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "registrationNumber": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "vatRegistered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bankAccounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "iban": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "localNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "bank": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "required": [
+              "bank",
+              "currency"
+            ]
+          }
+        },
+        "contact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "x-change": "standard"
+        },
+        "website": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https://",
+          "x-change": "standard"
+        },
+        "legalRepresentatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "x-change": "approval"
+    },
+    "organization": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unit"
+          }
+        },
+        "organizationalUnits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "costCenters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "x-change": "approval"
+        }
+      },
+      "x-change": "standard"
+    },
+    "regional": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "x-change": "locked"
+        },
+        "taxJurisdiction": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "x-change": "locked"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$"
+        },
+        "functionalCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "x-change": "locked"
+        },
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "dateFormat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "numberFormat": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "decimalSeparator": {
+              "enum": [
+                ",",
+                "."
+              ]
+            },
+            "groupSeparator": {
+              "enum": [
+                ",",
+                ".",
+                " ",
+                " "
+              ]
+            }
+          }
+        },
+        "decimals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "money": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "unitPrice": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          },
+          "x-change": "locked"
+        },
+        "fiscalYearStart": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0[1-9]|1[0-2])-01$",
+          "x-change": "locked"
+        }
+      }
+    },
+    "operational": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabledModules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "x-change": "approval"
+        },
+        "documentTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "x-change": "approval"
+        },
+        "numbering": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "reset": {
+                "enum": [
+                  "never",
+                  "yearly"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "company",
+                  "location"
+                ]
+              }
+            },
+            "required": [
+              "pattern",
+              "reset",
+              "scope"
+            ]
+          },
+          "x-change": "locked"
+        },
+        "approvalWorkflows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "documentType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "aboveAmount": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "approverRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "documentType",
+              "approverRole"
+            ]
+          },
+          "x-change": "approval"
+        },
+        "paymentTermsDays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "x-change": "approval"
+        },
+        "warehousePolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allowNegativeStock": {
+              "type": "boolean"
+            }
+          },
+          "x-change": "approval"
+        },
+        "inventoryValuation": {
+          "enum": [
+            "averageCost",
+            "fifo",
+            "salesPrice",
+            null
+          ],
+          "x-change": "locked"
+        },
+        "pricingPolicy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 60,
+          "x-change": "approval"
+        },
+        "discountPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxPercentWithoutApproval": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "x-change": "approval"
+        },
+        "reportingTemplates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "notificationRules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "emailSchedules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "report": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "time": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+              },
+              "recipientsRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "report",
+              "time",
+              "recipientsRole"
+            ]
+          }
+        },
+        "dashboardWidgets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          },
+          "x-change": "approval"
+        }
+      }
+    },
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fiscalization": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "environment": {
+              "enum": [
+                "none",
+                "sandbox",
+                "production"
+              ]
+            },
+            "credential": {
+              "$ref": "#/$defs/secretRef"
+            }
+          }
+        },
+        "eInvoicing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "environment": {
+              "enum": [
+                "none",
+                "sandbox",
+                "production"
+              ]
+            },
+            "credential": {
+              "$ref": "#/$defs/secretRef"
+            }
+          }
+        }
+      },
+      "x-change": "approval"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "companyId",
+    "lifecycle"
+  ]
+}

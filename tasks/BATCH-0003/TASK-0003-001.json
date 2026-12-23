@@ -1,0 +1,31 @@
+{
+  "id": "TASK-0003-001",
+  "title": "Review documentation and find product name references",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "product-architecture-specialist",
+  "objective": "Tasks 1 to 3 of the request: separate the old project name from references to the legacy system.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "docs/product/PRODUCT-IDENTITY.md"
+  ],
+  "dependencies": [],
+  "expected_output": "docs/product/PRODUCT-IDENTITY.md",
+  "acceptance_criteria": [
+    "Every remaining 'ACIS Next Gen' is a historical or explanatory reference"
+  ],
+  "required_tests": [
+    "grep -rn 'ACIS Next Gen' ."
+  ],
+  "risk": "LOW",
+  "status": "READY",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

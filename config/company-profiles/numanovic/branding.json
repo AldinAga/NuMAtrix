@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "profileId": "numanovic",
+  "identity": {
+    "productName": "Numatrix",
+    "editionName": "NUMANOVIĆ Edition",
+    "companyName": "NUMANOVIĆ",
+    "attribution": "Powered by NexORIS",
+    "taglines": null
+  },
+  "assets": {
+    "logoLight": null,
+    "logoDark": null,
+    "logoMono": null
+  },
+  "palette": {
+    "primary": "#593B7A",
+    "secondary": "#8A6BB1",
+    "accent": "#C7A96B"
+  },
+  "themes": {
+    "light": {
+      "background": "#F7F5F2",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EFEBF3",
+      "text": "#1C1A20",
+      "textMuted": "#625C6B",
+      "border": "#DDD7E0",
+      "action": "#593B7A",
+      "onAction": "#FFFFFF",
+      "navigation": "#593B7A",
+      "onNavigation": "#FFFFFF",
+      "navigationAccent": "#C7A96B",
+      "focus": "#8A6BB1"
+    },
+    "dark": {
+      "background": "#1C1A20",
+      "surface": "#26222C",
+      "surfaceAlt": "#302A38",
+      "text": "#F7F5F2",
+      "textMuted": "#B5ADBF",
+      "border": "#3D3647",
+      "action": "#C7A96B",
+      "onAction": "#1C1A20",
+      "navigation": "#151318",
+      "onNavigation": "#F7F5F2",
+      "navigationAccent": "#C7A96B",
+      "focus": "#C7A96B"
+    }
+  },
+  "typography": {
+    "family": "Gotham Rounded",
+    "licenseConfirmed": false
+  },
+  "splash": {
+    "subtitle": "{edition}"
+  },
+  "login": {
+    "message": "{attribution}"
+  },
+  "documents": {
+    "reportHeader": null,
+    "reportFooter": "{company} | {attribution} | {page}/{pages}"
+  },
+  "website": "https://numanovic.com"
+}

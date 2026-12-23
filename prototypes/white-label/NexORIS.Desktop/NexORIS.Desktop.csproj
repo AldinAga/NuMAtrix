@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>../../../assets/branding/nexoris/NexORIS.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../NexORIS.Core/NexORIS.Core.csproj" />
+    <ProjectReference Include="../NexORIS.Branding/NexORIS.Branding.csproj" />
+    <!-- Brands, companies and languages are data next to the program, not compiled into it. -->
+    <Content Include="../../../assets/branding/**/*.svg;../../../assets/branding/**/*.ico" LinkBase="assets/branding" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../config/**/*.json" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="lang/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

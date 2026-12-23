@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "profileId": "nexoris",
+  "identity": {
+    "productName": "NexORIS",
+    "taglines": {
+      "en": "Enterprise Intelligence",
+      "sr-Latn-RS": "Celokupno poslovanje. Jedan sistem."
+    }
+  },
+  "assets": {
+    "logoLight": "nexoris/NexORIS-light.svg",
+    "logoDark": "nexoris/NexORIS-dark.svg",
+    "logoMono": "nexoris/NexORIS-mono.svg",
+    "icon": "nexoris/NexORIS-icon.svg",
+    "windowsIcon": "nexoris/NexORIS.ico"
+  },
+  "palette": {
+    "primary": "#101827",
+    "secondary": "#0D9488",
+    "accent": "#22C6B7"
+  },
+  "themes": {
+    "light": {
+      "background": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EEF2F7",
+      "text": "#101827",
+      "textMuted": "#64748B",
+      "border": "#D5DCE6",
+      "action": "#101827",
+      "onAction": "#FFFFFF",
+      "navigation": "#101827",
+      "onNavigation": "#F8FAFC",
+      "navigationAccent": "#22C6B7",
+      "focus": "#0D9488"
+    },
+    "dark": {
+      "background": "#101827",
+      "surface": "#182235",
+      "surfaceAlt": "#1F2B42",
+      "text": "#F8FAFC",
+      "textMuted": "#A3B1C6",
+      "border": "#2C3A54",
+      "action": "#22C6B7",
+      "onAction": "#101827",
+      "navigation": "#0B1120",
+      "onNavigation": "#F8FAFC",
+      "navigationAccent": "#22C6B7",
+      "focus": "#22C6B7"
+    }
+  },
+  "typography": {
+    "family": "Segoe UI",
+    "licenseConfirmed": true,
+    "fallbacks": [
+      "Segoe UI",
+      "Arial"
+    ]
+  },
+  "splash": {
+    "title": "{product}",
+    "subtitle": "{tagline}"
+  },
+  "login": {
+    "title": "{product}"
+  },
+  "windowTitle": "{module} | {product}",
+  "documents": {
+    "reportHeader": "{company}",
+    "reportFooter": "{product} | {page}/{pages}",
+    "invoiceTemplate": "standard",
+    "contractTemplate": "standard",
+    "emailTemplate": "standard",
+    "pdfShowLogo": true
+  },
+  "dashboard": {
+    "title": "{product} Executive"
+  },
+  "moduleNames": {},
+  "support": {}
+}

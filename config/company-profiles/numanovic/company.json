@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "companyId": "numanovic",
+  "lifecycle": "draft",
+  "identity": {
+    "commercialName": "NUMANOVIĆ",
+    "website": "https://numanovic.com"
+  },
+  "regional": {
+    "country": "RS",
+    "taxJurisdiction": "RS",
+    "language": "sr-Latn-RS",
+    "functionalCurrency": "RSD",
+    "timeZone": "Europe/Belgrade",
+    "dateFormat": "dd.MM.yyyy.",
+    "numberFormat": {
+      "decimalSeparator": ",",
+      "groupSeparator": "."
+    }
+  }
+}

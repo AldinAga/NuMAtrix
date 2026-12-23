@@ -38,3 +38,21 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0002-013](BATCH-0002/TASK-0002-013.json) | Documents in use and stock comparison | inventory-warehouse-specialist | data-integrity-specialist | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-014](BATCH-0002/TASK-0002-014.json) | First 20 characterization examples | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-015](BATCH-0002/TASK-0002-015.json) | First benchmark round | performance-engineer | database-director |  | MEDIUM | BLOCKED |
+
+## BATCH-0003
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0003-001](BATCH-0003/TASK-0003-001.json) | Review documentation and find product name references | product-architecture-specialist | independent-code-reviewer |  | LOW | READY |
+| [TASK-0003-002](BATCH-0003/TASK-0003-002.json) | Set the canonical product identity | master-orchestrator | independent-code-reviewer |  | LOW | READY |
+| [TASK-0003-003](BATCH-0003/TASK-0003-003.json) | Define the Numatrix edition | product-architecture-specialist | independent-code-reviewer |  | LOW | READY |
+| [TASK-0003-004](BATCH-0003/TASK-0003-004.json) | Import the official logo and build the Windows icon | branding-design-system-specialist | independent-code-reviewer |  | LOW | READY |
+| [TASK-0003-005](BATCH-0003/TASK-0003-005.json) | Define the branding schema and engine | white-label-architecture-specialist | independent-code-reviewer |  | MEDIUM | READY |
+| [TASK-0003-006](BATCH-0003/TASK-0003-006.json) | Define the company configuration schema and change policy | company-configuration-specialist | independent-code-reviewer | owner | HIGH | READY |
+| [TASK-0003-007](BATCH-0003/TASK-0003-007.json) | Prepare the tenant isolation decision | multi-tenant-security-specialist | independent-code-reviewer | cybersecurity-specialist | HIGH | READY |
+| [TASK-0003-008](BATCH-0003/TASK-0003-008.json) | Prepare localization and jurisdiction packs | localization-specialist | independent-code-reviewer |  | MEDIUM | READY |
+| [TASK-0003-009](BATCH-0003/TASK-0003-009.json) | Define module activation and licensing extension points | commercial-licensing-specialist | independent-code-reviewer |  | MEDIUM | READY |
+| [TASK-0003-010](BATCH-0003/TASK-0003-010.json) | Build the two-brand desktop prototype | localization-specialist | independent-code-reviewer |  | LOW | READY |
+| [TASK-0003-011](BATCH-0003/TASK-0003-011.json) | Add the product specialists | master-orchestrator | independent-code-reviewer |  | LOW | READY |
+| [TASK-0003-012](BATCH-0003/TASK-0003-012.json) | Plan the commercial path and release process | product-release-specialist | independent-code-reviewer |  | LOW | READY |
+| [TASK-0003-013](BATCH-0003/TASK-0003-013.json) | Update registries and report | documentation-agent | independent-code-reviewer |  | LOW | READY |

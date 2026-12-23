@@ -16,3 +16,11 @@ jobs:
       - run: python tools/governance/validate.py
       - run: python -m unittest discover -s tools/governance/tests
       - run: python -m unittest discover -s tools/metadata/tests
+      - run: pip install jsonschema==4.25.1
+      - run: python tools/config/validate_config.py
+      - run: python -m unittest discover -s tools/config/tests
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test prototypes/white-label/NexORIS.Prototype.Tests
+      - run: dotnet build prototypes/white-label/NexORIS.Desktop

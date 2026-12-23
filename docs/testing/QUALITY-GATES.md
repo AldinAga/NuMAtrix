@@ -43,6 +43,9 @@ If the validator is the author, the QA Director names another one.
 python tools/governance/validate.py
 python -m unittest discover -s tools/governance/tests
 python -m unittest discover -s tools/metadata/tests
+python tools/config/validate_config.py
+python -m unittest discover -s tools/config/tests
+dotnet test prototypes/white-label/NexORIS.Prototype.Tests
 ```
 
-CI runs the same three commands on each pull request. .NET build, architecture tests and parity tests join when that code exists.
+CI runs the same commands on each pull request and builds the prototype client. Architecture tests and parity tests join when that code exists.
