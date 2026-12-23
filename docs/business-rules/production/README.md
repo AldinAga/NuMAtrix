@@ -6,13 +6,13 @@ Zadatak: TASK-0006-005. Izvor: tela trigera, procedura i pogleda iz izvoza baze.
 
 1. Cena proizvoda u bazi je **samo materijal**: zbir prosečna cena × količina iz normativa. Rad i drugi troškovi ne ulaze (BR-PRD-001).
 2. Baza **ne razdužuje materijal** kada se upiše predajnica i ne poredi plan sa stvarnim utroškom (BR-PRD-011).
-3. Cena predajnice dolazi iz normativa samo uz parametar 264 = 1. Računa se jednom, pri izboru artikla. Kasna cena materijala ili izmena normativa je ne menjaju (BR-PRD-009, 010).
+3. Cena predajnice dolazi iz normativa samo uz parametar 264 = 1. Računa se pri izboru artikla ili promeni `ARTIKAL_POD_ID`. Ako materijal i proizvod nemaju istu poresku stopu, naknadno izabran artikal daje drugačiju cenu od nove stavke. Kasna cena materijala ili izmena normativa je ne menjaju (BR-PRD-009, 010).
 4. Kada normativ ili ulaz materijala nedostaje, cena je 0, bez upozorenja, i briše plansku cenu. Isto se dešava konačnom dokumentu uz 253 = 1.
 5. Kalkulacija na redu normativa ima više sumnjivih mesta. Najvažnije: red sa radom ili troškom ne preračunava vrednost kada se promeni količina (BR-PRD-007).
 6. Radni nalog je samo veza po broju. Baza ga ne zatvara i ne sabira njegov trošak (BR-PRD-012).
 
-- [SUMNJE](SUMNJE.md): 18 stavki
-- [PITANJA](PITANJA.md): 14 pitanja
+- [SUMNJE](SUMNJE.md): 23 stavke
+- [PITANJA](PITANJA.md): 15 pitanja
 
 ## Oznake
 
@@ -63,7 +63,8 @@ Van obima:
 | 253 | konačna cena ne koristi normativ, pa je 0 | 001 |
 | 264 | cena predajnice iz normativa | 009 |
 | 325 | planska cena kao nabavna, tip 5 i 36 | 009 |
-| 404, 79 | preračun cene predajnice po kursu | 009 |
+| 404, 79 | preračun cene bez poreza po kursu; 79 bira smer | 009 |
+| 160, 161 | cena koja prepisuje normativ u `*_DNEVNIK_FIN`: poslednja nabavna, prosek | 009 |
 
 Vrednosti firme nisu poznate.
 
@@ -102,11 +103,15 @@ Ostali primeri su u karticama. Povraćaj predajnice (−10) daje cenu 350 i vred
 - U kopiji su uklonjeni strani ključevi `OBJEKAT` 3–5 i `ARTIKAL` 1–3 i 5–9 (šifarnici bez uticaja na obračun).
 - Ulazi i izdavanja materijala upisani su sa `ISKLJUCI_SVE_TRIGERE` = 1 i zadatim cenama, da bi obračun bio nezavisan od cene ulaza. Predajnica ide kroz sve trigere.
 - Zbirna tabela je popunjena ručno za BR-PRD-005 do 007.
+- Nezavisna provera, dva agenta koji nisu pisali kartice. Pregledač je ponovo pročitao tela i pokrenuo svoje primere. Validator je napravio svoj model iz kartica i poredio ga sa bazom: cena po normativu, 400 slučajnih proizvoda i 1.600 cena, bez razlike; ukupno na redu normativa, 600 redova u pet tabela, nijedna razlika veća od 0,0006.
+- Provera je našla propuste u BR-PRD-003, 005, 006, 007, 009 i 010. Kartice su ispravljene, a dodate su S-PRD-19 do 23.
 
 ## Ograničenja
 
 - Klijent i podaci nisu dostupni: ne zna se da li firma koristi normative, naloge ni predajnicu.
-- Preračun po kursu (404) je pročitan, nije izvršen.
+- Preračun po kursu (404) uz 264 = 0 je pročitan, nije izvršen.
+- Validator nije proverio poglede, izvor planske cene iz akcije, zbirnu tabelu iz BR-PRD-011 i normative po elementu.
+- Ispravke posle nezavisne provere još nisu ponovo proverene.
 - Greške na redu normativa (S-PRD-08 do 14) izvršene su u tabeli `PROIZVODNJA`; ostale četiri imaju isti kod.
 - Pogled za konačne radne naloge je pročitan, nije izvršen.
 - Svaka kartica traži merenje na kopiji pre oznake `VERIFIED`.

@@ -15,6 +15,7 @@ Oznake dokaza su u [README](README.md#oznake).
 5. Pri unosu novog reda druga vrednost se ne računa: procenat 10 daje razliku 0. `izvršeno`
 6. Kada se kasnije promeni iznos reda, razlika ostaje stara. `izvršeno`
 7. Iznos reda 0 ili manji: ništa se ne računa. `pročitano`
+8. Za red čiji je iznos upisan po radnim listama razlika se ne računa: procenat 10 daje razliku 0. `izvršeno`
 
 ## Zaokruživanje
 Procenat se čuva na 2 decimale, razlika na 4. Nema posebnog zaokruživanja.

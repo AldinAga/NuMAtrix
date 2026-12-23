@@ -10,13 +10,14 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 ## Pravilo
 1. Vraćena količina se ne poredi sa prodatom. Može se vratiti više nego što je prodato i isti komad više puta (izvršeno).
 2. `VRACENA_KOL` postoji na stavci u oba skupa. Nijedna rutina je ne puni i ne proverava; prikazuju je samo pogledi (pročitano). `MAX_POVRACAJ_REMITENDA` u uslovima prometa ne čita nijedna rutina (pročitano).
-3. Znak pri **izmeni** količine daje [BR-DOC-006](../line-calculation/BR-DOC-006.md): `IZLAZ` = −|`IZLAZ`| ako je `IZ_PROSLE_GODINE` = 0 i `ZAGLAVLJE.STORNO` nije 1.
-4. Znak pri **unosu** reda se ne menja. Red unet odmah sa `IZLAZ` = 2 ostaje +2, bez PDV-a, i umanjuje zalihu kao prodaja. Tako ostaje i posle izmene drugih polja, sve dok se ne promeni `IZLAZ` (izvršeno).
-5. `IZ_PROSLE_GODINE` = 1: znak se ne menja ni pri izmeni. Pozitivan `IZLAZ` se obračunava kao prodaja, sa pozitivnim PDV-om (izvršeno).
-6. Komentar kolone kaže da podrazumevana vrednost treba da bude „da“, a stvarna podrazumevana vrednost je 0 (izvršeno). Oznaku baza ne izvodi iz datuma prodaje (pročitano).
+3. Znak pri **izmeni** količine daje [BR-DOC-006](../line-calculation/BR-DOC-006.md): `IZLAZ` = −|`IZLAZ`| ako su `IZ_PROSLE_GODINE` = 0 i `ZAGLAVLJE.STORNO` = 0. Vrednost 1 ili prazna (NULL) u bilo kom od ta dva polja isključuje promenu znaka (izvršeno).
+4. Znak pri **unosu** reda se ne menja. Red unet odmah sa `IZLAZ` = 2 ostaje +2 i umanjuje zalihu kao prodaja, sve dok se ne promeni `IZLAZ`. PDV je 0 samo do prve izmene cene ili rabata; tada postaje **pozitivan**, kao kod prodaje. Izmena napomene ili nabavne cene ga ne pokreće. I red unet odmah sa ispravnim `IZLAZ` = −2 ima PDV 0, uz vrednost −200 (izvršeno, oba skupa).
+5. `IZ_PROSLE_GODINE` = 1: znak se ne menja ni pri izmeni. Pozitivan `IZLAZ` se obračunava kao prodaja, sa pozitivnim PDV-om (izvršeno). Komentar kolone navodi pravilo: povraćaj iz tekuće godine stornira količine i vrednosti, a iz ranijih godina se knjiži redovno (pročitano). Isključena promena znaka zato izgleda namerno (zaključak). Da li je takvo knjiženje ispravno, pitanje je za računovođu.
+6. Isti komentar kaže da podrazumevana vrednost treba da bude „da“, a stvarna podrazumevana vrednost je 0 (izvršeno). Oznaku baza ne izvodi iz datuma prodaje (pročitano).
 7. Količina upisana u `ULAZ` na tipu 4 povećava zalihu, ali su prodajna vrednost, nabavna vrednost i PDV reda 0 (izvršeno). Kod za izlaz računa samo po `IZLAZ`.
 8. Uticaj na zalihu i prosek: [BR-INV-001](../stock-valuation/BR-INV-001.md) i [BR-INV-002](../stock-valuation/BR-INV-002.md).
 9. Pogledi `ERR_DNEVNIK_VRACEN_IZL` i `ERR_RM_DNEVNIK_VRACEN_IZL` prikazuju svaku stavku sa `IZLAZ` < 0 ili prodajnom vrednošću < 0 uz `RELATIVNO` = 0, za bilo koji tip dokumenta. Povraćaj sa pogrešnim, pozitivnim znakom se u njima ne vidi (izvršeno). Ostalo: [err-views](../../database/err-views.md), N21.
+10. Tipovi 55 i 57 su u kodu posebno označeni kao povraćaj iz prošle godine (zaključak iz naziva promenljive). Znak im se ne menja bez obzira na `IZ_PROSLE_GODINE` ([BR-DOC-006](../line-calculation/BR-DOC-006.md)); posle izmene cene PDV je pozitivan (izvršeno za 55, oba skupa).
 
 ## Zaokruživanje
 Količina je na 4 decimale. Nema dodatnog zaokruživanja.
@@ -38,10 +39,12 @@ Stanje 6 komada, cene 100 / 120, nabavna 60. Povraćaj tipa 4:
 
 Osim drugog i trećeg reda, svaki red počinje od stanja 6.
 
+PDV na redu unetom sa `IZLAZ` = 2: cena promenjena na 90 daje vrednost 180 i PDV **+36**; rabat 10 % isto daje PDV **+36**.
+
 Prodato 3, vraćeno 50: prihvaćeno. Stanje raste sa 18 na 68.
 
 ## Dokazi
-`DNEVNIK_BIU0_RACUN` 118, 149–151, 229–238; `RM_DNEVNIK_BIU0_RACUN` 118, 222–230; `P_PRONADJI_ID_VRSTE_DOKUMENTA`; `ERR_DNEVNIK_VRACEN_IZL` 56–63. `VRACENA_KOL` se pojavljuje samo u pogledima.
+`DNEVNIK_BIU0_RACUN` 118, 120–121 (tipovi 55 i 57), 149–151, 229–238; `RM_DNEVNIK_BIU0_RACUN` 118, 222–230; `P_PRONADJI_ID_VRSTE_DOKUMENTA`; `ERR_DNEVNIK_VRACEN_IZL` 56–63. `VRACENA_KOL` se pojavljuje samo u pogledima.
 
 ## Test na kopiji
-Naći stavke tipa 4 sa `IZLAZ` > 0 ili `ULAZ` <> 0. Za svaki povezani povraćaj uporediti zbir vraćenog i prodatog po artiklu. Prebrojati povraćaje sa `IZ_PROSLE_GODINE` = 1 i njihove znakove.
+Naći stavke tipa 4, 55 i 57 sa `IZLAZ` > 0 ili `ULAZ` <> 0. Za svaki povezani povraćaj uporediti zbir vraćenog i prodatog po artiklu. Prebrojati povraćaje sa `IZ_PROSLE_GODINE` = 1 i njihove znakove.

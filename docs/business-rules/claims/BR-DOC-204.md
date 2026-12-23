@@ -16,7 +16,7 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
    | Radni nalog | **ne postoji** | `RM_ZAGLAVLJE_SERVIS_R_NALOG` | početak, planirani i stvarni završetak, sati, putovanje, opis usluge, primedbe naručioca i izvođača, dodatni trošak |
    | Izdatnica | `ZAGLAVLJE_SERVIS_IZDATNICA` | `RM_ZAGLAVLJE_SERVIS_IZDATNICA` | ispravan, data zamena, neispravan, ko je izdao; u početnom i ko je preuzeo |
 
-2. Samo početni prijem ima: vezu na serijski broj, model, datum isteka garancije, kod defekta, tuđi artikal, oznaku „dobra volja“ i završnu kontrolu. Konačni ih nema, pa bi se pri prenosu izgubili (pročitano; prenos nije nađen u bazi).
+2. Od dva prijema samo početni ima: vezu na serijski broj, model, datum isteka garancije, kod defekta, tuđi artikal, oznaku „dobra volja“ i završnu kontrolu. Konačni ih nema, pa bi se pri prenosu izgubili (pročitano; prenos nije nađen u bazi). Kod defekta, garanciju, „dobru volju“ i završnu kontrolu ima i servisni nalog. Nalog ima i vezu na prijem (`PRIJEM_ID`) i na zadatak (`RADNI_ZADATAK_ID`) (pročitano).
 3. Polja su za računarsku opremu (kablovi, toner, drajveri) i vozila (kilometri, gorivo, servisna knjižica). Nameštaj, dimenzije, oštećenje po komadu, mesto kvara i dolazak kod kupca kao termin nemaju svoje polje (pročitano).
 4. Prijem i nalog nemaju polje za izvorni račun. Može se koristiti samo zaglavlje (BR-DOC-200) ili oznaka da fiskalni račun postoji, bez broja.
 5. Baza ne proverava ništa osim ID-a (izvršeno):

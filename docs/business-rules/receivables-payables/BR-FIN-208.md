@@ -18,8 +18,10 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 | nalog, planski nalog | datum reda | partner čiji je to konto kupca, a ako ga nema, konto dobavljača |
 
 1. **Prag > 0:** menja se kada je |novi − stari| / novi × 100 veće ili jednako pragu. Procenat se pre poređenja zaokružuje na **ceo broj**. Prazan stari kurs se ne menja. Razlika od 2,47 % zato ne prelazi prag 2,4, a 2,56 % prelazi prag 2,9. [izvršeno]
+   **Prekid:** ako je stari kurs više od oko 10,2 puta veći od novog (razlika preko oko 922 %), računanje procenta prekida celu proceduru greškom prekoračenja i **nijedan red se ne menja**. Dovoljan je jedan takav red, na primer kurs upisan u pogrešnom smeru. Uz prag 0 ili manji procenat se ne računa, pa ove greške nema. [izvršeno, oba skupa]
 2. **Prag 0 ili manji:** menjaju se samo redovi sa kursom 0 ili NULL. [izvršeno]
 3. **Kurs nije nađen, prag > 0:** koristi se procenat prethodno obrađenog reda. Ako je on dostigao prag, dobar kurs se **briše (NULL)**; ako je red prvi, kurs ostaje. Rezultat zavisi od redosleda čitanja. [oba slučaja izvršena]
+   Prethodni red može biti i iz **prethodne tabele**: zaglavlje iznad praga dovodi do brisanja kursa u prvom redu naloga. Isto važi kada je nađeni kurs 0; tada se dobar kurs prepisuje sa **0**, a ne sa NULL. Uz prag 0 i nenađen kurs, 0 postaje NULL. [izvršeno]
 4. Dva partnera sa istim kontom kupca: procedura prekida sa greškom i ništa ne menja. Isto važi za konto dobavljača. [oba izvršena]
 5. Planski nalog uz prag 0 ne traži partnera, nego koristi poslednjeg iz prethodnog koraka. [pročitano, oba skupa]
 6. Iznosi se **ne preračunavaju**: ni cene u valuti na stavkama, ni druga valuta u nalogu. [izvršeno]
@@ -28,7 +30,8 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 
 `PREUREDI_KURS_KOMPENZACIJE` menja kurs u redovima naloga vezanim za dokumente vrste 768 i 769:
 - radi **samo za početni skup**; za konačni ne radi ništa; [izvršeno]
-- radi samo uz prag > 0 i samo za kurs tačno 0. Prazan kurs ostaje prazan. [izvršeno]
+- radi samo uz prag > 0 i samo za kurs tačno 0. Prazan kurs ostaje prazan. Prag veći od 100 zato ne menja ništa. [izvršeno]
+- ako je nađeni kurs 0, prekida se greškom deljenja nulom; prekida se i prekoračenjem kao u tački 1, i zbog reda koji ne bi menjala. [izvršeno]
 
 Obe procedure nemaju pozivaoca u bazi; pretpostavka je da ih zove klijent.
 
@@ -48,12 +51,16 @@ Srednji kurs 117,2 od 8. 5. Dokumenti redom: 110; 114,3; NULL; 0; i 100 od 3. 5,
 | prag 2,9, kurs 114,2 (stvarna razlika 2,56 %) | **117,2**, iako je 2,56 < 2,9 |
 | prag 2,4, kurs 114,3 (stvarna razlika 2,47 %) | 114,3 ostaje, iako je 2,47 > 2,4 |
 | prag 5, obrađuje se samo dokument od 3. 5. | 100 ostaje |
+| prag 5, stari kurs 1.198 (922,18 %) | 117,2 |
+| prag 5, stari kurs 1.199 (923,04 %) | **greška prekoračenja**; svi redovi ostaju stari |
+| prag 5, novi 0,0085, stari 117,2 | **greška prekoračenja** |
+| prag 5, dokumenti 90 / 1.300 / 95 | greška; sva tri ostaju nepromenjena |
 | nalog 11.720, druga valuta 100, kurs 110; prag 5 | kurs 117,2; iznosi isti |
 | dokument u valuti 3, `KURS_DNEVNIK` 105 | 117,2 |
 | kompenzacija: dokument 10. 5, red unet 12. 5; prag 0 | 117,5 (kurs od 12. 5) |
 
 ## Dokazi
-`P_PREUREDI_KURS`: 12 (celobrojni procenat), 31–38 i svi isti blokovi (stari procenat), 43–57 (prag 0), 62–65 i 408–411 (datum unosa), 246–256 i 592–602 (partner po kontu), 353–360 i 700–707 (planski nalog). `PREUREDI_KURS_KOMPENZACIJE` 15–36. Konačni i početni deo imaju iste primere i iste rezultate.
+`P_PREUREDI_KURS`: 12 (celobrojni procenat), 33, 77, 121, 161, 205, 265, 336 i ista mesta u konačnom delu (računanje procenta koje može da prekine), 31–38 i svi isti blokovi (stari procenat), 43–57 (prag 0), 62–65 i 408–411 (datum unosa), 246–256 i 592–602 (partner po kontu), 353–360 i 700–707 (planski nalog). `PREUREDI_KURS_KOMPENZACIJE` 15–36 (30: deljenje nađenim kursom). Konačni i početni deo imaju iste primere i iste rezultate.
 
 ## Test na kopiji
-**Ne pokretati na jedinoj kopiji.** Prvo prebrojati dokumente pre najstarijeg kursa i konta koja deli više partnera. Zatim pokrenuti na zasebnoj kopiji i uporediti kurseve pre i posle.
+**Ne pokretati na jedinoj kopiji.** Prvo prebrojati dokumente pre najstarijeg kursa, konta koja deli više partnera, kurseve 0 u `KURS` i dokumente čiji je kurs više od deset puta veći od važećeg. Zatim pokrenuti na zasebnoj kopiji i uporediti kurseve pre i posle.

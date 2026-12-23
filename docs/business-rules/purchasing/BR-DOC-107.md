@@ -8,7 +8,8 @@
 Oznake dokaza su u [README](README.md#oznake). Linije su iz tela bez komentara.
 
 ## Pravilo
-1. Red povraćaja dobija količinu sa minusom ([BR-DOC-006](../line-calculation/BR-DOC-006.md)) i računa se kao ulaz, istim formulama. (izvršeno)
+1. Red povraćaja dobija minus **samo pri izmeni količine**, ako je `IZ_PROSLE_GODINE` = 0 i `STORNO` = 0 ([BR-DOC-006](../line-calculation/BR-DOC-006.md)), i računa se kao ulaz, istim formulama. (izvršeno, oba skupa)
+   Red unet odmah sa `ULAZ` = 4 ostaje **+4**, sa ulaznim PDV 0, i povećava zalihu. Kasnija izmena cene ne menja znak, a daje **pozitivan** PDV. Uz `IZ_PROSLE_GODINE` = 1 ili `STORNO` = 1 i izmena količine ostavlja plus. (izvršeno, oba skupa) Za prošlu godinu to izgleda namerno, vidi [BR-DOC-201](../claims/BR-DOC-201.md). (zaključak)
 2. U primeru je predložena cena 100, dakle fakturna, bez zavisnog troška, iako je prosek 110. (izvršeno; izbor cene: [izbor ulazne cene](../price-selection/README.md))
 3. Zavisni trošak prijema se ne umanjuje. Povraćaj zato razdužuje zalihu za vrednost robe **bez** troška, a trošak vraćene robe prelazi na robu koja ostaje. (izvršeno)
 4. Ako se i na red povraćaja upiše trošak sa minusom, prosek ostaje isti. To mora da uradi klijent ili korisnik. (izvršeno)
@@ -32,8 +33,17 @@ Prijem 10 × 100 sa troškom 100: prosek 110.
 | povraćaj svih 10 po 100 | −1.000 | 0 komada, **100** | 0 |
 | zatim novi prijem 10 × 100 bez troška | – | 10 komada, 1.100 | **110** |
 
+Znak, isti prijem (zaliha 10):
+
+| Radnja | `ULAZ` | Vrednost | Ulazni PDV | Zaliha | Prosek |
+|---|---:|---:|---:|---:|---:|
+| izmena `ULAZ` = 4 | −4 | −400 | −80 | 6 | 116,6667 |
+| unos odmah sa `ULAZ` = 4 | **4** | 400 | 0 | **14** | 107,1429 |
+| zatim cena 90 | 4 | 360 | **72** | 14 | – |
+| izmena uz `IZ_PROSLE_GODINE` = 1 ili `STORNO` = 1 | **4** | 400 | 80 | **14** | – |
+
 ## Dokazi
-`KALKULACIJA` 144 (oznaka povraćaja) i grana količine; `P_AZURIRAJ_TRENUTNO_STANJE`. Primer E7, oba skupa.
+`KALKULACIJA` 144 (oznaka povraćaja) i grana količine; `P_AZURIRAJ_TRENUTNO_STANJE`. Primer E7, oba skupa. Tabela znaka je iz nezavisne provere.
 
 ## Test na kopiji
-Naći artikle sa količinom 0 i nabavnim saldom različitim od 0 koji imaju dokument tipa 3. Uporediti cenu povraćaja sa nabavnom cenom prijema.
+Naći artikle sa količinom 0 i nabavnim saldom različitim od 0 koji imaju dokument tipa 3. Naći redove tipa 3 sa `ULAZ` > 0. Uporediti cenu povraćaja sa nabavnom cenom prijema.

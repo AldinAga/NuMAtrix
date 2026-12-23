@@ -13,9 +13,14 @@ Oznake dokaza su u [README](README.md#oznake).
 3. Posledice [sve izvršeno]:
    - ako red ima rad ili ostali trošak, a oni nisu jednaki, **promena količine i planske cene se ne preračunava**. Vrednosti ostaju stare;
    - ručno unet iznos rada odmah postaje 0, ako red nema ostali trošak;
-   - iznos ostalog troška unet posle rada odmah postaje 0.
-4. Ako red nema ni rad ni trošak, ili su jednaki, sve radi. Energija ne smeta [izvršeno].
-5. Kada se istovremeno promene količina i još neko kasnije polje, vrednosti po količini se takođe ne preračunavaju [zaključak iz tačke 1].
+   - iznos ostalog troška unet u izmeni postaje 0, osim ako je jednak starom iznosu rada. Na redu bez rada se tada upisuje i procenat rada −100;
+   - ako red ima ostali trošak bez rada, sledeća **bilo koja** izmena upisuje procenat rada −100;
+   - ako red ima rad ili trošak, a oni nisu jednaki, uneti iznos energije postaje 0;
+   - promena osnova na osnovicu 0 prekida upis kada red ima rad.
+4. Ako red nema ni rad ni trošak, ili su jednaki, količina i planska cena se preračunavaju. Energija po procentu tome ne smeta [izvršeno].
+5. Pri **unosu** novog reda svi iznosi uneti bez procenta postaju 0 [izvršeno].
+6. Iznos unet kasnije, ako nije veći od V, postaje 0 pri prvoj sledećoj izmeni bilo kog polja; procenat ostaje, a ukupno se smanjuje [izvršeno za energiju u svih pet tabela; rad i trošak pročitano].
+7. Kada se istovremeno promene količina i još neko kasnije polje, vrednosti po količini se takođe ne preračunavaju [zaključak iz tačke 1].
 
 ## Zaokruživanje
 Kao BR-PRD-006.
@@ -34,8 +39,17 @@ Red: planska cena 100, količina 1. Zatim količina 2, pa cena 150.
 | trošak 5 % | **100** | **100** |
 | rad 20 % i trošak 20 % | 200 | 300 |
 
+Iznosi, V = 100 osim gde piše drugačije:
+
+| Unos | Posledica |
+|---|---|
+| trošak 5 % bez rada, zatim promena `REDOSLED` | procenat rada −100 |
+| iznos troška 15 na redu bez rada | trošak 0, procenat rada −100 |
+| red sa radom 20 %, iznos energije 15 | energija 0 |
+| V = 220, iznos energije 15; zatim promena `REDOSLED` | ukupno 235; zatim **220** |
+
 ## Dokazi
-`ARTIKAL_NORMATIV_PROIZV_BIU0` 76–101; sporne linije 98 i 100. Isto u `ARTIKAL_NORM_PROIZV_KON_BIU0`, `ARTIKAL_NORMATIV_PROVERA_BIU0`, `ARTIKAL_NORMATIV_TRGOVINA_BIU0` i `ARTIKAL_NORMATIV_TRGOV_KON_BIU0`.
+`ARTIKAL_NORMATIV_PROIZV_BIU0` 76–101; sporne linije 98 i 100; 172–188 i srodne (iznos i procenat). Isto u `ARTIKAL_NORM_PROIZV_KON_BIU0`, `ARTIKAL_NORMATIV_PROVERA_BIU0`, `ARTIKAL_NORMATIV_TRGOVINA_BIU0` i `ARTIKAL_NORMATIV_TRGOV_KON_BIU0`.
 
 ## Test na kopiji
 Naći redove sa radom ili troškom gde se `PLANSKA_VRED_BEZ_P` razlikuje od cena × količina.

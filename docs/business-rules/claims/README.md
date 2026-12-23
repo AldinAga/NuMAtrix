@@ -50,7 +50,10 @@ Traženo po nazivu, koloni i komentaru: SERVIS, GARAN, POVRAC, VRACEN, ZAMEN, KV
 | `RM_ZAGLAVLJE_SERVIS_R_NALOG` | servisni nalog; bez konačnog parnjaka | 0 | 204, 205 |
 | `ZAGLAVLJE_SERVIS_IZDATNICA`, `RM_ZAGLAVLJE_SERVIS_IZDATNICA` | izdavanje iz servisa | 0 / 0 | 204 |
 | `ZAGLAVLJE.ZAGLAVLJE_ID`, `ZAGLAVLJE_VEZA`, `RM_ZAGLAVLJE_VEZA` | veza dokumenata; nije posebna za povraćaj | veze: 0 / 1 | 200 |
-| `RM_ZAGLAVLJE_REF_DOK` | referentni dokument kao tekst | 0 | 200 |
+| `RM_ZAGLAVLJE_REF_DOK` | referentni dokument: ID izvora bez stranog ključa, broj i datum kao tekst | 0 | 200 |
+| `RM_ZAGLAVLJE_VEZA_PU` | broj, vreme i brojači fiskalnog računa | 0 | 200 |
+| `RM_ZAGLAVLJE_VEZA_SEF` | veza sa SEF-om; komentar navodi i tip 381 (knjižno odobrenje) | 0 | van zadatka |
+| tipovi dokumenata 55 i 57 | u kodu označeni kao povraćaj iz prošle godine | – | 201 |
 | `ZAGLAVLJE.IZ_PROSLE_GODINE` | isključuje promenu znaka na povraćaju | – | 201 |
 | `VRACENA_KOL` (deset tabela stavki) | vraćena količina; ne puni je nijedna rutina | – | 201 |
 | `MAX_POVRACAJ_REMITENDA` (`ARTIKAL_USLOVI_PROMETA`, `DNEVNIK_USLOVI_PROMETA`, `RM_`) | po nazivu najveći procenat povraćaja; ne čita ga nijedna rutina | artikal: 0 | 201 |
@@ -59,7 +62,7 @@ Traženo po nazivu, koloni i komentaru: SERVIS, GARAN, POVRAC, VRACEN, ZAMEN, KV
 | `ARTIKAL.GARANTNI_ROK`, `TEMPNOVIARTIKAL.GARANTNI_ROK` | broj bez jedinice; samo prikaz | – | 205 |
 | `STATUS_DOKUMENTA`, `DNEVNIK_STATUS`, `RM_DNEVNIK_STATUS` | opšti tok statusa dokumenta | 1 / 0 / 0 | 205 |
 | `ZAGLAVLJE_STATUS.VRACEN`, `RM_ZAGLAVLJE_STATUS.VRACEN` | verovatno vraćen papir | 0 / 0 | 205 |
-| `RADNI_ZADACI` | zadaci softverske podrške; ima kategoriju „žalba“ | 3 | 205 |
+| `RADNI_ZADACI` | zadaci softverske podrške; ima kategoriju „žalba“ i vezu sa servisnim nalogom | 3 | 205 |
 
 ### Slično ime, druga namena
 
@@ -117,6 +120,7 @@ Klijent može da radi bilo šta od ovoga. To se vidi tek uz trace na kopiji.
 - Vrste dokumenata su izmišljene (90001 do 90011), da se ne aktiviraju pravila vezana za određene brojeve.
 - U kopiji su uklonjeni samo strani ključevi tabela `ARTIKAL`, `OBJEKAT` i `POSLOVNI_PARTNER` prema šifarnicima. Nijedan triger nije isključen.
 - Procedura `P_AZURIRAJ_TRENUTNO_STANJE` pozvana je posle svake promene stavke koja se meri.
+- **Nezavisna provera 23.12.2026.** Recenzent je ponovo pročitao tela, a validator je sopstvenim skriptama preračunao primere i 300 nasumičnih povraćaja, bez razlike prema formulama. Ispravljeni su PDV reda unetog jednim INSERT-om, namera oznake „iz prošle godine“ i opis referentnog dokumenta; dodati su tipovi 55 i 57.
 
 ## Ograničenja
 

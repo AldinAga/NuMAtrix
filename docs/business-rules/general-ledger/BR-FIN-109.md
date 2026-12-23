@@ -16,8 +16,8 @@ Oznake dokaza su u [README](README.md#oznake).
 |---|---|---|---|
 | `P_AZURIRAJ_RODITELJA_KONTO_NAD` | roditelj = konto čija je oznaka kraća za poslednji znak | ako takav ne postoji, konto dobija roditelja **prethodno obrađenog** konta | `izvršeno` |
 | `P_DODAJ_NOVO_KONTO_NAD` | unosi oznaku i naziv ako oznaka ne postoji | ne postavlja vrstu ni roditelja; postojeći naziv ne menja | `izvršeno` |
-| `POSLOVNI_PARTNER_BU0` | promena naziva partnera menja naziv oba njegova konta u: naziv na 25 znakova + mesto | menja i konto koji dele drugi partneri; bez mesta naziv konta postaje NULL | `izvršeno` |
-| `NEW_PROC_KUP_KAO_DOB` | svim partnerima dodeljuje oznaku konta: kupac `122111`, dobavljač `252111`, plus `ID` partnera na 4 cifre; briše konta sa početkom `122111` koja nisu ničiji konto kupca | vidi ispod | `izvršeno` |
+| `POSLOVNI_PARTNER_BU0` | promena naziva partnera menja naziv oba njegova konta u: naziv na 25 znakova + mesto | menja i konto koji dele drugi partneri; bez mesta naziv konta postaje NULL; uzima **staro** mesto i stara konta i kada se menjaju u istoj izmeni; ako je naziv mesta duži od 25 znakova, izmena naziva partnera **pada sa greškom** | `izvršeno` |
+| `NEW_PROC_KUP_KAO_DOB` | svim partnerima prepisuje naziv konta nazivom partnera i dodeljuje oznaku: kupac `122111`, dobavljač `252111`, plus `ID` partnera na 4 cifre; briše konta sa početkom `122111` koja nisu ničiji konto kupca | vidi ispod | `izvršeno` |
 
 `NEW_PROC_KUP_KAO_DOB` je izgleda jednokratna radnja (`pretpostavka`). Ne pokretati je:
 - briše konto i kada ga koriste stavke **konačnog** naloga;

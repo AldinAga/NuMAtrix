@@ -2,7 +2,7 @@
 
 Ovo je poređenje baze sa podacima koje evidencija reklamacija verovatno treba da ima. „Nema“ znači: **nema u izvozu strukture baze**. Ne znači da ih nema u klijentu, na papiru ili u drugom programu.
 
-Spisak podataka i rokova preuzet je iz napomene o Zakonu o zaštiti potrošača u `docs/branding/DOCUMENT-CATALOG.md` (grana `claude/project-thread-7fqv37`, red „Reklamacija“, čl. 63). Ta napomena upućuje na Paragraf, a to nije zvanično glasilo. Ovde nije proveravana i **nije pravno mišljenje**.
+Spisak podataka i rokova preuzet je iz napomene o Zakonu o zaštiti potrošača u `docs/branding/DOCUMENT-CATALOG.md` (grana `claude/project-thread-7fqv37`, još nije u `main`; posle spajanja upisati link; red „Reklamacija“, čl. 63). Ta napomena upućuje na Paragraf, a to nije zvanično glasilo. Ovde nije proveravana i **nije pravno mišljenje**.
 
 | Podatak iz napomene | Najbliže mesto u ACIS-u | Ocena |
 |---|---|---|
@@ -29,7 +29,7 @@ Spisak podataka i rokova preuzet je iz napomene o Zakonu o zaštiti potrošača 
 | Polja za nameštaj: deo garniture, vrsta oštećenja, mesto, termin dolaska | nema | BR-DOC-204 |
 | Slike uz reklamaciju | `ZAGLAVLJE_SLIKA` postoji; brojači su 0 | BR-DOC-204 |
 | Garantni rok sa jedinicom i računanje isteka od datuma prodaje | samo broj bez jedinice | BR-DOC-205 |
-| Razdvajanje garancije, zakonske odgovornosti i dobre volje | dve oznake na početnom prijemu, bez pravila | BR-DOC-205 |
+| Razdvajanje garancije, zakonske odgovornosti i dobre volje | dve oznake na početnom prijemu i servisnom nalogu, bez pravila | BR-DOC-205 |
 | Troškovi reklamacije i zahtev prema dobavljaču | dodatni trošak kao iznos; nema veze sa povraćajem dobavljaču | BR-DOC-204 |
 
 ## Spisak rokova

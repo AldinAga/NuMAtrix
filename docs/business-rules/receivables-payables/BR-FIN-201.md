@@ -10,11 +10,23 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 ## Pravilo
 Odakle dolazi rok u danima opisuje [BR-PRC-019](../price-selection/BR-PRC-019.md), a razlike dva skupa [rm-twins, R-06](../../database/rm-twins.md). Ovde je samo ono što važi za potraživanje.
 
-1. Pri promeni partnera, ako rok nije stigao iz akcije (parametar 123), zaglavlje uzima rok kupca ili dobavljača sa partnera, a zatim sa objekta partnera ako je veći od 0, pa rok objekta ima prednost. [izvršeno; veza sa 123 pročitana]
-2. Konačni izlazni dokument računa dospeće od **datuma dokumenta partnera** kada rok daje partner, a od **datuma dokumenta** kada ga daje objekat partnera ili kada se menja samo rok. Početni uvek od datuma dokumenta. [izvršeno]
+1. Pri promeni partnera, ako rok nije stigao iz akcije (parametar 123), zaglavlje uzima rok sa partnera, a zatim sa objekta partnera, pa objekat ima prednost. [izvršeno; veza sa 123 pročitana]
+   - Svaki od ta dva nivoa se primenjuje kada je na njemu **bar jedan** rok, kupca ili dobavljača, veći od 0. Tada se upisuje rok koji odgovara smeru dokumenta, **i kada je 0**. Objekat koji ima samo rok dobavljača zato briše rok kupca sa partnera. [izvršeno, oba skupa]
+   - U konačnom skupu rok sa partnera tada može biti i negativan, jer se dospeće računa od datuma dokumenta partnera. [izvršeno]
+2. Od kog datuma se računa dospeće: [izvršeno]
+
+   | Dokument | Rok daje | Konačni | Početni |
+   |---|---|---|---|
+   | izlazni | partner | datum dokumenta partnera | datum dokumenta |
+   | izlazni | objekat partnera | datum dokumenta | datum dokumenta |
+   | ulazni | partner ili objekat partnera | datum dokumenta partnera | datum dokumenta partnera ako je upisan **njegov broj**; inače datum otpremnice ako je upisan **broj otpremnice**; bez oba broja rok i dospeće se ne upisuju |
+
+   Konačni zatim preračunava rok kao razliku dospeća i datuma dokumenta. Za ulazni i objekat partnera u konačnom skupu dokaz je `pročitano`. Kada se menja samo rok, konačni računa od datuma dokumenta.
 3. Konačni ponovo računa rok kada se promeni dospeće i obrnuto. Početni pri samostalnoj promeni roka ili dospeća ne menja drugo polje. [izvršeno]
-4. Promena datuma konačnog dokumenta postavlja rok na 0 i dospeće na novi datum. [izvršeno]
+4. Promena datuma konačnog dokumenta postavlja rok na 0 i dospeće na novi datum. Izuzetak: ako je novi datum jednak starom dospeću, rok ostaje stari (dokument 10. 5, rok 20, datum pomeren na 30. 5: rok 20, dospeće 30. 5). [izvršeno]
 5. Dospeće u redu naloga (`FIN_NALOG_DNEVNIK.DATUM_PLACANJA`) baza ne prepisuje sa dokumenta i ne menja kada se dokument promeni. [pročitano]
+6. Kada roka nema, a dospeće nije poslato, ostaje **datum unosa u sistem**, ne datum dokumenta. [izvršeno]
+7. Tip dokumenta 8 dobija rok kupca samo u početnom skupu: uz rok 30 početni daje 30 / 9. 6, a konačni 0 / 10. 5. [izvršeno]
 
 ## Zaokruživanje
 Celi dani, kalendarski. Baza ne pomera dospeće sa neradnog dana.
@@ -33,11 +45,20 @@ Izlazni dokument 10. 5. 2026, datum dokumenta partnera 1. 5, rok kupca 30:
 | datum dokumenta na 20. 5. | **0 / 20. 5.** | 15 / 1. 7. |
 
 Rok objekta partnera 60, uz rok partnera 30: oba skupa daju 60 / 9. 7.
+Rok kupca na partneru 30, a na objektu partnera rok kupca 0 i dobavljača 20: oba skupa daju **0 / 10. 5**. Partner sa rokom kupca 0 i dobavljača 45, bez roka objekta: početni 0 / 10. 5, konačni **−9 / 1. 5**.
 
-Kašnjenje istog računa na dan 15. 6. zato je 26 dana u konačnom i 0 dana u početnom posle poslednjeg koraka.
+Ulazni dokument 10. 5, dokument partnera 1. 5, otpremnica 3. 5, rok dobavljača 45 (izvršeno):
+
+| Upisano | Konačni: rok / dospeće | Početni: rok / dospeće |
+|---|---|---|
+| broj dokumenta partnera | 36 / 15. 6. | 45 / 15. 6. |
+| samo broj otpremnice | 36 / 15. 6. | 45 / **17. 6.** |
+| nijedan broj | 36 / 15. 6. | **0**, dospeće nije računato |
+
+Kašnjenje izlaznog računa iz prve tabele na dan 15. 6. zato je 26 dana u konačnom i 0 dana u početnom posle poslednjeg koraka.
 
 ## Dokazi
-`ZAGLAVLJE_AIU0` 289–306, 374–408 (404: datum dokumenta partnera), 441–473 (471: datum dokumenta); `RM_ZAGLAVLJE_AIU0` 384–470, 548–607. U početnom delu 384–470 tip dokumenta nije učitan osim uz 123 = 1, pa uslovi po tipu ne važe.
+`ZAGLAVLJE_AIU0` 289–306, 374–408 (404: datum dokumenta partnera), 441–473 (471: datum dokumenta); ulazni: 390–399 i 457–466; `RM_ZAGLAVLJE_AIU0` 384–470, 548–607; ulazni: 565–595 i 663–692. U početnom delu 384–470 tip dokumenta nije učitan osim uz 123 = 1 ili kada se u istoj izmeni menja partner ili adresa (178–185), pa uslovi po tipu inače ne važe. Rok 15 i partner bez roka u istoj izmeni pomeraju dospeće na 25. 5. [izvršeno]
 
 ## Test na kopiji
 Prebrojati konačne dokumente gde `DATUM_PLACANJA` nije `DATUM_DOKUMENTA` + `ROK_PLACANJA`, i redove naloga čije se dospeće razlikuje od dospeća dokumenta.

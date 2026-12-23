@@ -10,7 +10,7 @@ Oznake dokaza su u [README](README.md#oznake). Linije su iz tela bez komentara.
 ## Pravilo
 1. Baza nema proveru „zbir troška na redovima = zbir računa troška“. (pročitano)
 2. `P_IZRACUNAJ_PROC_ZAV_TR` po imenu treba da pomogne raspodeli, ali (izvršeno, oba skupa):
-   - vraća zbir iznosa, ne procenat;
+   - vraća zbir iznosa, ne procenat: neto za dobavljača u PDV-u, a **bruto** za dobavljača van PDV-a;
    - ne koristi ulazni ID dokumenta, pa za svaki dokument daje isti broj;
    - spaja račun troška sa dokumentom po **ID računa**, umesto po `ZAGLAVLJE_ID`;
    - množi iznos brojem redova robe.

@@ -11,7 +11,7 @@ Oznake dokaza su u [README](README.md#oznake). Linije su iz tela bez komentara.
 1. Podela razvrstava **račun troška** po vrsti troška, kontu, profitnom centru, mestu troška, projektu i dokumentu. Nije raspodela na redove robe (BR-DOC-100). (pročitano)
 2. Kada je `RACUN_SA_PDV` u redu podele 0, triger prepisuje neto i bruto iz računa. Ako ih račun ima u oba para kolona, važi par za partnera van PDV-a. (izvršeno prepisivanje; prioritet pročitano)
 3. Pri unosu se iznos ne računa ni kada je procenat poslat. Računa tek izmena. (izvršeno)
-4. Izmena procenta: iznosi = neto i bruto × procenat / 100. Izmena neto iznosa: procenat = iznos × 100 / neto računa; bruto se u konačnom **ne menja**, a u početnom računa ([rm-twins](../../database/rm-twins.md)). (izvršeno)
+4. Izmena procenta: iznosi = neto i bruto × procenat / 100. Izmena neto iznosa: procenat = iznos × 100 / neto računa; bruto se u konačnom **ne menja**, a u početnom računa ([rm-twins](../../database/rm-twins.md)). Izmena bruto iznosa: procenat = iznos × 100 / bruto računa; neto se u konačnom **ne menja**, a u početnom računa. (izvršeno)
 5. Zbir procenata i iznosa se ne proverava: može biti manji ili veći od 100 %. (izvršeno)
 6. Prepisani neto i bruto se ne osvežavaju kada se račun promeni; podela i dalje računa iz starog iznosa. (izvršeno)
 7. Račun sa iznosom 0: unos iznosa podele prekida upis zbog deljenja nulom. (izvršeno)
@@ -29,10 +29,12 @@ Račun 1.000 / 1.200. Tri reda po 33,33 %: neto 3 × 333,30 = **999,90**, bruto 
 
 Unos neto iznosa 250: konačni daje 25 % i bruto **0**; početni 25 % i bruto 300.
 
+Unos bruto iznosa 300: konačni daje 25 % i neto **0**; početni 25 % i neto 250.
+
 Račun zatim promenjen na 2.000 / 2.400, podela 50 %: 500 / 600 umesto 1.000 / 1.200.
 
 ## Dokazi
-`ZAGLAVLJE_TROSAK_PODELA_BIU0` 11–33 (prepis), 35–50 (račun); početni 38–52. Primer E5.
+`ZAGLAVLJE_TROSAK_PODELA_BIU0` 11–33 (prepis), 35–50 (račun; bruto 47–50); početni 38–52 (bruto 48–52). Primer E5.
 
 ## Test na kopiji
-Po računu troška uporediti zbir podele sa računom i izbrojati odstupanja veća od 0,05. Izbrojati podele sa neto iznosom i bruto 0.
+Po računu troška uporediti zbir podele sa računom i izbrojati odstupanja veća od 0,05. Izbrojati podele sa neto iznosom i bruto 0, i obrnuto.

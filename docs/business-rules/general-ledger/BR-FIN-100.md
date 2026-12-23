@@ -13,7 +13,7 @@ Broj se dodeljuje samo kada je `BROJ` = 0, pri unosu ili pri izmeni. Izostavljen
 1. Ako je `OBJEKAT_ID` > 0: broj = najveći `BROJ` iste grupe **i istog objekta** + 1.
 2. Inače: broj = najveći `BROJ` iste grupe, **preko svih objekata**, + 1.
 3. Kada nema prethodnog naloga, broj je 1.
-4. Kada je nalog prvi za grupu i objekat (tačka 1) i parametar 285 je uključen, a vrsta dokumenta 182 (konačni) odnosno 183 (početni) nema `BR_DOK_NE_FORMIRATI_PO_OBJEKTU` = 1:
+4. Kada je nalog prvi za grupu i objekat (tačka 1) i parametar 285 je uključen, a vrsta dokumenta 182 (konačni) odnosno 183 (početni) ima `BR_DOK_NE_FORMIRATI_PO_OBJEKTU` = 0 ili takva vrsta ne postoji (NULL deluje kao 1, pa je broj tada 1; `izvršeno`):
    - korak K = `OBJEKAT.POCETNI_BROJ_DOKUMENTA` ako je veći od 1, inače brojčana vrednost parametra;
    - ako je `BROJ_OBJEKTA` > 0: broj = `BROJ_OBJEKTA` × K + 1;
    - ako je `BROJ_OBJEKTA` = 0 ili NULL: broj je 10000 kada je brojčana vrednost parametra 0, inače 1.

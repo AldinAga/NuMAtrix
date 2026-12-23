@@ -25,7 +25,7 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 6. `ZAGLAVLJE_STATUS.VRACEN` stoji uz „poslato poštom“ i „potpisan“. Verovatno označava vraćen papir, a ne vraćenu robu (zaključak).
 7. **Garancija.** `ARTIKAL.GARANTNI_ROK` je ceo broj bez jedinice. Nijedna rutina ga ne koristi i ne upisuje na račun; prikazuju ga pogledi (pročitano). Datum isteka se ne računa iz datuma prodaje.
 8. `PRATITI_ROK`, `ROK_OPISNO` i `DATUM_ISTEKA` na stavkama odnose se na rok trajanja robe, a ne na garanciju ni na reklamaciju (komentar kolone).
-9. `RADNI_ZADACI` ima kategoriju „žalba“, prioritet, hitnost, kupca i datum završetka. Ostale kategorije su nova verzija, greška u aplikaciji i štampa, pa je to evidencija podrške za softver (zaključak). Nema vezu na prodajni dokument. Brojač je 3.
+9. `RADNI_ZADACI` ima kategoriju „žalba“, prioritet, hitnost, kupca i datum završetka. Ostale kategorije su problemi korisnika, nova verzija, greška u aplikaciji, izveštaji, štampa i razno, pa je to evidencija podrške za softver (zaključak). Ima vezu sa servisnim nalogom u oba smera (`ZAGLAVLJE_SERVIS_R_NALOG_ID` i `RADNI_ZADATAK_ID`), a sa prodajnim dokumentom nema direktnu vezu (pročitano). Brojač je 3.
 
 ## Zaokruživanje
 Nema.

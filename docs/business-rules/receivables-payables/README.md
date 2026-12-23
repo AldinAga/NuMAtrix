@@ -7,7 +7,7 @@ Zadatak: TASK-0006-002. Izvor: tela trigera, procedura i pogleda iz izvoza baze 
 1. **Zatvaranje stavki nije u bazi.** Polja postoje, ali ih nijedan triger ni procedura ne puni. Ko, kada i kojim redosledom vezuje uplatu sa računom ostaje nepoznato dok se ne snimi klijent.
 2. **Preplata i dupla veza prolaze.** Baza prihvata 1.400 uplata na račun od 1.200, vezu na nepostojeći red i izmenu zatvorenog računa.
 3. **Veza sa avansom čuva iznos sa PDV u celim dinarima.** Osnovica 1.000,50 dobija PDV 200,50 umesto 200,10.
-4. **Preuređenje kursa može da obriše ispravan kurs** kada za datum nema kursa. Iznosi u valuti se pri tome nigde ne preračunavaju.
+4. **Preuređenje kursa može da obriše ispravan kurs** kada za datum nema kursa, a jedan jako pogrešan kurs prekida celu obradu. Iznosi u valuti se pri tome nigde ne preračunavaju.
 5. Kompenzacija, cesija, likvidatura, virman i kamata su samo zapisi: baza ne proverava iznose i ne pravi knjiženje.
 6. Zabrana partnera i kreditni limit se ne proveravaju. Za opomene, IOS i uvoz izvoda banke u bazi nema pravila.
 
@@ -36,7 +36,7 @@ Zadatak: TASK-0006-002. Izvor: tela trigera, procedura i pogleda iz izvoza baze 
 | Likvidatura, virman | zapisi i dodela broja | iznos, dospeće, status plaćanja |
 | Zabrana, kreditni limit | podaci | provera |
 | Opomene | ništa | sve |
-| IOS | `IOS_PARAMETAR` | sve ostalo |
+| IOS | `IOS_PARAMETAR`; oznake `IOS_ULAZ_NE_TREBA` i `IOS_IZLAZ_NE_TREBA` na partneru i kontaktu | obračun i izvod |
 | Uvoz izvoda banke | broj izvoda, konta banke | uvoz i prepoznavanje uplate |
 
 Za svaki red pretpostavka je da posao radi klijent ili korisnik ručno. To se može potvrditi samo snimanjem klijenta na kopiji (U-01, U-03).
@@ -47,7 +47,7 @@ Za svaki red pretpostavka je da posao radi klijent ili korisnik ručno. To se mo
 |---|---|
 | `FIN_NALOG_DNEVNIK`, `RM_FIN_NALOG_DNEVNIK`: polja zatvaranja; isti raspored u `_PLAN_DNEVNIK` i `_DNEV_PRIV` | 200 |
 | `DATUM_PLACANJA`, `ROK_PLACANJA` u zaglavlju | 201 |
-| `PLACANJE_RACUNA`, `PLACANJE_RACUNA_NOVCANICE`, `PLACANJE_BON`, `PLACANJE_INT_KARTICA`, `PLACANJE_TEKUCI_RACUN`, `OSTALA_PLACANJA`, `NOVCANICA`, `DNEVNIK_PLACANJE`, `VW_PLACANJE_RACUNA`, `VW_DNEVNIK_PLACANJE` | 202 |
+| `PLACANJE_RACUNA`, `PLACANJE_RACUNA_NOVCANICE`, `PLACANJE_BON`, `PLACANJE_INT_KARTICA`, `PLACANJE_TEKUCI_RACUN`, `OSTALA_PLACANJA`, `NOVCANICA`, `CEK`, `PLATNA_KARTICA`, `VW_PLATNA_KARTICA`, `DNEVNIK_PLACANJE`, `VW_PLACANJE_RACUNA`, `VW_DNEVNIK_PLACANJE` | 202 |
 | `ZAGL_VEZA_KON_AVANS` | 203 |
 | `ZAGLAVLJE_LIKVIDATURA`, `VIRMAN`, `VIRMAN_SVRHA` | 204 |
 | `ZAGLAVLJE_KOMPENZACIJA`, `KOMPENZACIJA`, `KOMPENZACIJA_DNEVNIK` | 205 |
@@ -56,7 +56,7 @@ Za svaki red pretpostavka je da posao radi klijent ili korisnik ručno. To se mo
 | `P_PREUREDI_KURS`, `PREUREDI_KURS_KOMPENZACIJE` | 208 |
 | kurs na stavci i druga valuta u nalogu | 209 |
 | `KAMATA_*`, `DNEVNIK_KAMATA`, `VW_KAMATA_STOPA`, `DNEVNIK_CASSASCONTO*`, `DNEVNIK_CASSA_UPLATA` | 210 |
-| `PP_ZABRANA`, `KREDIT_LIMIT`, `IOS_PARAMETAR`, `USLOVI_PLACANJA`, `BANKA_RACUN`, `E_BANK_SISTEM` | 211 |
+| `PP_ZABRANA`, `KREDIT_LIMIT`, `IOS_PARAMETAR`, `USLOVI_PLACANJA`, `BANKA_RACUN`, `E_BANK_SISTEM`, `KASA_CITAC_KARTICA` | 211 |
 | `KONTAKT_ZADUZENJE`, `KONTAKT_ZADUZENJE_OBRACUN`, `VW_KONTAKT_ZADUZENJE` | 212 |
 | `ERR_ZADUZENJA_*`, `ERR_OBAVEZE_*`, `FIN_SPECIFIKACIJA*`, `VW_IZV_FIN_SPECIFIKACIJA` | 213 |
 
@@ -91,7 +91,9 @@ Zatvaranje, avans, preuređenje kursa, kompenzacija i kamata daju iste rezultate
 
 | Mesto | Konačni | Početni |
 |---|---|---|
-| dospeće kupca | od datuma dokumenta partnera | od datuma dokumenta |
+| dospeće kupca, rok sa partnera | od datuma dokumenta partnera | od datuma dokumenta |
+| dospeće dobavljaču | uvek od datuma dokumenta partnera | zavisi od upisanog broja dokumenta partnera ili otpremnice; bez oba se ne računa |
+| rok kupca za tip dokumenta 8 | ne upisuje se | upisuje se |
 | rok i dospeće | prate jedno drugo | ne prate |
 | vrsta za kompenzaciju / cesiju | 769 / 768 | 768 / 768 |
 | `PREUREDI_KURS_KOMPENZACIJE` | ne radi ništa | radi |
@@ -106,8 +108,11 @@ Zatvaranje, avans, preuređenje kursa, kompenzacija i kamata daju iste rezultate
 | 202 | 3 × 1.000 | 3.000 |
 | 203 | sa PDV 0 → 1.250, stopa 20 % | 1.041,66 / 208,34 |
 | 203 | bez PDV → 1.000,50, stopa 20 % | 1.201 / 200,50 |
+| 203 | sa PDV NULL → 1.200 | 0 / 0 |
+| 201 | ulazni, dokument partnera 1. 5, rok 45, bez brojeva | konačni 15. 6; početni ne računa |
 | 207 | 10. 5, srednji; kurs 8. 5. 117,2 i 12. 5. 117,5 | 117,2 |
 | 208 | 114,2 na 117,2, prag 2,9 | 117,2 |
+| 208 | 1.199 na 117,2, prag 5 | greška, ništa nije promenjeno |
 | 209 | 1.000.000, kurs 0,00853242, 79 = 0 | 8.532,42 |
 | 212 | 10.000, 80 %, 20 dana, opravdano 5 dana po 100 % | 6.000 |
 
@@ -118,6 +123,19 @@ Zatvaranje, avans, preuređenje kursa, kompenzacija i kamata daju iste rezultate
 - Kolone sa stranim ključem i celobrojne kolone čija je podrazumevana vrednost prazan tekst dobile su NULL, da bi unos izmišljenih šifarnika prošao.
 - Decimalni iznosi su poslati kao tekst SQL naredbe, pa zaokružuje baza, a ne program.
 - Skripta nije u repozitorijumu; predata je proveravaocu. Baza je posle rada obrisana.
+- Druga dva agenta su nezavisno ponovo pročitala kod i napisala svoje skripte. Model po karticama upoređen je sa bazom na nasumičnim ulazima; u njihovim kopijama strani ključevi su uklonjeni, a trigeri ostali aktivni.
+
+| Kartica | Slučajeva | Razlike |
+|---|---:|---|
+| 201, izlazni dokumenti | 900 | 0 posle dopune tačaka 4 i 6 |
+| 202, novčanice | 600 | 0 |
+| 203 | 960 i još 200 | 0; grane NULL i bez više tarife proverene posebno |
+| 207 | 1.200 | 9, sve objašnjene kursom partnera 0 |
+| 208, šest tabela | 1.152 | 0; prekid proveren posebno |
+| 212 | 1.440 | 0 posle dopune zaokruživanja |
+| 213, specifikacija | 199 po skupu | 0; red sa NULL proveren posebno |
+
+- Posle te provere ispravljene su kartice 201, 203, 207, 208 i 210 do 213 i dodate sumnje S-RP-24 do S-RP-30.
 
 ## Ograničenja
 

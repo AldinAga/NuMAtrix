@@ -21,10 +21,10 @@ Oznake dokaza su u [README](README.md#oznake).
 
    `pročitano`; `izvršeno` za šifre 1 i 5
 4. **Važenje vrste doprinosa se proverava na različit datum.** Zbirne procedure koriste datum dokumenta, a procedura po radniku početak perioda obračuna. Kada šifarnik istekne između ta dva datuma, zbir pokazuje 0, a radnik iznos. `izvršeno`
-5. Dve vrste doprinosa sa istom šifrom koje važe istog dana i obe imaju iznos u obračunu prekidaju proceduru greškom. `izvršeno`
+5. Šifra vrste doprinosa je tekst. Šifra koja nije broj prekida zbir greškom (`P_IZRACUNAJ_ZARADE_UKUPNO`). `izvršeno`. Dve vrste doprinosa sa istom šifrom koje važe istog dana i obe imaju iznos u obračunu prekidaju proceduru greškom. `izvršeno`
 6. Kontrolni iznosi u `UKUPNO` su zbir **svih** kontrolnih obračuna istog meseca, godine, radne jedinice i radnog odnosa. Dva kontrolna obračuna se sabiraju. Kontrolni doprinosi po vrstama su uvek 0. `izvršeno`, nule `pročitano`
 7. Procedura za primanja uzima doprinose celog obračuna, i one koji pripadaju zaradi. Dnevnik doprinosa nema oznaku izvora. Obustave, kontrolne i još neke kolone joj ne pune ništa, pa su 0. `izvršeno`
-8. Kada nema redova, deo kolona je prazan (NULL), a ne 0: umanjenje osnovice, topli obrok, regres, minuli rad, vrednost rada, prevoz, pogodnosti, prirez i ostali doprinosi. `izvršeno`
+8. Kada nema redova, deo kolona je prazan (NULL), a ne 0: umanjenje osnovice, topli obrok, regres, minuli rad, vrednost rada, prevoz, pogodnosti, prirez i ostali doprinosi. Bez kontrolnog obračuna prazno je i 16 kontrolnih iznosa (`*_KONTROLNI`), a kontrolni doprinosi su 0. `izvršeno`
 9. Ulaz `INP_TABELA_VRSTA_ID` se ne koristi. `pročitano`
 
 ## Zaokruživanje

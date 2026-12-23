@@ -1,6 +1,6 @@
 # BR-FIN-202: Plaćanje računa, novčanice i rate
 
-- **Proces / objekti:** `PLACANJE_RACUNA`, `PLACANJE_RACUNA_NOVCANICE`, `PLACANJE_TEKUCI_RACUN`, `PLACANJE_BON`, `PLACANJE_INT_KARTICA`, `OSTALA_PLACANJA`, `DNEVNIK_PLACANJE`
+- **Proces / objekti:** `PLACANJE_RACUNA`, `PLACANJE_RACUNA_NOVCANICE`, `PLACANJE_TEKUCI_RACUN`, `PLACANJE_BON`, `PLACANJE_INT_KARTICA`, `CEK`, `PLATNA_KARTICA`, `OSTALA_PLACANJA`, `DNEVNIK_PLACANJE`
 - **Status:** HYPOTHESIS (nije mereno na kopiji)
 - **Propis:** nije proveravan
 - **Odluka:** nema

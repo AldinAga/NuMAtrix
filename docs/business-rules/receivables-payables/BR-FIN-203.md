@@ -11,8 +11,10 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 Red povezuje dva dokumenta (`ZAGLAVLJE_ID` i `KREIRAN_OD_ZAGLAVLJE_ID`) i čuva iznos bez PDV, sa PDV, PDV, i osnovice i PDV po višoj, nižoj i nultoj stopi. Koji je od dva dokumenta račun, a koji avans, baza ne kaže. Po imenu tabele, avans je „kreiran od“. [zaključak]
 
 1. **Pri unosu se ništa ne računa.** Red ostaje kakav je poslat; stope i tarife ostaju 0. [izvršeno]
-2. Pri izmeni triger prati sedam polja i obrađuje **samo jedno**. Ako je promenjeno više, važi poslednje po ovom redosledu: bez PDV, sa PDV, PDV, viša osnovica, viši PDV, niža osnovica, niži PDV. [izvršeno za bez + sa]
-3. Stope: zbir tri stope tarife vrste 1 (viša) i vrste 2 (niža) koja važi na datum dokumenta `ZAGLAVLJE_ID`. [izvršeno]
+   Kolona `IZNOS_VEZANOG_DOK_SA_PDV_OM` nema podrazumevanu vrednost: ako se pri unosu izostavi, ostaje **NULL**. [izvršeno]
+2. Pri izmeni triger prati sedam polja i obrađuje **samo jedno**. Ako je promenjeno više, važi poslednje po ovom redosledu: bez PDV, sa PDV, PDV, viša osnovica, viši PDV, niža osnovica, niži PDV. [izvršeno]
+   Promena sa NULL na iznos, ili obrnuto, **ne prepoznaje se kao promena**. Ako je iznos sa PDV pri unosu izostavljen, njegov prvi upis ne računa ništa. Obračun radi tek kada je stara vrednost bila broj, pa i 0. [izvršeno, oba skupa]
+3. Stope: zbir tri stope tarife vrste 1 (viša) i vrste 2 (niža) koja važi na datum dokumenta `ZAGLAVLJE_ID`. **Ako na taj datum ne važi nijedna viša tarifa, stopa je 0**: iznos bez PDV jednak je iznosu sa PDV, a PDV je 0, bez poruke. [izvršeno]
 4. Šta se računa (V = viša stopa, N = niža):
 
 | Promenjeno | Računa se |
@@ -43,13 +45,15 @@ Nema. Stope dolaze iz `TARIFA`. Primer koristi izmišljene stope 20 i 10.
 |---|---|---|---|---|---|
 | unos: sa = 1.200 | 0 | 1.200 | 0 | 0 / 0 | 0 / 0 |
 | sa: 0 → 1.200 | 1.000 | 1.200 | 200 | 1.000 / 200 | 0 / 0 |
+| sa: **NULL** → 1.200 | **0** | 1.200 | **0** | 0 / 0 | 0 / 0 |
+| sa: 0 → 1.200, nema više tarife | **1.200** | 1.200 | **0** | – | 0 / 0 |
 | sa = 1.250 | 1.041,66 | 1.250 | 208,34 | 1.041,66 / 208,34 | 0 / 0 |
 | sa = 1.200,50 | 1.000,83 | **1.201** | 200,17 | 1.000,83 / 200,17 | 0 / 0 |
 | bez = 1.000,50 | 1.000,50 | **1.201** | **200,50** | 1.000,50 / 200,50 | 0 / 0 |
 | unos 1.500 / 1.750 / 250, pa viša osn. = 1.000 | 1.500 | 1.750 | 250 | 1.000 / 200 | 500 / 50 |
 | isto, pa sa = 1.200 | 1.000 | 1.200 | 200 | 1.000 / 200 | **500 / 50** |
 
-U petom redu PDV na osnovicu 1.000,50 po 20 % je 200,10, ukupno 1.200,60. Baza daje 200,50, to jest 0,40 više. U poslednjem redu osnovice daju 1.500, a dokument 1.000.
+U redu sa iznosom bez PDV 1.000,50 PDV na tu osnovicu po 20 % je 200,10, ukupno 1.200,60. Baza daje 200,50, to jest 0,40 više. U poslednjem redu osnovice daju 1.500, a dokument 1.000.
 
 ## Dokazi
 `ZAGL_VEZA_KON_AVANS_BIU1` 17–25 (šta se prati), 43–70 (tarifa), 71–116 (računanje). Početni parnjak se razlikuje samo po zaglavlju iz kog čita datum; svi primeri daju isto. Početna tabela nema strani ključ za `ID_ZAGLAVLJA_IZV_O_KNJIZENJU`.

@@ -13,7 +13,7 @@ Ulaz: datum, vrsta kursa (1 kupovni, 2 prodajni, 3 srednji), partner. Redosled:
 1. **Kurs partnera**, ako je partner > 0, parametar 219 = 1 i kurs važi na datum (granice su uključene) i veći je od 0. Tada se vrsta kursa zanemaruje. [izvršeno]
 2. Kurs iz `KURS` **na taj datum**, tražena vrsta. Vraća se i kada je 0. [izvršeno]
 3. Poslednji raniji kurs, bez granice starosti. [izvršeno: 12. 5. važi i za 31. 12.]
-4. Ako ranijeg nema, ili vrsta nije 1–3: NULL. [izvršeno]
+4. Ako ranijeg nema, ili vrsta nije 1–3: NULL. Izuzetak: ako uz 219 = 1 partner na taj datum ima važeći kurs 0, a opšteg kursa nema, rezultat je **0** umesto NULL. [izvršeno]
 
 Važne osobine:
 - `KURS` nema valutu. Procedura zato poznaje samo jednu drugu valutu. Kursevi po valuti su u `KURS_DNEVNIK`, koji ona ne čita. [pročitano; posledica izvršena]

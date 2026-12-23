@@ -26,6 +26,8 @@ Oznake dokaza su u [README](README.md#oznake).
 | Negativan iznos; obe strane u istoj stavci | prihvata se | `izvršeno` |
 | Druga valuta i kurs | nisu u zbiru | `pročitano` |
 
+Saldo iz ove procedure i `ukSALDO` iz specifikacije nisu isti kada je jedna strana stavke NULL: procedura oduzima zbirove, a specifikacija sabira razlike po redu ([BR-FIN-213](../receivables-payables/BR-FIN-213.md)).
+
 ## Zaokruživanje
 Iznosi se pri upisu zaokružuju na 4 decimale, polovina naviše po apsolutnoj vrednosti: 0,00005 postaje 0,0001, a 0,00004 postaje 0. Zbir se ne zaokružuje dodatno. Ravnoteža na 2 decimale može imati razliku na trećoj ili četvrtoj. (`izvršeno` zaokruživanje, `zaključak` za ravnotežu)
 

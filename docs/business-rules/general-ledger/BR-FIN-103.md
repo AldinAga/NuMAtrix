@@ -13,7 +13,7 @@ Oznake i podešavanja ispod postoje, ali ih nijedan triger naloga ne proverava. 
 | Očekivano ograničenje | Podatak | Šta baza radi | Dokaz |
 |---|---|---|---|
 | Zaključan, zatvoren ili proknjižen nalog se ne menja | `ZAKLJUCAN`, `ZATVOREN`, `PROKNJIZEN` na nalogu | unos, izmena i brisanje stavke i zaglavlja prolaze | `izvršeno` |
-| Datum je u poslovnom periodu | `OSNOVNI_PODACI.RADI_SE_OD_DATUMA`, `RADI_SE_DO_DATUMA` | stavka sa 1.1.2010. prolazi u periodu 2026. | `izvršeno` |
+| Datum je u poslovnom periodu | `OSNOVNI_PODACI.RADI_SE_OD_DATUMA`, `RADI_SE_DO_DATUMA` | stavka sa 1.1.2010. prolazi u periodu 2026. Period čita samo kontrolni pogled za dokumente `ERR_DOK_VAN_TEKUCE_GODINE`, ne i za stavke naloga | `izvršeno` |
 | Datum stavke jednak datumu naloga | oba `DATUM` | nezavisni su; stavka može i bez datuma | `izvršeno` |
 | Konto dozvoljava samo jednu stranu | `KONTO.UVEK_SE_KNJIZI_NA_STRANI` (0 obe, 1 duguje, 2 potražuje) | suprotna strana prolazi | `izvršeno` |
 | Konto je u upotrebi | `KONTO.NE_KORISTI_SE` | prolazi | `izvršeno` |

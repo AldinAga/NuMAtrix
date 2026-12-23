@@ -24,11 +24,18 @@ Ranije poznate sumnje se ne ponavljaju: broj likvidature (D-1 do D-3, D-7 u [doc
 | S-RP-16 | Kompenzacija u dve cesije daje dvostruke redove u pregledu | `VW_CESIJA_DNEVNIK` 81–82 | izvršeno, oba skupa | Dupli zbir | [206](BR-FIN-206.md) |
 | S-RP-17 | Brisanje plaćanja računa i kartice beleži se kao brisanje bona | `PLACANJE_RACUNA_BD0` 5, `PLACANJE_TEKUCI_RACUN_BD0` 5 | izvršeno | Druga baza zadržava obrisano plaćanje ili dira pogrešan bon, ako se zapis koristi | [202](BR-FIN-202.md) |
 | S-RP-18 | Novčanice: broj 0 zadržava stari iznos; vraćeni iznos se ne računa | `PLACANJE_RACUNA_NOVCANICE_BIU1` 6–31 | izvršeno | Specifikacija apoena se ne slaže sa plaćanjem | [202](BR-FIN-202.md) |
-| S-RP-19 | Zaduženje kontakta: vraćanje odsustva na 0 ne briše umanjenje; nova osnova se ne računa | `KONTAKT_ZADUZENJE_OBRACUN_BIU0` 41, 78, 104 | izvršeno | Naplaćeno 6.000 umesto 8.000 | [212](BR-FIN-212.md) |
+| S-RP-19 | Zaduženje kontakta: vraćanje odsustva na 0 ne briše umanjenje; nova osnova se ne računa; staro umanjenje se oduzima i posle promene ugovorenog procenta | `KONTAKT_ZADUZENJE_OBRACUN_BIU0` 41, 78, 104 | izvršeno | Naplaćeno 6.000 umesto 8.000 | [212](BR-FIN-212.md) |
 | S-RP-20 | Procenat umanjenja se odseca na ceo procenat | isto, 51, 64, 92, 118 | izvršeno | 1.200 umesto 1.250 | [212](BR-FIN-212.md) |
 | S-RP-21 | Prazan `NUM_VREDNOST` parametra 307 briše konačno zaduženje; odsustvo veće od radnih dana daje minus | isto, 33–40, 67–70 | izvršeno | Zaduženje NULL ili negativno | [212](BR-FIN-212.md) |
 | S-RP-22 | Specifikacija konta izostavlja redove bez objekta, a `SALDO_*` kolone su promet | `VW_IZV_FIN_SPECIFIKACIJA` 28–33 | izvršeno, oba skupa | Saldo 200 umesto 500 | [213](BR-FIN-213.md) |
 | S-RP-23 | Zabrana i kreditni limit se nigde ne proveravaju; izmena zabrane se ne beleži za sinhronizaciju | pretraga svih rutina; `PP_ZABRANA_AI0` | izvršeno, oba skupa | Prodaja zabranjenom kupcu, ako klijent ne proverava | [211](BR-FIN-211.md) |
+| S-RP-24 | Prvi upis iznosa avansa sa PDV ne pokreće obračun ako je kolona pri unosu izostavljena, jer se promena sa NULL ne prepoznaje | `ZAGL_VEZA_KON_AVANS_BIU1` 18–24; kolona bez podrazumevane vrednosti | izvršeno, oba skupa | Veza 1.200 sa iznosom bez PDV 0 i PDV 0, bez poruke | [203](BR-FIN-203.md) |
+| S-RP-25 | Bez važeće više tarife na datum dokumenta stopa avansa je 0 | isto, 43–70 | izvršeno | Bez PDV 1.200 od 1.200, PDV 0, bez poruke | [203](BR-FIN-203.md) |
+| S-RP-26 | Rok objekta partnera briše rok sa partnera i kada je za taj smer 0, dovoljno je da postoji rok za drugi smer; isti uslov na partneru daje negativan rok u konačnom | `ZAGLAVLJE_AIU0` 384–406, 451–473; `RM_ZAGLAVLJE_AIU0` 558–607, 656–700 | izvršeno, oba skupa | Račun kupcu sa rokom 30 dospeva odmah; u konačnom moguć rok −9 | [201](BR-FIN-201.md) |
+| S-RP-27 | Početni ulazni dokument bez broja dokumenta partnera i bez broja otpremnice ne dobija rok dobavljača; konačni ga dobija | `RM_ZAGLAVLJE_AIU0` 565–595, 663–692 | izvršeno | Obaveza izgleda dospela na dan unosa; dva skupa daju različito dospeće | [201](BR-FIN-201.md) |
+| S-RP-28 | Jedan red sa kursom više od oko 10,2 puta većim od novog prekida celo preuređenje | `P_PREUREDI_KURS` 33 i isti izrazi; `PREUREDI_KURS_KOMPENZACIJE` 30 | izvršeno, oba skupa | Nijedan kurs u periodu se ne ispravi; nađeni kurs 0 prekida i preuređenje kompenzacija | [208](BR-FIN-208.md) |
+| S-RP-29 | Saldo specifikacije ne sadrži redove u kojima je jedna strana NULL, a promet ih sadrži | `VW_IZV_FIN_SPECIFIKACIJA` 27, početni 23 | izvršeno, oba skupa | Saldo 89 umesto 139. Kolona podrazumeva 0, pa samo uz izričito NULL | [213](BR-FIN-213.md) |
+| S-RP-30 | Nađeni kurs 0 prepisuje dobar kurs nulom | `P_PREUREDI_KURS` 31–38 i isti blokovi | izvršeno | Dokument dobija kurs 0 (118 postaje 0) | [208](BR-FIN-208.md) |
 
 ## Šta je provereno, a nije greška
 
@@ -40,5 +47,6 @@ Ranije poznate sumnje se ne ponavljaju: broj likvidature (D-1 do D-3, D-7 u [doc
 
 1. Da li su polja zatvaranja uopšte popunjena (S-RP-01, S-RP-02).
 2. Redovi `ZAGL_VEZA_KON_AVANS` gde zbir osnovica nije jednak iznosu bez PDV (S-RP-03 do S-RP-06).
-3. Dokumenti u valuti sa praznim kursom i datumom pre najstarijeg kursa (S-RP-08).
-4. Broj redova u `KONTAKT_ZADUZENJE_OBRACUN`, `ZAGLAVLJE_CESIJA` i `DNEVNIK_KAMATA`. Nula znači da se modul ne koristi.
+3. Dokumenti u valuti sa praznim kursom i datumom pre najstarijeg kursa (S-RP-08) i kursevi više od deset puta veći od važećeg (S-RP-28).
+4. Partneri i objekti partnera kojima je popunjen samo jedan od dva roka (S-RP-26) i početni ulazni dokumenti bez oba broja (S-RP-27).
+5. Broj redova u `KONTAKT_ZADUZENJE_OBRACUN`, `ZAGLAVLJE_CESIJA` i `DNEVNIK_KAMATA`. Nula znači da se modul ne koristi.

@@ -52,10 +52,10 @@ Konačni skup: `FIN_NALOG`, `FIN_NALOG_DNEVNIK`. Početni skup: `RM_FIN_NALOG`, 
 | `P_IZRACUNAJ_UK_VREDNOSTI_NAL`; `ERR_NEZATVORENI_NALOZI`, `ERR_NEZATVORENI_NALOZI_KON` | 102 |
 | `P_AZURIRAJ_TREN_STANJE_KON_SUMA`, `P_AZURIRAJ_TRENUTNO_STANJE_KONT`, `P_AZURIRAJ_SVA_KONTA`; `FIN_NALOG_DNEVNIK_AD0`, `RM_` par; završetak `*_DNEVNIK_AIU0`; `KONTO_TRENUTNO_STANJE`, `KONTO_RM_TRENUTNO_STANJE` | 104 |
 | `FIN_NALOG_BU3`, `RM_FIN_NALOG_BU3` | 105 |
-| `IZV_FIN_DNEVNIK`, `RM_IZV_FIN_DNEVNIK`, `VW_FIN_NALOG_DNEVNIK`, `VW_FIN_POS_NALOG_DNEVNIK`, `VW_IZV_FIN_SPECIFIKACIJA`, `VW_IZV_RM_FIN_SPECIFIKACIJA` | 106 |
+| `IZV_FIN_DNEVNIK`, `RM_IZV_FIN_DNEVNIK`, `VW_FIN_NALOG_DNEVNIK`, `VW_FIN_POS_NALOG_DNEVNIK`, `VW_IZV_FIN_SPECIFIKACIJA`, `VW_IZV_RM_FIN_SPECIFIKACIJA`, `VW_FIN_NALOG_GRUPA` (samo prikaz) | 106 |
 | `KNJIZENJE_*` (10 tabela), `VW_KNJIZENJE_PROC_POLJE`, `P_POPUNI_TABELU_KNJIZNJE_DOKUME` | 107 |
-| `ARTIKAL_*_KONTO*` (16 tabela), `VW_ARTIKAL_*KON*` (12), `TROSAK_VRSTA_KONTO`, `KONTO_SPECIJALNO` | 108 |
-| `KONTO*`, `KONTO_PROMENA_*`, `P_AZURIRAJ_RODITELJA_KONTO_NAD`, `P_DODAJ_NOVO_KONTO_NAD`, `NEW_PROC_KUP_KAO_DOB`, `POSLOVNI_PARTNER_BU0` | 109 |
+| `ARTIKAL_*_KONTO*` (16 tabela), `VW_ARTIKAL_*KON*` (12), `TROSAK_VRSTA_KONTO`, `VW_TROSAK_VRSTA_KONTO`, `KONTO_SPECIJALNO` | 108 |
+| `KONTO*`, `VW_KONTO`, `KONTO_PROMENA_*`, `P_AZURIRAJ_RODITELJA_KONTO_NAD`, `P_DODAJ_NOVO_KONTO_NAD`, `NEW_PROC_KUP_KAO_DOB`, `POSLOVNI_PARTNER_BU0` | 109 |
 | `BILANS_*`, `ZAKLJUCNI_LIST`, `KONTO_NAD_BILANSI`, `P_DODAJ_NOVI_OBRAZAC`, `P_DODAJ_NOVI_OBRAZAC_DETALJ` | 110 |
 | Grupe naloga, `ERR_PROKNJ*`, `ERR_NEPOZNAT_NALOG*`, `ZAGLAVLJE_BD0`, `RM_` par | 111 |
 | Trigeri `*_BI` svih navedenih tabela | samo dodela `ID` iz generatora |
@@ -114,7 +114,9 @@ Osnovni primer za ponovni obračun: osnovica 1.000, stopa 20 %, PDV 200. Duguje 
 - Pročitana su tela objekata iz mape, bez komentara; komentari su korišćeni samo za značenje polja.
 - Skripta sa 169 provera izvršena je na praznoj Firebird 3.0.11 bazi sa svim trigerima ACIS-a i izmišljenim redovima. Neuspelih nema. Skripta i baza nisu u repozitorijumu.
 - Radi kraćih primera uklonjeni su strani ključevi na šifarnike u `ZAKUP_MESTO`, `OBJEKAT`, `POSLOVNI_PARTNER` i `MESTO`. Trigeri nisu isključivani, a ključevi naloga, stavki, konta i šeme ostali su aktivni.
-- Gde je postojalo drugo objašnjenje, provereno je i ono. Tako je utvrđeno da je `IZV_FIN_DNEVNIK` potpun kada postoje redovi sa `ID` 0.
+- Gde je postojalo drugo objašnjenje, provereno je i ono. Tako je utvrđeno da `IZV_FIN_DNEVNIK` prikazuje i stavke bez dokumenta, objekta i korisnika kada postoje redovi sa `ID` 0. Stavke bez naloga ili konta ne prikazuje ni tada.
+- Druga dva agenta su nezavisno ponovo pročitala kod i napisala svoje skripte, sa drugim brojevima. Bez neobjašnjene razlike: 1.560 dodela broja, 250 koraka uz parametar 145, 80 naloga sa zbirovima i kontrolom, 200 barkodova i 15 nasumičnih kontnih planova. U njihovim kopijama strani ključevi su uklonjeni, a trigeri ostali aktivni.
+- Posle te provere dopunjene su kartice 100, 102, 103, 105, 106 i 109.
 
 ## Ograničenja
 
@@ -122,4 +124,4 @@ Osnovni primer za ponovni obračun: osnovica 1.000, stopa 20 %, PDV 200. Duguje 
 - Vrednosti generatora su gornje granice, ne brojevi redova.
 - Istovremeni unos je proveren sa dve transakcije u istom procesu.
 - Firma možda koristi samo deo opisanog; to pokazuju tek podaci.
-- Nezavisna provera i ponovni obračun još nisu urađeni.
+- Nezavisno su samo pročitani, a nisu ponovo izvršeni: istovremeni unos, šema knjiženja (107), obrasci (110) i brisanje dokumenta (111).

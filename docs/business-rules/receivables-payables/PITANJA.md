@@ -24,3 +24,5 @@ Samo pitanja; dokument ne tvrdi šta je propisano. Pitanja o knjiženju avansa u
 | RP-16 | Ko odobrava plaćanje dobavljaču i kako se sprečava dupli nalog banci? | vlasnik procesa | Više virmana za istu likvidaturu je dozvoljeno | [204](BR-FIN-204.md) |
 | RP-17 | Koja je razlika između `PLACANJE_RACUNA` i `RM_PLACANJE_RACUNA` i zašto obe pokazuju na početno zaglavlje? Čita li servis zapis o brisanju pod imenom `PLACANJE_BON`? | Art Computer | Prenos plaćanja i ispravnost sinhronizacije | [202](BR-FIN-202.md) |
 | RP-18 | Koristi li firma redovno mesečno zaduživanje kontakata sa odbijanjem dana odsustva? | vlasnik procesa | Ako ne, pravilo se ukida | [212](BR-FIN-212.md) |
+| RP-19 | Od kog datuma teče rok dobavljaču: od datuma njegovog računa, otpremnice ili prijema? Upisuje li se uvek broj računa dobavljača? | računovođa | Dva skupa računaju različito, a bez broja početni ne računa dospeće | [201](BR-FIN-201.md) |
+| RP-20 | Ako objekat kupca nema svoj rok, treba li da važi rok kupca? | vlasnik procesa | Danas rok dobavljača na objektu briše rok kupca | [201](BR-FIN-201.md) |

@@ -7,9 +7,9 @@ Zadatak: TASK-0006-006. Izvor: tela procedura, trigera i pogleda iz izvoza baze.
 1. **Obračun bruto–neto nije u bazi.** Nijedna rutina ne računa porez, doprinose, neto, obustave ni isplatu. Procedure `P_IZRAC*` samo sabiraju ono što je već upisano. Pretpostavka: računa klijent.
 2. Baza računa ulaz: iznos reda po satima ili danima, učinak, zaradu po dokumentu, pogodnosti i ostatak odmora. Gotovo sve je u početnom skupu.
 3. Isti podaci mogu dati različit iznos, zavisno od toga da li je red unet ili menjan. Obrađen red nije zaključan i može se preračunati.
-4. Učinak grupe se ne deli brojem članova. Uz cenu za vreme, druga promena količine daje pogrešnu zaradu.
+4. Učinak grupe se ne deli brojem članova. Uz cenu za vreme, druga promena količine daje pogrešnu zaradu. Uz procenat dodatka red sa zaradom preko oko 922 ne može da se unese.
 5. Nijedna stopa nije upisana u izvršni kod. Stope su u šifarnicima, čiji sadržaj nemamo.
-6. Nađene su 33 sumnje na greške ([SUMNJE](SUMNJE.md)). Pitanja su u [PITANJA](PITANJA.md).
+6. Nađeno je 36 sumnji na greške ([SUMNJE](SUMNJE.md)). Pitanja su u [PITANJA](PITANJA.md).
 
 ## Oznake
 
@@ -160,12 +160,17 @@ Glavni primeri su u karticama. Za ponovni račun, po jedan:
 - Za primere sa zbirovima isključeni su trigeri tabela `ZAGLAVLJE` i `RM_ZAGLAVLJE`, osim dodele ID, i uklonjeni njihovi strani ključevi. Ti trigeri nisu deo zarada.
 - Preciznost: 1.500 slučajnih zarada, dva puta, poređeno sa decimalnim računom.
 - Skripta nije u repozitorijumu; čuva je izvršilac za validatora.
+- Nezavisna provera, dva agenta koji nisu pisali kartice. Pregledač je ponovo pročitao tela i pokrenuo svoje primere. Validator je napravio svoj model iz kartica i poredio ga sa bazom: 700 redova po satima, danima i satnici, bez razlike osim one od jednostruke preciznosti; 700 redova učinka, i sa dodatkom uz cenu za vreme, slažu se kada se f zaokruži na 4 decimale; 360 izmena zarade po dokumentu, bez razlike.
+- Validator je ponovio i merenje preciznosti: od 2 × 1.500 zarada razlikuje se 445 i 490 redova, najviše 0,02.
+- Provera je našla propuste u BR-PAY-002, 004, 005, 006, 008, 009, 011 i 013. Kartice su ispravljene, a dodate su S-ZR-34 do 36.
 
 ## Ograničenja
 
 - Klijent, sadržaj šifarnika i stvarni podaci nisu viđeni. Ne zna se da li se modul koristi.
 - Pretpostavka „računa klijent“ znači samo da u bazi nema rutine. Potvrdu daje snimljen SQL.
-- Nisu izvršeni: šifre doprinosa osim 1 i 5; posebna cena po danu; koeficijent uz vrste 26 i 27; istovremeni rad dva korisnika; promena jedinice mere sa različitom kategorijom; dodatak zajedno sa cenom za vreme.
+- Nisu izvršeni: šifre doprinosa osim 1 i 5; posebna cena po danu; koeficijent uz vrste 26 i 27; istovremeni rad dva korisnika; promena jedinice mere sa različitom kategorijom.
+- Validator nije proverio `P_IZRAC_ZARADE_PO_RADNIKU`, `P_IZRACUNAJ_ZARADE_PRIMANJA_UK`, S-ZR-12, 21 i 33, ni spiskove konfiguracije i osetljivih podataka.
+- Ispravke posle nezavisne provere još nisu ponovo proverene.
 - Kod više odgovarajućih redova bez redosleda, izvršeni primer pokazuje samo šta je baza vratila u tom slučaju.
 - Propisi i proizvodi na tržištu nisu istraživani.
 

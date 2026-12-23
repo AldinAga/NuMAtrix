@@ -12,8 +12,8 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
 2. **Kreditni limit** postoji na partneru i na kontaktu. Čitaju ga samo pogledi. Prekoračenje se ne sprečava. [izvršeno]
 3. Zabrana se šalje u zapis za sinhronizaciju samo pri unosu. Izmena i brisanje se ne šalju, pa druga baza može da zadrži staru zabranu. [prvo izvršeno; posledica zaključak]
 4. **Opomene:** u bazi nema tabele, polja ni rutine za opomene ili nivo opomene. [pročitano]
-5. **IOS:** postoji samo tabela `IOS_PARAMETAR` sa brojčanim vrednostima. Nijedan objekat je ne čita. Izvod otvorenih stavki pravi klijent (pretpostavka).
-6. **Izvod banke:** nema tabele za uvoz, ni pravila za prepoznavanje uplate. Nalog ima banku i broj izvoda (`IZVOD_BANKE`), a red naloga banku i `NALOG_BANKE`. `BANKA_RACUN` čuva konta za proviziju, pazar i gotovinsku uplatu; koristi ih samo klijent (pretpostavka).
+5. **IOS:** tabelu `IOS_PARAMETAR` sa brojčanim vrednostima ne čita nijedan objekat. Na partneru i kontaktu postoje i oznake `IOS_ULAZ_NE_TREBA` i `IOS_IZLAZ_NE_TREBA`; komentar na partneru kaže da se pri izradi ulaznog, odnosno izlaznog dokumenta IOS ne izračunava. Prikazuju ih samo pogledi. [pročitano] Obračun nije u bazi; izvod otvorenih stavki pravi klijent (pretpostavka).
+6. **Izvod banke:** nema tabele za uvoz, ni pravila za prepoznavanje uplate. Nalog ima banku i broj izvoda (`IZVOD_BANKE`), a red naloga banku i `NALOG_BANKE`. `BANKA_RACUN` čuva konta za proviziju, pazar i gotovinsku uplatu; koristi ih samo klijent (pretpostavka). Komentar tabele `KASA_CITAC_KARTICA` navodi da se po čitaču kartica prepoznaje objekat pri knjiženju izvoda; rutina za to ne postoji u bazi. [pročitano]
 7. `USLOVI_PLACANJA` je tekst za štampu po banci, ne uslov obračuna. [pročitano]
 
 ## Zaokruživanje

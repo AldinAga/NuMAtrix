@@ -22,7 +22,7 @@ Oznake dokaza su u [README](README.md#oznake).
 8. `ODLUKA_O_GOD_ODMORU` i `ODLUKA_O_DANIMA_G_ODMORA` ovaj triger ne čita. `pročitano`
 
 ## Zaokruživanje
-Iznos pogodnosti prolazi kroz jednostruku preciznost: 16.777.217,33 postaje 16.777.218. Za uobičajene iznose nema uticaja.
+Iznos pogodnosti prolazi kroz jednostruku preciznost: 16.777.217,33 postaje 16.777.218. Iznosi sa parama se često menjaju na četvrtoj decimali: 2.345,67 postaje 2.345,6699 (225 od 300 probnih iznosa). `izvršeno`
 
 ## Parametri
 `ZARADA_POGODNOST.IZNOS`.

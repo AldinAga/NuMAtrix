@@ -21,7 +21,7 @@ Oznake dokaza su u [README](README.md#oznake).
    „Ne“ znači: osim sopstvenih trigera nijedna rutina baze je ne čita. Pretpostavka: čita je klijent.
 2. Obračun na redu je isti u svih pet (BR-PRD-005 do 007). Jedina razlika je porez. U tri tabele ID tarife se traži u koloni `SIFRA`. Ako se ID i šifra razlikuju, cena sa porezom ostaje jednaka ceni bez poreza [izvršeno].
 3. Dve važeće tarife istog materijala: `PROIZVODNJA` uzima poslednju unetu, a `PROIZV_KON` prekida upis greškom [izvršeno]. Isto važi za `PROVERA`, odnosno obe trgovinske tabele [pročitano].
-4. `ARTIKAL_ELEMENT_NORMATIV` je normativ za deo proizvoda (`ARTIKAL_ELEMENT`). Triger upisuje objekat, grupu i cene materijala, ali **nema računanje vrednosti**: ni promena količine ih ne puni [izvršeno].
+4. `ARTIKAL_ELEMENT_NORMATIV` je normativ za deo proizvoda (`ARTIKAL_ELEMENT`). Triger upisuje objekat, grupu i cene materijala. Vrednosti se računaju **samo pri upisu ili zameni materijala**, i to iz cena pre zamene; promena količine ih ne menja [izvršeno].
 5. `DNEVNIK_ELEMENT` i `RM_DNEVNIK_ELEMENT` čuvaju materijal po elementu za konkretan dokument. Komentar u bazi kaže da je to put kada kupac bira materijal. Baza im samo dodeljuje ID; ne prave stavku dokumenta niti menjaju zalihu [pročitano].
 6. `ARTIKAL_NORMATIV_DETALJI` čuva dimenzije i koeficijente. Komentar kaže da bi količina normativa trebalo da se osveži sama. U bazi se to **ne događa** [izvršeno].
 7. Tri proizvodne tabele dozvoljavaju nepostojeći artikal i ostaju posle brisanja materijala [`PROIZVODNJA` izvršeno; ostale pročitano].
@@ -34,7 +34,7 @@ Količina 8 decimala, cene i vrednosti 4, procenti 2.
 Nema.
 
 ## Primer
-Materijal ima tarifu sa ID 7, šifrom 20 i stopom 20 %. Upisana planska cena je 100.
+Materijal ima tarifu sa ID 7, šifrom 20 i stopom 20 %. Planska cena je naknadno promenjena na 100 (pri unosu reda druga strana cene ostaje 0, BR-PRD-005).
 
 | Tabela | Planska cena sa porezom |
 |---|---:|

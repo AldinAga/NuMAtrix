@@ -24,3 +24,4 @@ Ovo su samo pitanja; dokument ne tvrdi šta je propisano. Brojevi su privremeni.
 | P-ZR-18 | Menja li se cena operacije po datumu i čuva li se stara cena? | proizvodnja | Baza ne gleda datum | [BR-PAY-010](BR-PAY-010.md) |
 | P-ZR-19 | Prenose li se neiskorišćeni dani odmora u sledeću godinu i do kada? | kadrovi | Baza sabira sve godine | [BR-PAY-013](BR-PAY-013.md) |
 | P-ZR-20 | Koje se osetljive kolone (zdravlje, sindikat, veroispovest, nacionalnost, porodica) stvarno popunjavaju, po kom osnovu i ko im pristupa? | vlasnik, pravnik | Šta se prenosi, šta briše i kako se pseudonimizuje kopija | [BR-PAY-001](BR-PAY-001.md) |
+| P-ZR-21 | Unosi li se procenat dodatka na učinak i javlja li program grešku kod većih iznosa? | proizvodnja, obračun zarada | Baza prekida unos kada je zarada reda sa procentom veća od oko 922 | [BR-PAY-011](BR-PAY-011.md) |

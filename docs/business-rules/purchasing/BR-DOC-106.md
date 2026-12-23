@@ -21,6 +21,8 @@ Ovi redovi ne ulaze u zalihu i prosek. Računaju se istim pomoćnim rutinama kao
 | `DNEVNIK`, `RM_DNEVNIK` (za poređenje) | 1.100 | 1.210, trošak 110 |
 
    Plan i ponuda su obrađeni u [rm-twins, R-14](../../database/rm-twins.md).
+
+   Unos troška kao **procenta** (`PROC_ZAVISNIH_TROSKOVA`): na konačnoj narudžbini nema efekta odmah, ali ga sledeća izmena količine primeni. (izvršeno) Početna ponuda isto koristi stari procenat. (pročitano) Na početnoj narudžbini procenat briše fakturnu cenu kao i iznos, tačka 2. (izvršeno)
 2. **Početna narudžbina: unos zavisnog troška briše fakturnu cenu i vrednost reda.** Grana troška radi sa vrednostima koje nije učitala, a završni deo trigera ih upiše kao 0. Red se oporavlja tek ponovnim unosom cene. Unos carinskog troška tu nema efekta. (izvršeno)
 3. Unos broja pakovanja (izvršeno; ispravno ponašanje kalkulacije je u [BR-DOC-008](../line-calculation/BR-DOC-008.md)):
 
@@ -52,12 +54,14 @@ Početna narudžbina, 10 × 100:
 | trošak 100 | **0** | **0** | 100 | **100** | −100 |
 | količina 11 | 0 | 0 | 100 | **0** | 0 |
 
+Procenat na konačnoj narudžbini: 8 × 25 i 15 %, trošak ostaje 0. Zatim količina 9: trošak 33,75, nabavna 258,75.
+
 Paketi: u paketu 10, na paleti 200, količina 7. Unos 3 paketa: kalkulacija 30, početni plan **0**, početna narudžbina **7** (0,035 stare palete × 200).
 
 Valuta: cena 50, kurs 0,0085, parametar 79 = 0. Kalkulacija 5.882,3529; konačni plan, ponuda i narudžbina **0,4250**.
 
 ## Dokazi
-Trošak: `RM_DNEVNIK_PRIV_BIU0_ULAZ` 795–860, 987–988; `DNEVNIK_PLAN_BIU0_NABAVKA` 559–600. Paketi: početni plan 185 i 197, početna narudžbina 191 i 205; konačni plan 158 naspram 171–195. Valuta: konačni plan 160–169, početni 173; narudžbina 163–172 i 181. Primeri E10, E11, E13, E15.
+Trošak: `RM_DNEVNIK_PRIV_BIU0_ULAZ` 795–860, 987–988; `DNEVNIK_PLAN_BIU0_NABAVKA` 559–600; procenat, početna ponuda 232. Paketi: početni plan 185 i 197, početna narudžbina 191 i 205; konačni plan 158 naspram 171–195. Valuta: konačni plan 160–169, početni 173; narudžbina 163–172 i 181. Primeri E10, E11, E13, E15.
 
 ## Test na kopiji
 Proveriti da li se u narudžbinama uopšte unosi trošak ili pakovanje. Naći početne redove narudžbine sa troškom i fakturnom vrednošću 0.

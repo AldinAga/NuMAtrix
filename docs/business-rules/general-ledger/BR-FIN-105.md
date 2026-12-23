@@ -34,6 +34,8 @@ Za broj firme sa jednom ili dve cifre deo ima 4 znaka, a za tri i više 5. Opis 
 |---|---|---|
 | Način plaćanja ≥ 10, objekat ≥ 1000 ili grupa ≥ 1000 | izmena `PROKNJIZEN` **pada sa greškom** | `izvršeno` |
 | Način plaćanja NULL | barkod je NULL | `izvršeno` |
+| Broj firme sa šest i više cifara | barkod je NULL | `izvršeno` |
+| Grupa NULL | poslednji deo izostaje: 33 znaka umesto 36 | `izvršeno` |
 | Broj promenjen posle knjiženja | barkod ostaje stari | `izvršeno` |
 | Nalog unet odmah kao proknjižen | barkod ostaje prazan | `izvršeno` |
 | `PROKNJIZEN` iz NULL u 1 | barkod se ne menja | `izvršeno` |

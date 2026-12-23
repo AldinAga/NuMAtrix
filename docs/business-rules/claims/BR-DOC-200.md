@@ -14,12 +14,12 @@ Oznake dokaza su u [README](README.md#oznake). Brojevi linija su iz tela bez kom
    |---|---|---|
    | `ZAGLAVLJE.ZAGLAVLJE_ID` | jedan izvorni dokument; 0 = nema veze | nema stranog ključa; prolazi i broj koji ne postoji |
    | `ZAGLAVLJE_VEZA.KREIRAN_OD_ZAGLAVLJE_ID` | jedan ili više izvornih dokumenata | strani ključ na isti skup; ista veza može dva puta |
-   | `RM_ZAGLAVLJE_REF_DOK` | broj i datum referentnog dokumenta i oznaka kupca, sve kao tekst | nema stranog ključa; postoji samo u početnom skupu |
+   | `RM_ZAGLAVLJE_REF_DOK` | ID izvornog dokumenta (`KREIRAN_OD_ZAGLAVLJE_ID`, broj) i, kao tekst, broj i datum referentnog dokumenta i oznaka kupca | nema stranog ključa, prolazi i ID koji ne postoji (izvršeno); postoji samo u početnom skupu |
 
 2. Baza ne poredi povraćaj sa izvornim dokumentom. Kupac, artikal, objekat i datum mogu biti različiti (izvršeno za kupca, artikal i datum).
 3. Nijedna rutina ne čita ove veze za povraćaj. `ZAGLAVLJE_VEZA` čitaju samo storno avansa, zbirovi za jednu posebnu vrstu tabele i pogledi `ERR_NE_FORMIRANI_FIN_DOK` i `ERR_RM_NE_FORMIRANI_FIN_DOK` (pročitano). Ne vidi se da li ih klijent čita ili popunjava (nije u bazi).
 4. Brisanje prodaje: prolazi ako je veza samo u `ZAGLAVLJE_ID`, pa povraćaj pokazuje na dokument kog nema. Odbija se ako postoji red u `ZAGLAVLJE_VEZA` (izvršeno).
-5. `RM_ZAGLAVLJE_REF_DOK` po nazivima kolona služi za referentni fiskalni račun (zaključak). ID se mora poslati u unosu, jer triger za brojač ne postoji (izvršeno).
+5. `RM_ZAGLAVLJE_REF_DOK` po nazivima kolona služi za referentni fiskalni račun (zaključak). ID se mora poslati u unosu, jer triger za brojač ne postoji (izvršeno). Kolone za broj i vreme fiskalnog računa (`LPFR_INVOICENUMBER`, `LPFR_DATETIME`) ima i `RM_ZAGLAVLJE_VEZA_PU`; brojač je 0 (pročitano).
 6. Početni podaci sadrže godinu rada i raspon datuma (`OSNOVNI_PODACI`). Ako firma svake godine otvara novu bazu, prodaja iz prošle godine nije u istoj bazi i prva dva mesta ne mogu da pokažu na nju (zaključak; pitanje P-RK-04).
 
 ## Zaokruživanje
