@@ -11,8 +11,27 @@ engines=${ENGINES:-fb3 fb5 pg18}
 ./engines.sh install
 set -a; . "$BENCH_ROOT/env"; set +a
 dotnet build -c Release -o "$BENCH_ROOT/bin" Bench >/dev/null
-bench() { "$BENCH_ROOT/bin/Bench" "$@" --run "$run" --out "$out"; }
-log() { "$BENCH_ROOT/bin/Bench" "$@" --run "$run" --out "$out" | sed "s/^/$run: /" >> "$out/checks.txt"; }
+# A step's results are added only when it has finished, and a finished step is skipped when the same run is started again.
+step() { # checks|results, then the arguments of Bench
+  local kind=$1 mark; shift
+  mark="$out/.done/$run $*"
+  [ -f "$mark" ] && return
+  rm -rf "$out/.part"; mkdir -p "$out/.part" "$out/.done"
+  if [ "$kind" = checks ]; then
+    "$BENCH_ROOT/bin/Bench" "$@" --run "$run" --out "$out/.part" > "$out/.part/log"
+    sed "s/^/$run: /" "$out/.part/log" >> "$out/checks.txt"
+  else
+    "$BENCH_ROOT/bin/Bench" "$@" --run "$run" --out "$out/.part"
+  fi
+  for f in summary raw; do
+    [ -f "$out/.part/$f.csv" ] || continue
+    [ -f "$out/$f.csv" ] || head -1 "$out/.part/$f.csv" > "$out/$f.csv"
+    tail -n +2 "$out/.part/$f.csv" >> "$out/$f.csv"
+  done
+  touch "$mark"
+}
+bench() { step results "$@"; }
+log() { step checks "$@"; }
 
 for scale in 1 10; do [ -d "$BENCH_ROOT/exchange/s$scale" ] || "$BENCH_ROOT/bin/Bench" generate --scale $scale > "$out/rows-s$scale.csv"; done
 for e in fb3 fb5 pg18; do ./engines.sh stop $e; done
@@ -41,4 +60,4 @@ for e in fb3 fb5 pg18; do ./engines.sh start $e; done
 log money
 log feed
 for e in fb3 fb5 pg18; do ./engines.sh stop $e; done
-log compare
+"$BENCH_ROOT/bin/Bench" compare --out "$out" | tee "$out/compare.txt"
