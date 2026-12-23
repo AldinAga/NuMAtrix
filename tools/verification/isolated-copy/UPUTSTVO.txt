@@ -1,0 +1,91 @@
+IZOLOVANA KOPIJA ACIS BAZA: UPUTSTVO ZA ADMINISTRATORA
+======================================================
+
+Šta dobijate: na jednom računaru bez mreže vraća se postojeći backup baza MAIN i SUF, a skripte
+iz ovog paketa same naprave jednu ZIP arhivu sa rezultatima. Na računar se ništa ne instalira i ne treba
+nijedna lozinka. Pravi ACIS server se ne dira.
+
+Vaš posao su četiri koraka: prekopirati backup, pokrenuti dva fajla, predati arhivu, obrisati kopije.
+
+
+PRE POČETKA
+
+[ ] Računar sa Windowsom 10 ili 11 (64-bitni) koji nije ACIS server i na kome ne radi Firebird.
+[ ] Slobodno mesto na lokalnom disku: bar pet puta veće od oba backup fajla zajedno.
+[ ] Računar na koji mogu samo ljudi koji i inače smeju da vide celu bazu. U kopiji su kupci, zaposleni,
+    zarade, cene, lozinke i ključ za SEF. Najbolje je da disk bude zaštićen BitLockerom.
+[ ] Backup koji VEĆ POSTOJI, napravljen programom gbak (obično .fbk ili .gbk). Ako je u ZIP arhivi, raspakujte ga.
+
+Ako takvog backupa nema, ovde stanite. Ne pravite ga sami i ne kopirajte fajl žive baze (.FDB).
+Obratite se firmi Art Computer ili vlasniku.
+
+
+KORAK 1. PRIPREMITE FOLDER
+
+ 1. Raspakujte paket tako da dobijete folder C:\ACIS-KOPIJA.
+ 2. Prekopirajte backup na USB disk, pa sa njega u folder C:\ACIS-KOPIJA\backup.
+    Original samo kopirajte. Nemojte ga premeštati, preimenovati ni brisati.
+ 3. Prekopirane fajlove preimenujte:
+       glavna baza   ->  MAIN.fbk
+       baza SUF      ->  SUF.fbk     (ako je nemate, nastavite bez nje i napišite to uz rezultate)
+
+
+KORAK 2. ISKLJUČITE MREŽU I VRATITE BACKUP
+
+ 1. Izvucite mrežni kabl, isključite Wi-Fi i VPN.
+    Ako računar ima virtuelne mrežne kartice (Hyper-V, VMware, VirtualBox), i njih privremeno isključite.
+ 2. Pokrenite 1-PRIPREMI.cmd i ostavite ga da radi. Kod velike baze to može da traje satima.
+    Isključite spavanje računara dok traje.
+ 3. Na kraju mora da piše: "Priprema je završena."
+
+
+KORAK 3. POKRENITE PROVERE
+
+ 1. Pokrenite 2-POKRENI.cmd i ostavite računar da radi bez drugih programa, jer se meri i brzina.
+ 2. Ako se prekine, samo ga pokrenite ponovo. Nastavlja od koraka koji nije završen.
+ 3. Na kraju se ispiše putanja arhive:
+       C:\ACIS-KOPIJA\rezultati\REZULTATI-ZA-PREDAJU.zip
+
+
+KORAK 4. PREDAJTE REZULTATE I OBRIŠITE KOPIJE
+
+ 1. Otvorite folder rezultati\ZA-PREDAJU\podesavanja i preletite tabele. Skripte sakrivaju telefone, adrese
+    i duge brojeve, ali ne mogu da prepoznaju ime osobe u nazivu ili napomeni. Ako nešto ne sme da izađe,
+    ne šaljite arhivu, nego javite vlasniku koji je to fajl.
+ 2. USB diskom prenesite samo REZULTATI-ZA-PREDAJU.zip i dajte ga vlasniku.
+    Vlasnik ga dodaje u privatni razgovor projekta ili ga čuva na svom računaru, van foldera sa kodom.
+    Arhiva NE SME na GitHub: repozitorijum projekta je javan.
+ 3. Folder rezultati\NE-IZNOSITI ostaje na ovom računaru.
+ 4. Kad vlasnik potvrdi da je arhiva u redu, pokrenite 3-OBRISI.cmd, zatim obrišite backup fajlove iz ovog
+    foldera i sa USB diska, ispraznite korpu i obrišite ceo folder C:\ACIS-KOPIJA.
+    Mrežu uključite tek posle toga.
+
+
+ŠTA NE RADITI
+
+ - Ne pokrećite ACIS program nad ovom kopijom. Mogao bi da pošalje pravu e-fakturu ili fiskalni račun.
+ - Ne uključujte mrežu dok su kopije na računaru.
+ - Ne šaljite folder NE-IZNOSITI, fajl tmp\greska.txt, ni same baze.
+
+
+AKO NEŠTO STANE
+
+ Poruka                                   Šta uraditi
+ ---------------------------------------  ---------------------------------------------------------------
+ "Računar je povezan na mrežu"            Isključite kabl, Wi-Fi, VPN i virtuelne kartice, pa ponovo.
+ "Već radi neki server baze"              Pogrešan računar. Uzmite drugi, na kome nema Firebirda.
+ "Nije backup napravljen programom gbak"  Fajl je živa baza ili arhiva. Raspakujte ga ili tražite gbak backup.
+ "Podaci ne prolaze proveru"              Pokrenite 1B-PRIPREMI-BEZ-PROVERE.cmd. To je čest slučaj kod starih
+                                          baza i zapisuje se u rezultate.
+ "Arhiva nije napravljena"                Javite koliko je redova i u kojim fajlovima, bez sadržaja.
+ "Nije urađeno: ..."                      Predajte arhivu i ovako.
+ Bilo šta drugo                           Pošaljite samo poruku sa ekrana. Kod greške je dovoljan.
+
+
+ŠTA SKRIPTE RADE
+
+ - Pre svakog pokretanja proveravaju da nema mreže, da ne radi drugi server baze i da je baza upravo
+   ona kopija koju je paket napravio. Inače odbijaju da rade i ta provera ne može da se isključi.
+ - Kopija je zaključana samo za čitanje. Merenje upisa radi na drugoj, privremenoj kopiji koja se odmah briše.
+ - U arhivu idu brojevi redova, procenti, vremena, nazivi tabela i podešavanja. Artikli i objekti dobijaju oznake,
+   a spisak ko je ko ostaje kod vas. Od novčanih iznosa ide samo razlika između tabele zaliha i zbira stavki.
