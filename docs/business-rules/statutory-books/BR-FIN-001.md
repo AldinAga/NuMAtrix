@@ -25,7 +25,7 @@ Nema iznosa.
 367 (komision, samo KPR; BR-TAX-008).
 
 ## Primer
-Ulazna faktura (tip 1) od 1.500 bez PDV, nabavna i prodajna vrednost 1.500, za koju je pozvana procedura za **KIR**: red nastaje, `UK_NAKNADA_BEZ_P` = 1.500, `OSNOVICA_OPSTA_STOPA` = 1.500, `PDV_OPSTA_STOPA` = 0. Procedura ne odbija pogrešan tip.
+Ulazna faktura (tip 1) sa jednim redom od 450 sa stopom 20 %, za koju je pozvana procedura za **KIR**: red nastaje, osnovica i promet su 0, a PDV je 90. Procedura ne odbija pogrešan tip. Trigeri stavke za tip 1 ne pune `PROD_V_BEZRAB_*`, a pune `OBRACUNATI_PDV` ([S-53](SUMNJE.md)).
 
 ## Dokazi
 `P_UPIS_U_KIR` 163–184, 175 (izlaz); `P_UPIS_U_KPR` 198–227, 210; `P_UPIS_U_KEPU` 205–222, 281–333. Odsustvo poziva: pretraga svih procedura i trigera u izvozu. Spoljni poziv iz klijenta DDL ne pokazuje.

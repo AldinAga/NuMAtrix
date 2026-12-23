@@ -20,7 +20,7 @@ Triger posle upisa ili izmene dodeljuje broj kada je `OBJEKAT_ID` > 0, a `BROJ_D
 | `ZAGLAVLJE_AIU0`, linija 78 | `ZAGLAVLJE` | `ZAGLAVLJE` |
 | `RM_ZAGLAVLJE_AIU0`, linija 64 | `RM_ZAGLAVLJE` | `RM_ZAGLAVLJE` |
 | `ZAGLAVLJE_LIKVIDATURA_AIU0`, linija 38 | `ZAGLAVLJE_LIKVIDATURA` | `RM_ZAGLAVLJE` |
-| `RM_ZAGLAVLJE_LIKVIDATURA_AIU0` | `RM_ZAGLAVLJE_LIKVIDATURA` | `RM_ZAGLAVLJE` |
+| `RM_ZAGLAVLJE_LIKVIDATURA_AIU0`, linija 38 | `RM_ZAGLAVLJE_LIKVIDATURA` | `RM_ZAGLAVLJE` |
 
 Početni i konačni skup broje se odvojeno. Isti posao zato može imati različit broj u ta dva skupa, osim ako klijent broj prenese.
 
@@ -45,7 +45,7 @@ Važi samo kada je izračunati broj 1, parametar 285 je uključen, a vrsta dokum
 
 - Korak K je brojčana vrednost parametra, ili `OBJEKAT.POCETNI_BROJ_DOKUMENTA` ako je veći od 1.
 - `BROJ_OBJEKTA` > 0: broj = `BROJ_OBJEKTA` × K + 1. Objekat 3 i K = 1.000 daju 3001, pa 3002.
-- Gotovina: osnova je deset puta veća, a zatim se dodaje 2 × K. Za isti primer prvi broj je 3 × 10.000 + 1 + 2.000 = 32001. Množenje sa deset postoji samo za K od 1.000, 10.000, 100.000 i 1.000.000.
+- Gotovina: osnova je deset puta veća, a zatim se dodaje 2 × K. Za isti primer prvi broj je 3 × 10.000 + 1 + 2.000 = 32001. Množenje sa deset postoji samo za K od 1.000, 10.000, 100.000 i 1.000.000. Za drugo K > 0 gotovina dobija 1 + 2 × K, bez broja objekta: K = 500 daje 1001.
 - Za gotovinu se proverava da li broj već postoji, osim uz `DOZVOLITI_ISTI_BROJ_DOKUMENTA` = 1. Provera gleda samo `RM_ZAGLAVLJE`, i kada se broj dodeljuje konačnom dokumentu.
 
 ## Početak godine
@@ -76,18 +76,19 @@ Prekoračenje dnevne numeracije: 26 × 100.000.000 = 2.600.000.000, a granica je
 
 [`tools/verification/duplicate_numbers.sql`](../../tools/verification/duplicate_numbers.sql) samo čita. Na izmišljenim podacima našla je tačno tri namerno napravljena duplikata. Pogledi `ERR_*DUPLI_DOK*` nisu dovoljni: grupišu i po oznaci, a `ID` u njima je zbir ID-jeva ([err-views.md](err-views.md), N10).
 
-Pre tumačenja rezultata treba znati podešavanja vrste: uz odvojenu gotovinu isti broj nije greška, ako se dokumenti razlikuju po oznaci.
+Pre tumačenja rezultata treba znati podešavanja vrste: upit obuhvata i obe tabele likvidature, a NULL u podešavanjima tumači kao i procedura. Uz odvojenu gotovinu isti broj nije greška, ako se dokumenti razlikuju po oznaci.
 
 ## Sumnje na greške u starom sistemu
 
 | Br. | Uslov | Šta se dešava | Dokaz |
 |---|---|---|---|
-| D-1 | upis likvidature | Najveći broj se traži u `RM_ZAGLAVLJE`, ne u tabeli koja dobija broj. Dok u `RM_ZAGLAVLJE` nema novog dokumenta iste vrste, svaka likvidatura dobija isti broj | čitanje oba trigera |
-| D-2 | `RM_ZAGLAVLJE_LIKVIDATURA_AIU0` | Poziv ima jedan argument manje, pa oznaka dnevne numeracije stiže na mesto načina plaćanja. Gotovina se broji kao ostalo, a dnevna numeracija se ne primenjuje | čitanje |
-| D-3 | postoji red u `NOMENKLATURA_DOKUMENTA` za vrstu | `ZAGLAVLJE_AIU0` i oba trigera likvidature zatim čitaju `NOMENKLATURA_DOK_PREFIKS` po `ID` = vrsta dokumenta, umesto po koloni vrste. Dobijaju tuđ prefiks ili nijedan. `RM_ZAGLAVLJE_AIU0` koristi ispravnu proceduru | čitanje |
+| D-1 | upis likvidature | Najveći broj se traži u `RM_ZAGLAVLJE`, ne u tabeli koja dobija broj. Dok u `RM_ZAGLAVLJE` nema novog dokumenta iste vrste, svaka likvidatura dobija isti broj: 1, 1, 1, a posle početnog dokumenta 7 dva puta 8 | izvršeno |
+| D-2 | `RM_ZAGLAVLJE_LIKVIDATURA_AIU0` | Poziv ima jedan argument manje, pa oznaka dnevne numeracije stiže na mesto načina plaćanja. Gotovina se broji kao ostalo, a dnevna numeracija se ne primenjuje | izvršeno |
+| D-3 | postoji red u `NOMENKLATURA_DOKUMENTA` za vrstu | `ZAGLAVLJE_AIU0` i oba trigera likvidature zatim čitaju `NOMENKLATURA_DOK_PREFIKS` po `ID` = vrsta dokumenta, umesto po koloni vrste. Dobijaju tuđ prefiks ili nijedan, i pogrešan opseg numeracije (objekat ili cela firma): proba je dala 801 iz niza drugog objekta. `RM_ZAGLAVLJE_AIU0` koristi ispravnu proceduru | izvršeno |
 | D-4 | nema takvog reda, a prefiks je uključen na vrsti | Oznaka da je prefiks uključen se pročita, ali prefiks ostaje prazan (isti trigeri kao D-3) | čitanje |
-| D-5 | odvojena gotovina, a `NACIN_PLACANJA_ID` je NULL | Takav dokument ne ulazi ni u jedan niz, pa sledeći može da dobije njegov broj | čitanje; poređenje sa NULL |
-| D-6 | parametar 285, brojčana vrednost 0, objekat bez broja | Prvi dokument dobija 10000, a sa brojem objekta 1 | čitanje |
+| D-5 | odvojena gotovina, a `NACIN_PLACANJA_ID` je NULL | Takav dokument ne ulazi ni u jedan niz, pa sledeći može da dobije njegov broj | izvršeno |
+| D-6 | parametar 285, brojčana vrednost 0, objekat bez broja | Prvi dokument dobija 10000, a sa brojem objekta 1 | izvršeno |
+| D-7 | oznaka dokumenta duža od tri znaka | `OZNAKA_DOK` u tabelama likvidature ima 3 znaka, a oznaka može imati 13. Upis pada sa greškom skraćivanja | izvršeno |
 
 ## Za novi sistem (`PROPOSED`)
 
@@ -96,5 +97,5 @@ Broj dodeljuje baza iz zaključanog reda po vrsti, objektu i godini, u istoj tra
 ## Ograničenja
 
 - Proba je radila nad procedurom, bez trigera i klijenta. Klijent može da zadaje broj ili da čuva dokumente jedan po jedan.
-- D-1 do D-6 nisu izvršeni na kopiji. Test za D-1: dve likvidature iste vrste i objekta bez novog dokumenta između njih.
+- D-1 do D-3 i D-5 do D-7 izvršeni su na praznoj bazi sa izmišljenim redovima, a D-4 je samo pročitan. Ništa nije izvršeno na kopiji. Test za D-1: dve likvidature iste vrste i objekta bez novog dokumenta između njih.
 - Broj finansijskog naloga i broj cenovnika dodeljuju druge procedure i nisu obrađeni ovde.

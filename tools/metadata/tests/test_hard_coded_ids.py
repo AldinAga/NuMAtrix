@@ -17,6 +17,8 @@ BEGIN
   SELECT VREDNOST FROM PARAMETAR WHERE PARAMETAR.ID = 134 INTO :TMP_REGION;
   SELECT VREDNOST FROM PARAMETAR WHERE ID = :X INTO :Y;
   SELECT NAZIV FROM PARAMETAR_OBJEKAT WHERE ID = 7 INTO :Z;
+  SELECT X FROM vrsta_dokumenta
+  WHERE id = 182 INTO :Z;
   IF (:VRSTA_DOKUMENTA_ID IN (17, 29)) THEN EXIT;
   IF (:TMPTIP_DOKUMENTA <> 5 OR 6 = :TMPTIP_DOKUMENTA) THEN EXIT;
 END^
@@ -36,7 +38,7 @@ class HardCodedIdTests(unittest.TestCase):
         self.assertEqual(self.unresolved, ["P_A"])
 
     def test_documents(self):
-        self.assertEqual(sorted(self.found["VRSTA"]), [17, 29, 77, 882])
+        self.assertEqual(sorted(self.found["VRSTA"]), [17, 29, 77, 182, 882])
         self.assertEqual(sorted(self.found["TIP"]), [5, 6, 10, 15])
 
 

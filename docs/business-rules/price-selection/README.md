@@ -32,7 +32,7 @@ Rabat iz koraka 1–2 ostaje i kada cena dođe iz koraka 3–4.
 | Marža, ulaz | INT ili PP, PPG; firma (1–5) | nije NULL | 119 |
 | Način plaćanja, izlaz | INT ili PP; firma; zatim partner | nije NULL | 210 |
 | Način plaćanja, ulaz | INT ili PP, PPG; firma; zatim partner | nije NULL | 211 |
-| Rok, izlaz | INT ili PP, PPG; firma; stanje; artikal | različit od 0 | 126 |
+| Rok, izlaz | INT ili PP, PPG; firma; stanje; artikal | među akcijama: nije NULL; stanje i artikal samo ako je rok 0 ili NULL | 126 |
 | Rok, ulaz | isto; u modelu daje grešku (D-22) | — | 127 |
 | Uslovi dokumenta | u praksi samo firma, vrsta 5 | poslednji nivo | 123 |
 

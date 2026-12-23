@@ -7,7 +7,7 @@ Zadatak TASK-0002-008. Izvor je izvoz strukture baze MAIN. Broj, rutina i ime pr
 | Grupa | Ranije | Sada | Rutina |
 |---|---:|---:|---:|
 | parametri | 94 | **94**, potvrđeno | 128 |
-| vrste dokumenata (`VRSTA_DOKUMENTA_ID`) | 49 | **67**, ispravljeno | 71 |
+| vrste dokumenata (`VRSTA_DOKUMENTA_ID`) | 49 | **68**, ispravljeno | 72 |
 | tipovi dokumenata (`TIP_DOKUMENTA`) | nije brojano | **57** | 111 |
 
 - Raniji broj 49 nije mogao da se ponovi. Novi broj obuhvata i vrednosti koje se porede preko promenljivih, u listama i pod navodnicima.
@@ -33,10 +33,10 @@ Dejstvo je pročitano iz imena promenljive, iz grananja koje sledi ili iz pravil
 | 55 | amortizacija osnovnog sredstva po mesecu umesto po danu (komentar u kodu) | 2 | `DNEVNIK_UPOTREBA_BIU0_OS`, `RM_DNEVNIK_UPOTREBA_BIU0_OS` |
 | 69 | evidencija ambalaže uz red dokumenta (BR-DOC-008) | 3 | `DNEVNIK_BIU0_CENA_TARIFA`, `RM_DNEVNIK_BD0`, `RM_DNEVNIK_BIU0_CENA_TARIFA` |
 | 79 | preračun u drugu valutu deljenjem kursom | 29 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_BIU0_KALKULACIJA`, `DNEVNIK_BIU0_KALKULACIJA_DVA` i još 26 |
-| 108 | dodela nove šifre artikla kada se promeni vrsta artikla | 2 | `ARTIKAL_AU0`, `P_DODELI_SIFRU_ARTIKLU` |
+| 108 | broj: 0–5 bira način dodele šifre artikla, 9 isključuje; 1 je vrsta artikla, 2 kategorija | 2 | `ARTIKAL_AU0`, `P_DODELI_SIFRU_ARTIKLU` |
 | 116 | u početnim knjiženjima važi cena iz konačnih | 4 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_FIN_BIU1_CENA_TARIFA`, `RM_DNEVNIK_BIU0_CENA_TARIFA` i još 1 |
 | 119 | traži se marža na ulazu (BR-PRC-017) | 12 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_FIN_AIU0_CENA_TARIFA`, `DNEVNIK_FIN_BIU1_CENA_TARIFA` i još 9 |
-| 121 | gotovinski dokumenti ulaze u konačna knjiženja | 3 | `FIN_NALOG_DNEVNIK_BIU0`, `RM_FIN_NALOG_DNEVNIK_AIU0`, `RM_ZAGLAVLJE_AIU0` |
+| 121 | čita se, a ne koristi se | 3 | `FIN_NALOG_DNEVNIK_BIU0`, `RM_FIN_NALOG_DNEVNIK_AIU0`, `RM_ZAGLAVLJE_AIU0` |
 | 122 | uključeni uslovi za akcije; zaustavlja celu pretragu akcija | 46 | `P_NADJI_CENU_IZLAZ_FIRMA`, `P_NADJI_CENU_IZLAZ_INT_OBJ`, `P_NADJI_CENU_IZLAZ_KONTAKT` i još 43 |
 | 123 | uslovi akcije na nivou zaglavlja dokumenta (BR-PRC-020) | 8 | `DNEVNIK_FIN_AIU0_CENA_TARIFA`, `DNEVNIK_PLAN_AIU0_CENA_TARIFA`, `DNEVNIK_PONUDA_AIU0_CENA_TARIFA` i još 5 |
 | 124 | traži se marža na izlazu (BR-PRC-017) | 6 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_FIN_BIU1_CENA_TARIFA`, `RM_DNEVNIK_BIU0_CENA_TARIFA` i još 3 |
@@ -44,7 +44,7 @@ Dejstvo je pročitano iz imena promenljive, iz grananja koje sledi ili iz pravil
 | 126 | traži se rok plaćanja na izlazu; u delu trigera na ulazu (vidi rm-twins.md) | 12 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_FIN_AIU0_CENA_TARIFA`, `DNEVNIK_FIN_BIU1_CENA_TARIFA` i još 9 |
 | 127 | traži se rok plaćanja na ulazu (BR-PRC-019) | 6 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_FIN_BIU1_CENA_TARIFA`, `RM_DNEVNIK_BIU0_CENA_TARIFA` i još 3 |
 | 134 | za kupce iz regiona 3 knjiži se PDV | 5 | `P_STORNIRAJ_PDV_U_KIR`, `P_STORNIRAJ_PDV_U_KIRRMDOK`, `P_STORNIRAJ_PDV_U_KIR_USLUGA` i još 2 |
-| 136 | KEPU u konačnim puni se iz početnih | 1 | `RM_ZAGLAVLJE_AIU0` |
+| 136 | čita se tek posle uslova, bez efekta | 1 | `RM_ZAGLAVLJE_AIU0` |
 | 144 | KEPU u konačnim dobija isti redni broj kao u početnim | 1 | `KEPU_AI0` |
 | 145 | nalog u konačnim dobija isti broj kao u početnim | 1 | `RM_FIN_NALOG_AIU0` |
 | 146 | PDV nivelacije u maloprodaji računa se na razliku bez PDV | 5 | `DNEVNIK_BIU0_NIVELACIJA`, `DNEVNIK_BIU0_POPIS`, `RM_DNEVNIK_BIU0_NIVELACIJA` i još 2 |
@@ -69,20 +69,20 @@ Dejstvo je pročitano iz imena promenljive, iz grananja koje sledi ili iz pravil
 | 217 | računa se zapremina artikla iz dimenzija | 1 | `ARTIKAL_DIMENZIJE_BIU0` |
 | 218 | rabat u maloprodaji ide na cenu bez PDV (BR-PRC-056) | 6 | `DNEVNIK_BIU0_RACUN`, `DNEVNIK_BIU0_RACUN_DVA`, `RM_DNEVNIK_BIU0_RACUN` i još 3 |
 | 219 | koristi se poseban kurs partnera | 1 | `P_PRONADJI_KURS` |
-| 220 | nalog se računa i u drugoj valuti | 2 | `FIN_NALOG_DNEVNIK_BIU0`, `RM_FIN_NALOG_DNEVNIK_BIU0` |
+| 220 | čita se, a grana koju čuva je prazna | 2 | `FIN_NALOG_DNEVNIK_BIU0`, `RM_FIN_NALOG_DNEVNIK_BIU0` |
 | 223 | KEPU i trgovačka knjiga po neto vrednosti, posle rabata | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
 | 224 | čita se, a ne koristi se | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
-| 225 | maloprodajno razduženje puni uplatu na račun | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
-| 226 | ID kupca za knjiženje uplate (broj, ne da/ne) | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
+| 225 | uz 227: iznos ide u uplatu umesto u razduženje, osim za kupca iz 226 | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
+| 226 | broj: ID kupca čiji se maloprodajni dokument knjiži u razduženje, a ne u uplatu (uz 225 i 227) | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
 | 227 | uplatu puni finansijski nalog | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
 | 228 | avansni račun u KIR upisuje i osnovicu | 2 | `P_UPIS_U_KIR`, `P_UPIS_U_KIR_USLUGA` |
 | 229 | avansni račun u KPR upisuje i osnovicu | 1 | `P_UPIS_U_KPR` |
-| 234 | otpis se knjiži u zaduženje | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
+| 234 | otpis se knjiži u zaduženje; u procedurama za usluge bez efekta | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
 | 237 | u trgovačku knjigu ne idu usluge | 1 | `P_UPIS_U_TRGOVACKU_KNJIGU` |
-| 240 | otpis se knjiži kao storno ulaza | 8 | `DNEVNIK_BIU0_RACUN`, `DNEVNIK_BIU0_RACUN_DVA`, `P_UPIS_U_KEPU` i još 5 |
+| 240 | otpis se knjiži kao storno ulaza; u procedurama za usluge bez efekta | 8 | `DNEVNIK_BIU0_RACUN`, `DNEVNIK_BIU0_RACUN_DVA`, `P_UPIS_U_KEPU` i još 5 |
 | 244 | dobavljač van PDV-a: u KPR se upisuje osnovica | 1 | `P_UPIS_U_KPR` |
 | 246 | poljoprivredniku se ne knjiži PDV | 1 | `P_UPIS_U_KPR` |
-| 251 | interni izlaz se upisuje u zaduženje | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
+| 251 | interni izlaz se upisuje u zaduženje; u procedurama za usluge bez efekta | 4 | `P_UPIS_U_KEPU`, `P_UPIS_U_KEPU_USLUGE`, `P_UPIS_U_TRGOVACKU_KNJIGU` i još 1 |
 | 253 | cena gotovog proizvoda po konačnim normativima | 1 | `P_IZRAC_CENU_GOTOVOG_PROIZVODA` |
 | 254 | uslovi izlaza važe i za interne dokumente (BR-PRC-006) | 4 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_FIN_BIU1_CENA_TARIFA`, `RM_DNEVNIK_BIU0_CENA_TARIFA` i još 1 |
 | 259 | postoje akcije po količini (BR-PRC-012) | 4 | `DNEVNIK_BIU0_RACUN`, `P_NADJI_C_IZL_ZA_KOLICINU`, `RM_DNEVNIK_BIU0_RACUN` i još 1 |
@@ -103,13 +103,13 @@ Dejstvo je pročitano iz imena promenljive, iz grananja koje sledi ili iz pravil
 | 386 | maloprodajni avans: stornira se osnovica | 3 | `P_STORNIRAJ_PDV_U_KIR`, `P_STORNIRAJ_PDV_U_KIRRMDOK`, `P_STORNIRAJ_PDV_U_KIR_USLUGA` |
 | 404 | kursna korekcija cene | 2 | `DNEVNIK_BIU0_CENA_TARIFA`, `RM_DNEVNIK_BIU0_CENA_TARIFA` |
 | 420 | povraćaj dobavljaču: deo u KIR, deo u KPR | 1 | `P_UPIS_U_KPR` |
-| 421 | povraćaj kupca knjiži se u KPR ili KIR | 1 | `P_UPIS_U_KIR` |
-| 425 | storno PDV-a avansa u KIR sa pozitivnim znakom | 3 | `P_STORNIRAJ_PDV_U_KIR`, `P_STORNIRAJ_PDV_U_KIRRMDOK`, `P_STORNIRAJ_PDV_U_KIR_USLUGA` |
+| 421 | povraćaj kupca: osnovica i PDV prelaze iz KIR u KPR | 1 | `P_UPIS_U_KIR` |
+| 425 | oslobođeni promet pri stornu avansa upisuje se pozitivno; PDV ostaje negativan | 3 | `P_STORNIRAJ_PDV_U_KIR`, `P_STORNIRAJ_PDV_U_KIRRMDOK`, `P_STORNIRAJ_PDV_U_KIR_USLUGA` |
 | 472 | strani partner: upisuje se ukupan promet sa PDV | 2 | `P_UPIS_U_KID`, `P_UPIS_U_KIR` |
 | 486 | elektronska dopuna: u KIR je rabat osnovica | 2 | `P_UPIS_U_KIR`, `P_UPIS_U_KIR_USLUGA` |
 | 491 | koriste se carinske stope | 2 | `DNEVNIK_BIU0_KALKULACIJA_DVA`, `RM_DNEVNIK_BIU0_KALKULACIJA_DVA` |
 | 500 | interni povraćaj ulaza: ulazna cena je poslednja nabavna | 2 | `DNEVNIK_BIU0_CENA_TARIFA`, `RM_DNEVNIK_BIU0_CENA_TARIFA` |
-| 501 | postoje posebni postupci oporezivanja | 2 | `P_UPIS_U_KIR`, `P_UPIS_U_KIR_USLUGA` |
+| 501 | isključuje obračun PDV-a na razliku po napomeni (turistička agencija, polovna dobra i slično) | 2 | `P_UPIS_U_KIR`, `P_UPIS_U_KIR_USLUGA` |
 | 520 | akcija „svi artikli“ ima najmanji prioritet | 1 | `P_NADJI_CENU_IZLAZ` |
 | 523 | poreska amortizacija po mesecu umesto po danu | 1 | `RM_DNEVNIK_UPOTR_PRIV_BIU0_OS` |
 | 525 | amortizacija uzima u obzir oba datuma | 3 | `DNEVNIK_UPOTREBA_BIU0_OS`, `RM_DNEVNIK_UPOTREBA_BIU0_OS`, `RM_DNEVNIK_UPOTR_PRIV_BIU0_OS` |
@@ -117,8 +117,8 @@ Dejstvo je pročitano iz imena promenljive, iz grananja koje sledi ili iz pravil
 | 535 | interna narudžbina je izlazna količina | 1 | `P_AZURIRAJ_NARUCENE_KOLICINE` |
 | 543 | storno PDV-a avansa upisuje osnovicu | 3 | `P_STORNIRAJ_PDV_U_KIR`, `P_STORNIRAJ_PDV_U_KIRRMDOK`, `P_STORNIRAJ_PDV_U_KIR_USLUGA` |
 | 544 | u internom dokumentu važe cene za partnera | 1 | `P_NADJI_CENU_IZLAZ` |
-| 565 | broj decimala neto cene | 2 | `P_IZRAC_PRODV_UFAK`, `P_IZRAC_PROD_VR_BEZ_RABAT` |
-| 566 | broj decimala neto vrednosti | 2 | `P_IZRAC_PRODV_UFAK`, `P_IZRAC_PROD_VR_BEZ_RABAT` |
+| 565 | broj decimala cene sa PDV | 2 | `P_IZRAC_PRODV_UFAK`, `P_IZRAC_PROD_VR_BEZ_RABAT` |
+| 566 | broj decimala vrednosti sa PDV | 2 | `P_IZRAC_PRODV_UFAK`, `P_IZRAC_PROD_VR_BEZ_RABAT` |
 | 568 | bruto vrednost se računa pa cena | 2 | `P_IZRAC_PRODV_UFAK`, `P_IZRAC_PROD_VR_BEZ_RABAT` |
 | 569 | neto vrednost se računa pa cena | 2 | `P_IZRAC_PRODV_UFAK`, `P_IZRAC_PROD_VR_BEZ_RABAT` |
 | 610 | barkod dokumenta pravi se odmah | 1 | `RM_ZAGLAVLJE_BARKOD_BU0` |
@@ -158,7 +158,8 @@ Naziv vrste ne postoji u kodu. „Gde deluje“ je oblast rutine koja broj koris
 | 77 | osnovna sredstva i sitan inventar (4) | 4 | `DNEVNIK_UPOTREBA_BIU0_OS`, `P_IZRAC_VRED_SI_PO_SBR`, `RM_DNEVNIK_UPOTREBA_BIU0_OS` i još 1 |
 | 84 | osnovna sredstva i sitan inventar (1) | 1 | `DNEVNIK_UPOTREBA_BIU0_SI` |
 | 85 | osnovna sredstva i sitan inventar (6) | 6 | `DNEVNIK_UPOTREBA_BIU0_OS`, `DNEVNIK_UPOTREBA_PRIV_BIU0_OS`, `P_IZRAC_VRED_SI_PO_SBR` i još 3 |
-| 183 | finansijski nalog (2) | 2 | `FIN_NALOG_BU3`, `RM_FIN_NALOG_BU3` |
+| 182 | finansijski nalog (1) | 1 | `P_DODELI_BR_FIN_NALOGA` |
+| 183 | finansijski nalog (3) | 3 | `FIN_NALOG_BU3`, `P_DODELI_BR_FIN_NALOGA`, `RM_FIN_NALOG_BU3` |
 | 198 | obračun ulaza (2), izbor cene i uslova (1) | 3 | `RM_DNEVNIK_BIU0_CENA_TARIFA`, `RM_DNEVNIK_BIU0_KALKULACIJA`, `RM_DNEVNIK_PRIV_BIU0_ULAZ` |
 | 199 | izbor cene i uslova (1), obračun ulaza (1) | 2 | `DNEVNIK_BIU0_CENA_TARIFA`, `DNEVNIK_BIU0_KALKULACIJA` |
 | 206 | pregled ili kontrola (1) | 1 | `IZV_O_KNJIZENJU` |
@@ -281,5 +282,7 @@ Za administratora, sa vraćene izolovane kopije, nikad sa produkcije. Format: CS
 - Obuhvaćeni su procedure, trigeri i pogledi baze MAIN. Klijentski program ima svoje brojeve koji se ovde ne vide.
 - Broj se nalazi po imenu promenljive ili kolone. Vrednost koja se prvo upiše u promenljivu drugog imena može da nedostaje.
 - Nula nije brojana, jer je kod koristi kao „nije zadato“.
-- Vrednosti upisane u naredbama `INSERT` nisu obuhvaćene.
+- Vrednosti upisane u naredbama `INSERT` alat ne traži; nezavisna pretraga ih nije našla.
+- Vrsta 394 je i podrazumevana vrednost kolone `VRSTA_DOKUMENTA_ID_PRVO_ZAD` u tabelama `OBJEKAT` i `KONTAKT_ZADUZENJE`.
+- Dejstvo je nezavisno provereno za oko 60 od 94 parametra, uglavnom na prvom mestu upotrebe.
 - Vrsta se poredi i kao tekst na nekoliko mesta; to ne menja spisak.

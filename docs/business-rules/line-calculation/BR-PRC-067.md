@@ -18,7 +18,7 @@ Oznake: `R4(x)` / `R2(x)` = zaokruživanje na 4 / 2 decimale, polovina od nule (
 Uvek: `OBRACUNATI_PDVi` = R4(`PROD_VRED_BEZ_P` × stopa i / 100).
 
 ## Zaokruživanje
-R4 iznosi, R2 procenti. Za cene iz marže u BR-PRC-070, 072 i 075: cena × marža / 100 se odseca na 6 decimala, pa se tek zbir zaokružuje. Poslednja decimala se menja samo za negativnu maržu: cena 83.6961, marža -5.38 daje 79.1933 (bez odsecanja 79.1932).
+R4 iznosi, R2 procenti.
 
 ## Parametri
 Nema parametara.

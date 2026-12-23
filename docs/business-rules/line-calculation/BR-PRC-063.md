@@ -21,7 +21,7 @@ Oznake: `R4(x)` / `R2(x)` = zaokruživanje na 4 / 2 decimale, polovina od nule (
 4. Zatim, ako se iznos promenio, `KALKULACIJA_DVA` po tački 2 računa novi procenat. Izuzetak: ako se u istoj naredbi promenila i `CARINSKA_OSNOVICA` (strani dobavljač), izvršava se grana carine, a procenat ostaje stari.
 5. Trošak ulazi u nabavnu vrednost (BR-PRC-065). Rabati 4 i 5 se ne odbijaju u tačkama 1 i 2.
 
-Za dobavljača van PDV-a u tački 3 stoji `FAK_VRED_SA_P`. Pri unosu `PROC_RAB*` koristi se stara `FAK_VRED_BEZ_P`, pre nego što se kolona ponovo upiše kao cena × q (BR-PRC-062).
+Za dobavljača van PDV-a u tački 3 stoji `FAK_VRED_SA_P`.
 
 ## Zaokruživanje
 Iznos R4; procenat 4 decimale u koloni, ali 2 decimale kad ulazi u `P_IZRAC_RAB_OD_DOB`.

@@ -23,7 +23,7 @@ Isti obrazac kao BR-PRC-050 za sve tri cene, uz q = `ULAZ`.
 Odstupanje od ostalih trigera: grane `PROD_VRED_BEZ_P`, `FAK_CENA_SA_P`, `FAK_VRED_*` i `MARZA` koriste staru količinu, ostale novu.
 
 ## Zaokruživanje
-R4. Nabavna × marža / 100 se odseca na 6 decimala pre sabiranja (BR-PRC-067).
+R4.
 
 ## Parametri
 207, 208, 209, 79. Vrednosti parametara u firmi: UNKNOWN (nisu u DDL-u).

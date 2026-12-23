@@ -6,11 +6,11 @@ Nijedna nije ispravljena. Status svih: HYPOTHESIS.
 - „Čitanje“ znači da kod nije izvršen.
 - Reč „sumnja“ je namerna: ponašanje je utvrđeno, ali namera nije. Da li pogađa firmu zavisi od parametara, vrsta dokumenata i podataka koje nemamo.
 
-Redovi S-01 do S-09, S-13, S-36 do S-38, S-42, S-43, S-46, S-49, S-50 i S-52 (ukupno 19) direktno menjaju iznose na kojima se zasniva PDV.
+Redovi S-01 do S-09, S-13, S-36 do S-38, S-42, S-43, S-46, S-49, S-50, S-52 i S-53 (ukupno 20) direktno menjaju iznose na kojima se zasniva PDV.
 
 | ID | Nalaz | Dokaz | Provera | Moguća posledica | Kartica |
 |---|---|---|---|---|---|
-| S-01 | Povraćaj kupca uz 421 = 1 ili `NOVI PROMET`: u `PDV_ODBITI` se PDV opšte stope računa dva puta. Ne važi za kupca van PDV uz 343 = 1: tada je `PDV_ODBITI` 0 | `P_UPIS_U_KIR` 1104 | izvršeno | Odbitni PDV veći za iznos PDV opšte stope | [BR-TAX-007](BR-TAX-007.md) |
+| S-01 | Povraćaj kupca uz 421 = 1 ili `NOVI PROMET`: u `PDV_ODBITI` se PDV opšte stope računa dva puta, a PDV treće stope izostaje. Ne važi za kupca van PDV uz 343 = 1: tada je `PDV_ODBITI` 0 | `P_UPIS_U_KIR` 1104 | izvršeno | Odbitni PDV veći za iznos PDV opšte stope | [BR-TAX-007](BR-TAX-007.md) |
 | S-02 | Ponovno knjiženje robnog dokumenta prepisuje i redove zavisnih troškova u KPR | `P_UPIS_REDA_U_KPR` 57, 64–107 | izvršeno | PDV dokumenta više puta u odbitku; PDV troška izgubljen | [BR-TAX-015](BR-TAX-015.md) |
 | S-03 | Tip 55 u KPR, **domaći dobavljač u PDV bez `PDV_SE_NE_MOZE_ODBITI`**: račun u minusu, osnovica i PDV u plusu; `PDV_ODBITI` u konačnom plus, u početnom minus. Srodno: strani dobavljač pri prvom upisu ima račun u plusu uz negativan PDV; dobavljač van PDV u konačnom ima `PDV_NE_ODBITI` u plusu | `P_UPIS_U_KPR` 239–247, 343–361, 588, 603, 716; početni 870–890 | izvršeno | Odbitak sa pogrešnim znakom, ako je namera umanjenje | [BR-TAX-013](BR-TAX-013.md) |
 | S-04 | Ponovno knjiženje KIR prepisuje sve redove robe istog dokumenta, i storno redove avansa. Prepisuje i storno red koji je nastao pre prvog upisa dokumenta; tada red dokumenta ne nastaje | `P_UPIS_U_KIR` 217, 420–520 | izvršeno, i sa stvarnim stornom | Storno nestaje; uz oba reda PDV se udvostručuje | [BR-FIN-003](BR-FIN-003.md), [BR-TAX-004](BR-TAX-004.md) |
@@ -62,6 +62,7 @@ Redovi S-01 do S-09, S-13, S-36 do S-38, S-42, S-43, S-46, S-49, S-50 i S-52 (uk
 | S-50 | Povraćaj dobavljaču uz 420 = 1: PDV umanjuje KIR i za dobavljača van PDV i za stranog bez `PDV_SE_PLACA` | `P_UPIS_U_KPR` 261–289, 1238–1246 | izvršeno | Obračunati PDV manji za iznos koji nikada nije odbijen | [BR-TAX-014](BR-TAX-014.md) |
 | S-51 | Rabat bez PDV se oduzima od fakturne vrednosti sa PDV: `RACUN_SA_PDV_DOBNEUPDV` i `OSLOBODJENE_NABAVKE` | `P_UPIS_U_KPR` 369, 392, 606, 621, 687, 702 | izvršeno | Iznos veći za PDV na rabat: 2.440 umesto 2.400. Bez posledice uz stopu 0 ili bez rabata | [BR-TAX-009](BR-TAX-009.md), [BR-TAX-012](BR-TAX-012.md) |
 | S-52 | `ELEKTRONSKA DOPUNA` u KIR uz 486 = 1: kada postoji osnovica opšte stope, osnovica posebne postaje 0, a njen PDV ostaje. Važi i bez rabata. Slično kao S-06 | `P_UPIS_U_KIR` 268–278; `P_UPIS_U_KIR_USLUGA` 217–227 | izvršeno | PDV bez osnovice; promet po posebnoj stopi nestaje iz osnovice | [BR-TAX-005](BR-TAX-005.md) |
+| S-53 | Dokument tipa 1 (ulaz) za koji je pozvan upis u KIR: red nastaje sa PDV, a bez osnovice i prometa, jer stavka tipa 1 ima `OBRACUNATI_PDV`, a nema prodajnu vrednost pre rabata | `P_UPIS_U_KIR` 163–184 i trigeri stavke | izvršeno | Obračunati PDV 90 bez osnovice za ulazni red od 450. Nastaje samo ako klijent pozove pogrešnu knjigu | [BR-FIN-001](BR-FIN-001.md) |
 
 ## Prvo proveriti na kopiji
 

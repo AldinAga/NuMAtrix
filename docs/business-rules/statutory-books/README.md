@@ -7,7 +7,7 @@ Zadatak: TASK-0002-006. Izvor: tela deset procedura `P_UPIS_U_*`, njihovih zbiro
 1. U bazi nema odluke koji dokument ide u koju knjigu, ni poziva procedura. Pretpostavka: to radi klijent. KIR, KPR, KID i KPD primaju svaki tip dokumenta; samo KEPU i trgovačka imaju spisak tipova.
 2. Ponovno knjiženje menja postojeći red i ne pravi duplikat. Ali prepisuje i druge redove istog dokumenta: storno avansa, zavisne troškove i uplate iz naloga u KEPU.
 3. Znak dolazi sa stavki. Procedure ga menjaju samo u posebnim slučajevima.
-4. Nađene su 52 sumnje na greške ([SUMNJE](SUMNJE.md)). Devetnaest direktno menja iznose za PDV. Storno avansa za robu u KIR se ne upisuje ako je avans već u knjizi (S-13). Izuzetak je kupac iz regiona 3 uz parametar 134 = 1: tada se storno upisuje.
+4. Nađene su 53 sumnje na greške ([SUMNJE](SUMNJE.md)). Dvadeset direktno menja iznose za PDV. Storno avansa za robu u KIR se ne upisuje ako je avans već u knjizi (S-13). Izuzetak je kupac iz regiona 3 uz parametar 134 = 1: tada se storno upisuje.
 5. Knjige nemaju kategoriju PDV ni šifru oslobođenja, pa same nisu dovoljne za novu prijavu od 2027.
 
 - Pitanja: [PITANJA-ZA-RACUNOVODJU](PITANJA-ZA-RACUNOVODJU.md)
@@ -182,7 +182,7 @@ Zaključak (HYPOTHESIS): knjige mogu da posluže kao **kontrola** ukupne osnovic
 | KEPU i trgovačka, roba i usluge | 6 vrsta objekata; 223, 225, 227, 234, 237, 240, 251, 384; partner iz 226; `SOPSTVENE_POTREBE`; 12 tipova | 113.664 |
 
 - Model je pisan uz čitanje procedura, pa ova provera potvrđuje potpunost kartica, a ne nameru koda.
-- Posle druge nezavisne provere ispravljene su kartice BR-FIN-002, 007, 008, 009 i BR-TAX-001 do 014. Dodate su sumnje S-42 do S-52.
+- Posle druge nezavisne provere ispravljene su kartice BR-FIN-002, 007, 008, 009 i BR-TAX-001 do 014. Dodate su sumnje S-42 do S-53.
 - Posle prve nezavisne provere ispravljene su kartice BR-FIN-001, 003, 007, 008, 010, 012, 013 i BR-TAX-003, 004, 007, 011, 012, 013, 015. Dodate su sumnje S-34 do S-41.
 
 ## Ograničenja

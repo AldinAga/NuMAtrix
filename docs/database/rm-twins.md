@@ -69,7 +69,7 @@ Redosled je po verovatnom uticaju: novac i PDV, zalihe, propisane knjige, ostalo
 | konačni, u `RM_ZAGLAVLJE` nema tog ID-ja | 0 | 0 | 0 |
 | konačni, `RM_ZAGLAVLJE` ima tuđ dokument tipa 1 sa istim ID-jem | 1.000 | 900 | 180 |
 
-- **Rizik:** rezultat zavisi od nepovezanog dokumenta. Ako tuđi dokument ima drugu stopu ili partnera van sistema PDV, i PDV je pogrešan. Oba skupa koriste zasebne brojače ID-ja.
+- **Rizik:** rezultat zavisi od nepovezanog dokumenta. Ako tuđi dokument ima partnera sa drugim PDV statusom ili drugi tip, i PDV je pogrešan. Oba skupa koriste zasebne brojače ID-ja.
 - **Test na kopiji:** naći redove `DNEVNIK_FIN` tipova 1, 3, 5, 23, 36, 62, 70 sa cenom i količinom različitom od 0 i vrednošću 0.
 - **Otvoreno:** možda konačne finansijske redove upisuje klijent već izračunate, uz isključene trigere.
 
@@ -95,7 +95,7 @@ Poznata razlika. Pravila po trigeru su u [BR-DOC-007](../business-rules/line-cal
 - **Mesto:** `DNEVNIK_BIU0_CENA_TARIFA` K/P 151 i 269; `DNEVNIK_BIU0_RACUN` K/P 136; `DNEVNIK_BIU0_RACUN_DVA` K/P 127.
 - **Konačni:** 56 i 58 su među ulaznim tipovima. Cena dolazi iz ulaznog cenovnika, a trigeri prodajne vrednosti se ne izvršavaju.
 - **Početni:** 56 i 58 su među izlaznim tipovima. Cena dolazi iz izlaznog cenovnika, a prodajna vrednost se računa; količina se uzima iz kolone ulaza kada nije 0.
-- **Izvršeno** sa ulaznom cenom 60/72, izlaznom 100/120 (bez/sa PDV), količinom 5 i svim parametrima 0. Tipovi 56 i 58 daju isto.
+- **Izvršeno** sa ulaznom cenom 60/72, izlaznom 100/120 (bez/sa PDV), količinom 5 i svim parametrima 0. Red je prvo upisan, a količina uneta posebnom izmenom; jedan upis sa količinom 5 u početnom ostavlja prodajnu vrednost 0. Tipovi 56 i 58 daju isto.
 
 | Red | Polje | Konačni | Početni |
 |---|---|---:|---:|
@@ -201,7 +201,7 @@ Pravila su u [BR-FIN i BR-TAX](../business-rules/statutory-books/README.md); ovd
 
 | Mesto | Konačni | Početni | Efekat |
 |---|---|---|---|
-| prazan red KEPU pri otvaranju dokumenta: `ZAGLAVLJE_AIU0` K 203–239, `RM_ZAGLAVLJE_AIU0` P 285 | uvek | preskače se kada je način plaćanja 2, a parametar punjenja konačne knjige 0 | **ograničava tačku 5 u [BR-FIN-002](../business-rules/statutory-books/BR-FIN-002.md)**, koja važi u celini samo za konačni skup |
+| prazan red KEPU pri otvaranju dokumenta: `ZAGLAVLJE_AIU0` K 203–239, `RM_ZAGLAVLJE_AIU0` P 285 | uvek | preskače se kada je način plaćanja 2, bez obzira na parametar 136, koji se čita tek posle uslova (P 327–330) | gotovinski početni dokument nema red dok se ne proknjiži; vidi [BR-FIN-002](../business-rules/statutory-books/BR-FIN-002.md). Izvršeno |
 | red KEPU iz naloga: `RM_FIN_NALOG_DNEVNIK_AIU0` P 88–91 | upisuje | preskače način plaćanja 2 | gotovinska uplata može biti samo u jednoj knjizi |
 | trgovačka knjiga iz naloga: `FIN_NALOG_DNEVNIK_AIU0` K 18–73, `RM_FIN_NALOG_DNEVNIK_AIU0` P 143–200 | izmena oznake usluge ne menja red | menja i upisuje oznaku | red ostaje označen kao roba |
 | brisanje iz trgovačke knjige: K 76, P 204 | stara oznaka za KEPU | prava oznaka | poznato: [S-40](../business-rules/statutory-books/SUMNJE.md) |
@@ -240,6 +240,7 @@ Uključuje uslov iz stanja partnera (marža i rok) u trigerima cene:
 | Mesto | Konačni | Početni | Efekat |
 |---|---|---|---|
 | `DNEVNIK_PRIV_BIU0_IZLAZ` K 83, P 117 | računa vrednost za tipove 8, 12, 20, 26, 31, 34 | i za 43, 60, 77 | tip 43 u konačnom dobija cenu, ali ne vrednost |
+| `DNEVNIK_PRIV_BIU0_POPIS`, tipovi 9 i 33: K 119, P 346 | pri izmeni količine od prodajne vrednosti oduzima nabavnu **cenu** | oduzima nabavnu **vrednost** | 5 × 100 uz nabavnu cenu 60: razlika u ceni 440 naspram 200 |
 | `DNEVNIK_PRIV_BIU0_ULAZ` | tipovi 7, 35, 47 | i tip 78 | isto za tip 78 |
 | cena reda `DNEVNIK_PRIV` | posle upisa, dodatnim izmenama | pre upisa; preskače zatvoren red; parametri 204 i 205 za količinu na stanju; evro | drugi redosled trigera, moguća druga cena |
 | `DNEVNIK_PLAN_BIU0_PRODAJA` K 333, 341, 378, 386; P 346, 355, 393, 402 | rabati 4 i 5: nova vrednost | stara vrednost | početni plan kasni jednu izmenu |
@@ -252,6 +253,7 @@ Uključuje uslov iz stanja partnera (marža i rok) u trigerima cene:
 
 Već opisano u [BR-DOC-007](../business-rules/line-calculation/BR-DOC-007.md) (tip 10, parametri 22 i 116, planska cena, provera delioca), [D-01, D-02, D-03, D-05, D-18, D-20, D-23](../business-rules/price-selection/SUMNJE.md) i [P-17](../business-rules/price-selection/PROTIVRECNOSTI.md). Poređenje dodaje:
 
+- `P_NADJI_CENU_IZLAZ_PP` 765 i `P_NADJI_CENU_IZLAZ_KONTAKT` 765: početna polovina postavlja rabat 5 na stalnu vrednost 5, umesto na rabat iz akcije ([BR-PRC-006](../business-rules/price-selection/BR-PRC-006.md)). Menja cenu.
 - `P_NADJI_ROK_ULAZ_PP_GRUPA` 54–503: uz parametar 122 = 1, u delu za posebne uslove početna grana visi na unutrašnjoj proveri umesto na oznaci skupa. Konačni dokument zato čita i početno zaglavlje i početne akcije, a početni tu ne dobija ništa. Opšti deo (od 505) je ispravan.
 - `P_NADJI_ROK_ULAZ_FIRMA`: jedna provera broja akcija u jednoj polovini nema uslov po objektu, pa akcija drugog objekta može prekinuti traženje.
 - `P_AZUR_FAK_C_SAR_ZAART` 128 i `P_AZUR_PROD_C_SAR_ZAART` 95: konačna polovina traži tarifu sa oznakom 1. U bazi ih zovu samo dve procedure koje niko ne poziva.
@@ -269,14 +271,14 @@ Već opisano u [BR-DOC-007](../business-rules/line-calculation/BR-DOC-007.md) (t
 | Mesto | Konačni | Početni |
 |---|---|---|
 | `DNEVNIK_UPOTREBA_PRIV_BIU0_OS` K 220, `RM_DNEVNIK_UPOTR_PRIV_BIU0_OS` P 337, poreska amortizacija | ispravka vrednosti ostaje stara | stara ispravka + nova amortizacija, sa gornjom granicom; parametri 523 i 525 |
-| `P_NADJI_GRUPU_PORESKE_AMORT` 31–35 / 51–55 | čita osnovu grupe | ne čita je; uvek podrazumeva sadašnju vrednost |
+| `P_NADJI_GRUPU_PORESKE_AMORT` 31–35 / 51–55 | čita osnovu grupe, ali je triger ne koristi: K 212 uvek računa od sadašnje vrednosti | osnovu grupe ne čita; koristi osnovu upisanu kod artikla |
 | `DNEVNIK_UPOTREBA_AIU0_CEN_TA` K 76, P 83–106 | uvek ulaz 1 | izlaz 1 za tipove 6 i 36, ulaz 1 za 5 i 37 |
 | `ZAGLAVLJE_TROSAK_BIU0` | ne preračunava uvoz | preračunava uz parametar 728 = 1 i oznaku uvoza |
 | `ZAGLAVLJE_TROSAK_PODELA_BIU0` K 38–51, P 38–52 | izmena iznosa bez PDV menja samo procenat; iznos sa PDV ostaje stari | menja i drugi iznos, sve na 2 decimale |
 | `RADNIK_OPERACIJA_DNEV_BIU0` K 5–10, P 11–126 | samo količina × vrednost operacije, pri izmeni količine | širi obračun učinka |
 | `POREZ_UMANJENJE_BI0` | stopa, umanjenje i osnovice po obračunskom periodu; vrsta radnog odnosa uvek 1 | po datumu isplate; vrsta radnog odnosa iz zaglavlja |
 
-Primer za grupu amortizacije: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %, osnova grupe je nabavna vrednost, a kod artikla osnova nije upisana (ona ima prednost). Konačni daje 10.000, početni 4.000.
+Primer za poresku amortizaciju: nabavna vrednost 100.000, sadašnja 40.000, stopa 10 %. Ako je nabavna vrednost izabrana kao osnova samo na grupi, oba skupa daju 4.000. Ako je izabrana kod artikla, konačni daje 4.000, a početni 10.000. Izvršeno.
 
 Primer za podelu troška: račun 1.000 / 1.200, podela 500 / 600, iznos bez PDV se menja na 300. Konačni ostaje 300 / 600, početni daje 300 / 360.
 
@@ -284,12 +286,14 @@ Primer za podelu troška: račun 1.000 / 1.200, podela 500 / 600, iznos bez PDV 
 
 - **Zaokruživanje zarada.** `RADNIK_ZARADA_OSNOVNO`: koeficijenti u konačnoj imaju 2, u početnoj 4 decimale. Koeficijent 1,2345 na 100.000 daje 123.000 naspram 123.450. `RADNIK_ZARADA.SATI_UKUPNO` je u konačnoj ceo broj, pa se 7,5 sati ne može zapisati.
 - **`KEPU` nema primarni ključ** u konačnoj, a u početnoj ima. Baza ne sprečava dvostruki ID u propisanoj knjizi.
+- **`PLACANJE_RACUNA.ZAGLAVLJE_ID`** i `PLACANJE_RACUNA_NOVCANICE.ZAGLAVLJE_ID` u konačnoj imaju strani ključ na `RM_ZAGLAVLJE`. Plaćanje dokumenta koji postoji samo u `ZAGLAVLJE` baza odbija (izvršeno).
 - **`ZAGLAVLJE_INO`**: ID partnera i JCD-a su u konačnoj tekst i datum, u početnoj brojevi. Prenos broja u datumsku kolonu ne može uspeti.
 - **`DNEVNIK_PLAN`**: rabati 2 i 3 "na bruto" su u konačnoj procenat, a u početnoj oznaka 0/1. `DNEVNIK` u oba skupa koristi oznaku.
 - **Bez stranog ključa u konačnoj:** konto u `FIN_NALOG_DNEVNIK`, grupa naloga u `FIN_NALOG`, vrsta u `ZAGLAVLJE`, artikal u `CENOVNIK_DNEVNIK`. **Bez ključa u početnoj:** artikal i objekat u `RM_TRENUTNO_STANJE`. Tu treba tražiti siročad pre migracije.
 - **Mesto troška i dimenzije** (`DNEVNIK`, `ZAGLAVLJE_TROSAK_PODELA`): podrazumevano 0 u konačnoj, 1 u početnoj. Isti neunet podatak pada u dve grupe izveštaja.
 - **`ZAGLAVLJE_DODATNI_POD`**: strani ključ konačne visi na liniji prodaje, a pokazuje na linije otkupa.
 - **`ZARADA_OBRACUN_KONACNO`**: 14 kolona (olakšice, krizni porez, konačni porez i doprinosi) postoji samo u početnoj, pa se pri prenosu gube.
+- **Pogledi `VW_AK_MARZA_*`, `VW_ZAGLAVLJE_RADNIK_ZARADA` i `VW_IZV_FIN_SPECIFIKACIJA`** razlikuju se u spajanju ili kolonama. Obavezno spajanje izostavlja red bez povezanog podatka.
 
 ## Vrste dokumenata koje odgovaraju jedna drugoj
 
@@ -320,14 +324,14 @@ Kod potvrđuje par kada oba blizanca u istoj grani imaju po jednu od dve vrste. 
 
 | Grupa | Zašto ne menja rezultat |
 |---|---|
-| tabele, generatori i oznaka skupa 0/1 | svaki blizanac radi nad svojim tabelama |
+| tabele, generatori i oznaka skupa 0/1 | svaki blizanac radi nad svojim tabelama, osim gde je navedeno (R-01, R-05, R-08, R-12, `PLACANJE_RACUNA`, i `ZARADA_PRIMANJA_OB_SETUP_BI` koji uzima početni generator) |
 | `NOSIOC_AKCIJE` / `NOSIOC_AKCIJE_ID`, `BROJ_MESECI` / `BBROJ_MESECI`, `DNEVNIK_ID` / `RM_DNEVNIK_ID` | samo ime; važno za mapiranje pri migraciji |
 | domen `DN_ID DEFAULT 0` / `DN_ID_NULL` | isti ceo broj, ista podrazumevana 0 |
 | default naveden u tabeli ili dolazi iz domena | isti rezultat pri upisu (`DNEVNIK_FIN`, `DNEVNIK_PONUDA`, `DNEVNIK_PRIV`, `ZAGLAVLJE_TROSAK`) |
 | tabele akcija, default datuma "danas" samo u početnoj | bitno samo ako klijent ne pošalje datum; u konačnoj ostaje NULL |
 | redosled deklaracija, zagrade, imena promenljivih, ograničenje na jedan red pri čitanju po ključu | isti put izvršavanja |
 | `DNEVNIK_BIU0_RACUN` K 264, dodatni uslov za storno | ponavlja spoljni uslov |
-| `P_NADJI_C_IZL_*`, `P_NADJI_CENU_*`: tekst porekla cene | menja se natpis, ne cena |
+| `P_NADJI_C_IZL_*`, `P_NADJI_CENU_*`: tekst porekla cene | menja se natpis, ne cena; izuzetak je rabat 5 u R-15 |
 | pogledi `IZV_KIR`, `IZV_TRG_KNJIGA`, `ERR_SVI_DOKUMENTI`, `ERR_NE_FORMIRANI_FIN_DOK` | samo redosled spajanja i kolona |
 | pogledi `IZV_DNEVNIK`, `IZV_KPD`, `VW_AKC_*` | jedna strana ima kolone više; zajedničke su iste |
 | `P_NADJI_NACPL_IZLAZ_PP_GRUPA`, nosilac akcije 4 / 1 | nema pozivaoca (D-19) |
@@ -353,8 +357,9 @@ Od 133 `RM_` tabele, 102 imaju blizanca istog imena, a još 7 parova ima drugač
 | `RADNIK_POGODNOST_BIU0` | konačna | iznos iz šifarnika pogodnosti | nema |
 | `RM_RADNIK_ZARADA_BIU0`, `RM_RADNIK_OPERACIJA_DNEV_AIU0`, `RM_ZAGLAVLJE_RADNIK_ZARADA_BIU0` | početna | obračun zarade; prvi čita konačni setup `ZARADA_OBRACUN_SETUP` | konačna zarada se u bazi ne računa |
 | `RM_DNEVNIK_UPOTREBA_PRIV_AIU0` | početna | ažuriranje posle upisa privremene upotrebe | nema |
+| `RM_ZAGLAVLJE_BARKOD_BU0`, `ZAGLAVLJE_BARKOD_BU3` | obe | samo početni pravi barkod pre knjiženja, uz parametar 610 | konačni ga pravi tek pri knjiženju |
 | 6 trigera `_BI` / `_BI0` koji samo dodeljuju ID | obe | drugačije ime | isto ponašanje |
-| pogledi `ERR_RM_*` (6), `VW_RM_*` (13) | početna | kontrole i pregledi početnog skupa | kontrole konačnog nemaju par; vidi [err-views](err-views.md) |
+| pogledi `ERR_RM_*` (6), `VW_RM_*` (13) | početna | kontrole i pregledi početnog skupa | parovi kontrola su u [err-views](err-views.md) |
 
 ## Poređenje tabela: svih 102 para
 
@@ -418,7 +423,7 @@ U tabeli je "—" kada default ne postoji (upis bez vrednosti daje NULL). 50 par
 | KIR | jednako |  |
 | KPD | jednako |  |
 | KPR | jednako |  |
-| PLACANJE_RACUNA | default, tip | DATUM_PLACANJA: 'NOW' / —; NOVCANICA_S_BROJ, VRACENA_NOVCANICA_S_BROJ: '' / —; NOVCANICA_ID, VRACENA_NOVCANICA_ID: DN_ID / DN_ID_NULL |
+| PLACANJE_RACUNA | default, tip | DATUM_PLACANJA: 'NOW' / —; NOVCANICA_S_BROJ, VRACENA_NOVCANICA_S_BROJ: '' / —; NOVCANICA_ID, VRACENA_NOVCANICA_ID: DN_ID / DN_ID_NULL; strani ključ u obe pokazuje na RM_ZAGLAVLJE |
 | RADNIK_OBUSTAVA | jednako |  |
 | RADNIK_OLAKSICA | jednako |  |
 | RADNIK_OPERACIJA_DNEVNIK | tip | OPERACIJA_RADA_ID: DN_ID_NULL / DN_ID; PROMENA_ZARADE_PROCENAT: DN_PROCENAT / DN_PROCENAT_2 |
@@ -502,6 +507,6 @@ Parovi sa skraćenim imenom:
 - **Nije mereno na kopiji.** Broj pogođenih dokumenata nije poznat ([U-01](../../UNKNOWN-DATA.md)).
 - Izvršeno je: R-01 do R-04, R-06, R-09 i upis iz R-07, sa sintetičkim redovima i parametrima 0 osim gde piše. U R-03 je traženje cene zamenjeno stalnim cenama. Ostalo je pročitano.
 - Klijent može da računa vrednosti sam ili da isključi trigere. Tada kvar postoji u kodu, ali ne i u podacima.
-- Alat poredi tekst iskaza i traži najbliži par. Ne dokazuje jednako ponašanje: zajednička greška oba blizanca nije razlika. Provera "ukršteno" hvata samo pogrešan skup.
+- Alat poredi tekst iskaza i traži najbliži par. Ne dokazuje jednako ponašanje: zajednička greška oba blizanca nije razlika. Provera "ukršteno" hvata samo pogrešan skup. Ne prijavljuje strani ključ koji pokazuje na drugi skup, pogrešan generator, ni upit nad drugim skupom unutar `IF (EXISTS(...))`. Objekte sa nastavkom `_RM` ne uparuje; 11 takvih parova pogleda nije poređeno alatom.
 - 72 različite polovine su pregledane po iskazima, a detaljno su praćene one koje diraju cenu, zalihe i knjige. Zarade i osnovna sredstva su pregledani ukratko.
 - Značenje brojeva vrsta, tipova i parametara nije pretpostavljeno.

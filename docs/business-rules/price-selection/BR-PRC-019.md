@@ -11,11 +11,11 @@
 
 ## Pravilo
 
-Prvi rok različit od 0 i NULL:
+Traži se redom:
 
-1. Akcija roka: INT 1–5 za interne, inače PP 1–5, PPG 1–5; zatim firma 1–5.
-2. `TRENUTNO_STANJE.ROK_PLACANJA_ZA_KUPCA` (izlaz) ili `ROK_PLACANJA_OD_DOBAVLJACA` (ulaz).
-3. `ARTIKAL.VALUTA_KUPCU` ili `VALUTA_OD_DOBAVLJACA`.
+1. Akcija roka: INT 1–5 za interne, inače PP 1–5, PPG 1–5; zatim firma 1–5. Pretraga staje na prvoj vrednosti koja nije NULL, pa je zaustavlja i rok 0.
+2. `TRENUTNO_STANJE.ROK_PLACANJA_ZA_KUPCA` (izlaz) ili `ROK_PLACANJA_OD_DOBAVLJACA` (ulaz), ako je rok iz koraka 1 nula ili NULL.
+3. `ARTIKAL.VALUTA_KUPCU` ili `VALUTA_OD_DOBAVLJACA`, ako je rok i dalje nula ili NULL.
 4. Inače 0.
 
 Izuzeci u kodu:
@@ -39,6 +39,7 @@ Artikal: kupac 30, dobavljač 45.
 | Slučaj | Rok |
 |---|---|
 | Izlaz, akcija 60 | 60 |
+| Izlaz, PP akcija 0, akcija firme 33 | **30** (artikal, ne 33) |
 | Izlaz, konačni, stanje 15 | 15 |
 | Izlaz, početni, stanje 15 | **30** |
 | Ulaz, bez akcije | **greška konverzije** |

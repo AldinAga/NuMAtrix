@@ -28,6 +28,7 @@ NAMES = {"VRSTA": r"VRSTA_DOKUMENTA\.ID|\w*VRST[AE]_?DOKUMENTA(?:_ID)?|\w*VRSTA_
 PARAMETER = re.compile(r"\bFROM\s+PARAMETAR\b([^;]*)", re.I)
 PARAMETER_ID = re.compile(r"(?<![\w$])ID\s*(?:=\s*'?(\d+)|IN\s*\(([\d\s,']+)\))", re.I)
 VALUES = r"\s*(?:=|<>|!=|(?:NOT\s+)?IN)\s*(\(\s*'?\d[\d\s,']*\)|'?\d+\b)"
+KIND_QUERY = re.compile(r"\bFROM\s+VRSTA_DOKUMENTA\s+WHERE\s+ID\s*=\s*'?(\d+)", re.I)
 REVERSED = r"(?<![\w.])(\d+)\s*(?:=|<>)\s*:?(?:\w+\.)?(?:{})\b"
 
 Usage = dict[int, dict[str, set[str]]]
@@ -56,6 +57,8 @@ def find(schema: Schema) -> tuple[dict[str, Usage], list[str]]:
         for group, pattern in NAMES.items():
             hits = [(m[1], m[2]) for m in re.finditer(rf"\b({pattern})\b{VALUES}", body, re.I)]
             hits += [("", m[1]) for m in re.finditer(REVERSED.format(pattern), body, re.I)]
+            if group == "VRSTA":
+                hits += [("ID", m[1]) for m in KIND_QUERY.finditer(body)]
             for variable, values in hits:
                 for number in map(int, re.findall(r"\d+", values)):
                     if number:

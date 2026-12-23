@@ -11,7 +11,7 @@
 
 ## Pravilo
 
-Namera koda je da akcija dokumenta (`AK_DOK_*`) da rok, zbirni rabat 2, „relativno“, „PDV se plaća“ i fiksnu maržu. Artikal, količina i iznos su u pozivu 0, pa praktično vredi samo vrsta 5 (ključ 0).
+Namera koda je da akcija dokumenta (`AK_DOK_*`) da rok, zbirni rabat 2, „relativno“, „PDV se plaća“ i fiksnu maržu. Artikal, količina i iznos su u pozivu 0, pa praktično vredi samo vrsta 5 (ključ 0). Akcija mora imati i isti `VRSTA_DOKUMENTA_ID` kao zaglavlje; bez toga se ne nalazi ništa.
 
 Izlaz, stvarno ponašanje:
 

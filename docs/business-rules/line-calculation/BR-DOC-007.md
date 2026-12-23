@@ -25,9 +25,7 @@ Telo je isto, osim sledećeg:
 | `KALKULACIJA_DVA` | vrsta 58; bez provere delioca kod carinske osnovice | vrsta 59; delilac 0 se proverava |
 | `NIVELACIJA` | vrsta 58 | vrsta 59 |
 
-Posledica za tipove 56 i 58 postoji već pri prvom upisu reda. U `DNEVNIK` početna cena dolazi iz `P_IZRAC_CENU_ZA_ULAZ`, a `RACUN` se ne izvršava: neto vrednost ostaje 0, a red sa količinom u `IZLAZ` ima vrednosti 0. U `RM_DNEVNIK` cena dolazi iz `P_IZRAC_CENU_ZA_IZLAZ`; INSERT računa vrednosti iz `IZLAZ`, pa red sa količinom u `ULAZ` ima vrednosti 0 do prve izmene količine.
-
-Posle toga, za `RM_` tipove 56 i 58: cene i rabat računa `RM_..._RACUN`, a maržu `RM_..._KALKULACIJA_DVA`.
+Posledica za `RM_` tipove 56 i 58: cene i rabat računa `RM_..._RACUN`, a maržu `RM_..._KALKULACIJA_DVA`.
 
 ## Zaokruživanje
 Isto kao u osnovnom trigeru.
@@ -36,23 +34,6 @@ Isto kao u osnovnom trigeru.
 Parametri 22, 116, 374, 375. Vrednosti parametara u firmi: UNKNOWN (nisu u DDL-u).
 
 ## Primer
-Tip 56 (58 isto), ulazna cena 60 / 72, izlazna 100 / 120, st = 20, svi parametri 0:
-
-| Korak | Kolona | `DNEVNIK` | `RM_DNEVNIK` |
-|---|---|---|---|
-| INSERT sa `ULAZ` = 5 | `PROD_CENA_BEZ_P` | 60.0000 | 100.0000 |
-| | `PROD_VRED_BEZ_P` / `NAB_VRED_BEZ_P` | 300.0000 / 300.0000 | 0.0000 / 0.0000 |
-| INSERT sa 0, zatim `ULAZ` = 5 | `PROD_VRED_BEZ_P` / `PROD_VRED_SA_P` | 300.0000 / 360.0000 | 500.0000 / 600.0000 |
-| | `PROD_V_BEZRAB_BEZP` | 0.0000 | 500.0000 |
-| | `OBRACUNATI_PDV1` | 60.0000 | 100.0000 |
-| | `NAB_VRED_BEZ_P` | 300.0000 | 300.0000 |
-| zatim `PROD_CENA_SA_P` = 180 | `PROD_VRED_BEZ_P` | 750.0000 | 750.0000 |
-| | `PROD_V_BEZRAB_BEZP` | 0.0000 | 750.0000 |
-| | `MARZA` | 150.00 | 0.00 |
-| INSERT sa 0, zatim `IZLAZ` = 5 | `PROD_VRED_BEZ_P` / `NAB_VRED_BEZ_P` | 0.0000 / 0.0000 | 500.0000 / 300.0000 |
-
-Izmena marže:
-
 `RM_DNEVNIK`, tip 56, ulaz 5, prodajna 100 / 120, nabavna 60. Izmena `MARZA` = 30:
 
 - `PROD_CENA_BEZ_P` = R4(60 × 1.30) = 78.0000, `PROD_VRED_BEZ_P` = 390.0000.
@@ -65,5 +46,4 @@ Izmena marže:
 Na kopiji naći `RM_` redove tipa 56 i 58 sa neto cenom većom od bruto cene.
 
 ## Sumnja na grešku u postojećem kodu
-1. Isti red tipa 56 ili 58 ima različitu cenu, vrednost i PDV u početnom i konačnom skupu već od prvog upisa: 300 / 360 prema 500 / 600.
-2. Neslaganje neto i bruto cene na `RM_` tipovima 56/58 posle izmene marže ili razlike u ceni.
+Neslaganje neto i bruto cene na `RM_` tipovima 56/58 posle izmene marže ili razlike u ceni.
