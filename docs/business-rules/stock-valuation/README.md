@@ -78,11 +78,11 @@ Nisu ispravljene. Za svaku treba odluka: zadržati, ispraviti ili ukinuti.
 | 2 | Prekidač za fakturnu cenu upravlja nabavnom; prekidač za nabavnu nema učinka | Razduženje po pogrešnoj ceni | `P_IZRAC_CENU_ZA_IZLAZ` 1061–1065 |
 | 3 | Izlaz pre prvog ulaza ima cenu 0; ceo ulaz pada na ostatak | Prosek 200 umesto 100 | BR-INV-003 |
 | 4 | Preračun izlaza ne deli sa brojem komada | 230 umesto oko 10 po komadu | `P_AZURIRAJ_TREN_STANJE_U_DOK` 54, 95–110 |
-| 5 | Isti preračun menja cenu na ulazima tipa 27, 36 i 62 i može upisati NULL | Gubi se stvarna ulazna cena | ista procedura, 52 i 160–222 |
+| 5 | Isti preračun menja cenu na ulazima tipa 15, 27, 36 i 62 (u konačnom skupu i 56 i 58) i može upisati NULL | Gubi se stvarna ulazna cena | ista procedura, 52 i 111–222 |
 | 6 | U objektu vrste 1 procedura deli svaki izlaz sa `N`, a triger deli cenu samo za vrste dokumenta sa spiska | Ako je na drugoj vrsti upisana cena po jedinici, prosek u primeru pada sa 120 na 62,6083 | 001, 006 |
 | 7 | `P_IZRACUNAJ_PROSECNE_CENE` u saldu fakturne cene bez poreza množi izlaznu cenu sa `ULAZ` umesto sa `IZLAZ` | 33,3333 umesto oko 100 kada postoji rabat | linije 65 i 176 |
 | 8 | `P_IZRAC_CENU_GOTOVOG_PROIZVODA`, vrsta cene 2: u cenu bez poreza dodaje se cena **sa** porezom | Previsoka cena gotovog proizvoda | linija 92 |
-| 9 | `P_AZUR_TREN_STANJE_POGLED` puni istu tabelu starijim računom: bez komada, korekcija, rezervacija i zamene negativnog proseka | Rezultat zavisi od toga ko je poslednji računao. Ulaz 10 × 130, izlaz 15 × 100: 40 umesto 130 | linije 95–215; baza je ne poziva |
+| 9 | `P_AZUR_TREN_STANJE_POGLED` puni istu tabelu starijim računom: bez komada, korekcija, rezervacija i zamene negativnog proseka | Rezultat zavisi od toga ko je poslednji računao. Ulaz 10 × 130, izlaz 15 × 100: 40 umesto 130. Laki režim (205–209) računa količinu iz starih zbirova, pa u testu obrasca ostaje 6 umesto 11. | linije 46–72, 121–210 i 290–363; baza je ne poziva |
 | 10 | Sa objektom za rezervacije, konačni skup u drugom prolazu gleda samo dokumente vezane za rezervacije | Takav dokument, ako postoji, daje poslednju cenu. Ako ga nema, cena može doći iz nivelacije, a poslednja marža je NULL | 1066, 1075, 1091 |
 | 11 | `INT_OBJEKAT_ID` NULL uz uključene rezervacije izbacuje stavku iz stanja. Bez rezervisanih stavki `REZERVISANO` i `RASPOLOZIVO` postaju NULL | Manja količina, prazno raspoloživo stanje | 139, 144–150, 182 |
 | 12 | Prosečna ulazna marža meša ulaze i izlaze i dvaput broji korekciju | Pogrešna informacija o marži | 118–120, 239–266 |

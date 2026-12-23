@@ -17,7 +17,7 @@ Nivoi:
 - 170 = 0: isti nosioci, vrste 1–5 redom. Interni dokument uz 159 = 1 preskače firmu.
 - Vrsta 5 znači „svi artikli“ (bez ključa).
 
-Traženje staje kada cena ili rabat **nije NULL**. Akcija sa samim nulama zato zaustavlja traženje.
+Traženje staje kada **neto cena** ili rabat **nije NULL**; sama bruto cena ga ne zaustavlja. Akcija sa samim nulama zato zaustavlja traženje.
 Akcija važi po datumu i satu servera, kao u BR-PRC-004. Na nivou se uzima samo najnovija akcija (`DATUM` opadajuće, jedan red). Od pet rabata koristi se samo prvi. Pragovi količine se ne proveravaju.
 Kada je 122 = 1, uslov se ne čita iz zaglavlja: postavlja se na uslov 2 i smatra ispunjenim. Akcija sa `AKCIJA_USLOV_ID` = 2 zato važi za svaki način plaćanja.
 
@@ -48,4 +48,4 @@ Prebrojati redove u `AKCIJA_ULAZ_DNEVNIK` sa cenom većom od nule. Ako postoje, 
 
 ## Napomene i sumnje
 
-Sumnje D-13, D-15, D-16 i D-17.
+Za prelaz na cenovnik videti BR-PRC-015. Sumnje D-13, D-15, D-16 i D-17.

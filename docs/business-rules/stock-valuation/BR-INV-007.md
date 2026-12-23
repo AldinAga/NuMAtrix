@@ -23,11 +23,13 @@ Za jednu stavku, ako tip dokumenta **nije** 1, 3, 5 ili 10:
 | # | Uslov nad stavkama pre nje | Nova nabavna i fakturna, bez poreza |
 |---:|---|---|
 | 1 | Stanje > 0 i oba salda > 0 | saldo / stanje |
-| 2 | Stanje ≠ 0, a uslov 1 nije ispunjen | cena poslednjeg ranijeg ulaza tipa 1, 5 ili 10 |
+| 2 | Stanje ≠ 0, a uslov 1 nije ispunjen | cena poslednjeg ranijeg ulaza tipa 1, 5 ili 10; ako ga nema, **NULL** |
 | 3 | Stanje = 0 i ukupan ulaz > 0 | prosek ranijih ulaza |
 | 4 | Ostalo | cena poslednjeg ranijeg ulaza tipa 1, 5 ili 10; ako ga nema, **NULL** |
 
-„Pre nje" su stavke sa ranijim datumom i stavke istog datuma sa manjim `ID`, bez stavki istog dokumenta. U grani 3 konačni skup dodatno traži da su oba zbira ulaza veća od 0.
+„Pre nje" su stavke sa ranijim datumom i stavke istog datuma sa manjim `ID`, bez stavki istog dokumenta. „Poslednji raniji ulaz" u granama 2 i 4 ima strože uslove: zbir `DATUM_DOKUMENTA + VREME_RADA` mora biti strogo manji od onog na tekućoj stavci, a dokumenti sa tekstom `IZLAZNA NIVELACIJA` u napomeni se preskaču. Redosled je samo po datumu dokumenta, pa izbor između više ulaza istog dana nije određen.
+
+U grani 3 konačni skup dodatno traži da su oba zbira ulaza veća od 0.
 
 Za tipove koje obrađuje `*_BIU0_RACUN`, promena nabavne cene bez poreza ponovo računa nabavnu vrednost, cenu sa porezom i razliku u ceni. Posle toga treba ponoviti potpuni preračun zbirne tabele.
 
@@ -37,7 +39,7 @@ Kao u BR-INV-002: saldo na 2, cena na 4 decimale.
 
 ## Dokazi
 
-- `P_AZURIRAJ_TREN_STANJE_U_DOK`: tipovi 52, skup stavki 71–88, grane 95–223 (`RM_`), konačni od 227.
+- `P_AZURIRAJ_TREN_STANJE_U_DOK`: tipovi 52, skup stavki 71–88, grane 95–223 (`RM_`), konačni od 227; poslednji raniji ulaz 113–147 i 177–211, konačni 296–330 i 361–395.
 - `P_AZUR_NAB_C_ART_PO_OBJ`: 9–34.
 - `RM_DNEVNIK_BIU0_RACUN`: 164, 542–577.
 
@@ -63,7 +65,7 @@ Bez preračuna izlaza zaliha vredi 700 umesto 520. Razlika od 180 = 6 × 30 nije
 | Slučaj | Rezultat testa |
 |---|---|
 | Objekat u komadima, `N = 12`: ulaz 10 × 120, izlaz 5 komada po 10, sledeći izlaz | upisuje 230,0000 umesto približno 10 po komadu; procedura ne deli sa `N` |
-| Ulaz tipa 27 po 200, posle ulaza 10 × 100 | njegova cena postaje 100. Tipovi 27, 36 i 62 u kalkulaciji su ulazi, a ovde nisu izuzeti |
+| Ulaz tipa 27 po 200, posle ulaza 10 × 100 | njegova cena postaje 100. Tipovi 15, 27, 36 i 62, a u konačnom skupu i 56 i 58, u trigeru cene su ulazi (linija 151), a ovde nisu izuzeti |
 | Izlaz pre prvog ulaza | cena postaje NULL; posle ulaza 10 × 100 i izlaza 5 prosek je 200 |
 
 ## Test na kopiji

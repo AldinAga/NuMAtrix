@@ -17,7 +17,10 @@ Razlike u odnosu na BR-PRC-008:
 
 - `PP_OBJEKAT_CENOVNIK` se ne čita;
 - redosled je samo po datumu, bez broja cenovnika;
-- kurs se nikada ne učita, pa cena u stranoj valuti ostaje nepreračunata.
+- kurs se nikada ne učita, pa cena u stranoj valuti ostaje nepreračunata;
+- za zaduženje kontakta parametar 186 i `PP_OBJEKAT` **nemaju učinak**: objekat se čita dva puta u istu promenljivu, a promenljiva objekta kupca ostaje NULL. Grana bi radila samo pri pozivu preko zaglavlja, koji nijedna rutina baze ne koristi.
+
+Okidač traži cenu samo kada se `ARTIKAL_ID` **menja sa jedne vrednosti na drugu**. Pri unosu novog reda stara vrednost je NULL, uslov nije ispunjen i cena se ne traži.
 
 Ako cena nije nađena, rezultat je 0 ili NULL.
 
@@ -27,7 +30,7 @@ Procedura ne zaokružuje. Okidač zaokružuje konačno zaduženje na broj decima
 
 ## Dokazi
 
-`P_NADJI_CENU_PO_CENOVNIKU`, linije 57–64 (zaduženje), 164–706 (izbor), 710–723 (valuta); promenljiva kursa se pojavljuje samo u deklaraciji i u linijama 714–723. `KONTAKT_ZADUZENJE_OBRACUN_BIU0`, linija 19.
+`P_NADJI_CENU_PO_CENOVNIKU`, linije 57–64 (zaduženje), 164–706 (izbor), 710–723 (valuta); promenljiva kursa se pojavljuje samo u deklaraciji i u linijama 714–723. 75–86 (parametar 186). `KONTAKT_ZADUZENJE_OBRACUN_BIU0`, linija 9 (uslov) i 19 (poziv sa zaglavljem 0).
 
 ## Primer
 
@@ -41,4 +44,4 @@ Proveriti da li se tabela koristi. Ako da, uneti obračun sa cenovnikom u strano
 
 ## Napomene i sumnje
 
-Sumnja D-25. Primer je izvršen pozivom preko zaglavlja, ne preko zaduženja.
+Sumnje D-25, D-29 i D-30. Primer je izvršen pozivom preko zaglavlja, ne preko zaduženja.

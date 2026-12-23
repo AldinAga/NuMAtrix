@@ -14,7 +14,7 @@ Reference na linije odnose se na tela bez komentara.
 | P-07 | Kako se računa kurs? | cenovnik: uz parametar 79 | akcija na izlazu: bez 79; akcija na ulazu: samo bruto; `CENU_PO_CENOVNIKU`: bez preračuna | 010, 016, 022 |
 | P-08 | Da li budući cenovnik važi? | izlaz: ne | ulaz: da | 008, 015 |
 | P-09 | Koji cenovnik ima prednost kod istog datuma? | izlaz: veći broj cenovnika | ulaz i `CENU_PO_CENOVNIKU`: nije određeno | 008, 015, 022 |
-| P-10 | Cenovnik objekta kupca (186) | izlaz: `PP_OBJEKAT_CENOVNIK`, pa `PP_OBJEKAT` | `CENU_PO_CENOVNIKU`: samo `PP_OBJEKAT`; ulaz: ne postoji | 008, 022 |
+| P-10 | Cenovnik objekta kupca (186) | izlaz: `PP_OBJEKAT_CENOVNIK`, pa `PP_OBJEKAT` | `CENU_PO_CENOVNIKU`: samo `PP_OBJEKAT`, i to bez učinka za zaduženje kontakta (D-29); ulaz: ne postoji | 008, 022 |
 | P-11 | Šta sabira prag? | firma (vrste 2–5): ceo dokument | PP, PPG, INT i firma za artikal: samo tekući red | 012, 013 |
 | P-12 | Ko proverava da li su pragovi uključeni? | količina: procedura (259, tip, oznaka objekta) | iznos: samo okidač (260) | 012, 013 |
 | P-13 | Parametri 159, 170 | izlazna i ulazna cena, pragovi, `DOK_IZLAZ`: čitaju se | marža, rok, način plaćanja: ne | 017, 018, 019 |

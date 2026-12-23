@@ -8,7 +8,7 @@
 
 ## Pravilo
 
-Cena se bira kada se na stavku upiše ili promeni artikal. Kasnija promena količine je ne osvežava. Obračun se preskače ako stavka ima `STORNO = 1` ili `ISKLJUCI_SVE_TRIGERE = 1`.
+Cena se bira kada se na stavku upiše ili promeni artikal, ili kada se `ARTIKAL_POD_ID` promeni sa jedne vrednosti na drugu veću od nule. Kasnija promena količine je ne osvežava. Obračun se preskače ako stavka ima `STORNO = 1` ili `ISKLJUCI_SVE_TRIGERE = 1`.
 
 Iz zbirne tabele čitaju se prosečna (`P`) i poslednja (`L`) nabavna cena bez poreza. Stavka u `RM_DNEVNIK` čita `RM_TRENUTNO_STANJE`, a stavka u `DNEVNIK` čita `TRENUTNO_STANJE`. Zatim, ovim redom:
 
@@ -18,8 +18,13 @@ Iz zbirne tabele čitaju se prosečna (`P`) i poslednja (`L`) nabavna cena bez p
 | 2 | `L > 0` i `100 × \|P - L\| / L > 75` | `L` |
 | 3 | `P < 0` ili `P > 999.999.999` | `L` ako je veće od 0, inače 0 |
 | 4 | Ostalo | `P` |
-| 5 | Parametar 22 uključen, vrsta dokumenta na spisku za komade, `U_JEDINICI_MERE > 1` | rezultat se deli brojem komada |
+| 5 | Parametar 22 uključen, `VRSTA_DOKUMENTA_ID` na spisku za komade (ispod tabele), `U_JEDINICI_MERE > 1` | rezultat se deli brojem komada |
 | 6 | Parametar 325 uključen i planska cena postoji | planska cena, umesto svega iznad |
+
+Spisak za komade se razlikuje po skupu:
+
+- `RM_DNEVNIK`: 28, 30, 32, 33, 35, 46, 234, 254, 308, 711
+- `DNEVNIK`: isti, i još 4, 7, 9, 10, 13, 45, 233, 255, 309, 743
 
 Cena sa porezom prati isti izbor. Bez reda u zbirnoj tabeli cena je 0. Cena se zamrzava na stavci.
 

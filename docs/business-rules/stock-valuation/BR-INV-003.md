@@ -29,7 +29,7 @@ Uslovi se proveravaju ovim redom.
 
 ## Zaokruživanje
 
-Kao u BR-INV-002: brojilac na 2 decimale, rezultat na 4. Grana se bira po količini zaokruženoj na 2 decimale.
+Kao u BR-INV-002: brojilac na 2 decimale, rezultat na 4. Izuzetak: korekcija vrednosti ima 4 decimale i oduzima se posle zaokruživanja (457–460), pa ostatak može da ostane. Ulaz 10 × 100 i korekcija 50,005 daju 100,0005. Grana se bira po količini zaokruženoj na 2 decimale.
 
 ## Dokazi
 

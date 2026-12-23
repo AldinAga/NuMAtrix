@@ -4,7 +4,7 @@ Zadatak TASK-0002-003. Status svega u ovom folderu: **HYPOTHESIS**. Opis je izve
 
 - [POKRIVENOST.md](POKRIVENOST.md): sve 64 procedure `P_NADJI_*`
 - [PROTIVRECNOSTI.md](PROTIVRECNOSTI.md): gde slične procedure rade različito
-- [SUMNJE.md](SUMNJE.md): sumnje na greške, D-01 do D-28
+- [SUMNJE.md](SUMNJE.md): sumnje na greške, D-01 do D-30
 
 Obim: izabrana cena, rabat, marža, rok i način plaćanja. Pretvaranje u iznose reda, uključujući unos vrednosti i ručni unos cene, obrađuje zadatak 001.
 
@@ -16,14 +16,14 @@ Obim: izabrana cena, rabat, marža, rok i način plaćanja. Pretvaranje u iznose
 |---|---|---|
 | 1. Akcija po artiklu (samo ako je 170 = 1) | eksterni: kontakt, grupa kontakta, PP, PPG, firma; interni: \[PP, PPG ako je 544 = 1\], INT, firma\* | eksterni: PP, PPG†, firma; interni: INT, firma\* |
 | 2. Akcija po ostalim vrstama | eksterni: PP, PPG, firma; interni: INT, firma\*; za svakog redom (2, 3, 4, 5, 6, 10) | eksterni: PP, PPG†, firma; interni: INT, firma\*; za svakog redom (2, 3, 4, 5) |
-| Staje kod akcije | rabat 1 > 0 ili neto > 0 | cena ili rabat nije NULL |
+| Staje kod akcije | rabat 1 > 0 ili neto > 0 ‡ | neto cena ili rabat nije NULL; cena se koristi samo ako je bruto > 0 (D-13) |
 | 3. Cenovnik | cenovnik objekta kupca (186), pa cenovnik kupca, inače najnoviji cenovnik objekta; rang 0, 2, 3 | najnoviji cenovnik objekta, bez uslova datuma |
 | 4. Stanje | `PROD_CENA_*` objekta i artikla | isto |
 | 5. Ništa | 0 | 0 |
 | Naknadno | akcija po količini (259), pa po iznosu (260) zamenjuje cenu i rabate | nema |
 
 Kada je 170 = 0, korak 1 ne postoji, a vrsta 1 je prva u koraku 2.
-\* Firma se preskače za interni dokument ako je 159 = 1. † Procedura je prazna, pa korak nema efekta.
+\* Firma se preskače za interni dokument ako je 159 = 1. † Procedura je prazna, pa korak nema efekta. ‡ Uz 520 = 1 rezultat akcije „svi artikli“ se odlaže i tada se traže još samo akcije grupe partnera (BR-PRC-007).
 Rabat iz koraka 1–2 ostaje i kada cena dođe iz koraka 3–4.
 
 | Druga vrednost | Redosled | Staje | Uključuje je |
@@ -82,7 +82,7 @@ Ista cena se može ponoviti samo ako su isti i svi ovi ulazi:
 | 259, 260 | akcije po količini i po iznosu |
 | 266, 267 | uobičajena marža artikla na ulazu |
 | 325 | planska cena kao nabavna na izlazu |
-| 520 | akcija „svi artikli“ ima najniži prioritet |
+| 520 | akcija „svi artikli“ ustupa mesto akciji grupe partnera |
 | 544 | interni dokument koristi i akcije partnera |
 
 Opisi su izvedeni iz naziva promenljivih i koda. Stvarne vrednosti nisu poznate.
