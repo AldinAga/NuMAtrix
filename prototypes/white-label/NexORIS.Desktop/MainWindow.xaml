@@ -251,8 +251,10 @@
         <DockPanel t:Motion.Enter="True" Tag="document">
           <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
           <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,12" />
-          <ListBox DockPanel.Dock="Top" ItemsSource="{Binding DocumentKinds}" SelectedIndex="{Binding DocumentIndex}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="{Binding [doc.kind]}">
-            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox DockPanel.Dock="Left" ItemsSource="{Binding DocumentList}" SelectedItem="{Binding Document}" DisplayMemberPath="Title" Width="210" Margin="0,0,16,0" AutomationProperties.Name="{Binding [doc.kind]}">
+            <ListBox.GroupStyle>
+              <GroupStyle><GroupStyle.HeaderTemplate><DataTemplate><TextBlock Text="{Binding Name}" Style="{StaticResource Small}" Margin="10,10,0,4" /></DataTemplate></GroupStyle.HeaderTemplate></GroupStyle>
+            </ListBox.GroupStyle>
           </ListBox>
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center"><local:Paper x:Name="Paper" /></Viewbox>

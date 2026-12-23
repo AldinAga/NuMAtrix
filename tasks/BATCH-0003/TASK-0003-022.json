@@ -1,0 +1,43 @@
+{
+  "id": "TASK-0003-022",
+  "title": "One look for every kind of document",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Give every kind of document the look of the approved invoice and daily report, from shared parts.",
+  "business_context": "On 2026-12-23 the owner asked to apply the look of the invoice and the daily report to all other documents.",
+  "inputs": [
+    "Owner's message of 2026-12-23",
+    "Names of tables, triggers and views in data/catalog",
+    "Results of TASK-0002-008 in pull request 4"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Desktop.Tests/"
+  ],
+  "dependencies": [
+    "TASK-0003-021"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/SampleDocuments.cs",
+  "acceptance_criteria": [
+    "A new kind of document needs data only, no new layout",
+    "Every kind is readable in both brands, themes and languages and fits on one A4 page",
+    "Totals are added up from the lines"
+  ],
+  "required_tests": [
+    "ScreenTests",
+    "BehaviorTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "50 behavior and 14 screen tests pass (Wine), 129 prototype tests pass",
+    "Independent review by a separate read-only subagent on 2026-12-23: CHANGES REQUESTED (dates and item codes of the samples), fixed; the second review found no defect in the samples except one item code, and a task status that failed the registry check; both corrected by the author"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "One page per document; page breaks are not part of the prototype"
+  ]
+}

@@ -31,7 +31,9 @@ Numatrix je skup podešavanja, a ne poseban program. Sve je u dva fajla: [brandi
 
 ## Dokumenti
 
-Podaci su izmišljeni, a zbirovi se računaju iz stavki. Sadržaj računa pre stvarne upotrebe potvrđuje računovođa.
+Podaci su izmišljeni, a zbirovi se računaju iz stavki. Sadržaj dokumenata pre stvarne upotrebe potvrđuju računovođa i pravnik.
+
+Isti izgled ima [23 vrste dokumenata](../branding/DOCUMENT-CATALOG.md), od ponude do putnog naloga. Dva osnovna primera su:
 
 - **Račun:** broj, datumi i rok u jednom redu, kupac i mesto isporuke, opis ispod naziva artikla, osnovica, PDV i istaknut iznos za uplatu.
 - **Dnevni pregled ugovora:** po uzoru na dnevni izveštaj iz ACIS-a: ugovori sa stavkama, zbir po prodavcu sa brojevima ugovora i po dobavljaču sa artiklima, rok isporuke u danima, uz zbir dana na vrhu. Šifre i nazivi se ne seku, a sva tri dela moraju da daju isti zbir. Ugovoreni rok i planirani datum isporuke su odvojeni podaci, kao u ACIS-u, i ne moraju da se poklapaju. Objekat i datum ugovora stoje jednom, u zaglavlju, jer se izveštaj odnosi na jedan dan i jednu prodavnicu.

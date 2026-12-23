@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NexORIS.Branding;
@@ -76,7 +77,9 @@ public sealed class Shell : INotifyPropertyChanged
         _data = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexORIS.Prototype");
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
-        DocumentKinds = [this["doc.invoice"], this["doc.report"]];
+        Documents = new SampleDocuments(key => this[key]).All();
+        DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) } };
+        Document = Documents[0];
         Profiles = ["nexoris", .. Directory.GetDirectories(Path.Combine(Home, "config/company-profiles")).Select(d => Path.GetFileName(d)!).Order()];
         ProfileId = profile.Length > 0 ? profile : Profiles.Count == 2 ? Profiles[1] : Profiles[0];
     }
@@ -165,8 +168,9 @@ public sealed class Shell : INotifyPropertyChanged
     public string Website => Brand.Website ?? "";
 
     // Documents page
-    public IReadOnlyList<string> DocumentKinds { get; }
-    public int DocumentIndex
+    public IReadOnlyList<SampleDocument> Documents { get; }
+    public ListCollectionView DocumentList { get; }
+    public SampleDocument Document
     {
         get;
         set
@@ -175,8 +179,10 @@ public sealed class Shell : INotifyPropertyChanged
             Refresh();
         }
     }
-    public Visibility InvoiceVisibility => DocumentIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility ReportVisibility => DocumentIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility OutgoingVisibility => Document.Internal ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility InternalVisibility => Document.Internal ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ReportVisibility => Document.Id == "report" ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility DocumentVisibility => Document.Id == "report" ? Visibility.Collapsed : Visibility.Visible;
     /// <summary>A light tone of the company color. The text on it keeps the ink color, so any company color stays readable.</summary>
     public Brush PaperTint
     {
@@ -187,7 +193,6 @@ public sealed class Shell : INotifyPropertyChanged
             return new SolidColorBrush(Color.FromRgb(Mix(c.R), Mix(c.G), Mix(c.B)));
         }
     }
-    public SampleInvoice Invoice { get; } = SampleInvoice.Demo;
     public SampleReport Report { get; } = SampleReport.Demo;
 
     public IReadOnlyList<Kpi> Kpis =>

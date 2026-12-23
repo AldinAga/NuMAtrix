@@ -64,3 +64,5 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0003-019](BATCH-0003/TASK-0003-019.json) | Import the official NUMANOVIĆ logo | branding-design-system-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-020](BATCH-0003/TASK-0003-020.json) | Company logo as a picture and the centered letterhead | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-021](BATCH-0003/TASK-0003-021.json) | Company edition without platform names, new invoice and daily report | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
+| [TASK-0003-022](BATCH-0003/TASK-0003-022.json) | One look for every kind of document | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
+| [TASK-0003-023](BATCH-0003/TASK-0003-023.json) | Catalogue of document kinds | branding-design-system-specialist | ux-ui-director |  | LOW | ACCEPTED |

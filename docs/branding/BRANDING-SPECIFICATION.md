@@ -45,6 +45,8 @@ Its purple is `#4D3667`, darker than the Numatrix primary `#593B7A`. The logo is
 
 A document that goes to a customer has the full letterhead. An internal report has a small logo on the left and its title on the right in every profile, so the space goes to the figures. Text on paper is always ink on white or on an 8% tone of the primary color, so any company color stays readable.
 
+Every kind of document is put together from the same parts. The kinds, their traces in ACIS and the rules to check are in [DOCUMENT-CATALOG.md](DOCUMENT-CATALOG.md).
+
 ## Profile format
 
 A company profile is a JSON Merge Patch (RFC 7396) over the defaults:

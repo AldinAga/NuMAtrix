@@ -20,7 +20,7 @@ dotnet run --project NexORIS.Desktop.Tests         # user interface, Windows
 dotnet run --project NexORIS.Desktop
 ```
 
-Options: `--profile nexoris|numanovic`, `--theme light|dark`, `--brands` (show the switch between brands; a company normally sees only its own), `--page executive|branding|modules|document|invoice|report|login|components|notification|menu|splash|dialog`, `--lang sr-Latn-RS|en`, `--shot file.png` (save a picture and exit).
+Options: `--profile nexoris|numanovic`, `--theme light|dark`, `--brands` (show the switch between brands; a company normally sees only its own), `--page executive|branding|modules|document|login|components|notification|menu|splash|dialog`, `--lang sr-Latn-RS|en`, `--shot file.png` (save a picture and exit). `--page` also takes the name of a sample document, such as `invoice`, `dispatch` or `stocktake` (the names are in `SampleDocuments.cs`), and a picture then shows the paper alone.
 
 The branding page keeps its versions in `%LOCALAPPDATA%/NexORIS.Prototype`; delete that folder to start again.
 

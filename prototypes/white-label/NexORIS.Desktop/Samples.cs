@@ -11,34 +11,6 @@ internal static class Written
     public static string Date(DateOnly value) => value.ToString("dd.MM.yyyy.", Culture);
 }
 
-public sealed record InvoiceLine(int Number, string Code, string Name, string Note, string Unit, decimal Quantity, decimal Price)
-{
-    public decimal Value => Quantity * Price;
-    public string QuantityText => Written.Whole(Quantity);
-    public string PriceText => Written.Money(Price);
-    public string ValueText => Written.Money(Value);
-}
-
-/// <summary>Invented data for the look of an invoice. The tax rate is part of the sample, not a rule of the program.</summary>
-public sealed record SampleInvoice(string Number, string Issued, string Supplied, string Due, IReadOnlyList<InvoiceLine> Lines)
-{
-    private const decimal VatRate = 0.20m;
-    public decimal Base => Lines.Sum(l => l.Value);
-    public decimal Vat => Math.Round(Base * VatRate, 2, MidpointRounding.AwayFromZero);
-    public string VatRateText => Written.Whole(VatRate * 100) + "%";
-    public string BaseText => Written.Money(Base);
-    public string VatText => Written.Money(Vat);
-    public string TotalText => Written.Money(Base + Vat);
-
-    public static SampleInvoice Demo { get; } = new("DEMO-0001/26", "23.12.2026. Mesto", "23.12.2026.", "07.01.2027.",
-    [
-        new(1, "100001", "Trosed, demo artikal", "Štof siva 05, noge bukva, sa dva ukrasna jastuka", "kom", 1, 74_500),
-        new(2, "100002", "Fotelja, demo artikal", "Štof siva 05", "kom", 2, 28_900),
-        new(3, "100003", "Klub sto, demo artikal", "Hrast, 110 × 60 cm", "kom", 1, 16_500),
-        new(4, "900001", "Isporuka i montaža", "", "usl", 1, 2_800),
-    ]);
-}
-
 public sealed record ReportLine(string Code, string Name, string Note, string Supplier, decimal Quantity, decimal Price)
 {
     public decimal Value => Quantity * Price;

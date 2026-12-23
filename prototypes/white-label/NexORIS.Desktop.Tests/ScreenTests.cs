@@ -33,16 +33,19 @@ public class ScreenTests(Ui ui)
         {
             var problems = new List<string>();
             // The size it opens with, then the smallest that it allows.
-            foreach (var (size, page, kind) in new[] { window.RenderSize, new Size(window.MinWidth, window.MinHeight) }.SelectMany(s => Pages.Select(p => (s, p, 0)).Append((s, "document", 1))))
+            // The paper keeps its size in any window, so the other documents are looked at once.
+            var opened = window.RenderSize;
+            foreach (var (size, page, document) in new[] { opened, new Size(window.MinWidth, window.MinHeight) }.SelectMany(s => Pages.Select(p => (s, p, shell.Documents[0])))
+                .Concat(shell.Documents.Skip(1).Select(d => (opened, "document", d))))
             {
-                shell.DocumentIndex = kind;
+                shell.Document = document;
                 (window.Width, window.Height) = (size.Width, size.Height);
                 shell.Page = page;
                 Ui.Settle();
                 var texts = Ui.Visible<TextBlock>(window).Where(t => t.Text.Length > 0).ToList();
                 Assert.Contains(texts, t => t.Text == shell[page == "executive" ? "exec.sub" : "nav." + page]);
                 problems.AddRange(texts.SelectMany(t => new[] { Clipped(t), CutOff(t, window), Unreadable(t) })
-                    .Concat(Ui.Visible<Control>(window).Select(Unnamed)).Concat(Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Select(CutEdge)).OfType<string>().Select(p => $"{page} at {size.Width:0}: {p}"));
+                    .Concat(Ui.Visible<Control>(window).Select(Unnamed)).Concat(Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Select(CutEdge)).OfType<string>().Select(p => $"{page} ({document.Id}) at {size.Width:0}: {p}"));
             }
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         });
@@ -59,9 +62,9 @@ public class ScreenTests(Ui ui)
             Ui.With(window, () =>
             {
                 foreach (var page in window is MainWindow ? Pages : ["executive"])
-                    foreach (var kind in new[] { 0, 1 })
+                    foreach (var document in page == "document" ? shell.Documents : [shell.Documents[0]])
                     {
-                        (shell.Page, shell.DocumentIndex) = (page, kind);
+                        (shell.Page, shell.Document) = (page, document);
                         Ui.Settle();
                         var shown = Ui.Visible<TextBlock>(window).Select(t => t.Text).Append(window.Title).Concat(Ui.Visible<TextBox>(window).Select(t => t.Text))
                             .Concat(Ui.Visible<FrameworkElement>(window).Select(e => UIElementAutomationPeer.CreatePeerForElement(e)?.GetName() ?? "")).ToList();

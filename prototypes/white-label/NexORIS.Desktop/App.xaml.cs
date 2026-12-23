@@ -18,11 +18,16 @@ public partial class App : Application
         }
 
         var page = Option("page", "executive");
-        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page switch { "splash" or "dialog" => "executive", "notification" or "menu" => "components", "invoice" or "report" => "document", _ => page })
+        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page switch { "splash" or "dialog" => "executive", "notification" or "menu" => "components", "executive" or "branding" or "modules" or "login" or "components" or "document" => page, _ => "document" })
         {
             CanSwitchBrand = e.Args.Contains("--brands"),
-            DocumentIndex = page == "report" ? 1 : 0,
         };
+        // The name of a kind of document opens the documents page on it.
+        var document = shell.Documents.FirstOrDefault(d => d.Id == page);
+        if (document is not null)
+            shell.Document = document;
+        else if (shell.Page != page && shell.Page == "document")
+            throw new ArgumentException($"Unknown page: {page}");
         if (Option("shot", "") is not { Length: > 0 } file)
         {
             var splash = new SplashWindow(shell);
@@ -30,7 +35,7 @@ public partial class App : Application
             return;
         }
 
-        // One picture, then exit. "splash", "dialog" and "menu" are windows of their own, "invoice" and "report" are the paper alone, "notification" is a state, everything else is a page.
+        // One picture, then exit. "splash", "dialog" and "menu" are windows of their own, the name of a document is the paper alone, "notification" is a state, everything else is a page.
         Motion.Off = true;
         Window window = page switch
         {
@@ -52,7 +57,7 @@ public partial class App : Application
                 Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
                 picture = ((MainWindow)window).MenuButton.ContextMenu!;
             }
-            if (page is "invoice" or "report")
+            if (document is not null)
                 picture = ((MainWindow)window).Paper;
             Save(picture, file);
             Shutdown();

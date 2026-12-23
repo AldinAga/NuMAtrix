@@ -15,7 +15,7 @@ Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0003**.
 4. The remaining BATCH-0003 tasks are ACCEPTED and become COMPLETED when the owner merges the pull request. CI is green, including the Windows job `user-interface`.
 
 ## Blockers and warnings
-- Blockers B1 to B5 are in `PROJECT-STATUS.md`. Data that only the owner has: U-27 to U-34 in `UNKNOWN-DATA.md`.
+- Blockers B1 to B5 are in `PROJECT-STATUS.md`. Data that only the owner has: U-27 to U-35 in `UNKNOWN-DATA.md`.
 - The VAT change of 1 January 2027 needs the vendor's written confirmation (R-01, U-08).
 - The repository is public and is named `AldinAga/NuMAtrix`; the old address redirects. The product name is still NexORIS.
 - Do not add the Gotham Rounded font files, company data or credentials.

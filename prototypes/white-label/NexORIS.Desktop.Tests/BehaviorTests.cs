@@ -170,11 +170,9 @@ public class BehaviorTests(Ui ui)
     });
 
     [Fact]
-    public void Daily_report_sections_agree_and_fit_on_the_page() => ui.Run(() =>
+    public void Daily_report_sections_agree() => ui.Run(() =>
     {
-        var shell = ui.Shell("numanovic", page: "document");
-        shell.DocumentIndex = 1;
-        var report = shell.Report;
+        var report = ui.Shell("numanovic").Report;
         Assert.Equal(266_100m, report.Total);
         Assert.Equal(report.Total, report.Sellers.Sum(g => g.Total));
         Assert.Equal(report.Total, report.Suppliers.Sum(g => g.Total));
@@ -183,19 +181,64 @@ public class BehaviorTests(Ui ui)
         Assert.Equal((2m, 5_600m), report.Suppliers.SelectMany(g => g.Items).Where(i => i.Code == "900001").Select(i => (i.Quantity, i.Value)).Single());
         Assert.Equal(["D-0101, D-0103", "D-0102"], report.Sellers.Select(g => g.Contracts));
         Assert.Equal(["28", "0", "30"], report.Contracts.Select(c => c.TermText));
-        Assert.Equal((151_600m, 30_320m, "181.920,00"), (shell.Invoice.Base, shell.Invoice.Vat, shell.Invoice.TotalText));
+    });
 
+    /// <summary>The amounts are worked out by hand from the sample lines.</summary>
+    [Theory]
+    [InlineData("quote", "151.600,00 30.320,00 181.920,00")]
+    [InlineData("contract", "103.060,00 30.000,00 73.060,00")]
+    [InlineData("invoice", "151.600,00 30.320,00 181.920,00")]
+    [InlineData("advance", "50.000,00 10.000,00 60.000,00")]
+    [InlineData("credit", "28.900,00 5.780,00 34.680,00")]
+    [InlineData("purchase", "140.000,00 28.000,00 168.000,00")]
+    [InlineData("return", "12.000,00 2.400,00 14.400,00")]
+    [InlineData("costing", "140.000,00 7.000,00 65.100,00 212.100,00 42.420,00 254.520,00")]
+    [InlineData("transfer", "127.440,00")]
+    [InlineData("pricechange", "-4.600,00")]
+    [InlineData("stocktake", "-17.850,00")]
+    [InlineData("service", "3.400,00")]
+    [InlineData("finished", "240.000,00")]
+    [InlineData("openitems", "146.720,00")]
+    [InlineData("offset", "120.000,00")]
+    [InlineData("assignment", "90.000,00")]
+    [InlineData("cash", "8.650,00")]
+    [InlineData("travel", "12.440,00 10.000,00 2.440,00")]
+    public void Totals_of_the_sample_documents_are_right(string id, string amounts) => ui.Run(() =>
+    {
+        var document = ui.Shell("numanovic").Documents.Single(d => d.Id == id);
+        Assert.Equal(amounts, string.Join(' ', document.Sums.Append(document.Main!).Select(f => f.Value)));
+    });
+
+    [Fact]
+    public void Posting_order_is_balanced_and_an_offset_is_the_same_on_both_sides() => ui.Run(() =>
+    {
+        var documents = ui.Shell("numanovic").Documents;
+        string[] Sums(string id, int last) => [.. documents.Single(d => d.Id == id).Sections.OfType<TableSection>().SelectMany(t => t.Sum.TakeLast(last)).Select(c => c.Text)];
+        Assert.Equal(["181.920,00", "181.920,00"], Sums("posting", 2));
+        Assert.Equal(["120.000,00", "120.000,00"], Sums("offset", 1));
+    });
+
+    [Theory]
+    [InlineData("numanovic")]
+    [InlineData("nexoris")]
+    public void Every_document_fits_on_the_page_and_has_one_logo(string profile) => ui.Run(() =>
+    {
+        var shell = ui.Shell(profile, page: "document");
+        Assert.Equal(shell.Documents.Count, shell.Documents.Select(d => d.Id).Distinct().Count());
         var window = new MainWindow(shell);
         Ui.With(window, () =>
         {
-            foreach (var kind in new[] { 0, 1 })
+            foreach (var document in shell.Documents)
             {
-                shell.DocumentIndex = kind;
+                shell.Document = document;
                 Ui.Settle();
                 var paper = Paper(window);
                 var content = (DockPanel)paper.Child;
-                var bottom = content.Children.OfType<StackPanel>().Single(s => s.IsVisible).TransformToVisual(paper).TransformBounds(new Rect(content.Children.OfType<StackPanel>().Single(s => s.IsVisible).RenderSize)).Bottom;
-                Assert.True(bottom < content.Children[0].TransformToVisual(paper).Transform(new()).Y, $"Document {kind} runs into its footer");
+                var bottom = content.Children.OfType<StackPanel>().Where(s => s.IsVisible).Max(s => s.TransformToVisual(paper).TransformBounds(new Rect(s.RenderSize)).Bottom);
+                Assert.True(bottom < content.Children[0].TransformToVisual(paper).Transform(new()).Y, $"{document.Id} runs into its footer");
+                Assert.Single(Ui.Visible<Image>(paper));
+                Assert.Contains(Ui.Visible<TextBlock>(paper), t => t.Text == document.Title);
+                Assert.Contains(Ui.Visible<TextBlock>(paper), t => t.Text == shell["doc.sample"]);
             }
         });
     });
