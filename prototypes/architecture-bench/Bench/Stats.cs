@@ -36,6 +36,17 @@ public sealed class Recorder(string directory, string run)
         File.AppendAllText(path, line + "\n");
     }
 
+    /// <summary>Within a run, every engine and both designs must have returned the same rows for the same question.</summary>
+    public static bool SameAnswers(string directory)
+    {
+        var groups = File.ReadLines(Path.Combine(directory, "summary.csv")).Skip(1).Select(l => l.Split(','))
+            .Where(f => f[12].Contains("digest=")).GroupBy(f => (Run: f[0], Data: f[2], Operation: f[4])).ToArray();
+        var different = groups.Where(g => g.Select(f => f[12]).Distinct().Count() > 1).ToArray();
+        foreach (var g in different) Console.WriteLine($"DIFFERENT {g.Key}: {string.Join(" / ", g.Select(f => $"{f[1]} {f[3]} {f[12]}"))}");
+        Console.WriteLine($"{groups.Length} questions compared over {groups.Sum(g => g.Count())} measurements, {different.Length} with different answers");
+        return different.Length == 0;
+    }
+
     /// <summary>Nearest-rank percentile.</summary>
     public static double Percentile(double[] sorted, double p) =>
         sorted[Math.Clamp((int)Math.Ceiling(p / 100 * sorted.Length) - 1, 0, sorted.Length - 1)];

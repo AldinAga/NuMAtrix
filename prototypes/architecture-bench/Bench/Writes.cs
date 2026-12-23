@@ -45,13 +45,12 @@ public static class Writes
         }
     }
 
-    /// <summary>B-05: change the price of many items; the legacy shape also searches an unindexed change log for each.</summary>
+    /// <summary>B-05: change the price of many items. Both designs record the change: legacy searches an unindexed log first, the new one only appends.</summary>
     public static void MasterData(Engine engine, Recorder recorder)
     {
         using var con = engine.Open("s1");
-        string off = engine.IsFirebird ? "alter trigger l_items_au inactive" : "alter table items disable trigger l_items_au";
-        string on = engine.IsFirebird ? "alter trigger l_items_au active" : "alter table items enable trigger l_items_au";
-        // A client that saves 1,000 changed items one by one. Legacy is measured on 30 items and reported per item.
+        void Trigger(string name, bool active) => Sql.Run(con, engine.IsFirebird
+            ? $"alter trigger {name} {(active ? "active" : "inactive")}" : $"alter table items {(active ? "enable" : "disable")} trigger {name}");
         double[] Each(int count, int first) => [.. Enumerable.Range(first, count).Select(id => Recorder.Time(() =>
         {
             using var tx = Engine.Begin(con);
@@ -59,15 +58,17 @@ public static class Writes
             tx.Commit();
         }))];
         recorder.Add(engine.Name, "s1", "legacy", "change-one-item", "with-change-log-scan", Each(30, 100));
-        Sql.Run(con, off);
-        recorder.Add(engine.Name, "s1", "new", "change-one-item", "no-log-scan", Each(300, 1000));
+        Trigger("l_items_au", false);
+        Trigger("n_items_au", true);
+        recorder.Add(engine.Name, "s1", "new", "change-one-item", "append-to-change-log", Each(300, 1000));
         recorder.Add(engine.Name, "s1", "new", "change-1000-items", "one-statement", [.. Enumerable.Range(0, 30).Select(_ => Recorder.Time(() =>
         {
             using var tx = Engine.Begin(con);
             Sql.Run(con, "update items set price = price + 1 where id between 5000 and 5999", tx);
             tx.Commit();
         }))]);
-        Sql.Run(con, on);
+        Trigger("n_items_au", false);
+        Trigger("l_items_au", true);
     }
 
     /// <summary>B-06: many users take the next number of one series at the same time.</summary>
@@ -97,6 +98,8 @@ public static class Writes
                         ms.Add(Recorder.Time(() => Interlocked.Add(ref retries, Retry(() =>
                         {
                             using var tx = Engine.Begin(con);
+                            if (way == "locked-counter" && engine.IsFirebird)
+                                Sql.Rows(con, "select last_no from n_counter where kind_id = @k and location_id = 1 and doc_year = 2026 with lock", tx, ("k", 999));
                             string next = way == "max-plus-one" ? "select coalesce(max(doc_no), 0) + 1 from num_max"
                                 : "update n_counter set last_no = last_no + 1 where kind_id = 999 and location_id = 1 and doc_year = 2026 returning last_no";
                             int no = Convert.ToInt32(Sql.Scalar(con, next, tx));
@@ -139,10 +142,10 @@ public static class Writes
             }
         });
         var after = Totals(engine, db);
-        string integrity = after.Problems == 0 ? "ledger-and-balance-agree" : $"PROBLEMS={after.Problems}";
+        if (after.Problems > 0) throw new InvalidOperationException($"{after.Problems} violated invariants after the mixed load");
         foreach (var (what, ms) in samples.OrderBy(s => s.Key))
             recorder.Add(engine.Name, db, "new", "mixed-day-20-users", what, [.. ms],
-                what == "post-3-lines" ? $"retries={retries} posted={after.Documents - before.Documents} {integrity}" : "");
+                what == "post-3-lines" ? $"retries={retries} posted={after.Documents - before.Documents} ledger-and-balance-agree" : "");
     }
 
     /// <summary>Documents, and the number of violated invariants: balance = ledger, debit = credit, no duplicate or missing numbers.</summary>
@@ -174,6 +177,6 @@ public static class Writes
     {
         for (int attempt = 0; ; attempt++)
             try { action(); return attempt; }
-            catch (DbException) when (attempt < 50) { Thread.Sleep(5); }
+            catch (DbException e) when (attempt < 50 && Engine.IsConflict(e)) { Thread.Sleep(5); }
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Data.Common;
 using Microsoft.AspNetCore.ResponseCompression;
 
@@ -15,10 +16,14 @@ public static class Backend
         var app = builder.Build();
         app.UseResponseCompression();
 
+        // Own pool, because prepared Firebird statements live only as long as their connection object.
+        var idle = new ConcurrentBag<DbConnection>();
         T With<T>(Func<DbConnection, T> work)
         {
-            using var con = engine.Open(db, pooling: true);
-            return work(con);
+            if (!idle.TryTake(out var con)) con = engine.Open(db);
+            var result = work(con);
+            idle.Add(con);
+            return result;
         }
         object?[][] Table(string sql, params (string, object)[] args) => With(con =>
         {

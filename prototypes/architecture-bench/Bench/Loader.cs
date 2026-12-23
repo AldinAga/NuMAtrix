@@ -47,7 +47,7 @@ public static class Loader
         double load = Recorder.Time(() => { foreach (var table in Tables(legacy)) Fill(engine, con, db, table); });
         double index = Recorder.Time(() =>
         {
-            foreach (string sql in Schema.CommonKeys.Concat(Schema.NewKeys).Concat(legacy ? Schema.LegacyKeys : [])) Sql.Run(con, sql);
+            foreach (string sql in Schema.CommonKeys.Concat(Schema.NewKeys).Concat(Schema.EngineKeys(engine.IsFirebird)).Concat(legacy ? Schema.LegacyKeys : [])) Sql.Run(con, sql);
         });
         foreach (var table in Tables(legacy).Where(t => t.Identity))
         {

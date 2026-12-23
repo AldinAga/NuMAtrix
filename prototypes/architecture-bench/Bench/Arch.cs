@@ -7,7 +7,7 @@ namespace Bench;
 /// <summary>Client straight to the database against client through a backend, over a delayed link (ADR-0003).</summary>
 public static class Arch
 {
-    public const string ListSql = "select d.id, d.doc_date, d.doc_no, d.kind_id, p.name, p.town, d.total_net, d.total_vat, d.note from n_document d join partners p on p.id = d.partner_id where d.location_id = @loc and d.doc_date between @d1 and @d2 order by d.doc_date desc, d.id desc fetch first 200 rows only";
+    public const string ListSql = "select d.id, d.doc_date, d.doc_no, d.kind_id, p.name, p.town, d.total_net, d.total_vat, d.note from n_document d join partners p on p.id = d.partner_id where d.location_id = @loc and d.doc_date between @d1 and @d2 order by d.location_id desc, d.doc_date desc, d.id desc fetch first 200 rows only";
     public const string HeaderSql = "select d.*, p.name, p.town, p.tax_no from n_document d join partners p on p.id = d.partner_id where d.id = @id";
     public const string LinesSql = "select l.*, i.code, i.name, i.unit from n_line l join items i on i.id = l.item_id where l.document_id = @id order by l.line_no";
 
@@ -17,7 +17,7 @@ public static class Arch
         using var tx = Engine.Begin(con);
         var i = Sql.Rows(con, "select code, name, unit, price, vat_rate from items where id = @i", tx, ("i", item))[0];
         var b = Sql.Rows(con, "select qty, amount from n_balance where item_id = @i and location_id = @l", tx, ("i", item), ("l", location))[0];
-        var last = Sql.Rows(con, "select move_date, qty from n_movement where item_id = @i and location_id = @l order by move_date desc, id desc fetch first 1 rows only", tx, ("i", item), ("l", location));
+        var last = Sql.Rows(con, "select move_date, qty from n_movement where item_id = @i and location_id = @l order by item_id desc, location_id desc, move_date desc, id desc fetch first 1 rows only", tx, ("i", item), ("l", location));
         tx.Commit();
         return [.. i, .. b, last.Count];
     }
@@ -88,9 +88,12 @@ public static class Arch
                     var rng = new Rng(3);
                     // Row-by-row over a slow link takes many seconds per document, so it gets fewer repetitions.
                     int saves = name == "direct-legacy-shaped" ? 3 : name is "backend" or "direct-batched" || rtt == 0 ? 30 : 5;
-                    Measure("open-list-200", 30, () => client.List(rng.Between(1, 3)));
-                    Measure("open-document-50-lines", 30, () => client.OpenDocument(bigDocument));
-                    Measure("enter-one-item", 30, () => client.Quote(rng.Skewed(Generator.ItemCount, 1.5), rng.Between(1, 3)));
+                    if (name != "direct-legacy-shaped") // only its save differs from the other direct client
+                    {
+                        Measure("open-list-200", 30, () => client.List(rng.Between(1, 3)));
+                        Measure("open-document-50-lines", 30, () => client.OpenDocument(bigDocument));
+                        Measure("enter-one-item", 30, () => client.Quote(rng.Skewed(Generator.ItemCount, 1.5), rng.Between(1, 3)));
+                    }
                     Measure("save-50-lines", saves, () => client.Save(Posting.Invent(rng, 50)));
 
                     void Measure(string operation, int count, Action action)
@@ -110,7 +113,7 @@ public static class Arch
     }
 
     /// <summary>A reply is lost after the server has done the work. The client repeats the request with the same ID.</summary>
-    public static void LostReply(Engine engine)
+    public static bool LostReply(Engine engine)
     {
         using var backend = StartBackend(engine, "s1", out int port);
         try
@@ -118,7 +121,12 @@ public static class Arch
             using var proxy = new DelayProxy(port) { OneWayMs = 15 };
             using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{proxy.Port}") };
             var rng = new Rng(99);
-            int lost = 0, single = 0;
+            int lost = 0, single = 0, overlapping = 0;
+            int Saved(NewDocument doc)
+            {
+                using var con = engine.Open("s1");
+                return Convert.ToInt32(Sql.Scalar(con, "select count(*) from n_document where request_id = @r", null, ("r", doc.RequestId)));
+            }
             for (int i = 0; i < 20; i++)
             {
                 var doc = Posting.Invent(rng, 5);
@@ -127,10 +135,19 @@ public static class Arch
                 catch (HttpRequestException) { lost++; }
                 using var retry = http.PostAsJsonAsync("/documents", doc).GetAwaiter().GetResult();
                 retry.EnsureSuccessStatusCode();
-                using var con = engine.Open("s1");
-                if (Convert.ToInt32(Sql.Scalar(con, "select count(*) from n_document where request_id = @r", null, ("r", doc.RequestId))) == 1) single++;
+                if (Saved(doc) == 1) single++;
+
+                // The impatient client: the same request five times at once. All must get the same document back.
+                var again = Posting.Invent(rng, 5);
+                var replies = Task.WhenAll(Enumerable.Range(0, 5).Select(async _ =>
+                {
+                    using var reply = await http.PostAsJsonAsync("/documents", again);
+                    return (await reply.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Posted>())!.Id;
+                })).GetAwaiter().GetResult();
+                if (replies.Distinct().Count() == 1 && Saved(again) == 1) overlapping++;
             }
-            Console.WriteLine($"{engine.Name} lost-reply: attempts=20 replies_lost={lost} saved_exactly_once={single} {Writes.Totals(engine, "s1")}");
+            Console.WriteLine($"{engine.Name} lost-reply: attempts=20 replies_lost={lost} saved_exactly_once={single} five_at_once_saved_once={overlapping}");
+            return lost == 20 && single == 20 && overlapping == 20 && Writes.Totals(engine, "s1").Problems == 0;
         }
         finally { backend.Kill(); }
     }

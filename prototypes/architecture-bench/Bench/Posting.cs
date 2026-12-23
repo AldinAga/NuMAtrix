@@ -7,7 +7,7 @@ public sealed record DocumentLine(int ItemId, decimal Qty, decimal Price, decima
 public sealed record NewDocument(string RequestId, int Kind, int Location, int Partner, DateTime Date, DocumentLine[] Lines);
 public sealed record Posted(long Id, int Number, decimal Net, decimal Vat);
 
-/// <summary>Saves one outgoing document. The same facts go in through three different ways of talking to the database.</summary>
+/// <summary>Saves one outgoing document. Header, lines, stock, finance entries and sales book are written by every way of saving.</summary>
 public static class Posting
 {
     public static NewDocument Invent(Rng rng, int lines, string? requestId = null, int? location = null)
@@ -25,16 +25,35 @@ public static class Posting
     /// </summary>
     public static Posted Save(DbConnection con, NewDocument doc, bool batch)
     {
-        using var tx = Engine.Begin(con);
-        var old = Sql.Rows(con, "select id, doc_no, total_net, total_vat from n_document where request_id = @r", tx, ("r", doc.RequestId));
-        if (old.Count == 1)
-            return new Posted(Convert.ToInt64(old[0][0]), Convert.ToInt32(old[0][1]), (decimal)old[0][2], (decimal)old[0][3]);
+        try { return SaveOnce(con, doc, batch); }
+        catch (DbException e) when (Engine.IsDuplicate(e))
+        {
+            // The same request was still being saved when this copy arrived; answer with that document.
+            using var tx = Engine.Begin(con);
+            return Find(con, tx, doc.RequestId) ?? throw new InvalidOperationException("duplicate key, but not for this request", e);
+        }
+    }
 
-        var stock = new Dictionary<int, (decimal Qty, decimal Amount, decimal Rate, decimal Cost)>();
-        foreach (var chunk in doc.Lines.Chunk(200))
-            foreach (var r in Sql.Rows(con, "select b.item_id, b.qty, b.amount, i.vat_rate, i.cost from n_balance b join items i on i.id = b.item_id"
-                + $" where b.location_id = @loc and b.item_id in ({string.Join(',', chunk.Select(l => l.ItemId))})", tx, ("loc", doc.Location)))
-                stock[Convert.ToInt32(r[0])] = ((decimal)r[1], (decimal)r[2], (decimal)r[3], (decimal)r[4]);
+    static Posted? Find(DbConnection con, DbTransaction tx, string requestId)
+    {
+        var r = Sql.Rows(con, "select id, doc_no, total_net, total_vat from n_document where request_id = @r", tx, ("r", requestId));
+        return r.Count == 0 ? null : new Posted(Convert.ToInt64(r[0][0]), Convert.ToInt32(r[0][1]), (decimal)r[0][2], (decimal)r[0][3]);
+    }
+
+    static Posted SaveOnce(DbConnection con, NewDocument doc, bool batch)
+    {
+        using var tx = Engine.Begin(con);
+        if (Find(con, tx, doc.RequestId) is { } saved) return saved;
+
+        // Balances are locked in item order before they are read, so the average cost cannot go stale and two savers cannot deadlock.
+        string list = string.Join(',', doc.Lines.Select(l => l.ItemId));
+        var balances = Sql.Rows(con, $"select item_id, qty, amount from n_balance where location_id = @loc and item_id in ({list}) order by item_id {Engine.ForUpdate(con)}", tx, ("loc", doc.Location))
+            .ToDictionary(r => Convert.ToInt32(r[0]));
+        var stock = Sql.Rows(con, $"select id, vat_rate, cost from items where id in ({list})", tx).ToDictionary(r => Convert.ToInt32(r[0]), r =>
+        {
+            var b = balances[Convert.ToInt32(r[0])];
+            return (Qty: (decimal)b[1], Amount: (decimal)b[2], Rate: (decimal)r[1], Cost: (decimal)r[2]);
+        });
 
         var lines = doc.Lines.Select(l =>
         {
@@ -45,6 +64,8 @@ public static class Posting
         }).ToArray();
         decimal totalNet = lines.Sum(l => l.Net), totalVat = lines.Sum(l => l.Vat);
 
+        if (con is FbConnection)
+            Sql.Rows(con, "select last_no from n_counter where kind_id = @k and location_id = @l and doc_year = @y with lock", tx, ("k", doc.Kind), ("l", doc.Location), ("y", doc.Date.Year));
         int number = Convert.ToInt32(Sql.Scalar(con, "update n_counter set last_no = last_no + 1 where kind_id = @k and location_id = @l and doc_year = @y returning last_no",
             tx, ("k", doc.Kind), ("l", doc.Location), ("y", doc.Date.Year)));
         long id = Convert.ToInt64(Sql.Scalar(con, "insert into n_document (kind_id, location_id, partner_id, doc_year, doc_no, doc_date, pay_kind, total_net, total_vat, note, request_id)"
@@ -76,13 +97,7 @@ public static class Posting
 
     static void RunEach(DbConnection con, DbTransaction tx, string text, (string, object)[][] args)
     {
-        using var cmd = Sql.Command(con, text, tx, args[0]);
-        cmd.Prepare();
-        foreach (var row in args)
-        {
-            foreach (var (name, value) in row) cmd.Parameters[name].Value = value;
-            if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("expected one row: " + text);
-        }
+        foreach (var row in args) Sql.Run(con, text, tx, row);
     }
 
     static void RunFirebirdBatch(FbConnection con, FbTransaction tx, string text, (string, object)[][] args)
@@ -128,26 +143,21 @@ public static class Posting
         using var tx = Engine.Begin(con);
         long id = Convert.ToInt64(Sql.Scalar(con, "insert into l_header (kind_id, location_id, partner_id, doc_date, pay_kind, note) values (@k, @l, @p, @d, 1, 'NAPOMENA') returning id", tx,
             ("k", doc.Kind), ("l", doc.Location), ("p", doc.Partner), ("d", doc.Date)));
-        using var insert = Sql.Command(con, "insert into l_line (header_id, item_id, tax_id, qty_in, qty_out, price_net, discount, vat_rate) values (@h, @i, 1, 0, 0, @p, @x, 20) returning id", tx,
-            ("h", id), ("i", 0), ("p", 0m), ("x", 0m));
-        using var read = Sql.Command(con, "select * from l_line where id = @id", tx, ("id", 0L));
-        using var change = Sql.Command(con, "update l_line set qty_out = @q where id = @id", tx, ("q", 0m), ("id", 0L));
-        using var refresh = Sql.Command(con, con is FbConnection ? "execute procedure l_refresh_stock(@i, @l)" : "call l_refresh_stock(@i, @l)", tx, ("i", 0), ("l", doc.Location));
+        string refresh = con is FbConnection ? "execute procedure l_refresh_stock(@i, @l)" : "call l_refresh_stock(@i, @l)";
         foreach (var line in doc.Lines)
         {
-            insert.Parameters["i"].Value = line.ItemId;
-            insert.Parameters["p"].Value = line.Price;
-            insert.Parameters["x"].Value = line.Discount;
-            long lineId = Convert.ToInt64(insert.ExecuteScalar());
-            read.Parameters["id"].Value = lineId;
-            Sql.Rows(read);
-            change.Parameters["q"].Value = line.Qty;
-            change.Parameters["id"].Value = lineId;
-            change.ExecuteNonQuery();
-            Sql.Rows(read);
-            refresh.Parameters["i"].Value = line.ItemId;
-            refresh.ExecuteNonQuery();
+            long lineId = Convert.ToInt64(Sql.Scalar(con, "insert into l_line (header_id, item_id, tax_id, qty_in, qty_out, price_net, discount, vat_rate) values (@h, @i, 1, 0, 0, @p, @x, 20) returning id", tx,
+                ("h", id), ("i", line.ItemId), ("p", line.Price), ("x", line.Discount)));
+            Sql.Rows(con, "select * from l_line where id = @id", tx, ("id", lineId));
+            Sql.Run(con, "update l_line set qty_out = @q where id = @id", tx, ("q", line.Qty), ("id", lineId));
+            Sql.Rows(con, "select * from l_line where id = @id", tx, ("id", lineId));
+            Sql.Run(con, refresh, tx, ("i", line.ItemId), ("l", doc.Location));
         }
+        foreach (var (account, debit) in new[] { ("2040", true), ("6040", false), ("4700", false) })
+            Sql.Run(con, "insert into l_entry (order_id, account, partner_id, entry_date, debit, credit) values (@o, @a, @p, @d, @db, @cr)", tx,
+                ("o", id), ("a", account), ("p", doc.Partner), ("d", doc.Date), ("db", debit ? 1m : 0m), ("cr", debit ? 0m : 0.5m));
+        Sql.Run(con, "insert into l_salesbook (header_id, book_date, location_id, partner_id, vat_rate, base, vat) values (@h, @d, @l, @p, 20, 1, 0.2)", tx,
+            ("h", id), ("d", doc.Date), ("l", doc.Location), ("p", doc.Partner));
         Sql.Run(con, "update l_header set total_net = (select sum(value_net) from l_line where header_id = @a), total_vat = (select sum(value_vat) from l_line where header_id = @b) where id = @c", tx,
             ("a", id), ("b", id), ("c", id));
         tx.Commit();

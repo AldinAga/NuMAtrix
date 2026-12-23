@@ -19,12 +19,18 @@ switch (command)
     case "items": Writes.MasterData(Selected(), recorder); break;
     case "numbering": Writes.Numbering(Selected(), recorder, 50); break;
     case "mixed": Writes.Mixed(Selected(), scale, recorder, int.Parse(Option("seconds", "40"))); break;
-    case "check": Console.WriteLine($"{Selected().Name} s{scale} {Writes.Totals(Selected(), $"s{scale}")}"); break;
+    case "check":
+        var (documents, problems) = Writes.Totals(Selected(), $"s{scale}");
+        Console.WriteLine($"{Selected().Name} s{scale}: documents={documents} violated_invariants={problems}");
+        return problems == 0 ? 0 : 1;
+    case "plans": Reads.Plans(Selected(), scale); break;
+    case "compare": return Recorder.SameAnswers(Option("out", "/opt/bench/results")) ? 0 : 1;
     case "calibrate": Arch.CalibrateProxy(recorder); break;
     case "arch": Arch.Run(Selected(), recorder); break;
-    case "lost-reply": Arch.LostReply(Selected()); break;
+    case "lost-reply": return Arch.LostReply(Selected()) ? 0 : 1;
     case "backend": Backend.Run(Selected(), Option("db", "s1"), int.Parse(Option("port", "5080"))); break;
     case "money": Money.Run(recorder); break;
     case "feed": Feed.Run(recorder); break;
-    default: Console.WriteLine("commands: generate load reads cold fingerprint documents stock items numbering mixed check calibrate arch lost-reply backend money feed"); break;
+    default: Console.WriteLine("commands: generate load reads cold fingerprint documents stock items numbering mixed check plans compare calibrate arch lost-reply backend money feed"); break;
 }
+return 0;

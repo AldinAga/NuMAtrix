@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Diagnostics;
+using FirebirdSql.Data.FirebirdClient;
 
 namespace Bench;
 
@@ -32,8 +33,8 @@ public static class Reads
     public static readonly Query[] All =
     [
         .. Pair("document-list-month",
-            "select d.id, d.doc_date, d.doc_no, d.kind_id, p.name, p.town, d.total_net, d.total_vat, d.note from n_document d join partners p on p.id = d.partner_id where d.location_id = @loc and d.doc_date between @d1 and @d2 order by d.doc_date desc, d.id desc fetch first 200 rows only",
-            "select d.id, d.doc_date, d.doc_no, d.kind_id, p.name, p.town, d.total_net, d.total_vat, d.note from l_header d join partners p on p.id = d.partner_id where d.location_id = @loc and d.doc_date between @d1 and @d2 order by d.doc_date desc, d.id desc fetch first 200 rows only",
+            "select d.id, d.doc_date, d.doc_no, d.kind_id, p.name, p.town, d.total_net, d.total_vat, d.note from n_document d join partners p on p.id = d.partner_id where d.location_id = @loc and d.doc_date between @d1 and @d2 order by d.location_id desc, d.doc_date desc, d.id desc fetch first 200 rows only",
+            "select d.id, d.doc_date, d.doc_no, d.kind_id, p.name, p.town, d.total_net, d.total_vat, d.note from l_header d join partners p on p.id = d.partner_id where d.location_id = @loc and d.doc_date between @d1 and @d2 order by d.location_id desc, d.doc_date desc, d.id desc fetch first 200 rows only",
             (r, y) => Month(r, y, ("loc", Location(r)))),
         .. Pair("stock-at-location",
             "select i.id, i.code, i.name, b.qty, i.price from n_balance b join items i on i.id = b.item_id where b.location_id = @loc and b.qty <> 0 order by i.id",
@@ -114,6 +115,25 @@ public static class Reads
         {
             string sums = string.Join(", ", t.Columns.Where(c => c.Type is "integer" or "bigint" || c.Type.StartsWith("numeric")).Select(c => $"sum({c.Name})"));
             Console.WriteLine($"{t.Name} {Digest.Of(Sql.Rows(con, $"select count(*), {sums} from {t.Name}"))}");
+        }
+    }
+
+    /// <summary>How each engine answers each question, to explain the times.</summary>
+    public static void Plans(Engine engine, int scale)
+    {
+        using var con = engine.Open($"s{scale}");
+        foreach (var q in All.Where(q => q.Design == "new"))
+        {
+            var args = q.Args(new Rng(7), Generator.LastYear - scale + 1);
+            Console.WriteLine($"-- {engine.Name} s{scale} {q.Name}");
+            if (engine.IsFirebird)
+            {
+                using var tx = Engine.Begin(con);
+                using var cmd = (FbCommand)Sql.Command(con, q.Text, tx, args);
+                cmd.Prepare();
+                Console.WriteLine(cmd.GetCommandPlan().Trim());
+            }
+            else foreach (var row in Sql.Rows(con, "explain (costs off) " + q.Text, null, args)) Console.WriteLine(row[0]);
         }
     }
 
