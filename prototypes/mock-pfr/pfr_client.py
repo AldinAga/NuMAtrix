@@ -22,7 +22,12 @@ REJECT_CODES = {"1500", "2100", "2110", "2210", "2230", "2300", "2310", "2400", 
                 "2802", "2803", "2804", "2805", "2806", "2807", "2808", "2809"}
 BLOCKING_STATUS = REJECT_CODES | {"1300", "1999", "2220"}
 NEVER_REJECTED_HTTP = {404, 408, 409, 429}
-COMPLETE = ("invoiceNumber", "totalCounter", "signedBy", "sdcDateTime", "totalAmount", "taxItems",
+ESIR_NUMBER = "000/0.0-MOCK"  # a real ESIR sends its approval number and version here, and nothing else
+# invoiceCounterExtension that proves the receipt type. Taken from the help article; confirm per product.
+MARKS = {(0, 0): "ПП", (0, 1): "ПР", (1, 0): "РП", (1, 1): "РР", (2, 0): "КП", (2, 1): "КР",
+         (3, 0): "ОП", (3, 1): "ОР", (4, 0): "АП", (4, 1): "АР"}
+COMPLETE = ("invoiceNumber", "totalCounter", "transactionTypeCounter", "invoiceCounter", "invoiceCounterExtension",
+            "requestedBy", "signedBy", "sdcDateTime", "totalAmount", "taxItems",
             "taxGroupRevision", "verificationUrl", "signature", "journal")
 
 SCHEMA = """
@@ -160,10 +165,10 @@ class Client:
         return {str(c) for c in (status.get("gsc") or []) + (status.get("mssc") or [])}
 
     def _number(self, status):
-        """Last number of OUR element, or None when it is missing or unreadable."""
-        text = str(status.get("lastInvoiceNumber") or "")
-        head, _, tail = text.rpartition("-")
-        if not re.fullmatch(r"\d+", tail) or (head and head.rpartition("-")[2] != self.uid):
+        """Last number of OUR element ("UID-UID-n", or a bare "n"), or None when it is missing or unreadable."""
+        value = status.get("lastInvoiceNumber")
+        head, _, tail = ("" if value is None else str(value)).rpartition("-")
+        if not re.fullmatch(r"[0-9]+", tail) or head not in ("", f"{self.uid}-{self.uid}"):
             return None
         return int(tail)
 
@@ -235,8 +240,10 @@ class Client:
         if not doc.get("items") or not doc.get("payment"):
             raise NotReady("items or payment missing")
         total = sum((i["totalAmount"] for i in doc["items"]), Decimal(0))
-        if sum((p["amount"] for p in doc["payment"]), Decimal(0)) != total:
-            raise NotReady("payments differ from the total")
+        change = sum((p["amount"] for p in doc["payment"]), Decimal(0)) - total
+        cash = sum((p["amount"] for p in doc["payment"] if p["paymentType"] == 1), Decimal(0))
+        if change < 0 or change > cash:  # the PFR does not check this
+            raise NotReady("payments below the total, or change that is not cash")
         if (doc["invoiceType"] == 2 or doc["transactionType"] == 1) and not doc.get("referentDocumentNumber"):
             raise NotReady("reference missing")
 
@@ -268,11 +275,15 @@ class Client:
         if doc and not all(set(i["labels"]) <= labels for i in doc["items"]):
             raise NotReady("tax label not in the current rates")
         number, known = self._number(status), self.known()
-        if number is not None and number > known:  # F-17, F-21, or a receipt signed late
+        if number is None and known == 0 and status.get("lastInvoiceNumber") in (None, ""):
+            number = 0  # a new card, registered with start 0
+        if number is None:
+            raise NotReady("last number missing or unreadable")
+        if number > known:  # F-17, F-21, or a receipt signed late
             with self.store.tx():
                 self._unexplained(known + 1, number, "number moved outside the lock")
             raise Blocked("unexplained number")
-        if number is not None and number < known and self.counter_proof:
+        if number < known and self.counter_proof:
             with self.store.tx():
                 self._block("last number went back: counter proof is not valid for this product")
             raise Blocked("last number went back")
@@ -285,11 +296,12 @@ class Client:
             raise NotReady(f"{after} must be signed first")
         frozen = dict(doc)
         if str(doc.get("referentDocumentNumber", "")).startswith("@"):  # PFR number of an earlier operation
-            source = self.store.one("SELECT pfr_number FROM receipt WHERE op=?", doc["referentDocumentNumber"][1:])
+            source = self.store.one("SELECT pfr_number, raw FROM receipt WHERE op=?", doc["referentDocumentNumber"][1:])
             if not source:
                 raise NotReady("referenced receipt is not stored")
             frozen["referentDocumentNumber"] = source["pfr_number"]
-        frozen["invoiceNumber"] = key
+            frozen["referentDocumentDT"] = loads(source["raw"])["sdcDateTime"]  # selects the rates of that day
+        frozen["invoiceNumber"] = ESIR_NUMBER
         self._validate(frozen)
         baseline, base, group = self._ready(frozen, rates)
         body = dumps(frozen).encode()
@@ -390,17 +402,17 @@ class Client:
         sent = loads(att["body"])
         total = sum((Decimal(i["totalAmount"]) for i in sent["items"]), Decimal(0))
         n = r["totalCounter"]
-        lines = r["journal"].splitlines()
-        if r["signedBy"] != att["uid"]:
+        mark = MARKS[sent["invoiceType"], sent["transactionType"]]
+        if not r["requestedBy"] == r["signedBy"] == att["uid"]:
             return "other element"
-        if not isinstance(n, int) or r["invoiceNumber"].rpartition("-")[2] != str(n):
+        if not isinstance(n, int) or r["invoiceNumber"] != f"{att['uid']}-{att['uid']}-{n}":
             return "number and counter disagree"
         if Decimal(r["totalAmount"]) != total:
             return "other total"
-        # Section 6 lists no response field for the type, so it can only be read from the journal text.
-        if f"MOCK-TYPE {sent['invoiceType']}/{sent['transactionType']}" not in lines:
+        if r["invoiceCounterExtension"] != mark or r["invoiceCounter"] != f"{r['transactionTypeCounter']}/{n}{mark}":
             return "other type"
-        if f"MOCK-REF {sent.get('referentDocumentNumber', '')}" not in lines:
+        reference = sent.get("referentDocumentNumber")
+        if reference and reference not in r["journal"].split():  # no response field, only the journal line
             return "other reference"
         if n <= att["base"]:
             return "number is not newer than the baseline"
@@ -490,10 +502,10 @@ class Client:
                 return "UNKNOWN"
             numbers.append(self._number(status))
         base = att["base"]
-        if None in numbers or att["baseline"] is None or min(numbers) < base:
+        if None in numbers or min(numbers) < base:
             return self._to(att, "HUMAN_REVIEW", "last number missing or lower")
         moved = max(numbers) - base
-        if moved == 1:
+        if moved == 1:  # assumed to be ours; one foreign receipt looks the same until a person has checked
             with self.store.tx():
                 self._log(base + 1, "NOT_RECOVERED", att["op"], "counter moved, lookup empty")
                 self.store.move(att, "SIGNED_NOT_RECOVERED")

@@ -1,260 +1,336 @@
 # Fiscal receipt rules and approval paths
 
-**TASK-0005-001. Status: draft, incomplete.** Read 2026-12-23. Technical reading, not legal advice.
+**TASK-0005-001. Status: draft, for review.** Checked against the original texts on 2026-12-23. Technical reading, not legal advice.
 
 What a developer must not get wrong:
 
-1. Every retail sale and every retail advance gets a fiscal receipt at the time it happens, whatever the payment method. Copy, training and proforma are never fiscal.
-2. Money received before delivery is an **advance**. At delivery, issue Advance-Refund first, then the final Sale-Sale that refers to it.
-3. A wrong receipt is never edited or deleted. It is cancelled by a refund receipt that carries the **seller's own** tax number as buyer ID, then issued again.
-4. Each shop needs at least one working device with a **local** processor. One central or online processor for all shops does not meet Art. 6(4) of the Act.
-5. Tax rates come from the Tax Administration's system through the processor. Never hardcode them.
+1. Every retail sale and retail advance gets a fiscal receipt at the moment it happens. Only an advance paid **by bank transfer** may wait until the next working day.
+2. At delivery, issue Advance-Refund for all advances first, then Sale-Sale that refers to it. The final receipt shows the full value, but its payment lines hold only what is paid **now**.
+3. Ask for the buyer's tax number **before** issuing. A receipt without it can be replaced only immediately after the sale, never later.
+4. A wrong receipt is never edited. It is cancelled by a full refund that carries the **seller's own** tax number. Even a reprint is a new signed document (Copy).
+5. Each shop needs a **local** processor. Tax rates, tax amounts and the QR code come from the processor and are printed unchanged.
 
-## How far to trust this document
+Source marks: **Z** official body, **T** publisher's text, **S** secondary; `[n]` is the source list. `VERIFIED` means read in the original text. Page numbers of [3] and [4] are the printed ones. PP, PR, AP, AR, KP, KR are the official marks: П = Промет, А = Аванс, К = Копија, then П = Продаја or Р = Рефундација.
 
-- Source marks: **Z** official body, **T** publisher's text, **S** secondary. `[n]` is the source list.
-- All sources were read through WebFetch, which answers through a small model. `VERIFIED` here means "the tool reported it from the cited text", not that the wording was read by eye. Compare with the original before coding.
-- The bodies of the official help pages did not load, only menus and short descriptions. The Technical Instruction [3] replaced them where possible.
-- The hourly WebFetch budget ran out before the work was finished. Rows marked **NOT READ** are gaps, listed again under "Not checked".
-- The Act [1] was read as adopted in 2020. The 2026 change was read separately [5][6]. Changes 96/2021 and 138/2022 were **not** compared, so every Act row needs a check against the current text.
-
-Related: [PFR-PROTOCOL.md](PFR-PROTOCOL.md) (fields, states, errors), [SECURITY-ELEMENT.md](SECURITY-ELEMENT.md) (card), [regulatory baseline](../../compliance/REGULATORY-BASELINE.md). SEF rules are in `../sef/`, VAT from 2027 in `docs/compliance/VAT-2027.md` (another branch at the time of writing).
+Related: [PFR-PROTOCOL.md](PFR-PROTOCOL.md) (fields, states, errors), [SECURITY-ELEMENT.md](SECURITY-ELEMENT.md) (card), [regulatory baseline](../../compliance/REGULATORY-BASELINE.md), `../sef/` (e-invoices), VAT from 2027 in `docs/compliance/VAT-2027.md` (another branch).
 
 ## 1. Who, when, with what
 
 | ID | Rule | Source | Label |
 |---|---|---|---|
-| FR-01 | Corporate income tax payers and self-employed persons who sell at retail must record each retail sale on an electronic fiscal device, whatever the payment method, including advances | Act Art. 4 [1] | VERIFIED |
-| FR-02 | Retail covers sales to individuals **and** sales in retail premises | Act Art. 3 [1] | VERIFIED |
-| FR-03 | So a company buying in a shop gets a fiscal receipt with its tax number | From FR-02 and FR-12 | HYPOTHESIS, accountant |
-| FR-04 | Wholesale outside retail premises, invoiced to a company, needs no fiscal receipt | Exact limits of Art. 3 not read | HYPOTHESIS, accountant |
-| FR-05 | The Government exempts some activities by decree. A mixed business still records every non-exempt retail sale | Act Art. 4(3)-(4) [1]; [4] p. 5 | VERIFIED |
-| FR-06 | The receipt is issued at the moment of sale, with approved components | Act Art. 6(1) [1] | VERIFIED |
-| FR-07 | Each business premises has at least one reliably working device with its own processor. Exception: sellers trading only online | Act Art. 6(4) [1] | VERIFIED |
-| FR-08 | The seller must check that the components are approved before using them, and keep the device working | Act Art. 6(5) and (8) [1] | VERIFIED |
+| FR-01 | Every single retail sale is recorded, whatever the payment method, including advances | Act 4(2) [1] | VERIFIED |
+| FR-02 | Retail is every supply to individuals **and** every supply in a retail object, also to a company | Act 3(2) [1] | VERIFIED |
+| FR-03 | So a company buying in a shop gets a fiscal receipt, with its PIB | Act 3(2), 5(2)5 [1] | VERIFIED |
+| FR-04 | A supply outside a retail object to a company or sole proprietor, and an advance for it, is not retail | Act 3(3) [1] | VERIFIED |
+| FR-05 | A retail object is any premises used **primarily** for individuals, and also the **registered seat of a seller who sells retail online** | Act 3(4) [1] | VERIFIED |
+| FR-06 | The receipt is issued at the moment of the supply or advance, with approved components | Act 6(1) [1] | VERIFIED |
+| FR-07 | Each premises has at least one working device with its own processor. Exceptions: sellers trading only online, and sale of own used movable assets | Act 6(4) [1] | VERIFIED |
+| FR-08 | The seller checks approval before first use and is responsible for use and maintenance | Act 6(5), 6(8) [1] | VERIFIED |
+| FR-09 | Exempt activities are listed by decree. A mixed business records everything else | Act 4(3)-(4) [1]; [4] pp. 4-6 | VERIFIED |
 
-FR-07 decides the architecture: the L-PFR belongs in each shop, so a VPN failure must not stop issuing (PROPOSED; supports R-10).
+- An individual buying at the factory or warehouse is retail; a company supplied from there is not, unless the place primarily serves individuals.
+- FR-05 may turn a **company's web order** into retail. HYPOTHESIS, accountant.
+- FR-07 puts the L-PFR in each shop, so a VPN failure must not stop issuing (PROPOSED; supports R-10).
 
 ## 2. Receipt type x transaction type
 
-Types are defined in the Rulebook [2] Art. 2 and 3.
-
 | | Sale (Продаја) | Refund (Рефундација) | Fiscal |
 |---|---|---|---|
-| **Promet** (Промет) | Goods or service supplied | Return, or cancelling a wrong sale receipt | **Yes** |
-| **Avans** (Аванс) | Money received for a later retail supply | Advance returned, closed at delivery, or cancelled | **Yes** |
-| **Predračun** (Предрачун) | Offer before a sale or advance | See protocol | No |
-| **Kopija** (Копија) | Copy of an issued receipt | Copy of an issued refund | No |
-| **Obuka** (Обука) | Staff training | Staff training | No |
+| **Промет** (PP, PR) | Goods or service supplied | Money or goods returned, exchange, or cancelling a mistake | **Yes** |
+| **Аванс** (AP, AR) | Money received for a later retail supply | Advance returned, closed at delivery, or cancelled | **Yes** |
+| **Копија** (KP, KR) | Copy of an issued receipt | Copy of a refund | No |
+| **Предрачун** | Offer before a sale or advance | Reversal of an offer | No |
+| **Обука** | Staff training, device test | The same | No |
 
-- Non-fiscal documents carry a fixed mark (КОПИЈА, ОБУКА, ПРЕДРАЧУН or ОВО НИЈЕ ФИСКАЛНИ РАЧУН), at least twice the size of the other text. They do not prove that a sale was recorded. [2] Art. 2, VERIFIED.
-- The Rulebook also names cancellation (поништавање) for correcting an error. In practice it is a refund receipt, see section 7. [2] Art. 3, [4] pp. 26-27, VERIFIED.
-- A receipt issued without the security element is not a fiscal receipt. [4] p. 15 ff., VERIFIED.
+- Definitions: [2] Art. 2 and 3; combinations: [3] 7.2.3. VERIFIED.
+- Non-fiscal documents carry КОПИЈА, ОБУКА or ПРЕДРАЧУН **and** ОВО НИЈЕ ФИСКАЛНИ РАЧУН, at least twice the size of the other text and not removable. [2] Art. 2(8)-(9), VERIFIED.
+- A receipt issued without the security element is not a fiscal receipt. [6] Art. 2(2), VERIFIED.
 
-## 3. Content of a fiscal receipt
+## 3. Content and order of the receipt
 
-Act Art. 5(2) [1] and Tax Administration guide [4] pp. 6-7, VERIFIED:
+Required data: Act 5(2) [1]. Order of lines: [3] section 7.4.2, questions 16.1 to 16.14 (pp. 25-28), and the complete examples on pp. 41-51. All VERIFIED on the rendered pages.
 
-| Group | Elements |
-|---|---|
-| Kind | Receipt type, transaction type |
-| Seller | Name, business premises mark, tax number (PIB) |
-| Buyer | PIB if the buyer is a legal entity or sole proprietor |
-| Items | Name or code, quantity, unit, unit price, tax rate, value |
-| Tax | Breakdown by rate, amount per rate, total tax |
-| Payment | Total, amount due, method, amount paid, change |
-| Identity | Date and time to the second, unique number, number by receipt and transaction type |
-| Link | Reference to another receipt or document where needed |
-| Check | QR code, or a verification link on an electronic receipt |
+| # | Line, as printed in the official samples | When | Origin | Source in [3] |
+|---|---|---|---|---|
+| 0 | Free space (logo, greeting) | Optional | ESIR | 16, intro |
+| 1 | `======== ФИСКАЛНИ РАЧУН ========` | Always | ESIR | 16.1 |
+| 2 | PIB, seller name, place of sale, address, town: five lines | Always | PFR | 16.2 |
+| 3 | `Касир:` | Always in the questionnaire; optional in [5] | ESIR | 16.3 |
+| 4 | `ИД купца:` | If the buyer is identified | ESIR | 16.4 |
+| 5 | `Опционо поље купца:` | If used, only together with line 4 | ESIR | 16.4 |
+| 6 | `ЕСИР број:` approval number/software version | Always | ESIR | 16.5 |
+| 7 | `ЕСИР време:` (may be renamed `Уплаћено на дан`) | AP with an earlier payment date | ESIR | 16.5, p. 43 |
+| 8 | `Реф. број:` PFR number of the earlier receipt | Section 6 and 7 | ESIR | 16.6 |
+| 9 | `Реф. време:` PFR time of that receipt | Optional, only with line 8 | ESIR | pp. 44, 49 |
+| 10 | `-------- ПРОМЕТ - ПРОДАЈА --------` | Always | Both | 16.7 |
+| 11 | `Артикли`, line of `=` | Always | ESIR | 16.8 |
+| 12 | Columns `Назив`, `Цена`, `Кол.`, `Укупно` | Always | ESIR | 16.8 |
+| 13 | Item: name `/` unit `(` label `)`; below or beside it price, quantity, value | Always | ESIR | 16.8 |
+| 14 | Line of `-`, then `Укупан износ:` | Always | PFR | 16.9, p. 41 |
+| 15 | On a final receipt after advances: `Плаћено авансом:` and `ПДВ на аванс` | Printed only, not sent to the PFR | ESIR | p. 41 |
+| 16 | One line per payment method, for example `Готовина:` | Always | ESIR | 16.9 |
+| 17 | `Повраћај:` (change), or `Преостало за плаћање:` after advances | If any | ESIR | 16.9, p. 41 |
+| 18 | Only on copy, training, proforma: `ОВО НИЈЕ ФИСКАЛНИ РАЧУН` between lines of `=` | Double size | ESIR | 16.10, p. 50 |
+| 19 | Line of `=`, columns `Ознака`, `Име`, `Стопа`, `Порез`, one line per label | Always | PFR | 16.9, p. 41 |
+| 20 | Line of `-`, then `Укупан износ пореза:` | Always | PFR | 16.9 |
+| 21 | Line of `=`, then `ПФР време:` | Always | PFR | 16.11 |
+| 22 | `ПФР број рачуна:` | Always | PFR | 16.11 |
+| 23 | `Бројач рачуна:` for example `53/60АП`, then line of `=` | Always | PFR | 16.11 |
+| 24 | QR code, on an electronic receipt the link instead | Always | PFR | 16.12 |
+| 25 | On KR only: `Потпис купца: ____` | Cash refund | ESIR | p. 50 |
+| 26 | `======== КРАЈ ФИСКАЛНОГ РАЧУНА ========` | Always | ESIR | 16.13 |
+| 27 | Advertising field: remarks, phone, last advance | Mandatory in section 6 | ESIR | 16.14 |
 
-- Language: Serbian, Cyrillic and/or Latin. [4] pp. 7-8, VERIFIED.
-- QR code: 40 to 50 mm square, no logo or picture. Read in the 2021 text [7] Art. 10; later changes to this article not compared. VERIFIED for 2021 only.
-- Advertising and other text is allowed in a smaller font than the receipt data. [7] Art. 12, same limit.
-- Rates are defined and updated by the Tax Administration's system, and the device takes them from there. [7] Art. 5, same limit.
+- The samples are "typical": the layout is free if it is clear and holds **all** elements ([3] 16, intro). The questionnaire labels the seller lines (`ПИБ:`, `Обвезник:`, `Место продаје:`, `Адреса:`, `Град:`); the full examples print them bare and centred. Print the PFR's journal text where possible (PROPOSED).
+- On copy, training and proforma, lines 1 and 26 also read `ОВО НИЈЕ ФИСКАЛНИ РАЧУН` ([3] p. 50). The sample shows КОПИЈА only in line 10; Rulebook 2(8) wants it as a large remark too.
+- The advance samples (p. 41) end without the word КРАЈ; use 16.13. Their tax total 178.273,31 is a misprint for 178.030,31.
+- On refunds only the item value is negative. Totals, payments and tax are printed positive ([3] pp. 41, 44, 49).
+- Time is `dd.mm.yyyy HH:mm:ss` ([2] Art. 7). QR is square, 40 to 50 mm, with no logo or picture ([2] Art. 10). Text is Serbian, Cyrillic and/or Latin; the receipt is issued in **one** copy ([2] Art. 13(5)-(6)).
+- Added text needs a different, **smaller** font ([2] Art. 12). The official sample prints it larger; follow the Rulebook.
+- Paper: rolls up to 80 mm and A4 ([3] 13); 58 mm or wider is advised [5].
+- The unit is part of the item name. Price is after discount [5]. GTIN is optional; whether it must be **printed** is contradictory in the official test instructions [5].
 
 ### Tax labels
 
-| Label | Meaning | Source |
-|---|---|---|
-| Ђ | 20 %, general rate | [4] Table 1 |
-| Е | 10 %, reduced rate | [4] Table 1 |
-| Г | 0 %, exempt supply | [4] Table 1 |
-| А | 0 %, seller outside VAT | [4] Table 1 |
+| Label | Printed name | Rate | Use | Source |
+|---|---|---|---|---|
+| Ђ | О-ПДВ | 20 % | General rate | [3] pp. 40-41 |
+| Е | П-ПДВ | 10 % | Reduced rate | [3] pp. 40-41 |
+| Г | not shown | 0 % | Exempt, with or without right of deduction | [3] pp. 40, 54 |
+| А | not shown | 0 % | Seller outside VAT | [3] p. 40 |
 
-VERIFIED, but only as used for advances in that table. Other labels were not read. Map each product to a tax category in the ERP, and the category to a label from the processor's current list (PROPOSED).
+VERIFIED. SEF also knows only these four, with 20, 10 and 0 ([8] 2.87). The official production list could not be read. Labels and rates come from SUF with their dates ([2] Art. 5); the A, Б, В, Г in [3] 12.2 are only an example. Map product to tax category in the ERP, and category to the processor's current label (PROPOSED).
 
 ## 4. Payment methods
 
-[2] Art. 6, VERIFIED: cash, instant payment, payment card, cheque, transfer to account, voucher, other cashless payment. One receipt may combine methods, with the amount shown for each. The shorter list of four methods is for food and drink consumed on site and for bakery sales, so it does not concern furniture.
+[2] Art. 6(1), VERIFIED. Codes from [3] 10.7.
 
-A company buyer's **bank** card is an ordinary payment card. It is not the "corporate card" of section 8 (HYPOTHESIS, accountant).
+| Method | Code | When |
+|---|---|---|
+| Готовина | 1 | Notes and coins |
+| Инстант плаћање | 6 | Instant credit transfer **at the point of sale** |
+| Платна картица | 2 | Payment card |
+| Чек | 3 | Cheque |
+| Пренос на рачун | 4 | Paid by payment slip or transfer order |
+| Ваучер | 5 | Voucher, internal cards; always for corporate cards |
+| Друго безготовинско | 0 | Other lawful method, compensation; always for free supply |
+
+- Several methods may be combined, each with its amount ([2] Art. 6(3)). This is **optional** for an ESIR ([3] 10.8), so check it before choosing one.
+- **Goods taken now, invoice paid later by bank transfer:** the wording points to "Пренос на рачун", at full value, at the moment of supply. Instalments do not split the receipt ([7] receipts 7). No text names the method for a payment that has not happened yet: HYPOTHESIS, accountant.
 
 ## 5. Buyer identification
 
-| Field | Code | Use | Source | Label |
+Complete tables, [3] section 9.8 (pp. 52-53) and the same in [5]. VERIFIED.
+
+| Buyer ID | Content | Buyer ID | Content |
+|---|---|---|---|
+| `10:` | PIB, domestic legal entity | `22:` | EBS, foreigner resident in Serbia |
+| `11:` | JMBG, self-employed individual | `23:` | Passport, domestic |
+| `12:` | `PIB:JBKJS`, public funds user | `30:` | Passport, foreign |
+| `13:` | Pensioner card code | `31:` | Diplomatic card |
+| `14:` | PIB, farm as legal entity | `32:` to `35:` | Identity card MKD, MNE, ALB, BIH |
+| `15:` | JMBG, self-employed farmer | `36:` | Identity card EU, CH, NO, IS |
+| `16:` | BPG, farm number | `40:` | Foreign tax number (TIN) |
+| `20:` / `21:` | Identity card / refugee card | | |
+
+| Optional field | Content | Optional field | Content |
+|---|---|---|---|
+| `20:` / `21:` | Form number SNPDV / LNPDV (diplomats) | `33:` | IPPO-PDV |
+| `30:` | PPO-PDV certificate number | `50:` | Corporate card number, payment always Ваучер |
+| `31:` / `32:` | ZPPO-PDV / MPPO-PDV | `60:` | `ddmmyyyy_ddmmyyyy`, summary refund for corporate cards |
+
+| Item name prefix | Meaning |
+|---|---|
+| `00:` | Free supply |
+| `10:` `11:` `12:` `13:` | Advance at Ђ, Е, Г, А |
+| `20:` `21:` `22:` `23:` | Single-purpose voucher at Ђ, Е, Г, А |
+| `30:` to `34:` | Buildings, not relevant here |
+
+- The PIB of a company or sole proprietor is mandatory on every receipt type. Act 5(2)5 [1]; [7] receipts 4. VERIFIED.
+- **Forgotten PIB:** the receipt may be cancelled and reissued only *immediately* after the sale. Later, a new receipt with buyer ID counts as invalid and falls under the fines of Act Art. 15. [3] p. 45, [4] p. 27, VERIFIED. The till must ask "company?" before payment (PROPOSED).
+- `10:` with the seller's own PIB marks a cancelled mistake (section 7).
+- Cash refund to an individual: identity card or other document number. JMBG is not entered for this ([4] p. 31). Do not copy the number to customer data (PROPOSED).
+
+## 6. Advance to final receipt
+
+| Step | Rule | Source | Label |
+|---|---|---|---|
+| Moment, cash or card | At once | Act 6(1) [1] | VERIFIED |
+| Moment, bank transfer | At latest the next working day after the money arrives. The payment date goes into `ЕСИР време` | [2] Art. 11(4)-(5); [3] 9.2 | VERIFIED |
+| Item | One line per rate, `10: Аванс (Ђ)` and so on, quantity 1, price = gross advance for that rate | [3] 9.1.1 | VERIFIED |
+| Several rates | Split the advance in the proportion of the order | [7] receipts 18 | VERIFIED |
+| Next advance | Refers to the previous AP | [3] 9.1.1 | VERIFIED |
+| Order lines on AP | In the advertising field, if the buyer asks | [3] 9.1.1 | VERIFIED |
+| Closing, first | One AR for the **sum** of all advances, refers to the last AP. Not given to the customer | [3] 9.1.1, 9.1.3, p. 41 | VERIFIED |
+| Closing, second | PP with all goods at full value, refers to the AR. The advertising field **must** show number and date of the last AP | [3] 9.1.1 | VERIFIED |
+| Payment on AR | The sample repeats the method of the advances (`Пренос на рачун`) | [3] p. 41 | VERIFIED as example |
+| Payment on PP | Only the amount paid now, by its real method. `Плаћено авансом`, `ПДВ на аванс` and `Преостало` are printed but not sent | [3] pp. 40-41 | VERIFIED as example |
+
+Official samples ([3]):
+
+| Sample | Advances | AR | PP value | Paid now |
 |---|---|---|---|---|
-| Buyer ID | `10:` + PIB | Buyer is a legal entity or sole proprietor | [3] v1.17; duty in [4] pp. 5-6 | VERIFIED |
-| Buyer ID | `10:` + **seller's** PIB | Cancelling a wrong receipt | [3] 9.3; [4] pp. 26-27 | VERIFIED |
-| Optional field | `50:` + card number | Corporate card sale, with `10:` | [3] 9.4 | VERIFIED |
-| Optional field | `60:` + `DDMMYYYY_DDMMYYYY` | Period on the corporate card summary refund | [3] 9.4 | VERIFIED |
-| Optional field | `20:` | Seen in an example, meaning not stated | [3] | UNKNOWN |
-| Both | All other codes (public funds, pensioner cards, farms, personal documents) | | [3] 9.8 | **NOT READ** |
+| p. 41 | 2 x 1,750,000 (each 1,500,000 at Е, 250,000 at Ђ) | 3,500,000, VAT 356,060.60 | 6,800,000, VAT 678,787.88 | 3,300,000 by transfer |
+| 9.1.3, p. 42 | 10,000 + 20,000 + 15,000 + 10,000 at Ђ | 55,000 | 60,000 | 5,000 |
 
-- The optional field is used only when the buyer is identified. [3], VERIFIED.
-- When money goes back to a card or by another cashless method, no buyer ID is needed; the receipt number is enough. [4] p. 31, VERIFIED. This suggests that a **cash** refund does need identification (HYPOTHESIS).
-- Do not store more personal data than the code requires (PROPOSED).
+**Invented example.** One wardrobe, 120,000.00 RSD gross at 20 %.
 
-## 6. Advance to final invoice
+| # | Receipt | Item | Gross | VAT | Payment sent | Reference | To customer |
+|---|---|---|---|---|---|---|---|
+| 0 | Proforma `P-1` | Wardrobe | 120,000.00 | 20,000.00 | | none | Yes, not fiscal |
+| 1 | AP `A-1` | 10: Аванс (Ђ) | 30,000.00 | 5,000.00 | Card 30,000 | `P-1` | Yes |
+| 2 | AP `A-2` | 10: Аванс (Ђ) | 50,000.00 | 8,333.33 | Transfer 50,000 | `A-1` | Yes |
+| 3 | AR `AR-1` | 10: Аванс (Ђ) | 80,000.00 | 13,333.33 | Card 30,000, transfer 50,000 | `A-2` | **No** |
+| 4 | PP `S-1` | Wardrobe | 120,000.00 | 20,000.00 | Cash 40,000 | `AR-1` | Yes, names `A-2` and its date |
 
-| Step | Rule | Source |
-|---|---|---|
-| Deadline | Advance-Sale by the next working day after payment | [4] pp. 20-24 |
-| Bank transfer seen later | Issue on the next working day and put the **payment date** in the "ESIR time" field | [4] p. 21; [8] |
-| Item | Standard item `Аванс (label)`, codes 10 to 13, quantity 1, price = gross advance. The cashier must be able to change the price | [4] Table 1 |
-| Several advances | Each new Advance-Sale refers to the previous one | [4] |
-| Delivery, first | Advance-Refund referring to the **last** Advance-Sale. It is not given to the customer | [4] |
-| Delivery, second | Sale-Sale referring to the **Advance-Refund** | [4] |
-| Remark | The final receipt states, below the end line, the number and date of the last Advance-Sale | [4] |
+Check: 30,000 + 50,000 + 40,000 = 120,000. VAT 5,000.00 + 8,333.33 - 13,333.33 + 20,000.00 = 20,000.00. Mirroring mixed methods in step 3 is PROPOSED; the samples have one method only.
 
-All VERIFIED. The item codes were read as a range, so which code belongs to which label is open.
+Consequences and gaps:
 
-**Invented example.** One wardrobe, 120,000.00 RSD gross at 20 % (net 100,000.00, VAT 20,000.00). Numbers are made up.
-
-| # | Receipt | Item | Gross | VAT | Reference | Given to customer |
-|---|---|---|---|---|---|---|
-| 0 | Proforma-Sale `P-1` | Wardrobe | 120,000.00 | 20,000.00 | none | Yes, not fiscal |
-| 1 | Advance-Sale `A-1` | Аванс (Ђ) | 30,000.00 | 5,000.00 | `P-1` | Yes |
-| 2 | Advance-Sale `A-2` | Аванс (Ђ) | 50,000.00 | 8,333.33 | `A-1` | Yes |
-| 3 | Advance-Refund `AR-1` | Аванс (Ђ) | 80,000.00 | 13,333.33 | `A-2` | **No** |
-| 4 | Sale-Sale `S-1` | Wardrobe | 120,000.00 | 20,000.00 | `AR-1` | Yes, remark names `A-2` and its date |
-
-Paid at delivery: 40,000.00. Check: 30,000 + 50,000 + 40,000 = 120,000. Net VAT over all fiscal receipts: 5,000.00 + 8,333.33 - 13,333.33 + 20,000.00 = 20,000.00.
-
-Not confirmed (HYPOTHESIS): that `AR-1` carries the **sum** of all advances; which payment method `AR-1` uses; how `S-1` splits payment between the 80,000 already paid and the 40,000 paid now; and whether the remark must also show the advance total and its VAT. Settle these from [3] section 9 before coding.
-
-If step 3 succeeds and step 4 fails, the advance is closed with no final receipt. The ERP must hold both as one task and show it until step 4 is done (PROPOSED).
+- The payments on PP do not add up to its total. Neither the ERP nor a mock may reject that. The AR of a closing moves no money, so keep it out of the cash count (PROPOSED).
+- **Fully prepaid:** the sample shows "за уплату 0" ([3] 9.1.2). Which payment line is then sent is UNKNOWN: ESIR vendor.
+- **Partial delivery is contradictory.** [3] p. 43 allows several refunds that all refer to the same AP. [5] "Референтни број", case 4, chains them: AP < AR1 < AR2 < PP. Furniture is often delivered in parts, so ask the Tax Administration.
+- Rulebook 11(1)2 says that PP refers to the advance receipt or receipts; [3] and [4] say to the AR. Follow [3]; the last AP is then in the advertising field.
+- Reference to the proforma: required by Rulebook 11(1)4-5, optional in [3] 16.6. Always send it (PROPOSED).
+- An individual who paid the whole proforma may get PP straight away **at the moment of supply** ([7] receipts 16). If delivery is later, it is an advance.
+- If step 3 succeeds and step 4 fails, the advance is closed without a final receipt. The ERP holds both as one task until step 4 is done (PROPOSED).
 
 ## 7. Refund, mistake, copy, free supply, voucher
 
-| Case | What to issue | Source | Label |
-|---|---|---|---|
-| Customer returns goods, all or part | Sale-Refund referring to the original Sale-Sale, with the returned items | [2] Art. 3; [4] p. 25 | VERIFIED |
-| Exchange of goods | Counts as a refund, followed by a new sale | [2] Art. 3; the new sale is inferred | HYPOTHESIS |
-| Advance returned, no delivery | Advance-Refund referring to the last Advance-Sale | [4] pp. 20-24 | VERIFIED |
-| Wrong receipt | Refund of the same type, seller's PIB as buyer ID, reference to the wrong receipt, **all** its items, quantities and prices. Then a correct receipt | [4] pp. 26-27 | VERIFIED |
-| Wrong receipt, business buyer | Also keep proof that the buyer was told | [4] pp. 26-27 | VERIFIED |
-| Reprint | Copy referring to the original | [4] p. 25 | VERIFIED |
-| Supply without charge | Item prefix `00:` and a non-cash method. Free samples in usual quantities are exempt | [4] pp. 20-24 | VERIFIED |
-| Single-purpose voucher sold | Sale-Sale with the voucher as an item. Redeeming it needs no fiscal receipt | [4] pp. 27-28 | VERIFIED |
-| Buyer's signature on a refund | Not mentioned in [4] | Rulebook Art. 11-13 | **NOT READ** |
+All VERIFIED in the source given.
 
-Separate buttons for "return" and "cancel a mistake" are needed, because the buyer ID differs (PROPOSED).
+| Case | What to issue | Source |
+|---|---|---|
+| Return, all or part, money back **in cash** | PR with the returned items, buyer's document number, reference to the PP, payment Готовина. **Then KR** referring to that PR, signed by the buyer, kept by the cashier | [3] 9.6; [4] p. 31 |
+| Return, money back to card or account | PR with reference. No KR, no document number | [3] p. 50; [4] p. 31 |
+| Exchange of goods | Counts as refund; reference to the PP. The new goods need a new PP (inferred) | [2] Art. 3(3), 11(1)1 |
+| Buyer withdraws, advance returned | AR, otherwise as the two rows above | [3] 9.6 |
+| Wrong PP or AP | PR or AR with `10:` **seller's** PIB, reference to the wrong receipt, **all** its items, quantities and prices. Then a correct receipt | [3] 9.3 |
+| Wrong PR or AR | Another PR or AR with the seller's PIB and reference to the wrong one, then a correct one referring to the PP or AP | [3] p. 44 |
+| Mistake, business buyer | Also keep proof that the buyer was told. The seller's VAT may be reduced only under the VAT Act | [3] pp. 44-45 |
+| Reprint, also from the ERP | KP or KR with reference to the original. A plain second print is not allowed | [2] Art. 13(5); [7] other 10 |
+| Free supply treated as sale | Item prefix `00:`, payment Друго безготовинско, remark in the advertising field | [3] 9.7 |
+| Free samples and small gifts in usual quantity | Nothing | [3] 9.7 |
+| Single-purpose voucher sold | PP with item `20:` or `21:`, one rate per receipt. No fiscal receipt when redeemed | [3] 9.5 |
+| Another invoice is given beside the receipt | The fiscal receipt must quote its number | [2] Art. 11(2)-(3) |
 
-## 8. Corporate card and SEF
+- [5] calls the buyer ID mandatory on all refunds; the newer guide [4] exempts cashless ones. Follow [4].
+- The last row matters for companies that get an invoice in the shop. The reference field takes PFR numbers, so where the number goes is UNKNOWN: ESIR vendor, accountant.
+- Send the reference time on every refund and copy. Without it the processor applies **today's** rates, which is wrong after a rate change ([5] "Ручно тестирање ЕСИР производа").
 
-A corporate card here is one that the **seller issued** to the buyer [9], used under a written contract with settlement monthly or more often ([2] Art. 2a). VERIFIED.
+## 8. Corporate card, public buyers and SEF
 
-1. Each sale in the shop: Sale-Sale only, even if money was already collected, with `10:` buyer PIB and `50:` card number. [2] Art. 2a, [3] 9.4.
-2. End of the settlement period: one summary Sale-Refund with `60:` period. [2] Art. 2a, [3] 9.4.
-3. The VAT invoice is issued separately ([2] Art. 2a), as an e-invoice through SEF. The SEF duty and its dates are in VAT-2027.md.
+A corporate card is one **issued by the seller** to establish what the buyer owes, under a written contract, settled per calendar month or shorter ([2] Art. 2a). A company's bank card is an ordinary payment card.
 
-The refund in step 2 presumably prevents the sale from counting twice (HYPOTHESIS). The accountant must confirm its effect on stock, turnover and the collective VAT record: it is **not** a return of goods and must not raise stock (PROPOSED).
+| Step | Rule | Source |
+|---|---|---|
+| Each sale | Only PP, never AP, even if already paid. `10:` buyer PIB, `50:` card number, payment **always Ваучер** | [2] Art. 2a(1); [3] 9.4 |
+| Invoice | VAT invoice for the period, **not before** the fiscal receipts; an e-invoice through SEF for tax periods after 31.3.2026 | [2] Art. 2a(2); E-invoicing Act 3(2)1, 3(3), and Art. 11 of 109/2025 [8] |
+| Summary refund | One PR: `10:` buyer PIB, `60:` period, payment Ваучер, reference to the **last** receipt of the period, items may be summed by rate | [3] pp. 46-47 |
 
-If NUMANOVIĆ issues no such cards, this section does not apply to it. Owner to answer.
+- All VERIFIED. The Rulebook says the summary refund **may** be issued ("може"); [3] describes it as the procedure. It is not a return of goods and must not raise stock (PROPOSED). The accountant confirms turnover and VAT records.
+- SEF finds these receipts by buyer PIB, card number and Ваучер. The e-invoice must list **every** receipt of the period (prefix `FISR:`), or SEF rejects it (SEF technical instruction of 1.10.2026, 2.87). VERIFIED.
+- **A public-sector buyer in a shop** may ask for an e-invoice within 7 days of the retail sale (E-invoicing Act 3(2)1(2) [8]). VERIFIED. Such receipts carry `12:` and payment Ваучер or Друго безготовинско (same instruction, 2.87).
+- If NUMANOVIĆ issues no such cards, only the public-sector rule applies. Owner to answer.
 
-## 9. Online sale (numanovic.com)
+## 9. Online sale, delivery, courier
 
 | ID | Rule | Source | Label |
 |---|---|---|---|
-| FR-20 | Only sellers who trade **exclusively** online may issue an electronic receipt instead of a printed one | [4] pp. 7-8; [2] Art. 13 | VERIFIED |
-| FR-21 | Others give a printed receipt. An electronic copy may be added with the buyer's consent; consent in an app does not replace paper | Ministry of Finance opinion, reported 21-26.11.2026 [10] T | VERIFIED as reported |
-| FR-22 | NUMANOVIĆ has shops, so web orders also need a **printed** receipt | From FR-20 and FR-21 | HYPOTHESIS, lawyer |
-| FR-23 | Payment by card on the site before delivery is an advance, closed at delivery as in section 6 | From FR-01 | HYPOTHESIS, accountant |
-| FR-24 | Own delivery, paid at the door | Moment and place of issue | UNKNOWN, accountant |
-| FR-25 | Courier collects the cash | Payment method, moment of issue, who hands over the receipt | UNKNOWN, accountant |
-| FR-26 | Whether the web shop needs its own business premises mark | | UNKNOWN, Tax Administration |
+| FR-20 | Only a seller who trades **exclusively** online issues the receipt in electronic form, with a link instead of the QR code | [2] Art. 13(3); [7] receipts 9 | VERIFIED |
+| FR-21 | Everyone else issues it in print. It may be delivered electronically only with the buyer's consent | [2] Art. 13(1)-(2) | VERIFIED |
+| FR-22 | Consent does not replace paper in a shop | Ministry opinion, November 2026 [9] T, number not given | REPORTED |
+| FR-23 | NUMANOVIĆ has shops, so its web orders fall under FR-21 | From FR-20 | HYPOTHESIS, lawyer |
+| FR-24 | Paid by card on the site before delivery: advance, closed as in section 6 | Act 2(10), 3(1) [1] | HYPOTHESIS, accountant |
+| FR-25 | Own delivery, paid at the door: receipt at that moment, on a device registered as **mobile** premises with its own security element. The official help foresees an app with an L-PFR on the same device | [4] p. 11; [5] "ЕСИР" | VERIFIED that it is possible; choice open |
+| FR-26 | Courier collects the cash | No official text found in [1] to [7]. Two commercial sites: the seller issues it at latest when handing over the parcel; one admits that the payment method has no official answer [10][11] S | UNKNOWN, Tax Administration |
+| FR-27 | Shop and web sale in the **same** premises: one registration and one device are enough. Otherwise the type "даљинска трговина" at the registered seat | [7] premises 7; [4] p. 11 | VERIFIED |
 
-Until FR-22 is answered, plan to pack a printed receipt with each delivery (PROPOSED).
+Until FR-23 is answered, plan to pack a printed receipt with each delivery (PROPOSED).
 
 ## 10. End of day, connection loss, device failure, retention
 
 | Topic | Rule | Source | Label |
 |---|---|---|---|
-| End of day | No duty to print daily or periodic reports; data can be searched in the Tax Administration's service | [4] p. 31 | VERIFIED |
-| ERP at end of day | Compare ERP sales with issued receipts, list unsent receipts and open advance closings, total by payment method | | PROPOSED |
-| Internet lost | Keep issuing on the local processor. Send when the connection returns, at latest **5 days** after each receipt | Act Art. 8(2) [1]; [4] pp. 28-29 | VERIFIED |
-| No internet at all | Local reading by the taxpayer or an inspector | [4] pp. 29-30 | VERIFIED |
-| Device data | Kept in the device until successfully transferred; no duty to keep it **there** afterwards | Act Art. 8(5) [1]; [4] p. 30 | VERIFIED |
-| Retention in the ERP | Period under accounting and tax law | | UNKNOWN, accountant |
-| Whole device fails | No emergency paper receipt was found in [1] or [4]. Art. 6(4) requires a working device, so an unrecorded sale is a breach | Absence of a rule is not proof | HYPOTHESIS, lawyer |
+| End of day | No daily or periodic report has to be printed | [4] p. 31 | VERIFIED |
+| ERP at end of day | Compare sales with receipts, list unsent ones and open advance closings | | PROPOSED |
+| Internet lost | Keep issuing on the local processor. Send at once when the connection returns, at latest **5 days** after each receipt | Act 8(2) [1] | VERIFIED |
+| No internet at all | Local readout by the taxpayer or an inspector | [4] pp. 29-30 | VERIFIED |
+| Device data | Kept in the device until transferred; no duty to keep it **there** afterwards | Act 8(5) [1] | VERIFIED |
+| ESIR journal | Searchable list of at least the last 30 days | [3] 10.16 | VERIFIED |
+| Retention in the ERP | No period in the fiscal texts read. Receipts can be verified online for 10 years ([7] receipts 6) | Accounting and tax law not read | UNKNOWN, accountant |
+| Device fails | A **spare device** may take over, with the security element of the broken one. In addition V-PFR may be used, but never as the only device of the premises | [7] other 11 | VERIFIED |
+| Everything fails | No emergency paper receipt exists in [1] to [7]; an ESIR may not issue without PFR data ([3] 9.1) | | VERIFIED as absence; stop selling is PROPOSED |
 
-Plan for failure: a spare device and security element in each shop, and no sale from that till until a receipt can be issued (PROPOSED). Technical behaviour is in PFR-PROTOCOL.md.
+Keep in each shop a spare device, spare security element and V-PFR certificate (PROPOSED). A card is valid only for its own premises ([6] Art. 2(3)).
 
 ## 11. Penalties and bans
 
-Amounts are from the 2020 text [1]; the Art. 15 figures were repeated by a November 2026 article [10]. In RSD.
+Current Act [1], fines in RSD, VERIFIED.
 
 | Breach | Legal entity | Responsible person | Article |
 |---|---|---|---|
-| Sale not recorded, invalid receipt, unapproved or no working device, no real-time sending | 300,000 to 2,000,000 | 20,000 to 150,000 | 15 |
-| Security element or late data | 300,000 | 50,000 | 16 |
+| Sale not recorded, missing or wrong data, unapproved or no working device, receipt not fiscalized or not sent in time | 300,000 to 2,000,000 | 20,000 to 150,000 | 15 |
+| No proper security element, data later than 5 days | 300,000 | 50,000 | 16 |
 | Premises data missing or late | 200,000 | 30,000 | 17 |
 | Supplying an unapproved device | 300,000 | 50,000 | 18 |
 
-- Unrecorded sales also bring a ban on work at that premises: up to 15 days, 90 days, then one year for repeats within 24 months. Art. 12 [1].
-- **New, Official Gazette RS 80/2026, published 31.8.2026, in force on the eighth day after:** a **one-year** ban, effective at once, for a receipt whose QR code was not produced by the Tax Administration's system or leads elsewhere, for example to another receipt, amount or date. Text [5] T; details from the Government's proposal [6] Z. VERIFIED.
+- Unrecorded sales also close that premises for 15 days, then 90 days, then one year, for repeats within 24 months. Art. 12(1)-(4).
+- **New, Official Gazette 80/2026, published 31.8.2026, in force since 8.9.2026** (Art. 12(5)2 and 12(6)): a **one-year** ban, effective at once, for a receipt with a QR code that (a) was not generated by the e-fiscalization system, (b) does not lead to the Tax Administration's portal, (c) leads to a receipt for another sale, amount, date, item or taxpayer, or (d) is on a document later altered, combined or technically made. Same wording in [1] and [12]. Whether it closes one premises or the whole company is not stated: lawyer.
 
-Consequence (PROPOSED): print only the QR code returned for that receipt. No placeholder, sample or cached QR code may reach a printer in production, and a document that is not fiscal must not look like one. Art. 18 matters if NexORIS is sold to others with its own ESIR.
+Consequence (PROPOSED): print only the QR code returned for that receipt. No placeholder, sample or cached QR code may reach a production printer. A reprint is a Copy with its own QR code. Other documents must not look like a receipt. Art. 18 matters if NexORIS is sold with its own ESIR.
 
 ## 12. Premises and security elements
 
 | Duty | Deadline | Source |
 |---|---|---|
-| Register each premises electronically (PGJO), separately, before using a device there | Before use; mark usually issued the same day, at latest in 3 days | Act Art. 9 [1]; [4] pp. 9-14 |
-| Report a change | At least 24 hours before | same |
-| Report a change outside your control (flood, fire) | Within 24 hours of learning of it | [4]; the Act counts from the event |
-| Annual closing | Two PGJO notices, start and end | [4] |
-| Close a premises | Deregister and file form EP IPP | [4] |
-| Order a security element | Made within 7 days; collected by an authorised person | [4] pp. 15-19 |
-| Renew | Valid at most 4 years; apply up to 30 days before expiry | [4] |
-| Theft, damage, destruction | Report within 3 days | [4] |
+| Register each premises on ePorezi (form ПГЈО) before using a device there | Before use; the mark comes within 3 days, usually the same day | Act 9(1) [1]; [4] pp. 9-13 |
+| Report a change or a temporary closure | At least 24 hours before | Act 9(2); [4] p. 13 |
+| Report a change outside your control | Within 24 hours of the change (Act 9(3)); [4] p. 13 counts from learning of it | Follow the Act |
+| Move a shop | New ПГЈО for the new address, after 24 hours a new security element, then delete the old one | [7] premises 10 |
+| Close a premises | Delete by ПГЈО, revoke and return the element. Form ЕП ИПП if other activity continues there | [4] pp. 14-19 |
+| Order a security element | Made within 7 days | [6] Art. 6 |
+| Renew | Certificate valid 1 to 4 years; new application "within 30 days before expiry" | [6] Art. 7 |
+| Theft, damage, destruction | Report within 3 days | [6] Art. 8 |
 
-All VERIFIED. "Up to 30 days before" may mean that you cannot apply earlier; check, because 7 days of production plus collection leaves little slack. Card handling is in SECURITY-ELEMENT.md.
+- All VERIFIED. ПГЈО data: PIB, name, **name of the premises only** (no address, no activity), type (fixed, mobile, distance selling, vending machine), location, address, activity codes, start and closing dates, area in m², status ([4] pp. 11-13).
+- The premises name is written into the security element. Changing it needs a new element ([4] p. 11), so fix the names before ordering.
+- A fair stand is a mobile premises with its own element ([7] other 17).
 
 ## 13. Approval
 
-Source for this section: Technical Instruction [3], version **1.17**, last revised 9.8.2024, unless noted. The official page [11] lists the document but shows no version, so a newer one cannot be excluded.
+Source: Technical Instruction [3], version **1.17** of 9.8.2024, unless noted.
 
 | | (a) Use an approved ESIR | (b) Own ESIR |
 |---|---|---|
 | Who gets approval | The ESIR vendor | The company that develops it |
-| Kind | Transferable | Own use (**non-transferable**), or transferable to supply others |
-| NUMANOVIĆ's duty | Check it is approved (FR-08), register premises, order security elements | The same, plus the whole procedure below, again for each relevant change |
-| Main dependence | Vendor's interface, updates and price | Own team must follow each legal change |
+| Kind (7.2) | Transferable | Own use (**non-transferable**), or transferable to supply others |
+
+**Requirement for (a):** the ESIR must be of the class **Напредни** (7.2.3). A **Основни** ESIR has no advances and cannot serve a furniture shop. Also check split payment (optional, 10.8), change of price (11.3), advertising field (16.14), A4 or roll (13) and data input by file (optional, 10.17).
 
 **Does an ERP that feeds an approved ESIR need its own approval?**
 
-- [3] lists an ERP module as one kind of ESIR. So an ERP that itself builds the fiscal request, talks to the processor and prints the receipt **is** an ESIR and needs approval. VERIFIED for the category, inference for the rest.
-- An ERP that only hands items, prices and payments to an approved ESIR, which does the rest unchanged, probably needs none. No official text was found that says so: **HYPOTHESIS**. Get it in writing from the Tax Administration and the ESIR vendor before design is frozen.
-- If the vendor has to change the ESIR for this and it affects function or receipt appearance, that ESIR version needs approval again.
+- "Module of an ERP system" is an ESIR type (questionnaire 3.6), and [5] "ЕСИР" names part of an ERP as an example. An ERP that sends the request to the processor and issues the receipt **is** an ESIR. VERIFIED.
+- An ESIR is the element "into which the taxpayer enters the data and from which the receipt is issued" (Act 2(5) [1]). The questionnaire foresees an ESIR that takes items, prices and quantities **from a file** (10.17), and its type "middleware" was removed in version 1.10 (p. 1). So an ERP that only hands over data and reads the result back is outside the definition. Well supported, but no text says so directly: **HYPOTHESIS**. Get it in writing.
 
-**Procedure for (b)**
+**Procedure for (b)** (section 7)
 
-1. Register on the Tax Administration's developer portal and receive certificates.
-2. Fill in the self-assessment questionnaire, choose the approval kind and ESIR class, and file for technical review.
-3. The technical team tests the product and samples.
-4. After a positive result, file the approval request; administrative review follows.
-5. The decision contains the product's identification number.
+1. Register on the developer environment and receive test certificates.
+2. Choose kind and class, answer the questionnaire, attach documents and sample receipts. Own-use class: at least PP, and PR and KR with buyer ID.
+3. Technical review; corrections and resubmission are possible.
+4. Only after a positive result: approval request, administrative review, decision with the identification number (ИБ), entry in the public register.
 
 | Item | Stated |
 |---|---|
-| Documents | Product description, user, installation and (transferable) configuration manual, sample receipts, possibly a sample device or software. In Serbian, with exceptions |
-| Duration | 15 days for the decision after the approval request. None stated for technical review |
-| Fee | None mentioned in the part read. UNKNOWN whether an administrative tax applies |
-| Change | New technical review for changes to function or receipt appearance; new approval for each version affecting receipts |
-| Revocation | Product no longer complies, error not fixed in time, not adapted to new law, product differs from the approved one, or supplier asks. The product must then stop being used |
+| Documents | Product description and user manual; installation and configuration manual for the transferable kind. In Serbian; the own-use manual may be in English. The test page [5] says that own use needs no documentation, which contradicts the questionnaire |
+| Duration | Decision within **15 days** of the approval request (section 3, 7.8.3). **No limit for the technical review** |
+| Fee | None mentioned in [3], [4], [5] or [7]. UNKNOWN whether an administrative tax applies |
+| Change | Any change of function or of receipt appearance is reported and goes through review and approval again, with new samples (7.9) |
+| Withdrawal | Error not fixed in time, not adapted to new rules, product differs from the approved one, or on request (7.10). Use must stop by the date in the decision |
 
-**Recommendation (PROPOSED):** start with (a), as the baseline already says. An own-use approval would cover NUMANOVIĆ only. Because NexORIS is meant for several customers, its own ESIR would need the transferable kind. Keep the ESIR behind the adapter of ADR-0009 so that (b) stays possible.
+The printed ЕСИР број contains the software version, so every approved release changes the receipt. If (b) is ever chosen, make it a small separate program, so that ERP releases need no approval (PROPOSED).
+
+**Recommendation (PROPOSED):** start with (a), as the baseline says. An own-use approval covers NUMANOVIĆ only; NexORIS for other customers needs the transferable kind. Keep the ESIR behind the adapter of ADR-0009.
 
 ## 14. Scenarios
 
@@ -262,65 +338,71 @@ For the mock in TASK-0005-007 now, and for the official test environment only af
 
 | ID | Scenario | Expected receipts | Open point |
 |---|---|---|---|
-| S-01 | Shop sale, cash | Sale-Sale | |
-| S-02 | Shop sale, part cash and part card | Sale-Sale, two payment amounts | |
-| S-03 | Company buys in a shop | Sale-Sale with `10:` | FR-03 |
-| S-04 | Proforma, then sale | Proforma, Sale-Sale referring to it | |
-| S-05 | One advance, delivery later | Advance-Sale, Advance-Refund, Sale-Sale | Section 6 |
-| S-06 | Two advances, delivery | Example in section 6 | Section 6 |
-| S-07 | Transfer received yesterday, recorded today | Advance-Sale with payment date in ESIR time | |
-| S-08 | Order cancelled, advance returned | Advance-Refund | Buyer ID for cash |
-| S-09 | Part of the goods returned | Sale-Refund with those items | Buyer ID for cash |
-| S-10 | Wrong price found after issue | Sale-Refund with seller's PIB, new Sale-Sale | |
-| S-11 | Wrong advance amount | Advance-Refund with seller's PIB, new Advance-Sale | |
-| S-12 | Reprint | Copy, marked as not fiscal | |
-| S-13 | Training mode | Training, marked as not fiscal | |
-| S-14 | Corporate card, two sales, month end | Two Sale-Sale, one summary Sale-Refund, one e-invoice | Section 8 |
-| S-15 | Web order paid by card, delivered later | As S-05, printed receipt | FR-22, FR-23 |
-| S-16 | Web order, courier collects cash | Not defined | FR-25 |
-| S-17 | Goods given free | Sale-Sale, `00:`, non-cash method | |
-| S-18 | Voucher sold, then redeemed | Sale-Sale at sale, none at redemption | |
-| S-19 | Internet lost for two days | Issued locally, sent later, all within 5 days | |
-| S-20 | Failure between Advance-Refund and Sale-Sale | Task stays open, Sale-Sale issued once | |
-| S-21 | Tax rate changes between advance and delivery | Not defined | Accountant |
+| S-01 | Shop sale, cash, with change | PP | |
+| S-02 | Part cash and part card | PP, two payment lines | |
+| S-03 | Company buys in a shop | PP with `10:` | |
+| S-04 | Proforma, then sale | Proforma, PP referring to it | |
+| S-05 | One advance, delivery later | AP, AR, PP; payment on PP lower than its total | |
+| S-06 | Two advances with different methods | Example in section 6 | Methods on AR |
+| S-07 | Transfer received yesterday, recorded today | AP with ESIR time of yesterday | |
+| S-08 | Advance returned in cash | AR with document number, KR signed | |
+| S-09 | Part of the goods returned, cash | PR with those items and document number, KR signed | |
+| S-10 | As S-09, money back to card | PR only | |
+| S-11 | Wrong price found after issue | PR with seller's PIB and all items, new PP | |
+| S-12 | Wrong advance amount | AR with seller's PIB, new AP | |
+| S-13 | PIB forgotten, noticed at once / next day | Cancel and new PP / refused by the ERP | |
+| S-14 | Reprint from the ERP | KP, marked as not fiscal, own QR code | |
+| S-15 | Training mode | Training, marked as not fiscal | |
+| S-16 | Corporate card, two sales, month end | Two PP (Ваучер), one e-invoice, one PR with `60:` | Section 8 |
+| S-17 | Web order paid by card, delivered later | As S-05, printed | FR-23, FR-24 |
+| S-18 | Web order, courier collects cash | Not defined | FR-26 |
+| S-19 | Goods given free | PP, `00:`, Друго безготовинско, remark | |
+| S-20 | Voucher sold, then redeemed | PP with `20:` at sale, none at redemption | |
+| S-21 | Internet lost for two days | Issued locally, sent later, within 5 days | |
+| S-22 | Failure between AR and PP | Task stays open, PP issued once | |
+| S-23 | Rate changes between sale and return | PR with reference time, old rate | |
+| S-24 | Rate changes between advance and delivery | AR with reference time; PP at the new rate? | Accountant |
+| S-25 | Fully prepaid order | AP, AR, PP with nothing to pay | Payment line |
+| S-26 | Order delivered in two parts | AP, AR1, PP1, AR2, PP2 | Reference of AR2 |
 
 ## Open questions
 
 | # | Question | Who |
 |---|---|---|
-| 1 | FR-03 and FR-04: which sales to companies are retail, including payment by transfer after a shop purchase? | Accountant |
-| 2 | FR-23 to FR-25: receipt, moment and payment method for web card payment, own delivery and courier cash | Accountant |
-| 3 | FR-22: is a printed receipt needed with each web order? | Lawyer |
-| 4 | Payment method and amounts on Advance-Refund and on the final receipt | Accountant, ESIR vendor |
-| 5 | Identification of the buyer and signature at a cash refund | Accountant |
-| 6 | What to do when the whole device fails | Lawyer, Tax Administration |
-| 7 | How long the ERP keeps receipts and journals | Accountant |
-| 8 | Does an ERP feeding an approved ESIR need approval? Is there a fee? | Tax Administration, ESIR vendor |
-| 9 | Does NUMANOVIĆ issue its own corporate cards? | Owner |
-| 10 | Which ESIR and L-PFR are in use (U-18), and does each shop have a local processor and a spare? | Owner, administrator |
-| 11 | Does ACIS act as the ESIR or feed another one, and does it follow the advance chain of section 6? | Art Computer |
+| 1 | Web order from a company: retail, because of FR-05? | Accountant |
+| 2 | Payment method when a company takes goods now and pays the invoice later | Accountant |
+| 3 | Where the number of a parallel invoice goes on the fiscal receipt | ESIR vendor, accountant |
+| 4 | AR reference at partial delivery; AR methods for mixed advances; payment line of a fully prepaid PP | Tax Administration, ESIR vendor |
+| 5 | FR-23, FR-24, FR-26: web card payment, printed receipt with web orders, courier cash | Tax Administration, accountant, lawyer |
+| 6 | How long the ERP keeps receipts and journals | Accountant |
+| 7 | Written answer: does an ERP feeding an approved ESIR need approval? Is there a fee? Typical length of the technical review? | Tax Administration, ESIR vendor |
+| 8 | Does the one-year ban of 80/2026 close one premises or the whole company? | Lawyer |
+| 9 | Does NUMANOVIĆ issue its own corporate cards? Does it sell to public bodies in shops? | Owner |
+| 10 | Which ESIR and L-PFR are in use (U-18), is the ESIR class Напредни, does each shop have a spare? | Owner, administrator |
+| 11 | Does ACIS act as the ESIR or feed another one? Does it follow the closing of section 6 and issue KR at cash refunds? Can it reprint without a Copy? | Art Computer |
 
 ## Not checked
 
-- Current consolidated Act; amendments 96/2021 and 138/2022. Candidate texts: [paragraf.rs](https://www.paragraf.rs/propisi/zakon-o-fiskalizaciji-republike-srbije.html), [neobilten.com](https://www.neobilten.com/zakon-o-fiskalizaciji-3/). Found, not opened.
-- Rulebook [2] Art. 7 to 14 in the amended text: time, QR code, all reference rules, delivery, refunds.
-- Technical Instruction [3] section 9.8 (all buyer codes), and sections 9.1 to 9.4 in full.
-- Rulebooks on premises, security elements and data transfer, and the decree on exempt activities. Only the guide [4] was used.
-- Whether [3] and [4] have newer versions.
+- Government decree 32/21 on the register and approval of devices (Act 6(10)): not among the saved originals, and the Ministry's file could not be read. It is the legal basis of section 13, so fee and deadlines remain open.
+- Decree on exempt activities; [4] p. 36 lists changes up to 110/25. Rulebooks on premises data and on data transfer: only as reported in [4] and [7].
+- The Ministry opinion of November 2026 in the original; only a publisher's report. Commercial pages [10][11] through WebFetch only.
+- Production label list; the pictures of sample receipts in the online help.
+- [7] partly quotes older versions of [2] and [3]; the newer text was followed.
 - Nothing was sent to any official system, and no scenario was run.
 
 ## Sources
 
-Read 2026-12-23. Copy dates are those the tool reported.
+Originals saved and read 2026-12-23, except where WebFetch is stated.
 
-1. [Act on Fiscalization, 2020 text, Open Parliament](https://otvoreniparlament.rs/uploads/akta/Zakon%20o%20fiskalizaciji.pdf). Unofficial copy of the adopted text (T). Copy of 23.12.2026
-2. [Rulebook on receipt types, 31/21, 99/21, 10/22, 49/22, 50/22, 57/22, Tax Administration](https://www.purs.gov.rs/upload/media/2025/2/4/376528/Pravilnikovrstamafiskalnihraunatipovimatransakcija.pdf) (Z). Art. 2, 3 and 6 read
-3. [Technical Instruction for review of ESIR and L-PFR, v1.17, 9.8.2024](https://purs.gov.rs/upload/media/2025/2/4/414144/Tehnickouputstvo-ESIRiliL-PFR.pdf) (Z). First 100,000 of 116,300 characters searched. Copy of 23.12.2026
-4. [Obligations of fiscalization taxpayers, January 2025, Tax Administration](https://purs.gov.rs/upload/media/2025/3/7/759121/Obaveze_obveznika_fiskalizacije_jan.pdf) (Z). Copy of 23.12.2026
-5. [Amendment of the Act, 80/2026, Paragraf](https://www.paragraf.rs/izmene_i_dopune/31082026-zakon-o-izmeni-i-dopuni-zakona-o-fiskalizaciji.html) (T). Copy of 23.12.2026
-6. [Government proposal 2591-26 with reasons, National Assembly](https://www.parlament.gov.rs/upload/archive/files/lat/pdf/predlozi_zakona/14_saziv/2591-26%20-%20Lat..pdf) (Z, proposal, not the adopted text). Copy of 22.12.2026
-7. [Rulebook on receipt types, original 31/2021, Ministry of Finance](https://www.mfin.gov.rs//upload/media/p5gc3u_60ec28f3959a8.pdf) (Z, superseded by [2]). Copy of 23.12.2026
-8. [Help: transfer older than the Advance-Sale receipt](https://tap.suf.purs.gov.rs/Help/view/1537511296/Евидентирање-вирманске-уплате-која-је-старија-од-издавања-рачуна-Аванс-Продаја/sr-Cyrl-RS) (Z, description only)
-9. [Help: sale by corporate card](https://tap.suf.purs.gov.rs/Help/view/1537511296/Продаја-добара-и-услуга-путем-корпорацијских-картица/sr-Cyrl-RS) (Z, description only)
-10. [Ministry opinion on printed receipts, Paragraf, 26.11.2026](https://www.paragraf.rs/dnevne-vesti/261126/261126-vest8.html) (T). Copy of 23.12.2026
-11. [Technical guide page, Tax Administration](https://www.purs.gov.rs/sr/eFiskalizacija/tehnicki-vodic.html) (Z)
+1. [Act on Fiscalization, 153/2020, 96/2021, 138/2022, 80/2026, Paragraf](https://www.paragraf.rs/propisi/zakon-o-fiskalizaciji-republike-srbije.html) (T)
+2. [Rulebook on receipt types, 31/21, 99/21, 10/22, 49/22, 50/22, 57/22, Tax Administration](https://www.purs.gov.rs/upload/media/2025/2/4/376528/Pravilnikovrstamafiskalnihraunatipovimatransakcija.pdf) (Z)
+3. [Technical Instruction for review of ESIR and L-PFR, v1.17, 9.8.2024](https://www.purs.gov.rs/upload/media/2025/2/4/414144/Tehnickouputstvo-ESIRiliL-PFR.pdf) (Z)
+4. Obligations of fiscalization taxpayers, February 2026, Tax Administration, media item 760611, linked from [purs.gov.rs](https://www.purs.gov.rs) (Z)
+5. [Official help, version 3.6.13.0](https://tap.sandbox.suf.purs.gov.rs/Help) (Z), pages "Референтни број", "ЕСИР", "Рачун са идентификацијом купца", "Креирање рачуна", "Ручно тестирање ЕСИР производа"
+6. [Rulebook on the security element, 31/2021, 96/2021, Paragraf](https://www.paragraf.rs/propisi/pravilnik-o-uslovima-i-proceduri-izdavanja-i-nacinu-koriscenja-bezbednosnog-elementa.html) (T)
+7. [Frequently asked questions, Tax Administration](https://www.purs.gov.rs/eFiskalizacija/odgovori_najcesca_pitanja.html) (Z); cited by group (premises, receipts, other) and number
+8. E-invoicing Act consolidated to 80/2026, and SEF internal technical instruction of 1.10.2026, files 11026 and 8679 on [efaktura.gov.rs](https://www.efaktura.gov.rs/) (Z)
+9. [Ministry opinion on printed receipts, Paragraf, 26.11.2026](https://www.paragraf.rs/dnevne-vesti/261126/261126-vest8.html) (T), WebFetch, stored copy of 23.12.2026
+10. [Cash on delivery and the fiscal receipt, trek.rs, 26.8.2026](https://trek.rs/propisi/fiskalna-kasa-i-pouzece-kada-se-izdaje-racun/1242) (S), WebFetch
+11. [Fiscalization of internet sales, epreduzetnik.rs](https://epreduzetnik.rs/fiskalizacija-internet-prodaje/) (S), WebFetch, stored copy of 22.12.2026
+12. [Amendment of the Act, 80/2026, Paragraf](https://www.paragraf.rs/izmene_i_dopune/31082026-zakon-o-izmeni-i-dopuni-zakona-o-fiskalizaciji.html) (T)

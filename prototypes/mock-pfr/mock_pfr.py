@@ -14,12 +14,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from wire import dumps, loads, require_loopback
 
 NOT_FISCAL = "OVO NIJE FISKALNI RACUN - MOCK"
+# Two-letter receipt marks of the official help article on receipt types, by (invoiceType, transactionType).
+MARKS = {(0, 0): "ПП", (0, 1): "ПР", (1, 0): "РП", (1, 1): "РР", (2, 0): "КП", (2, 1): "КР",
+         (3, 0): "ОП", (3, 1): "ОР", (4, 0): "АП", (4, 1): "АР"}
 RATES = {1: {"Ђ": Decimal("20"), "Е": Decimal("10")}, 2: {"Ђ": Decimal("21"), "Е": Decimal("10")}}
 
 
 class Card:
     def __init__(self, uid="MOCKSE01", counter=100, limit=Decimal("100000000")):
         self.uid, self.counter, self.limit = uid, counter, limit
+        self.by_type = Counter()
         self.pin, self.pin_failures, self.locked, self.spent = "0000", 0, False, Decimal(0)
 
 
@@ -30,12 +34,13 @@ class MockPfr:
     lookup       keeps | lost_at_restart | always_empty      (keeps the last `keep`)
     not_found    204 | null | empty | 404
     last_number  correct | storage (what the PFR stored) | delayed (by `delay` reads) | missing
-    number_form  full (REQ-SE-n) | plain (n)
+    number_form  full (UID-UID-n) | plain (n)
+    new_card     absent | null | empty | 0        (last number before the first receipt)
     wrong_pin    423 | 200
     """
 
     DEFAULTS = dict(repeat="signs_again", lookup="keeps", keep=5, not_found="204",
-                    last_number="correct", delay=3, number_form="full", wrong_pin="423")
+                    last_number="correct", delay=3, number_form="full", new_card="absent", wrong_pin="423")
 
     def __init__(self, host="127.0.0.1", **settings):
         require_loopback(host)
@@ -57,6 +62,8 @@ class MockPfr:
                 pass  # a client that hung up is an expected event here
 
         class Handler(BaseHTTPRequestHandler):
+            wbufsize = -1  # one packet per reply
+
             def log_message(self, *args):
                 pass
 
@@ -81,6 +88,7 @@ class MockPfr:
         self.faults, self.pending, self.requests = deque(), [], []
         self.extra_codes, self.clock_offset = [], timedelta(0)
         self.visible, self.reads_left = {}, 0
+        self.owner = {}  # RequestId -> operation, told by the test rig: no field of a real receipt says it
 
     def close(self):
         self.release_replies.set()
@@ -141,27 +149,28 @@ class MockPfr:
                 taxes[label] = taxes.get(label, Decimal(0)) + amount * rates[label] / (100 + rates[label])
         card.spent += total
         four = Decimal("0.0001")
+        mark = MARKS[body["invoiceType"], body["transactionType"]]
+        card.by_type[mark] += 1
+        of_type = card.by_type[mark]
         reference = body.get("referentDocumentNumber", "")
         receipt = {
-            "requestedBy": "MOCKREQ1", "signedBy": card.uid,
-            "sdcDateTime": self._time(), "invoiceNumber": f"MOCKREQ1-{card.uid}-{n}",
-            "invoiceCounter": f"{n}/{n}", "invoiceCounterExtension": "MOCK",
-            "totalCounter": n, "transactionTypeCounter": n, "totalAmount": total,
+            "requestedBy": card.uid, "signedBy": card.uid,
+            "sdcDateTime": self._time(), "invoiceNumber": f"{card.uid}-{card.uid}-{n}",
+            "invoiceCounter": f"{of_type}/{n}{mark}", "invoiceCounterExtension": mark,
+            "totalCounter": n, "transactionTypeCounter": of_type, "totalAmount": total,
             "taxItems": [{"label": k, "categoryName": "MOCK", "categoryType": 0, "rate": rates[k],
                           "amount": v.quantize(four, ROUND_HALF_UP)} for k, v in sorted(taxes.items())],
             "taxGroupRevision": self.group,
             "verificationUrl": f"https://mock.invalid/not-a-receipt/{n}",
             "verificationQRCode": "MOCK-NO-QR",
-            "journal": f"{NOT_FISCAL}\nMOCK-TYPE {body['invoiceType']}/{body['transactionType']}\n"
-                       f"MOCK-REF {reference}\nMOCK-TOTAL {total}\n{NOT_FISCAL}",
+            "journal": f"{NOT_FISCAL}\nРеф. број: {reference}\nMOCK-TOTAL {total}\n{NOT_FISCAL}",
             "encryptedInternalData": "MOCK-NOT-ENCRYPTED-DATA",
             "signature": f"MOCK-SIGNATURE-NOT-VALID-{n}",
             "businessName": "MOCK - NOT A TAXPAYER", "tin": "000000000", "locationName": "MOCK",
             "address": "MOCK", "district": "MOCK", "mrc": "MOCK-MRC", "messages": NOT_FISCAL,
         }
         raw = dumps(receipt).encode()
-        # `invoiceNumber` of the request is the caller's reference: it tells the test whose receipt this is.
-        self.ledger.append({"key": body.get("invoiceNumber"), "uid": card.uid, "n": n, "rid": rid,
+        self.ledger.append({"key": self.owner.get(rid), "uid": card.uid, "n": n, "rid": rid,
                             "raw": raw, "stored": store})
         if store:
             self.journal.append(self.ledger[-1])
@@ -200,6 +209,7 @@ class MockPfr:
     def _drop(h):
         h.close_connection = True
         try:
+            h.wfile.flush()
             h.connection.shutdown(socket.SHUT_RDWR)
         except OSError:
             pass
@@ -231,6 +241,8 @@ class MockPfr:
                     return self._code(h, "1300")
                 return self._reply(h, 200, dumps({"organizationName": "MOCK", "supportedLanguages": ["sr-Latn-RS"]}).encode())
             if path.startswith("invoices/"):
+                if self.card is None:
+                    return self._code(h, "1300")
                 rid = path.removeprefix("invoices/")
                 if self.lookup != "always_empty":
                     for known, raw in reversed(self.recent):
@@ -247,8 +259,12 @@ class MockPfr:
             codes.append(state)
         elif card.spent >= card.limit * 75 / 100:
             codes.append("1400")
+        if not state:
+            codes.append("0100")
+        if "0220" not in codes:
+            codes.append("0210")
         status = {"isPinRequired": not self.pin_ok, "auditRequired": "1400" in codes or "2210" in codes,
-                  "sdcDateTime": self._time(), "gsc": codes or ["0000"], "mssc": [],
+                  "sdcDateTime": self._time(), "gsc": codes, "mssc": [],
                   "currentTaxRates": {"groupId": self.group, "taxCategories": [
                       {"name": "MOCK", "categoryType": 0, "orderId": 1,
                        "taxRates": [{"label": k, "rate": v} for k, v in RATES[self.group].items()]}]},
@@ -264,14 +280,17 @@ class MockPfr:
             elif self.last_number == "delayed" and self.reads_left > 0:
                 self.reads_left -= 1
                 n = self.visible.get(card.uid, n)
-            if self.last_number != "missing":
-                status["lastInvoiceNumber"] = f"MOCKREQ1-{card.uid}-{n}" if self.number_form == "full" else str(n)
+            if n == 0 and self.last_number != "missing":
+                status.update({"absent": {}, "null": {"lastInvoiceNumber": None}, "empty": {"lastInvoiceNumber": ""},
+                               "0": {"lastInvoiceNumber": "0"}}[self.new_card])
+            elif self.last_number != "missing":
+                status["lastInvoiceNumber"] = f"{card.uid}-{card.uid}-{n}" if self.number_form == "full" else str(n)
         return status
 
     def _pin(self, h, raw):
         card = self.card
         if card is None:
-            return self._code(h, "1300")
+            return self._code(h, "1300", 200)  # official test instruction, TEST5
         if card.locked:
             return self._code(h, "2110", 423)
         if raw.decode("ascii", "replace") == card.pin:
@@ -370,7 +389,8 @@ class MockPfr:
             return self._reply(h, 200, self.ledger[-2]["raw"])
         if kind in ("other_receipt", "older_receipt"):
             other = loads(reply)
-            other.update(totalCounter=1, invoiceNumber=f"MOCKREQ1-{other['signedBy']}-1", totalAmount=Decimal("7.77"))
+            other.update(totalCounter=1, invoiceNumber=f"{other['signedBy']}-{other['signedBy']}-1", invoiceCounter=f"1/1{other['invoiceCounterExtension']}",
+                         transactionTypeCounter=1, totalAmount=Decimal("7.77"))
             return self._reply(h, 200, dumps(other).encode())
         if kind not in (None, "rates_switch"):
             raise ValueError(f"unknown fault {kind}")

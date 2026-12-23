@@ -150,7 +150,7 @@ class AdvanceClosing(unittest.TestCase):
         self.assertEqual(rig.step("K1/final"), "SIGNED")
         self.assertEqual([len(rig.mock.signed_for(k)) for k in rig.docs], [1, 1])
         refund, final = rig.mock.ledger
-        self.assertIn(f"MOCK-REF MOCKREQ1-MOCKSE01-{refund['n']}", final["raw"].decode())
+        self.assertIn(f"Реф. број: MOCKSE01-MOCKSE01-{refund['n']}", final["raw"].decode())
         self.assertEqual((problems(rig), rig.client.reconcile()), ([], []))
 
     def test_final_waits_until_the_refund_is_signed_with_data(self):

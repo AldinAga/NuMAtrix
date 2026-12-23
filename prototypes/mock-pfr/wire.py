@@ -2,6 +2,7 @@
 import ipaddress
 import json
 from decimal import Decimal
+from json.encoder import encode_basestring
 
 
 class NotLoopback(ValueError):
@@ -21,12 +22,14 @@ def require_loopback(host):
 
 def dumps(value):
     """JSON in which a Decimal keeps its digits and never becomes a binary float."""
+    if isinstance(value, str):
+        return encode_basestring(value)
     if isinstance(value, Decimal):
         return format(value, "f")
     if isinstance(value, float):
         raise TypeError("binary floating point is not allowed")
     if isinstance(value, dict):
-        return "{" + ",".join(json.dumps(k) + ":" + dumps(v) for k, v in value.items()) + "}"
+        return "{" + ",".join(encode_basestring(k) + ":" + dumps(v) for k, v in value.items()) + "}"
     if isinstance(value, (list, tuple)):
         return "[" + ",".join(dumps(v) for v in value) + "]"
     return json.dumps(value, ensure_ascii=False)

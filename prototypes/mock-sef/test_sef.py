@@ -1,5 +1,6 @@
 """SEF: invoices, cancel and storno, status sync, subscription, collective VAT record."""
 import itertools
+import json
 import sqlite3
 import unittest
 
@@ -182,6 +183,35 @@ class InvoiceTests(MockCase):
         self.assertEqual({self.state(r) for r in rows}, {"ACKNOWLEDGED"})
         self.assertSafe()
 
+    def test_regular_maintenance_from_one_to_six(self):
+        self.clock.advance(6.5 * 3600)               # 01:30 in Serbia
+        row = self.client.prepare_invoice("1")
+        self.settle(3)
+        self.assertEqual((self.state(row), len(self.mock.invoices)), ("UNKNOWN", 0))
+        self.clock.advance(5 * 3600)
+        self.settle()
+        self.assertEqual(self.state(row), "ACKNOWLEDGED")
+        self.assertSafe()
+
+    def test_later_calls_use_the_sales_id(self):
+        """The upload answer also holds InvoiceId, which is the ID of the buyer's side."""
+        row = self.client.row(self.client.prepare_invoice("1"))
+        self.client.run_once()
+        ids = json.loads(self.client.row(row["id"])["all_ids"])
+        self.assertNotEqual(ids["InvoiceId"], ids["SalesInvoiceId"])
+        self.assertEqual(self.client.row(row["id"])["remote_id"], ids["SalesInvoiceId"])
+
+    def test_search_reads_each_document_once(self):
+        """The search has to open the UBL, because no answer contains the number."""
+        for n in range(5):
+            self.mock.add_invoice(f"X-{n}", "Buyer Example", "1.00")
+        for number in ("1", "2"):
+            self.client.prepare_invoice(number)
+            self.mock.fault("drop_before", UBL)
+            self.settle(3)
+        self.assertEqual(self.mock.calls.count(("GET", SEF + "/sales-invoice/xml")), 6)
+        self.assertSafe()
+
     def test_two_workers_send_once(self):
         self.client.prepare_invoice("1")
         other = self.connect()
@@ -310,7 +340,7 @@ class StatusTests(MockCase):
         with self.assertRaises(Unclear):
             self.client.sync_changes()
         self.assertNotEqual(self.client.meta("watermark"), "2027-01-11")
-        self.clock.advance(3600)
+        self.clock.advance(6 * 3600)                 # after the night
         self.client.sync_changes()
         self.assertEqual(self.client.meta("watermark"), "2027-01-11")
 
@@ -357,8 +387,8 @@ class StatusTests(MockCase):
             self.change(row, status)
         self.mock.callbacks.reverse()
         self.mock.callbacks.extend(list(self.mock.callbacks))
-        self.mock.callbacks.append({"SalesInvoiceId": self.client.row(row)["remote_id"], "NewStatus": "Storno"})
-        self.mock.callbacks.append({"SalesInvoiceId": 999999, "NewStatus": "Sent"})
+        self.mock.callbacks.append({"SalesInvoiceId": self.client.row(row)["remote_id"], "NewInvoiceStatus": "Storno"})
+        self.mock.callbacks.append({"SalesInvoiceId": 999999, "NewInvoiceStatus": "Sent"})
         self.deliver()
         self.assertEqual(self.statuses(), ["Approved"])
 
@@ -373,6 +403,18 @@ class StatusTests(MockCase):
         self.reopen(subscribe_header="Token")
         self.client.renew_subscription()
         self.assertEqual(self.client.meta("subscription_failures"), "0")
+
+    def test_three_hours_in_sending_become_a_send_error(self):
+        row, = self.sent("1")
+        self.change(row, "Sending")
+        self.clock.advance(3 * 3600)
+        self.client.poll_open()
+        self.client.poll_open()
+        self.assertEqual(self.statuses(), ["Mistake"])
+        self.assertEqual(sum("could not deliver" in a for a in self.client.alerts()), 1)
+        cmd = self.client.request_command(row, "cancel", "invented reason")
+        self.client.run_once()
+        self.assertEqual(self.state(cmd, "commands"), "DONE")
 
     def test_unknown_status_stops_that_invoice_only(self):
         rows = self.sent("1", "2")
@@ -394,7 +436,7 @@ class VatTests(MockCase):
         for fault in ("drop_before", "drop_after", "late", "error_before", "error_after", "garbage", "limit"):
             for _ in self.each_variant():
                 with self.subTest(fault=fault):
-                    row = self.client.prepare_vat(2027, 1, "V-1", **AMOUNTS)
+                    row = self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
                     self.mock.fault(fault, VAT, "POST")
                     self.settle()
                     self.assertEqual(self.state(row), "ACKNOWLEDGED")
@@ -405,14 +447,14 @@ class VatTests(MockCase):
         for point in ("before_send", "sent", "answered", "before_store"):
             for _ in self.each_variant():
                 with self.subTest(point=point):
-                    row = self.client.prepare_vat(2027, 1, "V-1", **AMOUNTS)
+                    row = self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
                     self.crash(point)
                     self.settle()
                     self.assertEqual((self.state(row), len(self.mock.vat)), ("ACKNOWLEDGED", 1))
                     self.assertSafe()
 
     def test_no_repeat_without_a_successful_search(self):
-        self.client.prepare_vat(2027, 1, "V-1", **AMOUNTS)
+        self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
         self.mock.fault("drop_after", VAT, "POST")
         self.client.run_once()
         self.clock.advance(400)
@@ -426,15 +468,15 @@ class VatTests(MockCase):
         self.assertSafe()
 
     def test_period_already_recorded_by_hand(self):
-        self.mock.add_vat({"year": 2027, "vatPeriod": 1, "calculationNumber": "PORTAL", "baseAmount20": 5})
-        row = self.client.prepare_vat(2027, 1, "V-1", **AMOUNTS)
+        self.mock.add_vat({"year": 2026, "vatPeriod": 12, "calculationNumber": "PORTAL", "baseAmount20": 5})
+        row = self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
         self.settle(2)
         self.assertEqual((self.state(row), len(self.mock.vat)), ("MANUAL", 1))
         self.assertSafe()
 
     def test_different_amounts_are_not_adopted(self):
         """Zero and null differ."""
-        row = self.client.prepare_vat(2027, 1, "V-1", **AMOUNTS)
+        row = self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
         self.mock.fault("drop_after", VAT, "POST")
         self.client.run_once()
         next(iter(self.mock.vat.values()))["baseAmount10"] = None
@@ -442,17 +484,54 @@ class VatTests(MockCase):
         self.assertEqual(self.state(row), "MANUAL")
 
     def test_one_active_record_per_period(self):
-        self.client.prepare_vat(2027, 1, "V-1", **AMOUNTS)
+        self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
         with self.assertRaises(sqlite3.IntegrityError):
-            self.client.prepare_vat(2027, 1, "V-2", **AMOUNTS)
+            self.client.prepare_vat(2026, 12, "V-2", **AMOUNTS)
 
-    def test_known_limit_request_processed_after_the_waiting_time(self):
-        """No client can prevent this one without a requestId. It must at least be reported."""
-        self.client.prepare_vat(2027, 1, "V-1", **AMOUNTS)
+    def test_first_request_processed_late_is_refused_by_the_authority(self):
+        """There is no requestId, but only one recorded collective record per period is allowed."""
+        self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
         self.mock.fault("late", VAT, "POST", seconds=5000)
         self.settle(20)
-        problems = self.client.reconcile("2027-01-11", "2027-01-12")
-        self.assertEqual((len(self.mock.vat), len(problems)), (2, 1))
+        self.assertEqual(self.mock.calls.count(("POST", VAT)), 2)
+        self.assertEqual((len(self.mock.vat), self.client.reconcile("2027-01-11", "2027-01-12")), (1, []))
+        self.assertSafe()
+
+    def test_refused_repeat_finds_our_own_first_record(self):
+        """The first request is processed between our search and our repeat."""
+        row = self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
+        self.mock.fault("late", VAT, "POST", seconds=410)
+        self.settle(1, 400)
+        self.client.hook = lambda point: point == "before_send" and self.clock.advance(20)
+        self.client.run_once()
+        self.assertEqual((self.mock.calls.count(("POST", VAT)), self.state(row)), (2, "ACKNOWLEDGED"))
+        self.assertSafe()
+
+    def test_checks_of_the_authority(self):
+        for period, number, code in (((2027, 1), "V-1", "CurrentTaxPeriod"), ((2027, 2), "V-2", "FutureTaxPeriod"),
+                                     ((2026, 12), "V", "TooShort")):
+            with self.subTest(code=code):
+                row = self.client.prepare_vat(*period, number, **AMOUNTS)
+                self.settle(2)
+                self.assertEqual((self.state(row), len(self.mock.vat)), ("REFUSED", 0))
+                self.assertIn(code, self.client.row(row)["reason"])
+
+    def test_number_already_used_in_another_period(self):
+        for duplicate in ("accept", "refuse"):
+            with self.subTest(duplicate=duplicate):
+                self.start(duplicate_vat=duplicate)
+                self.mock.add_vat({"year": 2026, "vatPeriod": 11, "calculationNumber": "V-1", "baseAmount20": 5})
+                row = self.client.prepare_vat(2026, 12, "V-1", **AMOUNTS)
+                self.settle(2)
+                self.assertEqual((self.state(row), len(self.mock.vat)), ("MANUAL", 1))
+
+    def test_both_spellings_of_the_answer(self):
+        self.start(vat_answer="pascal")
+        rows = [self.client.prepare_vat(2026, 11, "V-1", **AMOUNTS), self.client.prepare_vat(2026, 12, "V-2", **AMOUNTS)]
+        self.mock.fault("drop_after", VAT, "POST")
+        self.settle()
+        self.assertEqual({self.state(r) for r in rows}, {"ACKNOWLEDGED"})
+        self.assertSafe()
 
 
 if __name__ == "__main__":

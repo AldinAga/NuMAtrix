@@ -1,6 +1,6 @@
 # Mock SEF and eOtpremnica with failure tests
 
-TASK-0005-008. Throwaway prototype: Python standard library (run on 3.13, Linux), invented data, loopback only.
+TASK-0005-008, aligned with the specifications of TASK-0005-004 and TASK-0005-005 after the originals were read. Throwaway prototype: Python standard library (run on 3.13, Linux), invented data, loopback only.
 It is not an adapter and must not become one (ADR-0001, ADR-0009).
 
 ```
@@ -23,26 +23,27 @@ Within the mock, for every fault and crash point and every listed switch combina
   if the search is blind, the ID still protects. If both fail at once, nothing does.
 - Cancel and storno have no `requestId`: the client reads the state, then repeats if still allowed.
 - Lost, repeated, reordered or forged callbacks change nothing that polling would not find.
-- A deemed rejection of a dispatch note moves no stock.
+- A 401 on `subscribe` does not stop invoices; a send error after three hours in Sending raises an alert.
+- An automatic receipt advice or cancellation of a dispatch note goes to a person and moves no stock.
 - The checks work: `BlindClient` repeats under a new ID without searching and is caught.
 
 ## What it cannot show
-- **How the real systems behave.** The mock is our reading of draft documents, parts of which were
-  never read. A green run is no evidence about SEF or eOtpremnica; the demo environments must decide.
-- Real UBL, field names, error codes, page sizes, limits. Documents here are tiny invented XML.
+- **How the real systems behave.** `DOC` means that an official text says so, not that anyone saw it.
+  A green run is no evidence about SEF or eOtpremnica; the demo environments must decide.
+- Real UBL, the form of error answers, HTTP codes, limits. Documents are tiny invented XML, pages hold 2 rows.
 - Real power loss, disk failure, or two servers. A crash is an exception, and time is a virtual clock.
 - Summer time. Dates use a fixed UTC+1.
 - Callbacks over HTTP. They are handed to the client directly.
-- Not built: Draft invoices, incoming invoices, credit notes, VAT corrections, dispatch events, paper
-  notes, receipt advice, day feeds of eOtpremnica.
+- Not built: Draft invoices, incoming invoices, credit notes, advances, fiscal receipt references, individual
+  and input VAT records, preliminary return, quarters, dispatch events and times, paper notes, our own
+  receipt advice.
 
 ## Known limits of the design
-- A request that the authority processes after the waiting time (`settle`, invented: 300 s) can double
-  a VAT record, because that operation has no `requestId`. The client can only report it afterwards
-  (`reconcile`). There is a test for exactly this.
-- A worker that freezes between the lease check and the send can still send late. For invoices the
-  `requestId` covers this; for VAT records nothing does, except reconciliation.
-- The search reads every invoice of the period, because no search by number was found.
+- A first request that SEF processes late cannot double a **collective** VAT record: SEF allows one per
+  period. Individual records have neither this check nor a `requestId`; there only reconciliation helps.
+- A worker that freezes between the lease check and the send can still send late. `requestId` covers
+  invoices, the period check covers collective records.
+- No search by number exists, so the search opens the UBL of every invoice in the period, each once.
 - Times (waiting, lease, 24 hours before a person decides) are placeholders, not recommendations.
 
 ## Safety

@@ -2,8 +2,8 @@
 
 Throwaway prototype (TASK-0005-008). Every behaviour carries one of two marks:
 
-  DOC     stated in docs/integrations (API.md, VAT-RECORDS.md, SPEC.md), which is itself a draft
-  ASSUMED our invention, because the documents do not say; most of these are switches
+  DOC     stated in docs/integrations (API.md, VAT-RECORDS.md, SPEC.md), read there from the originals
+  ASSUMED our invention, because the originals do not say; most of these are switches
 
 Payloads are tiny invented XML/JSON, not valid UBL.
 """
@@ -23,14 +23,17 @@ SEF = "/api/publicApi"                               # DOC
 VAT = "/api/v2/publicApi/vat-recording/group"        # DOC
 EOT = "/public/documents"                            # DOC
 DAY = 86400
+PAGE = 2                                             # DOC: 1000; small here so that paging is exercised
 
 # Each default is one reading; the tests also run the other values.
 SWITCHES = {
     "request_memory": None,       # seconds SEF remembers a requestId; None = for ever. Lifetime ASSUMED
     "request_scope": "company",   # or "key": the memory does not survive a key change. ASSUMED
     "other_content": "original",  # or "refuse": known requestId with other bytes. ASSUMED
-    "duplicate_number": "accept",  # or "refuse": invoice number already used. ASSUMED
-    "duplicate_vat": "accept",    # or "refuse": calculationNumber already used. ASSUMED
+    "duplicate_number": "accept",  # or "refuse". DOC names the error and demands unique numbers; enforcement ASSUMED
+    "duplicate_vat": "accept",    # or "refuse": calculationNumber used in another period. ASSUMED
+    "vat_answer": "camel",        # or "pascal": DOC contradicts itself (schema and example)
+    "night": True,                # DOC: closed from 01:00 to 06:00 every day
     "repeat_storno": "refuse",    # or "accept": storno of an invoice already in Storno. ASSUMED
     "subscribe_header": "ApiKey",  # or "Token": DOC contradicts itself
     "search_lag": 0,              # seconds until a new object appears in searches. ASSUMED
@@ -38,6 +41,8 @@ SWITCHES = {
     "auto_advance": False,        # New, Sending, Sent: one step per call. Order is HYPOTHESIS in API.md
     "repeat_request": "again",    # or "ignore", "refuse": same eOtpremnica RequestId. ASSUMED
     "pending_style": "event",     # or "state": Pending stays in the feed, or is replaced. ASSUMED
+    "result_id": True,            # or False: documentId missing in the result. DOC contradicts itself
+    "received_state": "Delivered",  # or "DeliveryConfirmed": DOC contradicts itself
     "processing_time": 0,         # seconds a note stays Pending. DOC only that it is asynchronous
 }
 
@@ -86,12 +91,12 @@ class MockAuthority:
         self.clock, self.sef_key, self.eot_key = clock, sef_key, eot_key
         self.time = clock                            # replaced while background work runs
         self.lock = threading.RLock()
-        self.closed = False                          # night window or outage
+        self.closed = False                          # outage of both systems
         self.faults, self.late = [], []
         self.calls = []                              # (method, path) of every request that arrived
         self.invoices, self.events, self.memory = {}, [], {}
         self.vat, self.subscribed, self.callbacks = {}, set(), deque()
-        self.requests, self.feed, self.notes = [], [], {}
+        self.requests, self.feed, self.notes, self.supplier_feed = [], [], {}, []
         self.storno_applied = 0
         self.next_id = 1000
         self.http = QuietServer((host, 0), self._handler())
@@ -148,8 +153,8 @@ class MockAuthority:
         path, query = parts.path, {k: v[0] for k, v in parse_qs(parts.query).items()}
         self.tick()
         self.calls.append((method, path))
-        if self.closed:
-            return 503, b"", {}                      # night window DOC, status code ASSUMED
+        if self.closed or path.startswith("/api/") and self.is_night():
+            return 503, b"", {}                      # status code ASSUMED
         name, _, _, seconds = self._pick(method, path)
         if name == "drop_before":
             return None
@@ -179,6 +184,10 @@ class MockAuthority:
     def serbian_day(self):
         return datetime.fromtimestamp(self.time() + 3600, timezone.utc).date()  # winter dates only
 
+    def is_night(self):
+        hour = datetime.fromtimestamp(self.time() + 3600, timezone.utc).hour
+        return self.sw["night"] and 1 <= hour < 6
+
     def tick(self):
         now = self.clock()
         due = [j for j in self.late if j[0] <= now]
@@ -190,6 +199,9 @@ class MockAuthority:
                 step = {"New": "Sending", "Sending": "Sent"}.get(inv["Status"])
                 if step:
                     self.set_status(inv["InvoiceId"], step)
+        for inv in self.invoices.values():           # DOC: three hours in Sending end in a send error
+            if inv["Status"] == "Sending" and now >= inv["since"] + 3 * 3600:
+                self._at(inv["since"] + 3 * 3600, self.set_status, inv["InvoiceId"], "Mistake")
         for req in self.requests:
             ready = req["at"] + self.sw["processing_time"]
             if not req["done"] and now >= ready:
@@ -223,30 +235,36 @@ class MockAuthority:
             return self._upload(q, body)
         if route == ("GET", SEF + "/sales-invoice"):
             inv = self.invoices.get(int(q["invoiceId"]))
-            # That the answer holds number, buyer and total is ASSUMED ("status and details").
-            return (200, {k: v for k, v in inv.items() if k[0].isupper()}) if inv else error(404, "NotFound")
+            # DOC: status and ID, but neither number, buyer nor total.
+            return (200, {k: inv[k] for k in ("InvoiceId", "Status")}) if inv else error(404, "NotFound")
+        if route == ("GET", SEF + "/sales-invoice/xml"):          # DOC: the UBL as a file
+            inv = self.invoices.get(int(q["invoiceId"]))
+            return (200, inv["xml"]) if inv else error(404, "NotFound")
         if route == ("POST", SEF + "/sales-invoice/ids"):         # DOC: status and dates, IDs only
             return 200, {"SalesInvoiceIds": [
                 i["InvoiceId"] for i in self.invoices.values()
                 if i["Status"] == q["status"] and self._visible(i) and self._between(i["created"], q)]}
         if route == ("POST", SEF + "/sales-invoice/changes"):
             if q["date"] >= str(self.day()):                      # DOC: only a past date
-                return error(400, "DateNotInPast")
+                return error(400, "SearchDateBiggerThanYesterday")
             if q["date"] < str(self.day() - timedelta(days=31)):
                 return 200, []                                    # DOC: history kept one month; empty answer ASSUMED
-            return 200, [{"EventId": e["EventId"], "SalesInvoiceId": e["SalesInvoiceId"], "NewStatus": e["NewStatus"]}
+            return 200, [{"EventId": e["EventId"], "SalesInvoiceId": e["SalesInvoiceId"],
+                          "NewInvoiceStatus": e["NewInvoiceStatus"]}
                          for e in self.events if str(self.day(e["at"])) == q["date"]]
         if route == ("POST", SEF + "/sales-invoice/cancel"):
-            return self._change(json.loads(body), "cancelComments", ("Draft", "New", "SendError"), "Cancelled")
+            return self._change(json.loads(body), "cancelComments", ("Draft", "New", "Mistake"), "Cancelled")
         if route == ("POST", SEF + "/sales-invoice/storno"):
             return self._change(json.loads(body), "stornoComment", ("Sent", "Approved", "Rejected"), "Storno")
         if route == ("POST", SEF + "/subscribe"):                 # DOC: covers the next day only
             self.subscribed.add(self.serbian_day() + timedelta(days=1))
-            return 200, {}
+            return 200, "00000000-0000-4000-8000-000000000001"    # DOC: an identifier
         if route == ("POST", VAT):
             return self._vat_create(json.loads(body))
         if route == ("GET", VAT):                                 # DOC: filter by change date, not tax period
-            return 200, [{k: v for k, v in r.items() if k != "at"} for r in self.vat.values()
+            if not (q.get("dateFrom") and q.get("dateTo")):       # DOC: both mandatory
+                return error(400, "MissingField")
+            return 200, [self._vat_answer(r) for r in self.vat.values()
                          if self.time() >= r["at"] + self.sw["search_lag"] and self._between(r["at"], q)]
         return error(404, "NoSuchOperation")
 
@@ -276,26 +294,28 @@ class MockAuthority:
         if not valid:
             return error(400, "InvalidDocument")
         if self.sw["duplicate_number"] == "refuse" and any(i["Number"] == number for i in self.invoices.values()):
-            return error(400, "DuplicateInvoiceNumber")
+            return error(400, "InvoiceNumberNotUnique")        # DOC: name of the code
         inv = self.add_invoice(number, buyer, total, body)
-        # DOC: three IDs come back. That InvoiceId equals SalesInvoiceId is ASSUMED.
-        answer = json.dumps({"InvoiceId": inv["InvoiceId"], "PurchaseInvoiceId": self.new_id(),
+        purchase = self.new_id()                                  # DOC: InvoiceId is the purchase ID, a trap
+        answer = json.dumps({"InvoiceId": purchase, "PurchaseInvoiceId": purchase,
                              "SalesInvoiceId": inv["InvoiceId"]}).encode()
         self.memory[key] = {"at": self.time(), "hash": hashlib.sha256(body).digest(), "answer": answer}
         return 200, answer
 
     def add_invoice(self, number, buyer, total, xml=b""):
+        xml = xml or f"<Invoice><ID>{number}</ID><Buyer>{buyer}</Buyer><Total>{total}</Total></Invoice>".encode()
         inv = {"InvoiceId": self.new_id(), "Number": number, "Buyer": buyer, "Total": total,
-               "Status": "New", "created": self.time(), "xml": xml}
+               "Status": "New", "created": self.time(), "since": self.time(), "xml": xml}
         self.invoices[inv["InvoiceId"]] = inv
         return inv
 
     def set_status(self, invoice_id, status):
-        self.invoices[invoice_id]["Status"] = status
-        event = {"EventId": self.new_id(), "SalesInvoiceId": invoice_id, "NewStatus": status, "at": self.time()}
+        self.invoices[invoice_id].update(Status=status, since=self.time())
+        event = {"EventId": self.new_id(), "SalesInvoiceId": invoice_id, "NewInvoiceStatus": status,
+                 "at": self.time()}
         self.events.append(event)
         if self.serbian_day() in self.subscribed:                 # payload and delivery ASSUMED
-            self.callbacks.append({"SalesInvoiceId": invoice_id, "NewStatus": status})
+            self.callbacks.append({"SalesInvoiceId": invoice_id, "NewInvoiceStatus": status})
 
     def _change(self, data, comment, allowed, target):
         inv = self.invoices.get(data.get("invoiceId"))
@@ -303,18 +323,32 @@ class MockAuthority:
             return error(400, "MissingField")
         repeat = target == "Storno" == inv["Status"] and self.sw["repeat_storno"] == "accept"
         if inv["Status"] not in allowed and not repeat:           # DOC: allowed states; error ASSUMED
-            return error(400, "StatusNotAllowed")
+            return error(400, "InvoiceCannotBeStornoCancelled" if target == "Storno"
+                         else "InvoiceForCancellationNotInSpecificStatus")
         if target == "Storno":
             self.storno_applied += 1
         self.set_status(inv["InvoiceId"], target)
         return 200, {}
 
     def _vat_create(self, data):                                  # DOC: no requestId on this operation
+        year, period = data["year"], data["vatPeriod"]            # months only, quarters are not built
+        today = self.serbian_day()
+        if (year, period) > (today.year, today.month):            # DOC, all three checks and their codes
+            return error(400, "GroupVatRecordCannotSelectFutureTaxPeriod")
+        if (year, period) == (today.year, today.month):
+            return error(400, "GroupVatRecordCannotSelectCurrentTaxPeriod")
+        if any((r["year"], r["vatPeriod"], r["vatRecordingStatus"]) == (year, period, 10) for r in self.vat.values()):
+            return error(400, "GroupVatRecordAlreadyExistsForTaxPeriod")
+        if len(data["calculationNumber"]) < 2:                    # DOC; code ASSUMED
+            return error(400, "CalculationNumberTooShort")
         if self.sw["duplicate_vat"] == "refuse" and any(
                 r["calculationNumber"] == data["calculationNumber"] for r in self.vat.values()):
             return error(400, "DuplicateCalculationNumber")
-        rec = self.add_vat(data)
-        return 200, {k: v for k, v in rec.items() if k != "at"}
+        return 200, self._vat_answer(self.add_vat(data))
+
+    def _vat_answer(self, rec):
+        pascal = self.sw["vat_answer"] == "pascal"
+        return {k[0].upper() + k[1:] if pascal else k: v for k, v in rec.items() if k != "at"}
 
     def add_vat(self, data):
         # DOC: 10 = Recorded. That a new record starts there and not as Draft is ASSUMED.
@@ -340,21 +374,33 @@ class MockAuthority:
             self._publish(req, "Pending")
             return 200, b""                                       # DOC: taken for processing only
         if (method, path) == ("GET", EOT + "/requests/changes"):
-            rows = [e for e in reversed(self.feed)                # DOC: newest first, pages from 0
-                    if e["requestId"] == q["requestId"] and str(self.day(e["at"])) == q["date"]]
-            page = int(q["page"])
-            return 200, rows[page * 2:page * 2 + 2]               # page size ASSUMED, small on purpose
+            return 200, self._page(self.feed, q)
+        if (method, path) == ("GET", EOT + "/suppliers/changes"):
+            return 200, self._page(self.supplier_feed, q)
         prefix = EOT + "/suppliers/despatch-advices/"
-        if method == "GET" and path.startswith(prefix):
+        if method == "GET" and path.startswith(prefix):           # DOC: neither number nor receipt advice inside
             note = self.notes.get(path[len(prefix):])
-            return (200, {k: v for k, v in note.items() if k[0].isupper()}) if note else error(404, "NotFound")
+            return (200, {"id": note["Id"], "status": note["State"], "cancelReason": note["reason"]}) \
+                if note else error(404, "NotFound")
         return error(404, "NoSuchOperation")
 
-    def _publish(self, req, result, **more):
+    def _page(self, feed, q):
+        """DOC: newest first, pages from 0, optional requestId."""
+        rows = [{k: e[k] for k in ("id", "type", "requestId", "data")} for e in reversed(feed)
+                if q.get("requestId") in (None, e["requestId"]) and str(self.day(e["at"])) == q["date"]]
+        page = int(q.get("page", 0))
+        return {"items": rows[page * PAGE:(page + 1) * PAGE], "totalCount": len(rows), "pageIndex": page}
+
+    def _supplier(self, kind, note, rid=None, **data):
+        self.supplier_feed.append({
+            "id": self.new_id(), "type": "DespatchSupplier." + kind, "at": self.time(), "requestId": rid,
+            "data": {**data, "despatchAdvice": {"id": note["Id"], "documentNumber": note["Number"]}}})
+
+    def _publish(self, req, result, **data):
         if self.sw["pending_style"] == "state" and result != "Pending":
             self.feed = [e for e in self.feed if e["req"] != id(req)]
-        self.feed.append({"eventId": self.new_id(), "requestId": req["rid"], "type": "DocumentRequest." + result,
-                          "at": self.time(), "req": id(req), **more})
+        self.feed.append({"id": self.new_id(), "requestId": req["rid"], "type": "DocumentRequest." + result,
+                          "at": self.time(), "req": id(req), "data": data})
 
     def _register(self, req):
         req["done"] = True
@@ -368,25 +414,34 @@ class MockAuthority:
         elif not doc.findtext("Customer"):
             code = "XmlInvalid"                                   # DOC
         if code:
-            self._publish(req, "Failed", businessMessages=[code])
+            self._publish(req, "Failed", businessMessages=[{"code": code, "severity": "Error"}])
             return
-        note = self.add_note(number, doc.get("public") == "1", req["xml"])
-        self._publish(req, "Succeeded", documentId=note["Id"])
+        note = self.add_note(number, doc.get("public") == "1", req["xml"], req["rid"])
+        self._publish(req, "Succeeded", status="Success", **({"documentId": note["Id"]} if self.sw["result_id"] else {}))
 
-    def add_note(self, number, public=False, xml=b""):
-        note = {"Id": f"doc-{self.new_id()}", "Number": number, "State": "Sent", "ReceiptAdvice": None,
+    def add_note(self, number, public=False, xml=b"", rid=None):
+        note = {"Id": f"doc-{self.new_id()}", "Number": number, "State": "Sent", "advice": None, "reason": None,
                 "public": public, "sent": self.time(), "received": None, "xml": xml}
         self.notes[note["Id"]] = note
+        self._supplier("DespatchAdviceCreated", note, rid)
         return note
 
     def physical_receipt(self, note_id):
-        self.notes[note_id].update(State="Delivered", received=self.time())
+        self.notes[note_id].update(State=self.sw["received_state"], received=self.time())
 
     def _deadlines(self, note, now):
-        # DOC: 8 days without a receipt advice: public deemed accepted, private deemed fully rejected.
-        # DOC: 30 days without physical receipt: the note expires (counted here from sending, ASSUMED).
-        # How the answer shows any of this is ASSUMED.
-        if note["received"] and not note["ReceiptAdvice"] and now > note["received"] + 8 * DAY:
-            note["ReceiptAdvice"] = {"State": "Accepted" if note["public"] else "Rejected", "Origin": "System"}
+        # DOC: 8 days after physical receipt the system creates a receipt advice, once: public everything
+        # accepted, private accepted = 0. It waits for the sender's answer. The quantity is only in its XML.
+        if note["received"] and not note["advice"] and now > note["received"] + 8 * DAY:
+            note["advice"] = {"accepted": "all" if note["public"] else 0}
+            self._at(note["received"] + 8 * DAY, self._system_event, note, "ReceiptAdviceCreated", "receiptAdvice",
+                     {"id": f"adv-{self.new_id()}", "status": "Received", "isAutogenerated": True})
+        # DOC: 30 days from the start without physical receipt: cancelled by the system. Counted here from
+        # sending, because the start of the trip is not built.
         if note["State"] == "Sent" and now > note["sent"] + 30 * DAY:
-            note["State"] = "Expired"
+            note.update(State="Cancelled", reason="automatic")
+            self._at(note["sent"] + 30 * DAY, self._system_event, note, "DespatchAdviceCancelled", "applicationResponse",
+                     {"responseTypeCode": "1", "isAutogenerated": True})
+
+    def _system_event(self, note, kind, name, data):
+        self._supplier(kind, note, **{name: data})

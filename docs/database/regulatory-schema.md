@@ -31,15 +31,25 @@ What the delivered DDL holds for fiscalization, e-invoices (SEF) and eOtpremnica
 | `PORESKA_STOPA` M17238 | Tax label, rate, link to the SUF rate ID, `OZNAKA_ZA_POSREDNICKI_ESIR` (default 2) | 4 (M1578) | Client; ID trigger | Label is unique (M60355). FK to category M61600 |
 | `PORESKA_STOPA_KATEGORIJA` M17262, `PORESKA_STOPA_GRUPA` M17251 | Tax category; group with SUF ID and start date (text) | 3, 1 (M1581, M1575) | Client; ID trigger | Category name unique (M60356). FK to group M61601 |
 | `TARIFA` M25354 | Rate used in ACIS calculations; `SLOVO`, `PORESKA_STOPA_ID`, `SIFRA_KATEGORIJE_PDVA`, validity dates | 6 (M2535) | Client; ID trigger | `PORESKA_STOPA_ID` has default 0 and no FK, so the link to the fiscal label can be broken |
-| `KASA` M13564 | Register: computer, serial number, `UID_BEZBEDNOSNOG_ELEMENTA`, fiscal limit | 10 (M1005) | Client; ID trigger | PK only. UID not unique. **No receipt, payment or document header has a `KASA_ID`** |
-| `WEB_STAMPA_FISKALNO` M26448 | Print queue for a web client (H). Numbers are text, tender and item in one row | 0 (M2712) | Client; ID trigger M127714 | PK only. No status or result column |
+| `KASA` M13564 | Register: computer, serial number, `UID_BEZBEDNOSNOG_ELEMENTA`, fiscal limit | 10 (M1005) | Client; ID trigger | PK only. UID not unique. **No receipt row, tender row (`PLACANJE_RACUNA`) or document header has a `KASA_ID`**; see the next table for where it does exist |
+| `WEB_STAMPA_FISKALNO` M26448 | Print queue for a web client (H). Quantities, prices, amounts and tenders are text; register, document, location and operator IDs are integers. Tender and item in one row | 0 (M2712) | Client; ID trigger M127714 | PK only. No status or result column |
 | `ARTIKAL_FISKALNI_UREDJAJ` M8595 | Item codes in an older fiscal device (H) | 0 (M357) | Client; code set by trigger M63154 | PK only. Trigger takes the highest code + 1 on insert **and on every update**, so an update changes the code; two sessions can get the same one |
+
+Where the register is recorded:
+
+| Object | `KASA_ID` | Document link | Gen |
+|---|---|---|---:|
+| `WEB_STAMPA_FISKALNO` | M26450, NOT NULL, no FK | `ZAGLAVLJE_ID` NOT NULL (M26451), no FK | 0 (M2712) |
+| `DNEVNI_IZVESTAJ`, `RM_DNEVNI_IZVESTAJ` (tender and VAT amounts) | M11041, M19955; may be empty, no FK | `ZAGLAVLJE_ID`, no FK | 883 (M741), 1424 (M2025) |
+| `SMENA_DNEVNIK` (shift log) | M24655, **FK to `KASA`** (M61787) | `ZAGLAVLJE_ID` is the document that posts the takings of the shift (comment M219438), not each sale | 0 (M2391) |
+
+A register can therefore be known for a daily report row, a queued print or a shift, but none of these rows points to a receipt row. Whether the daily report rows can be matched to single sales needs data (`UNKNOWN`).
 
 ### Column groups in `RM_ZAGLAVLJE_VEZA_PU`
 
 | Group | Columns | Reading |
 |---|---|---|
-| Serbian processor response | `LPFR_*` (22 columns, M23245–23266): requested by, signed by, time, counters, receipt number, verification URL and QR, journal, messages, encrypted internal data, signature, total, tax group revision, seller and location data | Stored field by field. Time and counters are text |
+| Serbian processor response | `LPFR_*` (22 columns, M23245–23266): requested by, signed by, time, counters, receipt number, verification URL and QR, journal, messages, encrypted internal data, signature, total, tax group revision, seller and location data | Stored field by field. `LPFR_DATETIME`, `LPFR_INVOICECOUNTER` and its extension are text; `LPFR_TOTALCOUNTER` and `LPFR_TRANSACTIONTYPECOUNTER` are integers (M23257–23258) |
 | General SUF | `DATUM_SUF`, `VREME_SUF`, `JEDINSTVENI_BROJ_U_SUF`, `BROJAC_SUF`, `ODGOVOR_SUF` (M23238–23243) | `ODGOVOR_SUF` can hold the raw response (H) |
 | Request and result | `SADRZAJ_POSLATIH_PODATAKA`, `KOMUNIKACIONI_PROGRAM`, `POSLATI_PODACI_IMAJU_GRESKU`, `FISKALIZOVANO` (default 0) | Raw request can be stored. The driver name is kept because one user may have two drivers (comment M218866) |
 | Montenegrin or older driver | `OUT_IKOF`, `OUT_JIKR`, `OUT_IBR`, `OUT_IDT`, `OUT_SENDDATETIME`, `OUT_INVNUM`, `OUT_QR`, `OUT_SADRZAJ_DATOTEKE` | See the separate section |
@@ -79,23 +89,25 @@ Every table has an ID trigger that uses its generator, except where stated. All 
 | `RM_ZAGLAVLJE_SEF_VAT` M22630, `_IST` M22692 | Individual VAT record with raw request and response; version history | History has FK M61763; the main table has no FK to the document |
 | `RM_ZAGLAVLJE_SEF_ZBVAT` M22714, `_IST` M22788 | Summary VAT record; version history | Main table has **no ID trigger** and its generator is unused. History has **no PK and no FK** |
 | `SEF_DOKUMENT` M24023 | Local copy of incoming (0) and outgoing (1) documents (comment M219311): XML, PDF, totals, status, `OBRADJEN` | No unique key on `SEF_ID`, `SALESINVOICEID` or `PURCHASEINVOICEID`: the same document can be loaded twice. **No link to an ACIS document.** Amounts are `DOUBLE PRECISION` |
-| `SEF_DOKUMENT_ISTORIJA` M24122, `SEF_DOKUMENT_AKCIJA` M24072 | Request, response, status and time per call; user action (confirm, reject, cancel) | FK with **cascade delete** M61776, M61773: deleting the document deletes its evidence |
+| `SEF_DOKUMENT_ISTORIJA` M24122, `SEF_DOKUMENT_AKCIJA` M24072 | Request, response, status and time per call; user action: `AKCIJA` is free text without a comment (M24076), so its values are unknown | FK with **cascade delete** M61776, M61773: deleting the document deletes its evidence |
 | `SEF_DOKUMENT_DETALJI` M24085, `_POREZ` M24132, `_DODATAK` M24115, `_VEZANI_DOK` M24143 | Lines with tax category and exemption reason, taxes, attachments, linked advance documents | Cascade delete M61774–61778 |
 | `SEF_POJEDIN_EVIDENCIJA` M24226, `SEF_ZBIRNA_EVID` M24317, `SEF_POJED_EVID_REF_DOK` M24219, `_IST` M24296, M24446 | Individual and summary VAT records downloaded or prepared (H) | No FK between main and history tables. `GEN_SEF_ZBIRNA_EVIDENCIJA_ID` unused |
 | `SEF_OBAVESTENJE_OPP` M24173, `_IST` M24207 | Notices about VAT amounts, sender, recipient, related invoice (H) | No FK to history or document |
 | `SEF_PP` M24306 | SEF partners: PIB, `JBKJS`, name, address | PIB not unique. **No link to `POSLOVNI_PARTNER`** |
-| `SEF_KORISNIK` M24160 | Local users with rights to confirm, reject, cancel | See credentials |
+| `SEF_KORISNIK` M24160 | Local users with rights to confirm, cancel and storno (`POTVRDITI`, `OTKAZATI`, `STORNIRATI`), **all three default to 1** (M24164–24166). There is no separate right to reject | See credentials |
 
 ### Fields elsewhere
 
 | Need | Where | Gap |
 |---|---|---|
 | Company settings | `OSNOVNI_PODACI` M16840–16848, same in SUF S294–302: `E_RACUN_*` (user, password, software ID), `E_FAKTURA_APIKLJUC`, `E_FAKTURA_URL`, `E_FAKTURA_CIRILICA`, `ACISSEF_ADRESA`, `ACISSEF_PORT` | The URL **defaults to the demo system**. The address and port suggest a separate AcisSEF service (H, U-05) |
-| Whether to send | `RM_ZAGLAVLJE.NE_TREBA_POSLATI_U_SEF`, `TREBA_POJEDINACNA_EVIDENCIJA`, `TREBA_ZBIRNA_EVIDENCIJA` M22228–22230; type flags in `VRSTA_DOKUMENTA` M26238–26240; cost documents M23085 | Default 0 means that an unmarked document is not excluded. No routine reads the header flags |
+| Whether to send | `RM_ZAGLAVLJE.NE_TREBA_POSLATI_U_SEF`, `TREBA_POJEDINACNA_EVIDENCIJA`, `TREBA_ZBIRNA_EVIDENCIJA` M22228–22230; VAT record flags per document type in `VRSTA_DOKUMENTA` M26239–26240 and per type and location in `VRSTA_DOKUMENTA_OBJEKAT` M26337–26338; cost documents M23085 | Default 0 means that an unmarked document is not excluded. No routine reads the header flags |
+| Creating a document from SEF | `KORISTI_SE_KREIRANJE_IZ_SEFA` in `VRSTA_DOKUMENTA` M26238 and `VRSTA_DOKUMENTA_OBJEKAT` M26336 | The name suggests incoming use, not sending (H). No comment, no routine reads it |
 | References | `RM_ZAGLAVLJE.EFAKTURE_*` M22221–22226: contract, order, framework agreement, object code, routing, delivery location | Text |
 | Document type and unit codes | `VRSTA_DOKUMENTA.MEDJUNARODNA_OZNAKA_DOKUMENTA` M26236, `JEDINICA_MERE.MEDJUNARODNA_OZN_JEDINICE_MERE` M13384, `DRZAVA.SIFRA_DRZAVE` M12089 | Free text, content unknown |
-| VAT category and exemption | `TARIFA.SIFRA_KATEGORIJE_PDVA` M25372; `NAPOMENE_PDV.EFKATURE_RAZLOG_ID` M15375 (gen 132, M1311); same column in `ZAKONI_PDV` M27314 (gen 0); reason ID on header M22218 and lines M20134 | No FK. Two catalogues for the same reason codes |
-| Buyer | `POSLOVNI_PARTNER`: `PIB` (unique, M60358), `MATICNI_BROJ`, `GLN_OSNOVNI`, `LOKALNI_KOD`; `PP_OBJEKAT.GLN` M17608 | **No JBKJS and no "is a SEF user" flag.** Two partners cannot carry the same PIB, which matters if public bodies share one (H) |
+| VAT category and exemption | `TARIFA.SIFRA_KATEGORIJE_PDVA` M25372; `NAPOMENE_PDV.EFKATURE_RAZLOG_ID` M15375 (gen 132, M1311); same column in `ZAKONI_PDV` M27314 (gen 0); reason ID on header M22218 and lines M20134; `RM_ZAGLAVLJE_PDV_OSLOB` M22509 allows several VAT notes per document (`ZAGLAVLJE_ID`, `NAPOMENA_PDV_ID`; gen 0, M2148; ID trigger M125274) | No FK; `RM_ZAGLAVLJE_PDV_OSLOB` has a PK only. Two catalogues for the same reason codes |
+| Buyer | `POSLOVNI_PARTNER`: `PIB` (unique, M60358), `MATICNI_BROJ`, `GLN_OSNOVNI`, `LOKALNI_KOD`; `PP_OBJEKAT.GLN` M17608; `KONTAKT.GLN_OSNOVNI` M14154 | **No JBKJS and no "is a SEF user" flag.** Two partners cannot carry the same PIB, which matters if public bodies share one (H) |
+| Own GLN | `OSNOVNI_PODACI.GLN_OSNOVNI` M16849 (also SUF S303) for the company, `OBJEKAT.GLN_OSNOVNI` M15688 for a location | Text, default empty. No routine reads them |
 | Central invoice register | `RM_ZAGLAVLJE.NE_TREBA_U_CRF` M22219 | No routine reads it |
 
 ## eOtpremnica
@@ -107,7 +119,10 @@ Every table has an ID trigger that uses its generator, except where stated. All 
 | `RM_ZAGLAVLJE_POSILJKA_IZMENA` M22538 | Change to a shipment: `SEO_DOKUMENT_ID`, `RM_ZAGLAVLJE_SEO_ZAHTEV`, `DOCUMENTID`, receipt note flag, `OBRADJEN` | 0 (M2154) | No FK. **No table with SEO in its name exists in either export.** The dispatch register is probably in another database or a newer version (H) |
 | `NACIN_ISPORUKE` M15334 | `EOTPREMNICE_OZNAKA`, `EOTPREMNICE_NAZIV`, both default to the text 0 | 7 (M1302) | No routine reads the two columns |
 | `VOZAC` M26068 | Driver with contact and ID document | 10 (M2661) | PK only |
+| `RM_ZAGLAVLJE.VOZAC_ID`, `VOZIO_ID` M22186–22187 | Driver on the document header itself | — | No FK on the header. A second place for the driver besides `RM_ZAGLAVLJE_POSILJKA.VOZAC_ID` |
 | `ARTIKAL_OPASNA_MATERIJA` M9828, `OPASNA_MATERIJA*` M16644–16688 | Dangerous goods catalogue | 0 | Not relevant for furniture unless coatings are shipped (H) |
+
+Dispatch and delivery GLN are text on `RM_ZAGLAVLJE_OTPREMNICA` (M22503, M22505). The master values are in `OBJEKAT`, `OSNOVNI_PODACI`, `POSLOVNI_PARTNER`, `PP_OBJEKAT` and `KONTAKT` (see SEF, fields elsewhere).
 
 This extends `REGULATORY-BASELINE.md`, which names only the first and the fourth object. The first three are written only by the client; their triggers only assign the ID (M125264, M125284, M125294).
 
@@ -138,7 +153,7 @@ The columns are plain `VARCHAR`; whether the client encrypts the values cannot b
 | Refund to original | Partly | `RM_ZAGLAVLJE_REF_DOK` can hold number and date as text; header `ZAGLAVLJE_ID` and `RM_ZAGLAVLJE_VEZA` (FK, gen 1) link documents, not receipts |
 | Advance to final | Partly | `PLACANJE_RACUNA.ZAGLAVLJE_ID_UPLACENI_AVANS` M17071 (no FK) and `RM_ZAGL_VEZA_KON_AVANS` M22086 (FK, gen 0) link documents, not receipt numbers |
 | Copy, proforma, training | Catalogue only | `EFISK_VRSTA_RACUNA` is not connected to receipts |
-| Register that issued it | No | No `KASA_ID`; only `LPFR_REQUESTEDBY` and `LPFR_SIGNEDBY` text, which may match `KASA.UID_BEZBEDNOSNOG_ELEMENTA` (H) |
+| Register that issued it | Not on the receipt | No `KASA_ID` on the receipt, tender or header; print queue, daily report and shift log have one, without a link to the receipt row. On the receipt only `LPFR_REQUESTEDBY` and `LPFR_SIGNEDBY` text, which may match `KASA.UID_BEZBEDNOSNOG_ELEMENTA` (H) |
 | Document unchanged after the receipt | Not enforced | No trigger reads the receipt table. Deleting a header (M124955) does not check or remove its receipt row |
 
 ### SEF invoice
@@ -149,12 +164,19 @@ The columns are plain `VARCHAR`; whether the client encrypts the values cannot b
 | Raw response archived | Yes | Two overlapping tables, plus `SEF_DOKUMENT.ARHIVA_XML` |
 | Idempotency key | Yes, not protected | `SEF_ZAHTEV_ID` is not unique. It is text in three tables. In `RM_ZAGLAVLJE_SEF_VAT` and `RM_ZAGLAVLJE_SEF_ZBVAT` it is an integer (M22689, M22785), perhaps the row ID in `RM_ZAGLAVLJE_SEF_ZAHTEV` (H); no FK shows it |
 | Unknown outcome | No | Success flag only, with default 1 |
-| Status history | Only for `SEF_DOKUMENT` | `RM_ZAGLAVLJE_VEZA_SEF` and `RM_ZAGLAVLJE_EFAKTURA` keep the last status |
+| Status history | For `SEF_DOKUMENT` and VAT records, not for the outgoing response | `SEF_DOKUMENT_ISTORIJA`; status with change date in `RM_ZAGLAVLJE_SEF_VAT_IST` M22697, `SEF_OBAVESTENJE_OPP_IST` M24212 and `SEF_POJEDIN_EVIDENCIJA_IST` M24301. The summary record histories (M22788, M24446) hold version and change date but no status. `RM_ZAGLAVLJE_VEZA_SEF` and `RM_ZAGLAVLJE_EFAKTURA` keep the last status |
 | Credit note, cancellation | Partly | Comments for cancel and storno; linked documents through `SEF_DOKUMENT_VEZANI_DOK` by text ID |
 | Advance to final | Yes | `SEF_DOKUMENT_VEZANI_DOK`, `RM_ZAGL_VEZA_KON_AVANS`; see the defect below |
 | Fiscal receipt to e-invoice | **Indirect only** | Both tables carry `ZAGLAVLJE_ID`. With receipts in SUF, the join crosses databases. No column stores the receipt number on the invoice |
 
-**Suspected defect.** In `RM_ZAGL_VEZA_KON_AVANS` and its final twin, the gross amount `IZNOS_VEZANOG_DOK_SA_PDV_OM` has the integer ID domain (M22091, M26517, domain M39), while the net amount has four decimals. A gross advance loses its decimals. The trigger M126021 also splits amounts by rate only after a later update, because every comparison is with the old value, which is NULL on insert. The declaration and body are `VERIFIED`; the effect was not executed.
+**Suspected defect: gross advances without decimals.** In `RM_ZAGL_VEZA_KON_AVANS` and its final twin `ZAGL_VEZA_KON_AVANS`, the gross amount `IZNOS_VEZANOG_DOK_SA_PDV_OM` has the integer ID domain (M22091, M26517, domain M39), while net and VAT have four decimals (domain M49). Both triggers (M126021, M129097) have the same body, are active and are not commented out. `VERIFIED` from the text:
+
+- **Net changed:** gross = net + VAT is assigned to the integer column, then VAT = gross − net is taken from that column (M126114–126116). The rounding difference therefore moves into the VAT.
+- **Split:** the same step puts all net and all VAT into the higher rate (M126117–126118). The lower rate is filled only by a later change of the higher-rate base.
+- **Gross changed:** the value is already an integer when net and VAT are derived from it.
+- **When it runs:** only on an update that changes a compared amount, and only if `ZAGLAVLJE_ID` > 0. On insert every comparison is with a NULL old value, so nothing is calculated; the gross is still stored as an integer.
+
+Calculated example, higher rate 20%: a change of net to 100.50 should give gross 120.60 and VAT 20.10. The trigger would store gross 121 and VAT 20.50, which is 0.40 too much. `HYPOTHESIS`: this was calculated, not executed, and both generators are 0 (M2220, M2775), so the tables may be unused. A run on a disposable Firebird and query M4 settle it.
 
 ## Serbian and Montenegrin fields
 
@@ -176,10 +198,10 @@ The need column follows ADR-0009 (`Proposed`). The last column is `PROPOSED`.
 |---|---|---|---|---|
 | Stable request ID, stored first | Missing | Present, not unique | Reference to a missing table | Unique ID, saved in the same transaction as the document |
 | Raw request and response | Present, changeable | Present, changeable, cascade delete | Missing | Append-only archive |
-| Status history with "unknown" | Missing | Only `SEF_DOKUMENT`, no "unknown" | Missing | Explicit states and one row per transition |
+| Status history with "unknown" | Missing | `SEF_DOKUMENT`, individual VAT records and VAT notices; not the outgoing response; no "unknown" state | Missing | Explicit states and one row per transition |
 | One receipt per sale | Missing | Same for the invoice | Missing | Unique on sale, receipt type and transaction type; copies and refunds as separate rows |
 | Receipt to original, advance, invoice | By document, not by number | By document or text ID | — | Foreign key to the earlier receipt, plus its official number |
-| Register and location | Missing on the receipt | — | — | Mandatory foreign key |
+| Register and location | Missing on the receipt; register only in the print queue, daily report and shift log | — | — | Mandatory foreign key |
 | Credentials | Text | Text, copied per record | Unknown | Protected store outside the business tables |
 | Partner data | ID type without FK | No JBKJS or SEF flag | GLN present | Partner fields with date checked |
 
@@ -203,7 +225,7 @@ The need column follows ADR-0009 (`Proposed`). The last column is `PROPOSED`.
 
 ## Read-only queries
 
-**Only for the isolated copy ([U-01](../../UNKNOWN-DATA.md)), never production.** They return counts, IDs and catalogue text, not names, tax numbers or keys. Start each session with `SET TRANSACTION READ ONLY;`. Names were checked against the DDL; the queries were not run because no Firebird was available.
+**Only for the isolated copy ([U-01](../../UNKNOWN-DATA.md)), never production.** They return counts, IDs, dates and catalogue text, not names, tax numbers or keys. **Two return business data per document:** S4 lists receipt numbers and S5 lists receipt amounts with dates. Keep those two results on the isolated machine and never put them in this public repository; only the counts and the outcome of the comparison may leave it. Start each session with `SET TRANSACTION READ ONLY;`. Names were checked against the DDL; the queries were not run because no Firebird was available.
 
 SUF database:
 
@@ -228,11 +250,11 @@ SELECT ZAGLAVLJE_ID, COUNT(*) AS REDOVA, SUM(FISKALIZOVANO) AS FISKALIZOVANIH,
        COUNT(DISTINCT LPFR_INVOICENUMBER) AS RAZLICITIH_BROJEVA, MIN(DATUM_RADA), MAX(DATUM_RADA)
 FROM RM_ZAGLAVLJE_VEZA_PU GROUP BY ZAGLAVLJE_ID HAVING COUNT(*) > 1;
 
--- S4: the same receipt number stored twice
+-- S4: the same receipt number stored twice (returns receipt numbers)
 SELECT LPFR_INVOICENUMBER, COUNT(*) FROM RM_ZAGLAVLJE_VEZA_PU
 WHERE LPFR_INVOICENUMBER <> '' GROUP BY LPFR_INVOICENUMBER HAVING COUNT(*) > 1;
 
--- S5: export and compare with M6 outside the databases
+-- S5: compare with M6 outside the databases (returns receipt amounts)
 SELECT ZAGLAVLJE_ID, DATUM_RADA, LPFR_TOTALAMOUNT FROM RM_ZAGLAVLJE_VEZA_PU ORDER BY ZAGLAVLJE_ID;
 ```
 
@@ -247,7 +269,17 @@ UNION ALL SELECT 'EFAKTURA', COUNT(*) FROM RM_ZAGLAVLJE_EFAKTURA
 UNION ALL SELECT 'SEF_ZAHTEV', COUNT(*) FROM RM_ZAGLAVLJE_SEF_ZAHTEV
 UNION ALL SELECT 'SEF_DOKUMENT', COUNT(*) FROM SEF_DOKUMENT
 UNION ALL SELECT 'OTPREMNICA', COUNT(*) FROM RM_ZAGLAVLJE_OTPREMNICA
-UNION ALL SELECT 'POSILJKA', COUNT(*) FROM RM_ZAGLAVLJE_POSILJKA;
+UNION ALL SELECT 'POSILJKA', COUNT(*) FROM RM_ZAGLAVLJE_POSILJKA
+UNION ALL SELECT 'POSILJKA_IZMENA', COUNT(*) FROM RM_ZAGLAVLJE_POSILJKA_IZMENA
+UNION ALL SELECT 'WEB_STAMPA', COUNT(*) FROM WEB_STAMPA_FISKALNO
+UNION ALL SELECT 'PDV_OSLOB', COUNT(*) FROM RM_ZAGLAVLJE_PDV_OSLOB
+UNION ALL SELECT 'SEF_VAT', COUNT(*) FROM RM_ZAGLAVLJE_SEF_VAT
+UNION ALL SELECT 'SEF_VAT_IST', COUNT(*) FROM RM_ZAGLAVLJE_SEF_VAT_IST
+UNION ALL SELECT 'SEF_ZBVAT', COUNT(*) FROM RM_ZAGLAVLJE_SEF_ZBVAT
+UNION ALL SELECT 'SEF_ZBVAT_IST', COUNT(*) FROM RM_ZAGLAVLJE_SEF_ZBVAT_IST
+UNION ALL SELECT 'SEF_POJEDINACNA', COUNT(*) FROM SEF_POJEDIN_EVIDENCIJA
+UNION ALL SELECT 'SEF_ZBIRNA', COUNT(*) FROM SEF_ZBIRNA_EVID
+UNION ALL SELECT 'SEF_OBAVESTENJE', COUNT(*) FROM SEF_OBAVESTENJE_OPP;
 
 -- M2: catalogues and mappings
 SELECT ID, NAZIV_PO_PROTOKOLU, OZNAKA_VRSTE_RACUNA, RACUN_JE_FISKALNI FROM EFISK_VRSTA_RACUNA;
@@ -269,6 +301,7 @@ SELECT SUM(CASE WHEN GOTOVINA <> 0 THEN 1 ELSE 0 END) AS GOTOVINA,
        SUM(CASE WHEN OSTALO_NEGOTOVINA <> 0 THEN 1 ELSE 0 END) AS OSTALO_NEGOTOVINA
 FROM PLACANJE_RACUNA;
 SELECT COUNT(*) FROM RM_ZAGL_VEZA_KON_AVANS;
+SELECT COUNT(*) FROM ZAGL_VEZA_KON_AVANS;
 
 -- M5: are credentials present (never select the values); is a demo address set
 SELECT ID, CASE WHEN E_FAKTURA_APIKLJUC <> '' THEN 1 ELSE 0 END AS IMA_KLJUC,

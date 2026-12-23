@@ -13,8 +13,10 @@ class NoteTests(MockCase):
     def each_variant(self, zones=(1,)):
         for repeat, style, zone, wait in itertools.product(
                 ("again", "ignore", "refuse"), ("event", "state"), zones, (0, 90)):
-            with self.subTest(repeat=repeat, style=style, zone=zone, wait=wait):
-                self.start(repeat_request=repeat, pending_style=style, zone_hours=zone, processing_time=wait)
+            named = (style == "event") == (wait == 0)     # both forms of the result, without doubling the run
+            with self.subTest(repeat=repeat, style=style, zone=zone, wait=wait, named=named):
+                self.start(repeat_request=repeat, pending_style=style, zone_hours=zone, processing_time=wait,
+                           result_id=named)
                 yield
 
     def registered(self, **kw):
@@ -118,34 +120,41 @@ class NoteTests(MockCase):
         self.assertEqual(self.state(note, "notes"), "REGISTERED")
         self.assertSafe()
 
-    def test_deemed_rejection_does_not_move_stock(self):
-        note = self.registered()
-        self.client.depart(note)
-        before = self.stock()
-        self.mock.physical_receipt(self.remote(note))
-        self.clock.advance(7 * DAY)
-        self.client.sync_notes()
-        self.assertEqual(self.state(note, "notes"), "DEPARTED")
-        self.clock.advance(2 * DAY)
-        for _ in range(3):
-            self.client.sync_notes()
-        self.assertEqual(self.client.row(note, "notes")["remote_state"], "Delivered/Rejected/System")
-        self.assertEqual(self.state(note, "notes"), "DISPUTED")
-        self.assertEqual(self.stock(), before)
-        self.assertEqual(sum("DISPUTED" in a for a in self.client.alerts()), 1)
+    def test_request_after_midnight_with_days_in_utc(self):
+        """00:30 in Serbia: the authority may file the request under the day before."""
+        for named in (True, False):
+            with self.subTest(named=named):
+                self.start(zone_hours=0, result_id=named)
+                self.clock.advance(5.5 * 3600)
+                self.registered()
 
-    def test_deemed_acceptance_and_expiry_do_not_move_stock(self):
-        for public, receipt, wait, state in ((True, True, 9, "DEPARTED"), (False, False, 31, "DISPUTED")):
+    def test_automatic_receipt_advice_needs_a_person_and_moves_no_stock(self):
+        """Private buyer: accepted = 0. Public buyer: everything accepted. Neither is taken over by itself."""
+        for public, name in ((False, "Delivered"), (True, "DeliveryConfirmed")):
             with self.subTest(public=public):
-                self.start()
+                self.start(received_state=name)
                 note = self.registered(public=public)
                 self.client.depart(note)
                 before = self.stock()
-                if receipt:
-                    self.mock.physical_receipt(self.remote(note))
-                self.clock.advance(wait * DAY)
+                self.mock.physical_receipt(self.remote(note))
+                self.clock.advance(7 * DAY)
                 self.client.sync_notes()
-                self.assertEqual((self.state(note, "notes"), self.stock()), (state, before))
+                self.assertEqual(self.state(note, "notes"), "DEPARTED")
+                self.clock.advance(2 * DAY)
+                for _ in range(3):
+                    self.client.sync_notes()
+                self.assertEqual(self.client.row(note, "notes")["remote_state"], f"{name}/ReceiptAdviceCreated")
+                self.assertEqual((self.state(note, "notes"), self.stock()), ("DISPUTED", before))
+                self.assertEqual(sum("DISPUTED" in a for a in self.client.alerts()), 1)
+
+    def test_automatic_cancellation_does_not_move_stock(self):
+        note = self.registered()
+        self.client.depart(note)
+        before = self.stock()
+        self.clock.advance(31 * DAY)
+        self.client.sync_notes()
+        self.assertEqual((self.state(note, "notes"), self.stock()), ("DISPUTED", before))
+        self.assertIn("Cancelled", self.client.row(note, "notes")["remote_state"])
 
 
 if __name__ == "__main__":

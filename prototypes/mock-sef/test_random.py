@@ -43,10 +43,11 @@ class RandomFaultTests(MockCase):
                    repeat_storno=rng.choice(("accept", "refuse")), search_lag=rng.choice((0, 100)),
                    zone_hours=rng.choice((0, 1)), auto_advance=rng.random() < 0.5,
                    repeat_request=rng.choice(("again", "ignore", "refuse")),
-                   pending_style=rng.choice(("event", "state")), processing_time=rng.choice((0, 90)))
+                   pending_style=rng.choice(("event", "state")), processing_time=rng.choice((0, 90)),
+                   result_id=rng.choice((True, False)), vat_answer=rng.choice(("camel", "pascal")))
         documents = [lambda n=n: self.client.prepare_invoice(f"I-{n}") for n in range(3)]
-        documents += [lambda p=p: self.client.prepare_vat(2027, p, f"V-{p}", baseAmount20=1000 + p, baseAmount10=None)
-                      for p in (1, 2)]
+        documents += [lambda p=p: self.client.prepare_vat(2026, p, f"V-{p}", baseAmount20=1000 + p, baseAmount10=None)
+                      for p in (11, 12)]
         documents += [lambda n=n: self.client.prepare_note(f"D-{n}") for n in range(2)]
         rng.shuffle(documents)
         for _ in range(30):                          # up to ten hours, past midnight
@@ -87,12 +88,14 @@ class RandomFaultTests(MockCase):
 
     def test_the_checks_catch_a_blind_client(self):
         self.client_class = BlindClient
-        doubled = {"invoices": 0, "VAT records": 0}
+        doubled, stuck = 0, 0
         for seed in list(self.SEEDS)[:30]:
             self.scenario(seed)
-            for kind in doubled:
-                doubled[kind] += any(f" {kind} for " in v for v in self.violations())
-        self.assertGreater(min(doubled.values()), 0, doubled)
+            doubled += any(" invoices for " in v for v in self.violations())
+            stuck += len(self.client.rows("SELECT 1 FROM outbox WHERE kind='VAT' AND state='MANUAL'"))
+            # One collective record per period is the authority's own check, even against this client.
+            self.assertFalse(any(" VAT records for " in v for v in self.violations()))
+        self.assertGreater(min(doubled, stuck), 0)
 
 
 if __name__ == "__main__":

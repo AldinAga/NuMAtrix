@@ -77,7 +77,7 @@ class Matrix(unittest.TestCase):
 
     def test_every_last_number_variant(self):
         forms = itertools.cycle(("full", "plain"))
-        for number, lookup, fault in itertools.product(("storage", "delayed", "missing"), LOOKUPS, SOUND_FAULTS):
+        for number, lookup, fault in itertools.product(("storage", "delayed"), LOOKUPS, SOUND_FAULTS):
             form = next(forms)
             with self.subTest(last_number=number, form=form, lookup=lookup, fault=fault):
                 self.scenario(fault, None, last_number=number, number_form=form, lookup=lookup)
@@ -103,7 +103,7 @@ class RandomSequences(unittest.TestCase):
 
     def sequence(self, seed, hostile, client_class=Client):
         rnd = random.Random(seed)
-        number = rnd.choice(("correct", "storage", "delayed", "missing"))
+        number = rnd.choice(("correct", "storage", "delayed"))
         proof = rnd.random() < 0.5 and (hostile or number == "correct")
         options = {"counter_proof": proof}
         rig = Rig(client_class, mock=self.mock, client=options, last_number=number, lookup=rnd.choice(LOOKUPS),

@@ -24,10 +24,12 @@ from mock_server import EOT, SEF, VAT, require_loopback
 
 # Forward order matters: the search takes one status at a time while invoices move on. An invoice
 # that moves forward during the search is met again later in the list, never skipped.
-STATUSES = ("Draft", "New", "Sending", "SendError", "Sent", "Approved", "Rejected", "Cancelled", "Storno")
+STATUSES = ("Draft", "New", "Sending", "Mistake", "Sent", "Approved", "Rejected", "Cancelled", "Storno")
 FINAL = ("Cancelled", "Storno")
+DUPLICATE = ("InvoiceNumberNotUnique", "EInvoiceNumberDublicate", "GroupVatRecordAlreadyExistsForTaxPeriod",
+             "DuplicateCalculationNumber")  # the last one is the mock's own name
 COMMANDS = {  # allowed states from API.md
-    "cancel": ("cancelComments", ("Draft", "New", "SendError"), "Cancelled"),
+    "cancel": ("cancelComments", ("Draft", "New", "Mistake"), "Cancelled"),
     "storno": ("stornoComment", ("Sent", "Approved", "Rejected"), "Storno"),
 }
 SCHEMA = """BEGIN;
@@ -49,6 +51,7 @@ CREATE TABLE IF NOT EXISTS notes(
 CREATE TABLE IF NOT EXISTS note_requests(request_id TEXT PRIMARY KEY, note_id INTEGER, day TEXT);
 CREATE TABLE IF NOT EXISTS stock_moves(note_id INTEGER PRIMARY KEY, item TEXT, qty INTEGER);
 CREATE TABLE IF NOT EXISTS status_history(event_id INTEGER PRIMARY KEY, remote_id INTEGER, status TEXT);
+CREATE TABLE IF NOT EXISTS remote_docs(remote_id INTEGER PRIMARY KEY, number TEXT, buyer TEXT, total TEXT);
 CREATE TABLE IF NOT EXISTS archive(id INTEGER PRIMARY KEY, at REAL, call TEXT, status INTEGER, body BLOB);
 CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, at REAL, text TEXT);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
@@ -70,6 +73,11 @@ class Refused(Exception):
 
 def invoice_xml(number, buyer, total):
     return f"<Invoice><ID>{number}</ID><Buyer>{buyer}</Buyer><Total>{total}</Total></Invoice>".encode()
+
+
+def lower_names(record):
+    """The document shows VAT answers both as groupVatId and as GroupVatId."""
+    return {k[:1].lower() + k[1:]: v for k, v in record.items()}
 
 
 def local_day(t):
@@ -254,13 +262,15 @@ class Client:
             else:
                 raw, key = self.call("SEF", "POST", VAT, body=row["body"]), "groupVatId"
         except Refused as e:
-            duplicate = "Duplicate" in str(e)
+            duplicate = any(code in str(e) for code in DUPLICATE)
             if (row["maybe"] or duplicate) and self._settle_by_search(row):
                 return
             # A reported duplicate that we cannot find belongs to a person. Never renumber.
             return self._finish(row, "MANUAL" if duplicate else "REFUSED", reason=str(e))
         try:
             ids = json.loads(raw)
+            if row["kind"] == "VAT":
+                ids = lower_names(ids)
             remote_id = int(ids[key])
         except (ValueError, KeyError, TypeError) as e:
             raise Unclear("unreadable answer") from e
@@ -299,7 +309,7 @@ class Client:
         first, last = local_day(row["first_attempt"]) - timedelta(days=1), local_day(self.now())
         if row["kind"] == "VAT":
             sent = json.loads(row["body"])
-            records = self.read("SEF", "GET", VAT, {"dateFrom": first, "dateTo": last})
+            records = self.vat_records(first, last)
             found = [r for r in records if r["calculationNumber"] == row["number"]]
             return found, [r for r in records if r not in found and r["vatRecordingStatus"] == 10
                            and (r["year"], r["vatPeriod"]) == (sent["year"], sent["vatPeriod"])]
@@ -312,7 +322,25 @@ class Client:
             answer = self.read("SEF", "POST", SEF + "/sales-invoice/ids",
                                {"status": status, "dateFrom": first, "dateTo": last})
             ids += [i for i in answer["SalesInvoiceIds"] if i not in ids]
-        return [self.read("SEF", "GET", SEF + "/sales-invoice", {"invoiceId": i}) for i in ids]
+        return [self.remote_doc(i) for i in ids]
+
+    def remote_doc(self, invoice_id):
+        """Number, buyer and total are only in the UBL. It never changes, so it is read once."""
+        known = self.db.execute("SELECT number, buyer, total FROM remote_docs WHERE remote_id=?", (invoice_id,)).fetchone()
+        if not known:
+            try:
+                doc = ET.fromstring(self.call("SEF", "GET", SEF + "/sales-invoice/xml", {"invoiceId": invoice_id}))
+                known = [doc.findtext(tag) for tag in ("ID", "Buyer", "Total")]
+            except (ET.ParseError, Refused) as e:
+                raise Unclear(f"unusable read: {e}") from e
+            if None in known:
+                raise Unclear("incomplete UBL")
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO remote_docs VALUES(?,?,?,?)", (invoice_id, *known))
+        return {"InvoiceId": invoice_id, **dict(zip(("Number", "Buyer", "Total"), known))}
+
+    def vat_records(self, first, last):
+        return [lower_names(r) for r in self.read("SEF", "GET", VAT, {"dateFrom": first, "dateTo": last})]
 
     @staticmethod
     def _same(row, remote):
@@ -360,13 +388,15 @@ class Client:
     def refresh(self, row):
         """Read one invoice with our own key and store its status."""
         remote = self.read("SEF", "GET", SEF + "/sales-invoice", {"invoiceId": row["remote_id"]})
-        status, ok = remote["Status"], remote["Number"] == row["number"]
+        status, ok = remote["Status"], remote["InvoiceId"] == row["remote_id"]
         with self.db:
             self.db.execute("UPDATE outbox SET remote_status=? WHERE id=?", (status, row["id"]))
             if not ok or status not in STATUSES:     # never map to the nearest known state
                 self.db.execute("UPDATE outbox SET state='MANUAL', reason=? WHERE id=?",
-                                (f"unexpected status {status} or number", row["id"]))
-                self.alert(f"INVOICE {row['number']}: unexpected status {status} or number")
+                                (f"unexpected status {status} or ID", row["id"]))
+                self.alert(f"INVOICE {row['number']}: unexpected status {status} or ID")
+            elif status == "Mistake" != row["remote_status"]:
+                self.alert(f"INVOICE {row['number']}: SEF could not deliver it, a person cancels or sends again")
         return status
 
     def on_notification(self, payload):
@@ -393,7 +423,7 @@ class Client:
             for e in self.read("SEF", "POST", SEF + "/sales-invoice/changes", {"date": day}):
                 with self.db:
                     self.db.execute("INSERT OR IGNORE INTO status_history VALUES(?,?,?)",
-                                    (e["EventId"], e["SalesInvoiceId"], e["NewStatus"]))
+                                    (e["EventId"], e["SalesInvoiceId"], e["NewInvoiceStatus"]))
                 self.on_notification(e)              # current status is read, event order does not matter
                 self.hook("mid_sync")
             with self.db:
@@ -418,7 +448,7 @@ class Client:
         for inv in self.scan(first, last):
             if ("INVOICE", inv["InvoiceId"]) not in ours:
                 problems.append(f"invoice {inv['Number']} ({inv['InvoiceId']}) is not linked in the ERP")
-        for rec in self.read("SEF", "GET", VAT, {"dateFrom": first, "dateTo": last}):
+        for rec in self.vat_records(first, last):
             if rec["vatRecordingStatus"] == 10 and ("VAT", rec["groupVatId"]) not in ours:
                 problems.append(f"VAT record {rec['calculationNumber']} ({rec['groupVatId']}) is not linked in the ERP")
         with self.db:
@@ -486,20 +516,37 @@ class Client:
         for r in self.rows("SELECT * FROM note_requests WHERE note_id=?", note_id):
             day = date.fromisoformat(r["day"])
             for d in days(day - timedelta(days=1), min(today, day + timedelta(days=1))):
-                page = 0
-                while True:
-                    batch = self.read("EOT", "GET", EOT + "/requests/changes",
-                                      {"date": d, "requestId": r["request_id"], "page": page})
-                    if not batch:
-                        break
-                    events.update((e["eventId"], e) for e in batch)
-                    page += 1
+                events.update((e["id"], e) for e in self._feed("/requests/changes", d, r["request_id"]))
         return list(events.values())
+
+    def _feed(self, path, day, request_id=None):
+        page, events = 0, []
+        while True:
+            query = {"date": day, "page": page, **({"requestId": request_id} if request_id else {})}
+            answer = self.read("EOT", "GET", EOT + path, query)
+            events += answer["items"]
+            page += 1
+            if not answer["items"] or len(events) >= answer["totalCount"]:
+                return events
+
+    def _document_ids(self, note_id, events):
+        """The result may name the document or not; the supplier feed names it under the same requestId."""
+        ids = {e["data"].get("documentId") for e in events}
+        if None not in ids:
+            return ids
+        for r in self.rows("SELECT * FROM note_requests WHERE note_id=?", note_id):
+            day = date.fromisoformat(r["day"])
+            for d in days(day - timedelta(days=1), min(local_day(self.now()), day + timedelta(days=1))):
+                ids |= {e["data"]["despatchAdvice"]["id"] for e in self._feed("/suppliers/changes", d, r["request_id"])
+                        if e["type"].endswith(".DespatchAdviceCreated")}
+        if ids == {None}:
+            raise Unclear("success without a document ID")
+        return ids - {None}
 
     def _resolve(self, n):
         events = self._results(n["id"])
         kind = {k: [e for e in events if e["type"].endswith("." + k)] for k in ("Succeeded", "Failed", "Pending")}
-        ids = {e["documentId"] for e in kind["Succeeded"]}
+        ids = self._document_ids(n["id"], kind["Succeeded"]) if kind["Succeeded"] else set()
         if len(ids) == 1:
             # One success wins over any later failure: a repeat may fail as a duplicate of ourselves.
             return self._set_note(n["id"], "REGISTERED", document_id=ids.pop(), reason=None)
@@ -509,7 +556,7 @@ class Client:
             late = self.now() - n["last_attempt"] > self.pending_limit and not n["alarmed"]
             return self._set_note(n["id"], n["state"], late, next_at=self.now() + 60, alarmed=int(late or n["alarmed"]),
                                   reason="still pending; the truck waits, no second note")
-        codes = {c for e in kind["Failed"] for c in e["businessMessages"]}
+        codes = {m["code"] for e in kind["Failed"] for m in e["data"]["businessMessages"]}
         if "DocumentNumberAlreadyExists" in codes:
             return self._set_note(n["id"], "MANUAL", True, reason="number exists, but not from our request")
         if codes - {"IssueDateDoesNotMatchCurrentCalendarDate"}:
@@ -530,12 +577,21 @@ class Client:
             self.db.execute("UPDATE notes SET state='DEPARTED' WHERE id=?", (note_id,))
 
     def sync_notes(self):
-        """Copy the authority's view. A rejection, deemed or real, needs a person and moves no stock."""
-        for n in self.rows("SELECT * FROM notes WHERE state IN ('REGISTERED','DEPARTED')"):
-            remote = self.read("EOT", "GET", f"{EOT}/suppliers/despatch-advices/{n['document_id']}")
-            advice = remote["ReceiptAdvice"] or {}
-            view = f"{remote['State']}/{advice.get('State')}/{advice.get('Origin')}"
-            if advice.get("State") == "Rejected" or remote["State"] == "Expired":
-                self._set_note(n["id"], "DISPUTED", True, remote_state=view, reason=view)
+        """Copy the authority's view. An automatic document always needs a person and moves no stock."""
+        notes = self.rows("SELECT * FROM notes WHERE state IN ('REGISTERED','DEPARTED')")
+        today, automatic = local_day(self.now()), {}
+        first = date.fromisoformat(self.meta("note_watermark", str(today - timedelta(days=40))))
+        for d in days(first - timedelta(days=1), today):
+            for e in self._feed("/suppliers/changes", d):
+                about = e["data"].get("receiptAdvice") or e["data"].get("applicationResponse") or {}
+                if about.get("isAutogenerated"):
+                    automatic[e["data"]["despatchAdvice"]["id"]] = e["type"].split(".")[1]
+        for n in notes:
+            status = self.read("EOT", "GET", f"{EOT}/suppliers/despatch-advices/{n['document_id']}")["status"]
+            view = "/".join(filter(None, (status, automatic.get(n["document_id"]))))
+            if n["document_id"] in automatic or status == "Cancelled":
+                self._set_note(n["id"], "DISPUTED", True, remote_state=view, reason=f"automatic or cancelled: {view}")
             else:
                 self._set_note(n["id"], n["state"], remote_state=view)
+        with self.db:
+            self.set_meta("note_watermark", today)

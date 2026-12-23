@@ -24,7 +24,7 @@ def sale(amount="1200.00", label="Ђ", **more):
     return doc
 
 
-def closing(name, advance="MOCKREQ1-MOCKSE01-90"):
+def closing(name, advance="MOCKSE01-MOCKSE01-90"):
     """Advance closing: Advance-Refund, then the final Sale that refers to it."""
     return [(name + "/refund", sale("80000.00", invoiceType=4, transactionType=1, referentDocumentNumber=advance), None),
             (name + "/final", sale("120000.00", referentDocumentNumber="@" + name + "/refund"), name + "/refund")]
@@ -35,10 +35,11 @@ class Rig:
         self.own_mock = mock is None
         self.mock = mock or MockPfr()
         self.mock.reset(**settings)
-        self.dir = tempfile.TemporaryDirectory()
+        ram = "/dev/shm" if not durable and os.path.isdir("/dev/shm") else None  # only to keep the suite fast
+        self.dir = tempfile.TemporaryDirectory(dir=ram)
         self.path = os.path.join(self.dir.name, "store.db")
         self.client_class, self.durable = client_class, durable
-        self.options = dict(start=100, settle=self.mock.finish_late, hook=self._hook, **(client or {}))
+        self.options = {"start": 100, "settle": self.mock.finish_late, "hook": self._hook, **(client or {})}
         self.armed, self.docs, self.explained = None, {}, []
         self.store = None
         self.reopen()
@@ -53,6 +54,12 @@ class Rig:
             self.store.close()
         self.store = Store(self.path, durable=self.durable)
         self.client = self.client_class(self.store, self.mock.url, UID, **self.options)
+        post = self.client._post
+
+        def tell_the_mock(att):  # the truth check must know whose receipt it is; the protocol has no field for it
+            self.mock.owner[att["request_id"]] = att["op"]
+            return post(att)
+        self.client._post = tell_the_mock
 
     def close(self):
         self.store.close()

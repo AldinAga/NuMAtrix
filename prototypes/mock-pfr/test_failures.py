@@ -112,7 +112,7 @@ class Transport(Case):
         for repeat, signatures in (("signs_again", 2), ("returns_first", 1), ("rejects", 1)):
             with self.subTest(repeat=repeat):
                 rig = self.rig(repeat=repeat)
-                att = {"body": dumps(dict(sale(), invoiceNumber="X")).encode(), "request_id": "a" * 32}
+                att = {"op": "X", "body": dumps(sale()).encode(), "request_id": "a" * 32}
                 rig.client._post(att)
                 rig.client._post(att)
                 self.assertEqual(len(rig.mock.ledger), signatures)
@@ -288,7 +288,7 @@ class Failures(Case):
             Store(rig.path)
 
     def foreign(self, rig):
-        rig.client._post({"body": dumps(dict(sale(), invoiceNumber="FOREIGN")).encode(), "request_id": "f" * 32})
+        rig.client._post({"op": "FOREIGN", "body": dumps(sale()).encode(), "request_id": "f" * 32})
 
     def test_f17_foreign_program_nothing_open(self):
         rig = self.rig()
@@ -452,6 +452,116 @@ class Failures(Case):
         rig.docs["S1/cancel"] = sale(transactionType=1, referentDocumentNumber="@S1")
         self.assertEqual(rig.issue("S1/cancel"), "SIGNED")
         self.assertEqual(problems(rig), [])
+
+
+class LastNumber(Case):
+    """Section 6: format of lastInvoiceNumber, a new card, a product that does not deliver it."""
+
+    def test_new_card(self):
+        for form in ("absent", "null", "empty", "0"):
+            with self.subTest(form=form):
+                rig = self.rig(client={"start": 0}, new_card=form)
+                rig.mock.card.counter = 0
+                rig.mock.faults.append("before_sign")
+                self.assertEqual(rig.issue("S1"), "UNKNOWN")
+                self.assertEqual(rig.run("recover", "S1"), "HUMAN_REVIEW")  # empty is no proof during recovery
+                rig.drain()
+                self.assertEqual((problems(rig), rig.mock.ledger[0]["n"]), ([], 1))
+
+    def test_empty_is_zero_only_on_a_card_registered_as_new(self):
+        rig = self.rig(new_card="empty")  # the register says 100
+        rig.mock.card.counter = 0
+        self.assertEqual((rig.issue("S1"), rig.mock.posts()), ("NotReady", []))
+
+    def test_missing_number_stops_issuing(self):
+        rig = self.rig(last_number="missing")
+        self.assertEqual((rig.issue("S1"), rig.client.state("S1"), rig.mock.posts()), ("NotReady", None, []))
+
+    def test_number_that_disappears_during_recovery(self):
+        rig = self.rig(lookup="always_empty", client={"counter_proof": True})
+        rig.mock.faults.append("before_sign")
+        rig.issue("S1")
+        rig.mock.last_number = "missing"
+        self.assertEqual(rig.run("recover", "S1"), "HUMAN_REVIEW")
+
+    def test_formats(self):
+        client = self.rig().client
+        for value, number in ((f"{UID}-{UID}-7", 7), ("7", 7), (7, 7), (f"{UID}-7", None), (f"MOCKSE02-{UID}-7", None),
+                              (f"{UID}-MOCKSE02-7", None), ("", None), (None, None), ("7a", None)):
+            self.assertEqual(client._number({"lastInvoiceNumber": value}), number, value)
+
+
+class Content(Case):
+    def test_receipt_must_match_in_every_field(self):
+        rig = self.rig()
+        rig.docs["S1"] = sale(transactionType=1, referentDocumentNumber=f"{UID}-{UID}-90")
+        rig.issue("S1")
+        att, good = rig.client._attempt("S1"), loads(rig.mock.ledger[0]["raw"])
+        self.assertIsNone(rig.client._mismatch(att, good))
+        for change in ({"invoiceCounterExtension": "ПП"}, {"invoiceCounter": "1/101ПП"}, {"requestedBy": "MOCKSE02"},
+                       {"signedBy": "MOCKSE02"}, {"totalAmount": Decimal("1")}, {"totalCounter": 102},
+                       {"journal": good["journal"].replace("-90", "-901")}):
+            with self.subTest(change=change):
+                self.assertIsNotNone(rig.client._mismatch(att, dict(good, **change)))
+
+    def test_esir_number_is_not_our_key(self):
+        rig = self.rig()
+        rig.issue("S1")
+        body = loads(rig.client._attempt("S1")["body"])
+        self.assertEqual(body["invoiceNumber"], "000/0.0-MOCK")
+        self.assertNotIn("S1", dumps(body))
+
+    def test_reference_carries_the_original_time(self):
+        rig = self.rig()
+        rig.issue("S1")
+        rig.issue("R1", sale(transactionType=1, referentDocumentNumber="@S1"))
+        body = loads(rig.client._attempt("R1")["body"])
+        self.assertEqual(body["referentDocumentDT"], loads(rig.mock.ledger[0]["raw"])["sdcDateTime"])
+
+    def test_payments_and_change(self):
+        def pay(*parts):
+            return sale("349.90", payment=[{"amount": Decimal(a), "paymentType": t} for a, t in parts])
+        rig = self.rig()
+        self.assertEqual(rig.issue("S1", pay(("200.00", 1), ("200.00", 2))), "SIGNED")  # 50.10 change
+        self.assertEqual(rig.issue("S2", pay(("349.89", 1))), "NotReady")
+        self.assertEqual(rig.issue("S3", pay(("400.00", 2))), "NotReady")
+        self.assertEqual(len(rig.mock.ledger), 1)
+
+
+class Definitions(Case):
+    def test_restart_during_check_reject_is_unknown(self):
+        rig = self.rig()
+        rig.mock.faults.append(("code", "2310"))
+        rig.armed = "check_reject"
+        self.assertEqual(rig.issue("S1"), "CRASH")
+        self.assertEqual(rig.client.state("S1"), "UNKNOWN")
+        self.assertEqual(rig.run("recover", "S1"), "HUMAN_REVIEW")  # not REJECTED: the saved code is only evidence
+
+    def test_lookup_without_a_card_is_no_answer(self):
+        rig = self.rig()
+        rig.mock.faults.append("after_sign")
+        rig.issue("S1")
+        rig._card = rig.mock.remove_card()
+        self.assertEqual(rig.client._lookup(rig.client._attempt("S1"))[0], "error")
+
+    def test_return_from_signed_not_recovered(self):
+        rig = self.rig()
+        rig.mock.faults.append("before_sign")
+        rig.issue("S1")
+        rig.client._post({"op": "FOREIGN", "body": dumps(sale()).encode(), "request_id": "f" * 32})
+        self.assertEqual(rig.run("recover", "S1"), "SIGNED_NOT_RECOVERED")
+        rig.armed = "intent_saved"  # the lock is free, so another sale may start
+        self.assertEqual(rig.issue("S2"), "CRASH")
+        self.assertEqual(rig.run("reopen", "S1", "Test Manager", "101 is foreign"), "Busy")
+        self.assertEqual(rig.run("send", "S2"), "SIGNED")
+        rig.run("reopen", "S1", "Test Manager", "101 is foreign")
+        self.assertEqual((rig.client.state("S1"), rig.issue("S3")), ("HUMAN_REVIEW", "Busy"))
+        self.assertEqual(rig.run("decide_not_signed", "S1", "Test Manager", "x"), "Conflict")  # 101 is open again
+        rig.run("explain", 101, "Test Manager", "foreign program")
+        self.assertEqual(rig.run("decide_not_signed", "S1", "Test Manager", "not in the journal"), "NOT_SIGNED")
+        self.assertEqual(rig.run("new_attempt", "S1", sale()), "Blocked")
+        rig.run("release", "Test Manager", "101 explained")
+        self.assertEqual(rig.run("new_attempt", "S1", sale()), "SIGNED")
 
 
 class CounterProof(Case):
