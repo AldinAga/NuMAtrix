@@ -1,0 +1,189 @@
+"""Test rig: one mock, one store file, a client that can be killed and reopened, and the truth check."""
+import os
+import tempfile
+from decimal import Decimal
+
+from mock_pfr import MockPfr
+from pfr_client import Client, Conflict, NotReady, Store
+from wire import loads
+
+UID = "MOCKSE01"
+
+
+class Crash(BaseException):
+    """The program is gone. Not an Exception, so that no handler in the client can survive it."""
+
+
+def sale(amount="1200.00", label="Ђ", **more):
+    amount = Decimal(amount)
+    doc = {"cashier": "Test Kasir", "invoiceType": 0, "transactionType": 0,
+           "payment": [{"amount": amount, "paymentType": 1}],
+           "items": [{"name": "Test stolica (kom)", "quantity": Decimal("1.000"), "unitPrice": amount,
+                      "totalAmount": amount, "labels": [label]}]}
+    doc.update(more)
+    return doc
+
+
+def closing(name, advance="MOCKREQ1-MOCKSE01-90"):
+    """Advance closing: Advance-Refund, then the final Sale that refers to it."""
+    return [(name + "/refund", sale("80000.00", invoiceType=4, transactionType=1, referentDocumentNumber=advance), None),
+            (name + "/final", sale("120000.00", referentDocumentNumber="@" + name + "/refund"), name + "/refund")]
+
+
+class Rig:
+    def __init__(self, client_class=Client, mock=None, durable=False, client=None, **settings):
+        self.own_mock = mock is None
+        self.mock = mock or MockPfr()
+        self.mock.reset(**settings)
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.dir.name, "store.db")
+        self.client_class, self.durable = client_class, durable
+        self.options = dict(start=100, settle=self.mock.finish_late, hook=self._hook, **(client or {}))
+        self.armed, self.docs, self.explained = None, {}, []
+        self.store = None
+        self.reopen()
+
+    def _hook(self, point):
+        if point == self.armed:
+            self.armed = None
+            raise Crash(point)
+
+    def reopen(self):
+        if self.store:
+            self.store.close()
+        self.store = Store(self.path, durable=self.durable)
+        self.client = self.client_class(self.store, self.mock.url, UID, **self.options)
+
+    def close(self):
+        self.store.close()
+        self.dir.cleanup()
+        if self.own_mock:
+            self.mock.close()
+
+    def run(self, call, *args, **kwargs):
+        """Run one step. A crash restarts the program; a refusal is a normal answer."""
+        try:
+            return getattr(self.client, call)(*args, **kwargs)
+        except Crash:
+            self.reopen()
+            return "CRASH"
+        except (NotReady, Conflict) as e:
+            return type(e).__name__
+
+    def issue(self, key, doc=None):
+        self.docs.setdefault(key, doc or sale())
+        return self.run("issue", key, self.docs[key])
+
+    def pin(self):
+        return self.run("enter_pin", "0000", manager=True)
+
+    # ---- the people ----
+
+    def heal(self):
+        """Card back, PIN entered, limit read out, no more faults."""
+        self.mock.faults.clear()
+        self.armed = None
+        self.mock.extra_codes = []
+        if self.mock.card is None or self.mock.card.uid != UID:
+            self.mock.insert_card(self.card)
+        self.mock.readout()
+        if not self.mock.pin_ok:
+            self.pin()
+
+    @property
+    def card(self):
+        if self.mock.card is not None and self.mock.card.uid == UID:
+            self._card = self.mock.card
+        return getattr(self.mock, "taken_card", None) or self._card
+
+    def manager(self):
+        """An honest manager who sees the L-PFR journal, and nothing else, decides what is open."""
+        c = self.client
+        journal = {r["n"]: r for r in self.mock.journal if r["uid"] == UID}
+        for n, kind in c.open_items():
+            if kind != "UNEXPLAINED":
+                continue
+            record = journal.get(n)
+            key = record["key"] if record else None
+            if key in self.docs and c.state(key) in ("HUMAN_REVIEW", "SIGNED_NOT_RECOVERED"):
+                if self.run("decide_signed", key, record["raw"], "Test Manager") == "SIGNED":
+                    continue
+            self.explained.append((n, key))
+            self.run("explain", n, "Test Manager", f"journal says {key}; duplicate is cancelled by refund")
+        for key, state in c.open_items():
+            if state not in ("HUMAN_REVIEW", "SIGNED_NOT_RECOVERED"):
+                continue
+            used = {r["n"] for r in self.store.all("SELECT n FROM number_log WHERE kind IN ('SIGNED','EXPLAINED')")}
+            base = c._attempt(key)["base"]
+            mine = [r for n, r in journal.items() if r["key"] == key and n > base and n not in used]
+            if mine:
+                self.run("decide_signed", key, mine[0]["raw"], "Test Manager")
+            elif state == "HUMAN_REVIEW":
+                self.run("decide_not_signed", key, "Test Manager", "not in the L-PFR journal")
+            else:
+                self.run("reopen", key, "Test Manager", "the number is not this sale")
+        if "counter proof" in (c._element()["blocked"] or ""):  # the product failed: the setting must go
+            c.counter_proof = self.options["counter_proof"] = False
+        self.run("release", "Test Manager", "all numbers explained")
+
+    def step(self, key):
+        """The next allowed step for one operation, as an operator would press it."""
+        state = self.client.state(key)
+        if state in (None, "PLANNED"):
+            return self.issue(key)
+        if state == "INTENT_SAVED":
+            return self.run("send", key)
+        if state in ("SENDING", "CHECK_REJECT", "UNKNOWN"):
+            return self.run("recover", key)
+        if state in ("REJECTED", "NOT_SIGNED", "CANCELLED"):
+            return self.run("new_attempt", key, self.docs[key])
+        return state
+
+    def drain(self):
+        """Everything works again: every operation must reach SIGNED."""
+        for _ in range(12):
+            self.heal()
+            self.manager()
+            todo = [k for k in self.docs if self.client.state(k) != "SIGNED"]
+            if not todo and not self.client.open_items():
+                return
+            for key in todo:
+                self.step(key)
+        raise AssertionError(f"not finished: {self.client.open_items()}")
+
+
+def problems(rig, strict=True):
+    """Compare the card's own list with the ERP. Empty = nothing lost and nothing silent.
+
+    strict: also no second signature at all. Otherwise a second one must be reported by number.
+    """
+    found, client = [], rig.client
+    log = {r["n"]: r for r in rig.store.all("SELECT * FROM number_log WHERE uid=?", UID)}
+    shown = {k for k, _ in client.open_items()}
+    for record in rig.mock.ledger:
+        if record["uid"] != UID:
+            found.append(("signed by an unexpected element", record["key"]))
+            continue
+        row = log.get(record["n"])
+        if row is None:
+            state = client.state(record["key"])
+            if state in (None, "SIGNED", "REJECTED", "NOT_SIGNED", "INTENT_SAVED", "PLANNED", "CANCELLED"):
+                found.append(("silent receipt", record["n"], record["key"], state))
+        elif row["kind"] == "SIGNED" and row["op"] != record["key"]:
+            found.append(("receipt stored for another operation", record["n"], record["key"], row["op"]))
+        elif row["kind"] == "NOT_RECOVERED" and (strict or row["op"] not in shown) and row["op"] != record["key"]:
+            found.append(("number assumed for another operation", record["n"], record["key"]))
+    for key in rig.docs:
+        signed, state = rig.mock.signed_for(key), client.state(key)
+        if strict and len(signed) > 1:
+            found.append(("signed more than once", key, len(signed)))
+        if state == "SIGNED":
+            stored = rig.store.one("SELECT raw FROM receipt WHERE op=?", key)
+            if stored is None or bytes(stored["raw"]) not in [r["raw"] for r in signed]:
+                found.append(("SIGNED without the real receipt", key))
+        elif state is not None and state != "CANCELLED" and key not in shown:
+            found.append(("open operation is not shown", key, state))
+    for row in rig.store.all("SELECT op, count(*) c FROM attempt WHERE state IN ('SIGNED','SIGNED_NOT_RECOVERED') GROUP BY op"):
+        if row["c"] > 1:
+            found.append(("two signed attempts", row["op"]))
+    return found
