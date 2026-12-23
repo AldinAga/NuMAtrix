@@ -1,0 +1,43 @@
+# BR-PRC-072: Nivelacija: unos marže, razlike i stare cene
+
+- **Proces / tip dokumenta:** `NIVELACIJA`; tip 15
+- **Status:** HYPOTHESIS (pročitano iz tela rutine; primer je pokrenut na izolovanoj test bazi, nije meren na kopiji)
+- **Propis:** nije proveravan
+- **Odluka:** nema
+
+Oznake: `R4(x)` / `R2(x)` = zaokruživanje na 4 / 2 decimale, polovina od nule (i za negativne brojeve); `q` = količina; `st` = zbirna stopa PDV u procentima; `C` = cena, `V` = vrednost, `BP` = bez PDV, `SP` = sa PDV. Decimalni znak je tačka. Trigeri se navode bez prefiksa `DNEVNIK_BIU0_`; važi i za `RM_` blizanca osim odstupanja iz BR-DOC-007.
+
+## Pravilo
+| Uneto | Obračun |
+|---|---|
+| `MARZA` | nova CBP = R4(stara cena bez PDV × (1 + marža / 100)); zatim BR-PRC-071 |
+| `VRED_RAZLIKA_U_CENI`, modul 1 ili osnovica sa PDV | `PROD_VRED_SA_P` = stara vrednost sa PDV + razlika; ostalo po BR-PRC-050; B = uneta razlika |
+| `VRED_RAZLIKA_U_CENI`, ostalo | `PROD_VRED_BEZ_P` = stara vrednost bez PDV + razlika; B = uneta razlika |
+| `PROD_C_BEZRAB_BEZP` ili `PROD_C_BEZRAB_SAP` (stara cena) | nova CBP = R4(uneta stara cena bez PDV × (1 + stara marža / 100)); B = nova vrednost − stara količina × prethodna stara cena |
+
+Izmena fakturne ili nabavne cene menja samo te kolone i plaćeni PDV.
+
+## Zaokruživanje
+R4 iznosi, R2 marža.
+
+## Parametri
+146. Vrednosti parametara u firmi: UNKNOWN (nisu u DDL-u).
+
+## Primer
+q = 10, stara cena 100 / 120, st = 20, modul 1, 146 = 0.
+
+- `MARZA` = 10: nova 110.0000 / 132.0000, razlika 120.0000, PDV 24.0000.
+- `VRED_RAZLIKA_U_CENI` = 100: VSP 1300.0000, CSP 130.0000, CBP 108.3333, VBP 1083.3330, `MARZA` 8.33, PDV 20.0000.
+
+Izmena stare cene, modul 2, q = 10, stara = nova = 120 / 144, marža 0: `PROD_C_BEZRAB_SAP` = 120 → stara i nova cena su 100.0000, a upisano `VRED_RAZLIKA_U_CENI` = -200.0000, PDV -40.0000, `MARZA` -20.00.
+
+## Dokazi
+`NIVELACIJA` 689–724, 726–774, 776–881. Brojevi linija su iz tela bez komentara.
+
+## Test na kopiji
+Na kopiji tražiti redove nivelacije gde je stara cena jednaka novoj, a razlika ili PDV nisu 0.
+
+## Sumnja na grešku u postojećem kodu
+1. Ispravka stare cene upisuje razliku i PDV koji ne postoje: stara i nova cena su iste, a razlika je -200.0000. U modulu 1 razlika ostaje 0, ali je PDV -48.0000 (146 = 0).
+2. Modul 1 uz 146 = 1: uneta razlika 100 (sa PDV) koristi se kao osnovica bez PDV, pa je PDV 20.0000 i `MARZA` 10.00, dok bi isti red po BR-PRC-071 dao 16.6666 i 8.33.
+3. Unos `PLANSKA_CENA_SA_PDV` u modulu 1 (`NIVELACIJA` 647–686) upisuje `VRED_RAZLIKA_U_CENI` = −(q × stara cena sa PDV): za q = 10 i staru cenu 144 to je -1440.0000. Upisana planska cena ne utiče na razliku ni inače.

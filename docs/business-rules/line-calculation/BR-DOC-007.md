@@ -1,0 +1,49 @@
+# BR-DOC-007: Odstupanja RM_DNEVNIK od DNEVNIK
+
+- **Proces / tip dokumenta:** `RM_DNEVNIK` (blizanci svih osam trigera)
+- **Status:** HYPOTHESIS (pročitano iz tela rutine; primer je pokrenut na izolovanoj test bazi, nije meren na kopiji)
+- **Propis:** nije proveravan
+- **Odluka:** nema
+
+Oznake: `R4(x)` / `R2(x)` = zaokruživanje na 4 / 2 decimale, polovina od nule (i za negativne brojeve); `q` = količina; `st` = zbirna stopa PDV u procentima; `C` = cena, `V` = vrednost, `BP` = bez PDV, `SP` = sa PDV. Decimalni znak je tačka. Trigeri se navode bez prefiksa `DNEVNIK_BIU0_`; važi i za `RM_` blizanca osim odstupanja iz BR-DOC-007.
+
+## Pravilo
+Telo je isto, osim sledećeg:
+
+| Triger | `DNEVNIK` | `RM_DNEVNIK` |
+|---|---|---|
+| svi | oznaka 0 pri pozivu pomoćnih rutina, tabele bez prefiksa | oznaka 1, tabele `RM_*` |
+| `CENA_TARIFA` | tipovi 56, 58 su ulazni | tipovi 56, 58 su izlazni |
+| `CENA_TARIFA`, tip 10 | bez 374/375: nabavna i fakturna cena = izabrana ulazna | nabavna = prosečna, fakturna = poslednja |
+| `CENA_TARIFA`, parametar 116 | drugi poziv sa oznakom 0 | drugi poziv sa oznakom 100 |
+| `CENA_TARIFA`, parametar 22 | vrste 4, 7, 9, 10, 13, 28, 30, 32, 33, 35, 45, 46, 233, 234, 254, 255, 308, 309, 711, 743 | vrste 28, 30, 32, 33, 35, 46, 234, 254, 308, 711 |
+| `CENA_TARIFA`, planska cena | vrste 58, 59, 199 | vrste 58, 59, 198 |
+| `RACUN`, `RACUN_DVA` | bez tipova 56, 58 | i tipovi 56, 58; količina iz `ULAZ` ako nije 0 |
+| `RACUN` rabat na cenu sa PDV | vrste 309, 7, 233 | vrste 308, 30, 234 |
+| `RACUN`, izmena vrednosti | neto = cena po formuli | ako je svih pet rabata 0, neto = bruto |
+| `KALKULACIJA` | vrsta 58; cena sa PDV glavna za vrste 1, 6, 199 | vrsta 59; vrste 17, 29, 198 |
+| `KALKULACIJA_DVA` | vrsta 58; bez provere delioca kod carinske osnovice | vrsta 59; delilac 0 se proverava |
+| `NIVELACIJA` | vrsta 58 | vrsta 59 |
+
+Posledica za `RM_` tipove 56 i 58: cene i rabat računa `RM_..._RACUN`, a maržu `RM_..._KALKULACIJA_DVA`.
+
+## Zaokruživanje
+Isto kao u osnovnom trigeru.
+
+## Parametri
+Parametri 22, 116, 374, 375. Vrednosti parametara u firmi: UNKNOWN (nisu u DDL-u).
+
+## Primer
+`RM_DNEVNIK`, tip 56, ulaz 5, prodajna 100 / 120, nabavna 60. Izmena `MARZA` = 30:
+
+- `PROD_CENA_BEZ_P` = R4(60 × 1.30) = 78.0000, `PROD_VRED_BEZ_P` = 390.0000.
+- `PROD_C_BEZRAB_BEZP` ostaje 100.0000: neto cena je veća od bruto cene.
+
+## Dokazi
+`RM_DNEVNIK_BIU0_CENA_TARIFA` 151, 269, 587, 708, 902; `RM_DNEVNIK_BIU0_RACUN` 136, 813; `RM_DNEVNIK_BIU0_RACUN_DVA` 127; `RM_DNEVNIK_BIU0_KALKULACIJA_DVA` 137. Poređeno skriptom, posle normalizacije prefiksa. Brojevi linija su iz tela bez komentara.
+
+## Test na kopiji
+Na kopiji naći `RM_` redove tipa 56 i 58 sa neto cenom većom od bruto cene.
+
+## Sumnja na grešku u postojećem kodu
+Neslaganje neto i bruto cene na `RM_` tipovima 56/58 posle izmene marže ili razlike u ceni.
