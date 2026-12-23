@@ -14,7 +14,7 @@ Poređenje skriptom pokazuje istu logiku kao KEPU za robu (BR-FIN-005 do BR-FIN-
 2. Parametar 237 = 1: usluge se ne knjiže u trgovačku knjigu.
 3. Redni broj u knjizi se ne puni (BR-FIN-002).
 
-Isti dokument može imati red i u KEPU i u trgovačkoj knjizi. Baza ne bira između njih: odlučuje klijent.
+Isti dokument može imati red i u KEPU i u trgovačkoj knjizi. U bazi nema izbora između njih; pretpostavka: odlučuje klijent.
 
 ## Zaokruživanje
 Iznosi ostaju na 4 decimale (`DN_IZNOS`). Nema zaokruživanja na 2 decimale ni na nivou dokumenta.

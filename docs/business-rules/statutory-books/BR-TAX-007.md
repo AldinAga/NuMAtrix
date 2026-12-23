@@ -36,6 +36,8 @@ Zbir PDV po stopama je 250. Upisano je 450, jer se PDV opšte stope računa dva 
 
 Isto bez 421, samo stavka −1.000: KIR osnovica −1.000, PDV −200.
 
+Kupac van PDV, 421 = 1, samo stavka −1.000: uz 343 = 0 `PDV_ODBITI` je 400 (dupli PDV od 200). Uz 343 = 1 `PDV_ODBITI`, osnovica i PDV su 0, a `OSLOBODJENE_NABAVKE` 720.
+
 ## Dokazi
 `P_UPIS_U_KIR` 354–403 (izbor), 385–386 (nabavna vrednost), 407–410 i 1092–1104 (upis i pozivi); zbir PDV u pozivu na 1104.
 

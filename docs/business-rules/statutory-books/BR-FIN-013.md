@@ -12,7 +12,7 @@ Isto kao BR-FIN-012 za artikle vrste 9, uz razlike:
 
 1. Čita se samo parametar 178; 472 nema efekta.
 2. Strani i oslobođeni: pri prvom upisu `UK_NAKNADA_SA_P` i `OSLOB_PROMETA_SA_PRAVOM_NA_ODB` = naknada **bez** PDV.
-3. Pri ponovnom knjiženju konačnog dokumenta obe kolone dobijaju vrednost **sa** PDV. Početni dokument zadržava vrednost bez PDV.
+3. Pri ponovnom knjiženju konačnog dokumenta obe kolone dobijaju vrednost **sa** PDV. Početni dokument zadržava vrednost bez PDV. `PDV_SE_PLACA` se ne gleda, za razliku od KIR.
 4. Red nastaje samo ako ima iznosa.
 
 ## Zaokruživanje

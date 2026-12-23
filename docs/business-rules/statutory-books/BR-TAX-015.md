@@ -21,9 +21,9 @@ Iznosi ostaju na 4 decimale (`DN_IZNOS`). Nema zaokruživanja na 2 decimale ni n
 Nema.
 
 ## Primer
-Robni ulaz: 1.400 bez PDV, PDV 230. Trošak prevoza na istom dokumentu: 50 bez PDV, PDV 10 (20 %). Ispravan zbir odbitka je 240.
+Robni ulaz: 1.400 bez PDV, PDV 230. Trošak prevoza na istom dokumentu: 50 bez PDV, PDV 10 (20 %). Zbir odbitka dva ulazna podatka je 240.
 
-Posle ponovnog knjiženja robnog dokumenta oba reda imaju račun 1.400 / 1.630 i `PDV_ODBITI` 230. Zbir odbitka je **460**, a trošak od 10 je izgubljen.
+Posle ponovnog knjiženja robnog dokumenta oba reda imaju račun 1.400 / 1.630 i `PDV_ODBITI` 230. Zbir odbitka je **460**, a PDV troška od 10 više nije u knjizi. Razlika prema ulaznim podacima je 220.
 
 ## Dokazi
 `P_UPIS_REDA_U_KPR` 57 (brojanje) i 64–107 (izmena); isto u početnom delu. `P_UPIS_TROSKA_U_KPR` (telo). Izvršen je deo iz tačke 3; tačke 1 i 2 su pročitane.

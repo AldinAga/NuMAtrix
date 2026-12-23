@@ -22,7 +22,7 @@ Povraćaj kupca (tip 4) ima znak sa stavki. Ako su stavke u minusu, razduženje 
 Iznosi ostaju na 4 decimale (`DN_IZNOS`). Nema zaokruživanja na 2 decimale ni na nivou dokumenta.
 
 ## Parametri
-234, 240, 251, 384. Parametar 251 zadržava prethodnu pročitanu vrednost ako reda u `PARAMETAR` nema.
+234, 240, 251, 384. Parametri 240 i 251 zadržavaju prethodnu pročitanu vrednost ako reda u `PARAMETAR` nema: 240 vrednost parametra 234, a 251 vrednost parametra 227. Zato 234 = 1 bez reda 240 daje **+B**, a ne −B.
 
 ## Primer
 Iznos 1.000 bez PDV, 20 %:
@@ -36,10 +36,12 @@ Iznos 1.000 bez PDV, 20 %:
 | otpis, 234 = 0 | 0 | 1.200 |
 | otpis, 234 = 1, 240 = 0 | −1.200 | 0 |
 | otpis, 234 = 1, 240 = 1 | 1.200 | 0 |
+| otpis, 234 = 1, red 240 ne postoji | **1.200** | 0 |
+| tip 55, 251 = 1 | −1.200 | 0 |
 | nivelacija, 1.200 pre i 1.080 posle | 120 | 0 |
 
 ## Dokazi
-`P_UPIS_U_KEPU` 186–203 (parametri), 286–293, 296–305, 307–314, 318–328, 357–366.
+`P_UPIS_U_KEPU` 117–134 (234 i 240 bez vraćanja na 0), 186–203 (251 i 384), 286–293, 296–305, 307–314, 318–328, 357–366.
 
 ## Test na kopiji
 Pročitati četiri parametra. Naći po jedan dokument tipa 4, 6, 11 i 15 i uporediti znak i kolonu. Za tip 15 proveriti da li triger nivelacije upisuje staru i novu vrednost u iste kolone.

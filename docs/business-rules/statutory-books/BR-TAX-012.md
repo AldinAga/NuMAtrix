@@ -34,4 +34,4 @@ Storno nema vezu sa originalnim avansom ni sa konačnim računom.
 `P_UPIS_U_KPR` 372–386, 389–407, 409–457. Odsustvo dopune u početnom delu: poređenje polovina skriptom.
 
 ## Test na kopiji
-Za jedan avans dobavljaču pratiti: avans, storniranje i konačni račun. Zbir PDV treba da bude jednak PDV konačnog računa.
+Za jedan avans dobavljaču pratiti: avans, storniranje i konačni račun. Uporediti zbir PDV sa PDV konačnog računa i zabeležiti razliku. Šta je ispravno potvrđuje računovođa.

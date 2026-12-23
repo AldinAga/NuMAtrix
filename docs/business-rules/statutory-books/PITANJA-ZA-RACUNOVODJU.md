@@ -20,7 +20,7 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | # | Pitanje | Kartica |
 |---|---|---|
 | Q-05 | Avans kupca: treba li osnovica da bude 0 ili puna? Koja je vrednost parametra 228 danas i od kada? | [BR-TAX-004](BR-TAX-004.md) |
-| Q-06 | Kako se u knjizi vezuje storno avansa sa konačnim računom? | [BR-TAX-004](BR-TAX-004.md) |
+| Q-06 | Kako se u knjizi vezuje storno avansa sa konačnim računom? Koji iznos se stornira: PDV avansa ili PDV konačnog računa? Proverite jedan avans za robu: u izvršenom primeru storno red izostaje. | [BR-TAX-004](BR-TAX-004.md) |
 | Q-07 | Strani kupac: treba li osnovica u KIR da bude 0 (parametar 178) i da li ukupna naknada sme da sadrži PDV sa stavke (parametar 472)? | [BR-TAX-002](BR-TAX-002.md) |
 | Q-08 | Kako se razlikuju izvoz, promet sa mestom u inostranstvu i domaće oslobođenje? ACIS u KIR nema odvojene kolone za osnov oslobođenja. | [BR-TAX-002](BR-TAX-002.md) |
 | Q-09 | Ima li firma promet oslobođen **bez** prava na odbitak? Procedure tu kolonu nikada ne pune. | [BR-TAX-001](BR-TAX-001.md) |
@@ -35,7 +35,7 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | Q-13 | Povraćaj kupca: umanjenje u KIR ili red u KPR (parametar 421)? | [BR-TAX-007](BR-TAX-007.md) |
 | Q-14 | Povraćaj dobavljaču: umanjenje u KPR ili red u KIR (parametar 420)? Sa kojim znakom? | [BR-TAX-014](BR-TAX-014.md) |
 | Q-15 | Za šta se koristi napomena `NOVI PROMET`? | [BR-TAX-007](BR-TAX-007.md) |
-| Q-16 | Koji dokument je tip 55 i treba li da umanji odbitak? | [BR-TAX-013](BR-TAX-013.md) |
+| Q-16 | Koji dokument je tip 55 i treba li da umanji odbitak? Koristi li se i za strane dobavljače i one van PDV? | [BR-TAX-013](BR-TAX-013.md) |
 | Q-17 | U kom periodu se knjiži ispravka: u periodu originala ili u tekućem? | [BR-FIN-001](BR-FIN-001.md) |
 
 ## Ulazna strana (KPR)
@@ -62,6 +62,7 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | Q-30 | Interni izlaz i otpis: negativno zaduženje ili razduženje (parametri 234, 240, 251)? | [BR-FIN-008](BR-FIN-008.md) |
 | Q-31 | Koji objekti treba da imaju drugi red za razliku u ceni i PDV i zašto? | [BR-FIN-007](BR-FIN-007.md) |
 | Q-32 | Šta su KID i KPD i ko ih koristi? | [BR-FIN-012](BR-FIN-012.md) |
+| Q-38 | Unose li se uplate iz finansijskih naloga u KEPU ili trgovačku knjigu? Ako da, nestaju li posle ponovnog knjiženja računa? | [BR-FIN-003](BR-FIN-003.md) |
 
 ## Priprema za 2027.
 
@@ -70,8 +71,9 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | Q-33 | Ko danas dodeljuje oznaku POPDV reda i proverava li se pre predaje? | [BR-TAX-016](BR-TAX-016.md) |
 | Q-34 | Kako se u jednom dokumentu sa dve stope ili oslobođenim delom danas popunjava POPDV? | [BR-TAX-016](BR-TAX-016.md) |
 | Q-35 | Mogu li se knjige upotrebiti kao kontrola preliminarne prijave iz SEF-a i koja odstupanja se tolerišu? | [BR-TAX-016](BR-TAX-016.md) |
-| Q-36 | Kako se avansi iz 2026. zatvaraju računima iz 2027.? | [BR-TAX-004](BR-TAX-004.md) |
+| Q-36 | Kako se avansi iz 2026. zatvaraju računima iz 2027.? [VAT-2027](../../compliance/VAT-2027.md), V-17, navodi da za deo naplaćen ili plaćen do 31.12.2026. važe stara pravila. Kako taj deo označiti i odvojiti u knjizi? | [BR-TAX-004](BR-TAX-004.md) |
 | Q-37 | Treba li zaokruživati na 2 decimale po stavci, po stopi ili po dokumentu? Knjige čuvaju 4 decimale, osim nekih kolona na 2. | [BR-FIN-004](BR-FIN-004.md) |
+| Q-39 | Iz čega se danas pravi zbirna evidencija za maloprodaju (V-22): iz KEPU, iz KIR ili iz fiskalnih izveštaja? | [BR-FIN-006](BR-FIN-006.md) |
 
 ## Pitanja za Art Computer
 
@@ -79,4 +81,6 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 2. Ko popunjava `RBR_U_KNJIZI` u trgovačkoj knjizi?
 3. Gde se obračunava POPDV: baza nema takvu rutinu?
 4. Šta zamenjuje oznake `OBRAZAC_POPDV_RED_KIR` i `OBRAZAC_POPDV_RED_KPR` od januara 2027?
-5. Šta su tipovi dokumenata 55, 56, 57, 58, 62 i 63?
+5. Šta su tipovi dokumenata 55, 56, 57, 58 i 62? Da li je tip 24 račun ili odobrenje? Komentari u bazi se ne slažu.
+6. Šta znače vrednosti 0, 1 i 3 za `INP_BRISI_RED` pri storniranju avansa i za koji dokument se procedura poziva: avans ili konačni račun?
+7. Kada se na stavci finansijskog naloga postavlja oznaka za KEPU: pri unosu ili naknadnom izmenom?

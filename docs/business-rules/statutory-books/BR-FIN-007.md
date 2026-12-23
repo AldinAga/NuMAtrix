@@ -27,7 +27,7 @@ Oznaka objekta; 234 i 251 kao izuzetak.
 ## Primer
 Izlaz 1.000 bez PDV, rabat 100, 20 %, nabavno bez PDV 600: prvi red razduženje 1.080; drugi red zaduženje 1.080 − 600 = 480. Ponovno knjiženje daje iste iznose.
 
-Interni izlaz (tip 6) od 1.000 bez PDV: jedan red, sve kolone 0.
+Interni izlaz (tip 6) od 1.000 bez PDV: jedan red, sve kolone 0. Uz 251 = 1 zaduženje je −1.200. Otpis (tip 11) uz 234 = 1: zaduženje −1.200.
 
 ## Dokazi
 `P_UPIS_U_KEPU` 342–352 (prvi red i zatvoren uslov po tipu), 605–633 (drugi red), 307–328 (izuzeci).

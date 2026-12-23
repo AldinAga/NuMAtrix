@@ -12,7 +12,7 @@ Isti redosled kao za robu (BR-TAX-001), sa razlikama:
 
 1. Nema pravila za povraćaj: usluge ostaju u KIR i kada je 421 = 1.
 2. 472 nema efekta.
-3. Strani kupac, konačni dokument: prvi upis `UK_NAKNADA_SA_P` = bez PDV, a **ponovno knjiženje = sa PDV**. Isto za oslobođenog domaćeg. Početni dokument ostaje na iznosu bez PDV.
+3. Strani kupac i `PDV_SE_PLACA` = 0, konačni dokument: prvi upis `UK_NAKNADA_SA_P` = bez PDV, a **ponovno knjiženje = sa PDV**. Isto za oslobođenog domaćeg. Početni dokument ostaje na iznosu bez PDV. Uz `PDV_SE_PLACA` = 1 važi grana domaćeg kupca: puna naknada, osnovica i PDV od prvog upisa.
 4. Ponovno knjiženje u grani stranog kupca i u grani regiona 3 upisuje `OSLOB_PROMETA_SA_PRAVOM_NA_ODB` = 0, dok prvi upis unosi izračunatu vrednost.
 5. Red nastaje samo ako ima iznosa.
 6. Ako dokument ima samo usluge, u KIR ostaje i red robe sa nulama.
@@ -30,7 +30,7 @@ Usluga 200 bez PDV, 20 %, domaći kupac: 200 / 240, osnovica 200, PDV 40.
 Usluga 1.000 bez PDV, 20 %, strani kupac: prvi upis 1.000 / 1.000; ponovno knjiženje 1.000 / **1.200**, PDV 0.
 
 ## Dokazi
-`P_UPIS_U_KIR_USLUGA` 319 i 441 (region 3), 362–383 (izmena), 484–505 (unos), početni 554–994. Poziv: `P_UPIS_U_KIR` 1099.
+`P_UPIS_U_KIR_USLUGA` 340–342 (uslov), 319 i 441 (region 3), 362–383 (izmena), 484–505 (unos), početni 554–994. Poziv: `P_UPIS_U_KIR` 1099.
 
 ## Test na kopiji
 Na kopiji ponovo proknjižiti jednu uslugu stranom kupcu i uporediti red pre i posle.
