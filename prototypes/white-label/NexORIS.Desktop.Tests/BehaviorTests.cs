@@ -170,6 +170,42 @@ public class BehaviorTests(Ui ui)
     });
 
     [Fact]
+    public void Daily_report_sections_agree_and_fit_on_the_page() => ui.Run(() =>
+    {
+        var shell = ui.Shell("numanovic", page: "document");
+        shell.DocumentIndex = 1;
+        var report = shell.Report;
+        Assert.Equal(286_800m, report.Total);
+        Assert.Equal(report.Total, report.Sellers.Sum(g => g.Total));
+        Assert.Equal(report.Total, report.Suppliers.Sum(g => g.Total));
+        Assert.Equal((151_600m, 30_320m, "181.920,00"), (shell.Invoice.Base, shell.Invoice.Vat, shell.Invoice.TotalText));
+
+        var window = new MainWindow(shell);
+        Ui.With(window, () =>
+        {
+            foreach (var kind in new[] { 0, 1 })
+            {
+                shell.DocumentIndex = kind;
+                Ui.Settle();
+                var paper = Paper(window);
+                var content = (DockPanel)paper.Child;
+                var bottom = content.Children.OfType<StackPanel>().Single(s => s.IsVisible).TransformToVisual(paper).TransformBounds(new Rect(content.Children.OfType<StackPanel>().Single(s => s.IsVisible).RenderSize)).Bottom;
+                Assert.True(bottom < content.Children[0].TransformToVisual(paper).Transform(new()).Y, $"Document {kind} runs into its footer");
+            }
+        });
+    });
+
+    [Fact]
+    public void Brand_switch_is_shown_only_on_request() => ui.Run(() =>
+    {
+        foreach (var asked in new[] { false, true })
+        {
+            var window = new MainWindow(ui.Shell("numanovic", brands: asked));
+            Ui.With(window, () => Assert.Equal(asked, Ui.Visible<ListBox>(window).Any(l => l.Items.Contains("nexoris"))));
+        }
+    });
+
+    [Fact]
     public void Company_without_a_logo_is_named_in_letters_and_never_gets_the_logo_of_the_program() => ui.Run(() =>
     {
         var (shell, _) = ui.ShellWithHistory("nexoris", "document");
@@ -183,7 +219,7 @@ public class BehaviorTests(Ui ui)
         });
     });
 
-    private static Border Paper(Window window) => Ui.Visible<Border>(window).Single(b => b.Width == 595);
+    private static Border Paper(Window window) => Ui.Visible<Border>(window).Single(b => b.Width == 794);
 
     /// <summary>Every finding must have words in every language, or the screen fails when it is needed most.</summary>
     [Theory]

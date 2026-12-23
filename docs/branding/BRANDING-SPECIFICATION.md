@@ -43,6 +43,8 @@ Its purple is `#4D3667`, darker than the Numatrix primary `#593B7A`. The logo is
 
 `documents.letterhead` selects the header: `split` (product default: logo left, details right, line below) or `centered` (logo in the middle, company details below it, as on the old NUMANOVIĆ letterhead). The address and registration numbers belong to the company configuration and are not in this public repository, so the prototype shows their place in brackets.
 
+A document that goes to a customer has the full letterhead. An internal report has a small logo on the left and its title on the right in every profile, so the space goes to the figures. Text on paper is always ink on white or on an 8% tone of the primary color, so any company color stays readable.
+
 ## Profile format
 
 A company profile is a JSON Merge Patch (RFC 7396) over the defaults:
@@ -53,7 +55,7 @@ A company profile is a JSON Merge Patch (RFC 7396) over the defaults:
 
 | Group | Content |
 |---|---|
-| `identity` | Product, edition and company name, attribution, taglines per language, names with a fixed spelling (`exactNames`) |
+| `identity` | Product, edition and company name, attribution (optional: without it the program shows the edition name and never the platform), taglines per language, names with a fixed spelling (`exactNames`) |
 | `assets` | Logos for light, dark and one-color use, icons, splash and sign-in images, company logo for documents |
 | `palette`, `themes` | Brand colors; 17 tokens each for the light and the dark theme, including states and two chart colors |
 | `typography` | Family, licence confirmation, fallbacks, the four weights |
@@ -123,6 +125,6 @@ Upload of assets, real PDF and e-mail output, template editing, a company-specif
 | Numatrix, components | ![](images/numanovic-light-components.png) | ![](images/numanovic-dark-components.png) |
 | NexORIS, overview | ![](images/nexoris-light-executive.png) | ![](images/nexoris-dark-executive.png) |
 
-More: [splash](images/numanovic-light-splash.png), [sign-in](images/numanovic-light-login.png), [dialog](images/numanovic-dark-dialog.png), notification [light](images/numanovic-light-notification.png) and [dark](images/numanovic-dark-notification.png), menu [light](images/numanovic-light-menu.png) and [dark](images/numanovic-dark-menu.png), [branding page](images/numanovic-light-branding.png), [sample document](images/numanovic-light-document.png), [NexORIS components](images/nexoris-light-components.png).
+More: [splash](images/numanovic-light-splash.png), [sign-in](images/numanovic-light-login.png), [dialog](images/numanovic-dark-dialog.png), notification [light](images/numanovic-light-notification.png) and [dark](images/numanovic-dark-notification.png), menu [light](images/numanovic-light-menu.png) and [dark](images/numanovic-dark-menu.png), [branding page](images/numanovic-light-branding.png), [documents page](images/numanovic-light-document.png), [invoice](images/numanovic-light-invoice.png), [daily report](images/numanovic-light-report.png), [NexORIS components](images/nexoris-light-components.png).
 
 The pictures were made with Wine and a substitute for Segoe UI, so letter shapes of NexORIS differ slightly on Windows. The dark halo around windows with transparent corners comes from Wine.

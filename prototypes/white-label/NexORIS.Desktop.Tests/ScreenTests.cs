@@ -33,8 +33,9 @@ public class ScreenTests(Ui ui)
         {
             var problems = new List<string>();
             // The size it opens with, then the smallest that it allows.
-            foreach (var (size, page) in new[] { window.RenderSize, new Size(window.MinWidth, window.MinHeight) }.SelectMany(s => Pages.Select(p => (s, p))))
+            foreach (var (size, page, kind) in new[] { window.RenderSize, new Size(window.MinWidth, window.MinHeight) }.SelectMany(s => Pages.Select(p => (s, p, 0)).Append((s, "document", 1))))
             {
+                shell.DocumentIndex = kind;
                 (window.Width, window.Height) = (size.Width, size.Height);
                 shell.Page = page;
                 Ui.Settle();
@@ -45,6 +46,28 @@ public class ScreenTests(Ui ui)
             }
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         });
+    });
+
+    /// <summary>A company edition shows its own names only; the platform stays in the technical documentation.</summary>
+    [Theory]
+    [InlineData("sr-Latn-RS")]
+    [InlineData("en")]
+    public void Company_edition_never_shows_the_name_of_the_platform(string language) => ui.Run(() =>
+    {
+        var shell = ui.Shell("numanovic", language: language);
+        foreach (var window in new Window[] { new MainWindow(shell), new SplashWindow(shell), new MessageDialog(shell.RestoreQuestion) })
+            Ui.With(window, () =>
+            {
+                foreach (var page in window is MainWindow ? Pages : ["executive"])
+                    foreach (var kind in new[] { 0, 1 })
+                    {
+                        (shell.Page, shell.DocumentIndex) = (page, kind);
+                        Ui.Settle();
+                        var shown = Ui.Visible<TextBlock>(window).Select(t => t.Text).Append(window.Title).Concat(Ui.Visible<TextBox>(window).Select(t => t.Text))
+                            .Concat(Ui.Visible<FrameworkElement>(window).Select(e => UIElementAutomationPeer.CreatePeerForElement(e)?.GetName() ?? "")).ToList();
+                        Assert.DoesNotContain(shown, t => t.Contains("nexoris", StringComparison.OrdinalIgnoreCase));
+                    }
+            });
     });
 
     [Theory]

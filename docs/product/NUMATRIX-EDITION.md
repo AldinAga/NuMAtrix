@@ -7,7 +7,7 @@ Numatrix je skup podešavanja, a ne poseban program. Sve je u dva fajla: [brandi
 | Naziv u programu | Numatrix |
 | Firma | NUMANOVIĆ |
 | Izdanje | NUMANOVIĆ Edition |
-| Oznaka platforme | Powered by NexORIS |
+| Oznaka platforme | Ne prikazuje se. Umesto nje stoji „NUMANOVIĆ Edition“ (odluka vlasnika od 23.12.2026, zamenjuje raniju oznaku „Powered by NexORIS“) |
 | Boje | Glavna `#593B7A`, sekundarna `#8A6BB1`, akcenat `#C7A96B`, svetla pozadina `#F7F5F2`, tamni tekst `#1C1A20` |
 | Slogan | Celokupno poslovanje. Jedan sistem. |
 | Tamna pozadina | `#1C1A20` |
@@ -29,7 +29,20 @@ Numatrix je skup podešavanja, a ne poseban program. Sve je u dva fajla: [brandi
 - **Na računu stoji logo firme**, a ne Numatrix logo, jer račun izdaje firma, a ne program.
 - **Ljubičasta u logotipu firme** (`#4D3667`) tamnija je od glavne Numatrix boje (`#593B7A`). Logo nije prebojen, a tekst ispod njega je crn.
 
-![Račun, primer](../branding/images/numanovic-light-document.png)
+## Dokumenti
+
+Podaci su izmišljeni, a zbirovi se računaju iz stavki. Sadržaj računa pre stvarne upotrebe potvrđuje računovođa.
+
+- **Račun:** broj, datumi i rok u jednom redu, kupac i mesto isporuke, opis ispod naziva artikla, osnovica, PDV i istaknut iznos za uplatu.
+- **Dnevni pregled ugovora:** po uzoru na dnevni izveštaj iz ACIS-a: ugovori sa stavkama, zbir po prodavcu i po dobavljaču, uz zbir dana na vrhu. Šifre i nazivi se ne seku, a sva tri dela moraju da daju isti zbir. U odnosu na ACIS izostavljeni su spisak artikala ispod svakog dobavljača, brojevi ugovora po prodavcu i rok isporuke u danima.
+
+![Račun, primer](../branding/images/numanovic-light-invoice.png)
+
+![Dnevni pregled ugovora, primer](../branding/images/numanovic-light-report.png)
+
+## Gde se ime NexORIS još vidi
+
+U nazivu programskog fajla (`NexORIS.Desktop.exe`), njegovoj ikoni u Windows Exploreru i folderu sa lokalnim podacima. Ako neko u firmi sam objavi izmenu izgleda, kasnije isporuke programa je ne menjaju, pa ni oznaku u njoj. Naziv i ikona prečice rešavaju se u instalaciji za firmu, koja još ne postoji.
 
 ## Nedostaje
 

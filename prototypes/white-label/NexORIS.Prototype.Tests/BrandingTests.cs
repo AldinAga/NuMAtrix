@@ -33,7 +33,8 @@ public class BrandingTests
         Assert.Equal("NexORIS Executive", nexoris.ModuleName("executive", modules["executive"].Name));
         Assert.Equal("Numatrix Executive", numatrix.ModuleName("executive", modules["executive"].Name));
         Assert.Equal("NUMANOVIĆ Edition", numatrix.Identity.EditionName);
-        Assert.Equal("Powered by NexORIS", numatrix.Identity.Attribution);
+        Assert.Null(numatrix.Identity.Attribution);
+        Assert.DoesNotContain("NexORIS", Repo.Numatrix.ToJsonString());
     }
 
     [Fact]
@@ -210,6 +211,26 @@ public class BrandingTests
         using var folder = new TempFolder();
         await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => new BrandHistory(folder.File("history.jsonl"), Validator(), Repo.Numatrix))));
         Assert.Single(File.ReadAllLines(folder.File("history.jsonl")));
+    }
+
+    /// <summary>A delivery without the platform name must reach a computer that already ran the program, but not undo a person's work.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void New_delivery_replaces_the_old_one_until_a_person_publishes(bool published)
+    {
+        using var folder = new TempFolder();
+        var file = folder.File("history.jsonl");
+        var old = (JsonObject)Repo.Numatrix.DeepClone();
+        old["identity"]!["attribution"] = "Powered by NexORIS";
+        var before = new BrandHistory(file, Validator(), old);
+        if (published)
+            before.Publish(old, 1, "admin", "Our choice");
+
+        var after = new BrandHistory(file, Validator(), Repo.Numatrix);
+        Assert.Equal(published ? "Powered by NexORIS" : null, after.Profile.Identity.Attribution);
+        Assert.Equal(2, after.Versions.Count);
+        Assert.Equal(2, new BrandHistory(file, Validator(), Repo.Numatrix).Versions.Count);
     }
 
     [Fact]

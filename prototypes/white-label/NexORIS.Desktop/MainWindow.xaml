@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:t="clr-namespace:NexORIS.Desktop.Theme"
+        xmlns:local="clr-namespace:NexORIS.Desktop"
         Title="{Binding WindowTitle}" Icon="{Binding WindowIcon}" Width="1280" Height="820" MinWidth="1024" MinHeight="700" WindowStartupLocation="CenterScreen"
         FontFamily="{DynamicResource BrandFont}" FontWeight="{DynamicResource BookWeight}" FontSize="13" UseLayoutRounding="True">
   <Grid Background="{DynamicResource BackgroundBrush}">
@@ -22,7 +23,7 @@
           <RadioButton Style="{StaticResource NavigationItem}" Tag="login" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.login]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="components" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.components]}" />
         </StackPanel>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Attribution}" Margin="20,0,20,18" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding NavigationFooter}" Margin="20,0,20,18" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" />
       </DockPanel>
     </Border>
 
@@ -32,10 +33,10 @@
           <TextBlock Text="{Binding [demo]}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding [user]}" VerticalAlignment="Center" />
           <CheckBox DockPanel.Dock="Right" Content="{Binding [theme]}" IsChecked="{Binding Dark}" Margin="0,0,24,0" VerticalAlignment="Center" />
-          <ListBox DockPanel.Dock="Right" ItemsSource="{Binding Profiles}" SelectedItem="{Binding ProfileId}" Margin="0,0,20,0" AutomationProperties.Name="{Binding [brand]}">
+          <ListBox DockPanel.Dock="Right" Visibility="{Binding BrandSwitchVisibility}" ItemsSource="{Binding Profiles}" SelectedItem="{Binding ProfileId}" Margin="0,0,20,0" AutomationProperties.Name="{Binding [brand]}">
             <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
           </ListBox>
-          <TextBlock DockPanel.Dock="Right" Text="{Binding [brand]}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding [brand]}" Visibility="{Binding BrandSwitchVisibility}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
         </DockPanel>
       </Border>
 
@@ -249,54 +250,13 @@
 
         <DockPanel t:Motion.Enter="True" Tag="document">
           <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
-          <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
-          <Viewbox HorizontalAlignment="Center">
-            <!-- Paper is always white, so it uses fixed ink colors in both themes. -->
-            <Border Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Width="595" Height="620" Padding="44,36">
-              <Border.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1C1A20" /></Style></Border.Resources>
-              <DockPanel LastChildFill="False">
-                <StackPanel DockPanel.Dock="Top" Visibility="{Binding SplitLetterhead}">
-                  <DockPanel>
-                    <Image Source="{Binding PaperLogo}" Visibility="{Binding PaperLogoVisibility}" RenderOptions.BitmapScalingMode="HighQuality" Height="46" DockPanel.Dock="Left" AutomationProperties.Name="{Binding PaperName}" />
-                    <TextBlock Text="{Binding PaperName}" Visibility="{Binding PaperNameVisibility}" FontSize="24" FontWeight="{DynamicResource MediumWeight}" Foreground="{Binding PaperBrush}" />
-                    <StackPanel HorizontalAlignment="Right">
-                      <TextBlock Text="{Binding DocumentHeader}" FontWeight="{DynamicResource MediumWeight}" TextAlignment="Right" />
-                      <TextBlock Text="{Binding Website}" TextAlignment="Right" />
-                    </StackPanel>
-                  </DockPanel>
-                  <Border Height="4" Background="{Binding PaperBrush}" t:Shape.Corner="{DynamicResource IndicatorCorner}" Margin="0,14,0,26" />
-                </StackPanel>
-                <StackPanel DockPanel.Dock="Top" Visibility="{Binding CenteredLetterhead}" Margin="0,0,0,30">
-                  <Image Source="{Binding PaperLogo}" Visibility="{Binding PaperLogoVisibility}" RenderOptions.BitmapScalingMode="HighQuality" MaxWidth="330" MaxHeight="90" HorizontalAlignment="Center" AutomationProperties.Name="{Binding PaperName}" />
-                  <TextBlock Text="{Binding PaperName}" Visibility="{Binding PaperNameVisibility}" FontSize="24" FontWeight="{DynamicResource MediumWeight}" Foreground="{Binding PaperBrush}" TextAlignment="Center" />
-                  <TextBlock Text="{Binding DocumentHeader}" Visibility="{Binding DocumentHeaderVisibility}" FontWeight="{DynamicResource MediumWeight}" TextAlignment="Center" Margin="0,10,0,0" />
-                  <!-- The real lines come from the company configuration; the prototype only shows their place. -->
-                  <TextBlock Text="{Binding [doc.address]}" FontSize="11" TextAlignment="Center" Margin="0,14,0,0" />
-                  <TextBlock Text="{Binding [doc.numbers]}" FontSize="11" TextAlignment="Center" Margin="0,3,0,0" />
-                  <TextBlock Text="{Binding Website}" FontSize="11" TextAlignment="Center" Margin="0,3,0,0" />
-                </StackPanel>
-                <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.title]}" FontSize="20" FontWeight="{DynamicResource MediumWeight}" />
-                <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.buyer]}" Margin="0,8,0,24" />
-                <Grid DockPanel.Dock="Top">
-                  <Grid.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1C1A20" /><Setter Property="Margin" Value="0,7" /></Style></Grid.Resources>
-                  <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="60" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
-                  <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
-                  <TextBlock Text="{Binding [doc.item]}" FontWeight="{DynamicResource MediumWeight}" />
-                  <TextBlock Grid.Column="1" Text="{Binding [doc.qty]}" FontWeight="{DynamicResource MediumWeight}" TextAlignment="Right" />
-                  <TextBlock Grid.Column="2" Text="{Binding [doc.value]}" FontWeight="{DynamicResource MediumWeight}" TextAlignment="Right" />
-                  <TextBlock Grid.Row="1" Text="{Binding [doc.row1]}" />
-                  <TextBlock Grid.Row="1" Grid.Column="1" Text="1" TextAlignment="Right" />
-                  <TextBlock Grid.Row="1" Grid.Column="2" Text="85.000,00" TextAlignment="Right" />
-                  <TextBlock Grid.Row="2" Text="{Binding [doc.row2]}" />
-                  <TextBlock Grid.Row="2" Grid.Column="1" Text="1" TextAlignment="Right" />
-                  <TextBlock Grid.Row="2" Grid.Column="2" Text="3.000,00" TextAlignment="Right" />
-                  <TextBlock Grid.Row="3" Text="{Binding [doc.total]}" FontWeight="{DynamicResource MediumWeight}" />
-                  <TextBlock Grid.Row="3" Grid.Column="2" Text="88.000,00" FontWeight="{DynamicResource MediumWeight}" TextAlignment="Right" />
-                </Grid>
-                <TextBlock DockPanel.Dock="Bottom" Text="{Binding DocumentFooter}" FontSize="11" TextAlignment="Center" />
-              </DockPanel>
-            </Border>
-          </Viewbox>
+          <TextBlock DockPanel.Dock="Top" Text="{Binding [doc.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,12" />
+          <ListBox DockPanel.Dock="Top" ItemsSource="{Binding DocumentKinds}" SelectedIndex="{Binding DocumentIndex}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="{Binding [doc.kind]}">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          </ListBox>
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center"><local:Paper x:Name="Paper" /></Viewbox>
+          </ScrollViewer>
         </DockPanel>
 
         <Grid t:Motion.Enter="True" Tag="login">

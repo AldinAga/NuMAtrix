@@ -5,7 +5,7 @@ Izvor: zahtev vlasnika od 23.12.2026. Odluka: [ADR-0012](../adr/0012-product-ide
 | Naziv | Šta je | Gde se koristi |
 |---|---|---|
 | **NexORIS** (NexORIS ERP) | Samostalna ERP platforma za više firmi | Proizvod, kod, tehnička dokumentacija |
-| **Numatrix** | Prvo prilagođeno izdanje, „Powered by NexORIS“ | Ono što vide korisnici u firmi NUMANOVIĆ |
+| **Numatrix** | Prvo prilagođeno izdanje, bez NexORIS oznaka na ekranima i dokumentima | Ono što vide korisnici u firmi NUMANOVIĆ |
 | **NUMANOVIĆ** | Prva firma koja uvodi sistem | Podaci i podešavanja firme |
 | **ACIS** | Postojeći ERP koji se analizira i postepeno zamenjuje | Samo kao naziv starog sistema |
 

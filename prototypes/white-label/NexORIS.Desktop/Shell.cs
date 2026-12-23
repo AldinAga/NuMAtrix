@@ -76,6 +76,7 @@ public sealed class Shell : INotifyPropertyChanged
         _data = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexORIS.Prototype");
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
+        DocumentKinds = [this["doc.invoice"], this["doc.report"]];
         Profiles = ["nexoris", .. Directory.GetDirectories(Path.Combine(Home, "config/company-profiles")).Select(d => Path.GetFileName(d)!).Order()];
         ProfileId = profile.Length > 0 ? profile : Profiles.Count == 2 ? Profiles[1] : Profiles[0];
     }
@@ -149,6 +150,11 @@ public sealed class Shell : INotifyPropertyChanged
     public Visibility LogoVisibility => NavigationLogo is null ? Visibility.Collapsed : Visibility.Visible;
     public string Edition => Brand.Identity.EditionName ?? "";
     public string Attribution => Brand.Identity.Attribution ?? "";
+    /// <summary>A company that does not name the platform shows its own edition instead.</summary>
+    public string NavigationFooter => Brand.Identity.Attribution ?? Edition;
+    /// <summary>Comparing brands is for demonstrations. A company sees only its own, so the switch is asked for at the start.</summary>
+    public bool CanSwitchBrand { get; init; }
+    public Visibility BrandSwitchVisibility => CanSwitchBrand ? Visibility.Visible : Visibility.Collapsed;
     public string PageTitle => _page == "executive" ? Text(Brand.Dashboard.Title) : this["nav." + _page];
     public string WindowTitle => Text(Brand.WindowTitle);
     public string LoginTitle => Text(Brand.Login.Title);
@@ -157,6 +163,32 @@ public sealed class Shell : INotifyPropertyChanged
     public Visibility DocumentHeaderVisibility => DocumentHeader.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     public string DocumentFooter => Text(Brand.Documents.ReportFooter);
     public string Website => Brand.Website ?? "";
+
+    // Documents page
+    public IReadOnlyList<string> DocumentKinds { get; }
+    public int DocumentIndex
+    {
+        get;
+        set
+        {
+            field = value;
+            Refresh();
+        }
+    }
+    public Visibility InvoiceVisibility => DocumentIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ReportVisibility => DocumentIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>A light tone of the company color. The text on it keeps the ink color, so any company color stays readable.</summary>
+    public Brush PaperTint
+    {
+        get
+        {
+            var c = (Color)ColorConverter.ConvertFromString(Brand.Palette.Primary);
+            static byte Mix(byte value) => (byte)(255 - (255 - value) * 0.08);
+            return new SolidColorBrush(Color.FromRgb(Mix(c.R), Mix(c.G), Mix(c.B)));
+        }
+    }
+    public SampleInvoice Invoice { get; } = SampleInvoice.Demo;
+    public SampleReport Report { get; } = SampleReport.Demo;
 
     public IReadOnlyList<Kpi> Kpis =>
     [
@@ -354,7 +386,7 @@ public sealed class Shell : INotifyPropertyChanged
     private string Words(BrandFinding f) => string.Format(this["f." + f.Code], [f.Path, .. f.Values]);
 
     /// <summary>Texts that the program itself writes into the history are translated; a person's reason is shown as written.</summary>
-    public string Reason(BrandVersion version) => version.By != "system" ? version.Reason : this["br.initial"];
+    public string Reason(BrandVersion version) => version.By != "system" ? version.Reason : this[version.Number == 1 ? "br.initial" : "br.updated"];
 
     private void LoadEditor()
     {

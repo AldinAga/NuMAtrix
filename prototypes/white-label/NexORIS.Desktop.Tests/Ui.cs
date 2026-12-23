@@ -57,8 +57,8 @@ public sealed class Ui : IDisposable
         failure?.Throw();
     }
 
-    public Shell Shell(string profile, bool dark = false, string page = "executive", string language = "sr-Latn-RS") =>
-        new(language, profile, dark, page, Path.Combine(_data, Guid.NewGuid().ToString("N")));
+    public Shell Shell(string profile, bool dark = false, string page = "executive", string language = "sr-Latn-RS", bool brands = false) =>
+        new(language, profile, dark, page, Path.Combine(_data, Guid.NewGuid().ToString("N"))) { CanSwitchBrand = brands };
 
     public (Shell Shell, string File) ShellWithHistory(string profile, string page)
     {

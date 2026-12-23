@@ -29,13 +29,20 @@ public sealed class BrandHistory
     private static readonly JsonSerializerOptions Strict = new() { AllowDuplicateProperties = false };
     private IReadOnlyList<BrandVersion> _versions = [];
 
-    public BrandHistory(string file, BrandValidator validator, JsonObject initial)
+    /// <param name="shipped">
+    /// The profile delivered with the program. It becomes the first version, and a newer delivery becomes the next one
+    /// as long as no person has published anything and every line can be read, since a damaged line may be a person's version.
+    /// After that only a person changes the branding.
+    /// </param>
+    public BrandHistory(string file, BrandValidator validator, JsonObject shipped)
     {
         (_file, _validator) = (file, validator);
         Exclusive(append =>
         {
             if (_versions.Count == 0)
-                append(initial, "system", "Initial profile");
+                append(shipped, "system", "Initial profile");
+            else if (DamagedLines == 0 && _versions.All(v => v.By == "system") && !JsonNode.DeepEquals(Current.Changes, shipped) && Errors(shipped).Count == 0)
+                append(shipped, "system", "Updated profile");
         });
     }
 

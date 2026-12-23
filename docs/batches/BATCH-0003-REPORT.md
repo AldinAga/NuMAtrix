@@ -30,12 +30,14 @@ Naknadni zahtev za **zaobljeni dizajn sistem Numatrix** urađen je u istom batch
 
 **Zvanični logo i memorandum** stigli su istog dana. Zaglavlje dokumenta prati raspored starog memoranduma. Podaci firme sa memoranduma nisu uneti u repozitorijum, jer je javan.
 
+**NexORIS oznake** uklonjene su iz izdanja za NUMANOVIĆ po odluci vlasnika, a test proverava da se to ime ne pojavi u tekstu ni na jednom ekranu. Račun je preuređen i dodat je primer dnevnog izveštaja po uzoru na izveštaj iz ACIS-a. Izvorni izveštaj sadrži imena kupaca i zaposlenih, pa nije u repozitorijumu.
+
 ## Šta je provereno
 
 | Provera | Rezultat |
 |---|---|
-| Profili, podešavanja, izolacija, proširenja | 127 od 127 testova prolazi |
-| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 39 od 39 prolazi na Linuxu kroz Wine; na Windowsu ih GitHub CI pokreće pri svakoj izmeni PR-a |
+| Profili, podešavanja, izolacija, proširenja | 129 od 129 testova prolazi |
+| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 43 od 43 prolazi na Linuxu kroz Wine; na Windowsu ih GitHub CI pokreće pri svakoj izmeni PR-a |
 | `tools/config`, `tools/governance`, `tools/metadata` | 6, 22 i 7 testova prolazi; 0 grešaka u podešavanjima i registrima |
 | Nezavisan pregled koda, bezbednosti i izgleda | Tri kruga. Prva dva su tražila ispravke i sve blokirajuće su urađene. Treći je potvrdio ispravke koda i našao dve slike odsečene pri izvozu; slike su ponovo napravljene i proverene, bez četvrtog kruga |
 

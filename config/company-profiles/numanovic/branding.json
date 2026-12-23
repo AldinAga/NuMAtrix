@@ -5,7 +5,6 @@
     "productName": "Numatrix",
     "editionName": "NUMANOVIĆ Edition",
     "companyName": "NUMANOVIĆ",
-    "attribution": "Powered by NexORIS",
     "taglines": {
       "en": null,
       "sr-Latn-RS": "Celokupno poslovanje. Jedan sistem."
@@ -90,12 +89,12 @@
     "gap": 14
   },
   "login": {
-    "message": "{attribution}"
+    "message": "{edition}"
   },
   "documents": {
     "letterhead": "centered",
     "reportHeader": null,
-    "reportFooter": "{company} | {attribution} | {page}/{pages}"
+    "reportFooter": "{company} | {product} | {page}/{pages}"
   },
   "website": "https://numanovic.com"
 }
