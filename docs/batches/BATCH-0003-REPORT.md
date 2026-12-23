@@ -33,7 +33,7 @@ Naknadni zahtev za **zaobljeni dizajn sistem Numatrix** urađen je u istom batch
 | Provera | Rezultat |
 |---|---|
 | Profili, podešavanja, izolacija, proširenja | 119 od 119 testova prolazi |
-| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 35 od 35 prolazi, pokrenuto na Linuxu kroz Wine |
+| Ekrani: 6 stranica, oba brenda, obe teme, oba jezika, dve veličine prozora, i ponašanje komponenti | 35 od 35 prolazi na Windowsu (GitHub CI) i na Linuxu kroz Wine |
 | `tools/config`, `tools/governance`, `tools/metadata` | 6, 22 i 7 testova prolazi; 0 grešaka u podešavanjima i registrima |
 | Nezavisan pregled koda, bezbednosti i izgleda | Tri kruga. Prva dva su tražila ispravke i sve blokirajuće su urađene. Treći je potvrdio ispravke koda i našao dve slike odsečene pri izvozu; slike su ponovo napravljene i proverene, bez četvrtog kruga |
 
@@ -42,7 +42,7 @@ Pregledi su našli stvarne greške. Tri najvažnije: podešavanja koja se zaklju
 ## Ograničenja
 
 - **Izolacija je pokazana na SQLite fajlovima**, ne na pravoj bazi. Bezbednosna potvrda ostaje otvorena (TASK-0003-007).
-- **Program još nije pokrenut na pravom Windowsu.** CI sada ima poseban Windows posao za to.
+- **Na Windowsu su program pokrenuli samo automatski testovi.** Slike su napravljene kroz Wine, a izgled na Windows 11 računaru još niko nije pogledao.
 - Na Windows 11 uglove glavnog prozora zaobljuje sam sistem, bez izbora poluprečnika. Na Windows 10 glavni prozor ostaje pravougaon.
 - Zahtev je tražio rad specijalizovanih agenata. Glavna sesija je pratila njihove definicije, ali ih nije pokretala; pregled su radili zasebni nezavisni subagenti.
 - Ako drugi program drži fajl sa verzijama brenda zaključan duže od sekunde, prototip se ne pokreće.

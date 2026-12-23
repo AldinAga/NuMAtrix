@@ -25,7 +25,7 @@
     "live refusal test"
   ],
   "risk": "MEDIUM",
-  "status": "COMPLETED",
+  "status": "TESTING",
   "evidence": [
     "tools/governance tests: 22 of 22 pass, including UTF-8 input under cp1250 and cp1252",
     "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE",
@@ -35,6 +35,7 @@
   "validator": null,
   "known_limitations": [
     "The hook does not run in cloud project threads",
-    "A write inside the scope was not completed in that run: a headless session cannot get the write permission"
+    "A write inside the scope was not completed in that run: a headless session cannot get the write permission",
+    "No separate reviewer has confirmed the live run; its transcript is on the owner's computer"
   ]
 }

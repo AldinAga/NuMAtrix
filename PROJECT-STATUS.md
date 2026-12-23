@@ -16,7 +16,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Infrastruktura | Nema dokaza u dostavljenom paketu |
 | Izvorni kod ili binarni fajlovi starog klijenta | Nedostaju |
 | Arhitektura | Predlozi, performanse nisu merene |
-| Organizacija agenata | 58 definicija; delegiranje kroz tri nivoa i zaštita opsega provereni na računaru vlasnika |
+| Organizacija agenata | 58 definicija; delegiranje kroz tri nivoa i zaštita opsega isprobani na računaru vlasnika, čeka se potvrda recenzenta |
 | Produkcijski kod | Ne postoji, namerno |
 
 ## Hitno, nezavisno od razvoja

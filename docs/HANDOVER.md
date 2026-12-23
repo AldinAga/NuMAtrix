@@ -11,7 +11,8 @@ Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0003**.
 ## Unfinished
 1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.
 2. TASK-0003-007 is in TESTING: the pattern must be repeated on the chosen database (ADR-0005) before a security sign-off.
-3. The remaining BATCH-0003 tasks are ACCEPTED and become COMPLETED when the pull request is open and CI is green, including the Windows job `user-interface`.
+3. TASK-0001-101, 103 and 106 are in TESTING. The live run succeeded, but a separate reviewer must confirm it: repeat `claude -p --agent master-orchestrator` in the local clone and check the three layers and the two refusals.
+4. The remaining BATCH-0003 tasks are ACCEPTED and become COMPLETED when the owner merges the pull request. CI is green, including the Windows job `user-interface`.
 
 ## Blockers and warnings
 - Blockers B1 to B5 are in `PROJECT-STATUS.md`. Data that only the owner has: U-27 to U-34 in `UNKNOWN-DATA.md`.

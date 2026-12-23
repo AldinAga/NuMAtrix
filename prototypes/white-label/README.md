@@ -24,4 +24,4 @@ Options: `--profile nexoris|numanovic`, `--theme light|dark`, `--page executive|
 
 The branding page keeps its versions in `%LOCALAPPDATA%/NexORIS.Prototype`; delete that folder to start again.
 
-The user interface tests open real windows. They check every page at the opening and the smallest size for cut-off text, contrast, names for screen readers, corners from the profile and binding errors, and then the behavior: preview, publication, conflict, dialog, menu, notification, reduced motion, high contrast. On Linux they were run with Wine 9; that is not a replacement for Windows.
+The user interface tests open real windows. They check every page at the opening and the smallest size for cut-off text, contrast, names for screen readers, corners from the profile and binding errors, and then the behavior: preview, publication, conflict, dialog, menu, notification, reduced motion, high contrast. They run on Windows in CI; on Linux they were run with Wine 9.

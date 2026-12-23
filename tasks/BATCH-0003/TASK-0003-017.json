@@ -26,7 +26,8 @@
     "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
     "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
     "35 of 35 pass under Wine 9",
-    "The card edge check failed on the defective layout and passed after the fix"
+    "The card edge check failed on the defective layout and passed after the fix",
+    "35 of 35 pass on Windows in CI: https://github.com/AldinAga/NuMAtrix/actions/runs/51393946309"
   ],
   "reviewer": "qa-director",
   "validator": null,

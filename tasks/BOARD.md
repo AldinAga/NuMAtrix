@@ -6,12 +6,12 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 
 | Task | Title | Agent | Reviewer | Validator | Risk | Status |
 |---|---|---|---|---|---|---|
-| [TASK-0001-101](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-101.json) | Inspect environment and agent capabilities | master-orchestrator | independent-code-reviewer |  | LOW | COMPLETED |
+| [TASK-0001-101](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-101.json) | Inspect environment and agent capabilities | master-orchestrator | independent-code-reviewer |  | LOW | TESTING |
 | [TASK-0001-102](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-102.json) | Read the project context | master-orchestrator | independent-code-reviewer |  | LOW | COMPLETED |
-| [TASK-0001-103](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-103.json) | Define the Master Orchestrator | master-orchestrator | independent-code-reviewer |  | MEDIUM | COMPLETED |
+| [TASK-0001-103](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-103.json) | Define the Master Orchestrator | master-orchestrator | independent-code-reviewer |  | MEDIUM | TESTING |
 | [TASK-0001-104](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-104.json) | Create the agent registry | master-orchestrator | independent-code-reviewer |  | MEDIUM | COMPLETED |
 | [TASK-0001-105](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-105.json) | Create the specialized agent definitions | master-orchestrator | independent-code-reviewer |  | MEDIUM | COMPLETED |
-| [TASK-0001-106](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-106.json) | Implement delegation and ownership rules | master-orchestrator | independent-code-reviewer |  | MEDIUM | COMPLETED |
+| [TASK-0001-106](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-106.json) | Implement delegation and ownership rules | master-orchestrator | independent-code-reviewer |  | MEDIUM | TESTING |
 | [TASK-0001-107](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-107.json) | Define Git branching and integration | master-orchestrator | independent-code-reviewer |  | LOW | COMPLETED |
 | [TASK-0001-108](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-108.json) | Define review and testing gates | master-orchestrator | independent-code-reviewer |  | MEDIUM | COMPLETED |
 | [TASK-0001-109](BATCH-0001-AGENT-BOOTSTRAP/TASK-0001-109.json) | Create persistent project documentation | master-orchestrator | independent-code-reviewer |  | LOW | COMPLETED |

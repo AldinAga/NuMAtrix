@@ -27,12 +27,13 @@
     "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
     "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
     "UI tests: 35 of 35 pass under Wine 9",
-    "Third review found two cut pictures caused by the export only; exported again and compared by the main session"
+    "Third review found two cut pictures caused by the export only; exported again and compared by the main session",
+    "35 of 35 pass on Windows in CI: https://github.com/AldinAga/NuMAtrix/actions/runs/51393946309"
   ],
   "reviewer": "ux-ui-director",
   "validator": null,
   "known_limitations": [
-    "Not run on Windows yet",
-    "A version file locked by another program for over a second stops the start of the prototype"
+    "A version file locked by another program for over a second stops the start of the prototype",
+    "Seen on Windows by automated tests only; nobody has looked at it on a Windows 11 desktop"
   ]
 }

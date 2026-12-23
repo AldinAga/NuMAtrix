@@ -31,11 +31,12 @@
   "evidence": [
     "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
     "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
-    "Both brands run from one executable under Wine 9; pictures in docs/branding/images"
+    "Both brands run from one executable under Wine 9; pictures in docs/branding/images",
+    "35 of 35 pass on Windows in CI: https://github.com/AldinAga/NuMAtrix/actions/runs/51393946309"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": [
-    "Not run on Windows yet; the CI job user-interface does that on the pull request"
+    "Seen on Windows by automated tests only; nobody has looked at it on a Windows 11 desktop"
   ]
 }

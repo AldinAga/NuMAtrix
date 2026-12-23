@@ -21,7 +21,7 @@
     "claude --agent master-orchestrator"
   ],
   "risk": "MEDIUM",
-  "status": "COMPLETED",
+  "status": "TESTING",
   "evidence": [
     "Claude Code 2.1.357 lists master-orchestrator at session start",
     "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE",
@@ -29,5 +29,7 @@
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "No separate reviewer has confirmed the live run; its transcript is on the owner's computer"
+  ]
 }

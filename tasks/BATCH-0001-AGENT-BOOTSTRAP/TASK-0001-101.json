@@ -21,7 +21,7 @@
     "Headless run with nested delegation"
   ],
   "risk": "LOW",
-  "status": "COMPLETED",
+  "status": "TESTING",
   "evidence": [
     "Official documentation read on 2026-12-23, linked in DELEGATION.md",
     "Test run: a subagent in a cloud thread had no Agent tool; CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1",
@@ -30,5 +30,7 @@
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "No separate reviewer has confirmed the live run; its transcript is on the owner's computer"
+  ]
 }
