@@ -12,8 +12,7 @@
   ],
   "allowed_files": [
     "prototypes/white-label/NexORIS.Desktop/",
-    "prototypes/white-label/NexORIS.Desktop.Tests/",
-    "docs/branding/"
+    "prototypes/white-label/NexORIS.Desktop.Tests/"
   ],
   "dependencies": [
     "TASK-0003-024",

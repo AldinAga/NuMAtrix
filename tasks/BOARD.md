@@ -68,3 +68,4 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0003-023](BATCH-0003/TASK-0003-023.json) | Catalogue of document kinds | branding-design-system-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-024](BATCH-0003/TASK-0003-024.json) | Fiscal, travel, payroll, asset and statutory document samples | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-025](BATCH-0003/TASK-0003-025.json) | Catalogue: fiscal, travel, payroll, asset and statutory documents | branding-design-system-specialist | ux-ui-director |  | LOW | ACCEPTED |
+| [TASK-0003-026](BATCH-0003/TASK-0003-026.json) | Fiscal receipt in the shared look | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |

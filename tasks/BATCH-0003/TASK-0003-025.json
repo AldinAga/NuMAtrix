@@ -29,7 +29,8 @@
   "evidence": [
     "The work was done by the main session; the agent itself was not started",
     "Independent review and legal check by separate read-only subagents on 2026-12-23; findings fixed",
-    "The orchestrator updated the shared registers and the batch report"
+    "The orchestrator updated the shared registers and the batch report",
+    "The rules for the look of the fiscal receipt were added after the owner's comment and checked together with TASK-0003-026"
   ],
   "reviewer": "ux-ui-director",
   "validator": null,
