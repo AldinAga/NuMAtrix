@@ -15,11 +15,11 @@ Zadatak TASK-0002-001. Opisuje kojim redom i kojom formulom trigeri računaju ce
 
 Trigeri `RACUN`, `KALKULACIJA`, `POPIS` i `NIVELACIJA` rade isto:
 
-1. Izlaz ako je `ISKLJUCI_SVE_TRIGERE` = 1, `ZATVOREN` = 1 ili tip dokumenta ne odgovara.
+1. Izlaz bez obračuna ako je `ISKLJUCI_SVE_TRIGERE` = 1, `ZATVOREN` = 1 ili tip dokumenta ne odgovara.
 2. Poređenje kolona redom; ostaje poslednja razlika.
 3. Čitanje stope, statusa u PDV-u, pakovanja, kursa.
 4. Grana za tu kolonu: ostale tri veličine iz unete ([BR-PRC-050](BR-PRC-050.md)), zatim rabat, PDV, razlika, valuta.
-5. `ZATVOREN` = 1, koji `NIVELACIJA` na kraju vraća na 0.
+5. `ZATVOREN` = 1 posle svake uočene promene, i kad kolona nema granu ([BR-DOC-003](BR-DOC-003.md)). `NIVELACIJA` ga na kraju vraća na 0.
 
 | Odstupanje | `RACUN` | `KALKULACIJA` (+`_DVA`) | `POPIS` | `NIVELACIJA` |
 |---|---|---|---|---|
@@ -42,6 +42,7 @@ Tipovi dokumenta po trigeru su u [BR-DOC-001](BR-DOC-001.md), a razlike `RM_DNEV
 
 | Promena | Radnja | Kartica |
 |---|---|---|
+| `STORNO` = 1 u redu | izlaz pre svega: nema početnih cena | [BR-DOC-005](BR-DOC-005.md) |
 | `ARTIKAL_ID` (ili prvi unos), `ARTIKAL_POD_ID` | početne cene, vrednosti, rok, marža; za pod-artikal tarifa ostaje | [BR-PRC-073](BR-PRC-073.md), [BR-PRC-074](BR-PRC-074.md) |
 | `FISKALNO` | samo `ZATVOREN` = 1; ostali trigeri preskaču red | [BR-DOC-003](BR-DOC-003.md) |
 | količina ili pakovanje uz parametar 69 = 1 | količina iz ambalaže | [BR-DOC-008](BR-DOC-008.md) |
@@ -59,7 +60,7 @@ Tipovi dokumenta po trigeru su u [BR-DOC-001](BR-DOC-001.md), a razlike `RM_DNEV
 | 7 | `MARZA` | nema grane | [BR-DOC-002](BR-DOC-002.md) |
 | 8 | `VRED_RAZLIKA_U_CENI` | nema grane | [BR-DOC-002](BR-DOC-002.md) |
 | 9 | `PROD_CENA_BEZ_P` | prodajne, rabati, neto, PDV, razlika, valuta | [BR-PRC-051](BR-PRC-051.md), [BR-PRC-054](BR-PRC-054.md) |
-| 10 | `PROD_VRED_BEZ_P` | isto; rabati 4 i 5 postaju 0 | [BR-PRC-051](BR-PRC-051.md) |
+| 10 | `PROD_VRED_BEZ_P` | isto; rabati 4 i 5 postaju 0, a neto cena se i dalje računa sa starim 4 i 5 | [BR-PRC-051](BR-PRC-051.md) |
 | 11 | `PROD_CENA_SA_P` | kao red 9 | [BR-PRC-051](BR-PRC-051.md) |
 | 12 | `PROD_VRED_SA_P` | kao red 10 | [BR-PRC-051](BR-PRC-051.md) |
 | 13–16 | `NAB_CENA_BEZ_P`, `NAB_VRED_BEZ_P`, `NAB_CENA_SA_P`, `NAB_VRED_SA_P` | ostale tri nabavne, plaćeni PDV, razlika | [BR-PRC-050](BR-PRC-050.md), [BR-PRC-057](BR-PRC-057.md) |
@@ -71,7 +72,7 @@ Izuzetak: vrsta 233 (u `RM_` 234), kad napomena zaglavlja nije „IZVOR ZBIRNI I
 
 ### `RACUN_DVA` (pozicija 3)
 
-Radi samo ako je kurs > 0 i `RACUN` nije računao.
+Radi samo ako je kurs > 0 i `RACUN` nije uočio promenu nijedne svoje kolone. Dovoljna je i kolona bez grane, npr. `MARZA` ([BR-DOC-003](BR-DOC-003.md)).
 
 | Red | Promenjena kolona | Šta se računa | Kartica |
 |---|---|---|---|
@@ -117,7 +118,7 @@ Poredi stanje posle `KALKULACIJA`, pa se pokreće i kad je kolonu promenila `KAL
 |---|---|---|---|
 | 1 | `ULAZ` | sve vrednosti i PDV | [BR-PRC-070](BR-PRC-070.md) |
 | 2–5 | `FAK_CENA_BEZ_P`, `FAK_VRED_BEZ_P`, `FAK_CENA_SA_P`, `FAK_VRED_SA_P` | fakturne | [BR-PRC-070](BR-PRC-070.md) |
-| 6, 7 | `PROC_RAB*`, `VRED_RAB*` | nema grane | [BR-DOC-002](BR-DOC-002.md) |
+| 6, 7 | `PROC_RAB1`–`3`, `VRED_RAB1`–`3` (4 i 5 se ne porede) | nema grane | [BR-DOC-002](BR-DOC-002.md) |
 | 8 | `MARZA` | prodajne iz nabavne | [BR-PRC-070](BR-PRC-070.md) |
 | 9–12 | `PROD_CENA_BEZ_P`, `PROD_VRED_BEZ_P`, `PROD_CENA_SA_P`, `PROD_VRED_SA_P` | prodajne, PDV, razlika, valuta | [BR-PRC-070](BR-PRC-070.md) |
 | 13–16 | `NAB_CENA_BEZ_P`, `NAB_VRED_BEZ_P`, `NAB_CENA_SA_P`, `NAB_VRED_SA_P` | nabavne, plaćeni PDV, razlika | [BR-PRC-070](BR-PRC-070.md) |
@@ -131,20 +132,20 @@ Poredi stanje posle `KALKULACIJA`, pa se pokreće i kad je kolonu promenila `KAL
 
 | Red | Promenjena kolona | Šta se računa | Kartica |
 |---|---|---|---|
-| 1 | `KOLICINA` | sve vrednosti, razlika, PDV, marža | [BR-PRC-071](BR-PRC-071.md) |
+| 1 | `KOLICINA` | sve vrednosti, razlika, PDV; marža samo u modulu 1 uz 146 <> 1 | [BR-PRC-071](BR-PRC-071.md) |
 | 2–5 | `FAK_CENA_BEZ_P`, `FAK_VRED_BEZ_P`, `FAK_CENA_SA_P`, `FAK_VRED_SA_P` | fakturne | [BR-PRC-050](BR-PRC-050.md) |
-| 6, 7 | `PROC_RAB*`, `VRED_RAB*` | nema grane | [BR-DOC-002](BR-DOC-002.md) |
+| 6, 7 | `PROC_RAB1`–`3`, `VRED_RAB1`–`3` (4 i 5 se ne porede) | nema grane | [BR-DOC-002](BR-DOC-002.md) |
 | 8 | `MARZA` | nova cena, razlika, PDV | [BR-PRC-072](BR-PRC-072.md) |
 | 9–12 | `PROD_CENA_BEZ_P`, `PROD_VRED_BEZ_P`, `PROD_CENA_SA_P`, `PROD_VRED_SA_P` | nove cene, razlika, PDV, marža | [BR-PRC-071](BR-PRC-071.md) |
 | 13–16 | `NAB_CENA_BEZ_P`, `NAB_VRED_BEZ_P`, `NAB_CENA_SA_P`, `NAB_VRED_SA_P` | nabavne, plaćeni PDV | [BR-PRC-050](BR-PRC-050.md) |
 | 17 | planska bez PDV | uslov greškom gleda `PROD_C_BEZRAB_BEZP`, pa ga red 19 uvek prekrije; grana se ne izvršava | [BR-DOC-002](BR-DOC-002.md) |
-| 18 | `PLANSKA_CENA_SA_PDV` | planska bez PDV, PDV iz starih vrednosti; razlika u modulu 1 postaje negativna stara vrednost | [BR-PRC-072](BR-PRC-072.md) |
+| 18 | `PLANSKA_CENA_SA_PDV` | planska bez PDV, PDV iz starih vrednosti; `MARZA` prema planskoj ceni; razlika u modulu 1 postaje negativna stara vrednost | [BR-PRC-072](BR-PRC-072.md) |
 | 19, 20 | `PROD_C_BEZRAB_BEZP`, `PROD_C_BEZRAB_SAP` | stara i nova cena, razlika, PDV | [BR-PRC-072](BR-PRC-072.md) |
 | 21, 22 | `PROD_V_BEZRAB_BEZP`, `PROD_V_BEZRAB_SAP` | nema grane | [BR-DOC-002](BR-DOC-002.md) |
 | 23–26 | četiri kolone `FAK_*_EURO_BEZRAB_*` | nema grane | [BR-DOC-002](BR-DOC-002.md) |
 | 27, 28 | `FAKT_CENA_EURO_BEZ_PDV`, `FAKT_CENA_EURO_SA_PDV` | nova cena u dinarima, pa kao red 9 odnosno 11 | [BR-PRC-060](BR-PRC-060.md) |
 | 29, 30 | `FAKT_VRED_EURO_BEZ_PDV`, `FAKT_VRED_EURO_SA_PDV` | nema grane | [BR-DOC-002](BR-DOC-002.md) |
-| 31 | `VRED_RAZLIKA_U_CENI` | nova cena, PDV, marža | [BR-PRC-072](BR-PRC-072.md) |
+| 31 | `VRED_RAZLIKA_U_CENI` | nova cena, PDV, marža; `PROD_VRED_SA_P` samo u modulu 1 | [BR-PRC-072](BR-PRC-072.md) |
 
 ## Skala i zaokruživanje po koloni
 
@@ -201,35 +202,74 @@ Vrednosti u firmi su UNKNOWN za sve.
 
 ## Sumnje na greške u postojećem kodu
 
-Nisu ispravljane. „Pokrenuto” = ponovljeno pokretanjem trigera na test bazi.
+Nisu ispravljane. „Pokrenuto” = ponovljeno pokretanjem trigera na test bazi. „Pročitano” = samo iz tela rutine.
 
-| # | Greška | Pomera | Provera | Kartica |
-|---|---|---|---|---|
-| 1 | Zavisni trošak raste pri svakoj izmeni reda sa rabatom | nabavnu vrednost, zalihu, maržu | pokrenuto | [BR-PRC-063](BR-PRC-063.md) |
-| 2 | Unos iznosa rabata 2–5 briše ili duplira rabat | iznos računa, PDV | pokrenuto | [BR-PRC-053](BR-PRC-053.md) |
-| 3 | Unos neto cene uz rabat 2 ili 3: sledeća izmena ga obračuna još jednom | iznos računa, PDV | pokrenuto | [BR-PRC-055](BR-PRC-055.md) |
-| 4 | Ispravka broja paketa na povraćaju menja znak količine | zalihu, prihod, PDV | pokrenuto | [BR-DOC-006](BR-DOC-006.md) |
-| 5 | Akcije 259 i 260: rabati 2–5 dobijaju prvi, cena ne ulazi u obračun | iznos računa, PDV | pokrenuto | [BR-PRC-059](BR-PRC-059.md) |
-| 6 | Procenat carine i troška za PDV gubi decimale (2.5 % → 2 %) | osnovicu PDV-a, nabavnu | pokrenuto | [BR-PRC-064](BR-PRC-064.md) |
-| 7 | Nivelacija: ispravka stare cene upisuje nepostojeću razliku i PDV | razliku, PDV | pokrenuto | [BR-PRC-072](BR-PRC-072.md) |
-| 8 | Nivelacija, modul 1: PDV na osnovicu koja već sadrži PDV | PDV | pokrenuto | [BR-PRC-071](BR-PRC-071.md) |
-| 9 | Dve kolone u jednoj naredbi: jedna se ne obračuna | sve vrednosti reda | pokrenuto | [BR-DOC-002](BR-DOC-002.md) |
-| 10 | Iznosi rabata dobavljača 2–5 se gube ili se ne slažu sa neto cenom | nabavnu, PDV | pokrenuto | [BR-PRC-062](BR-PRC-062.md) |
-| 11 | Interni ulaz: rabat ne umanji nabavnu bez PDV za pun iznos | nabavnu, zalihu | pokrenuto | [BR-PRC-068](BR-PRC-068.md) |
-| 12 | Carinska razlika se dodaje u nabavnu bez obzira na 491 | nabavnu | pokrenuto | [BR-PRC-064](BR-PRC-064.md) |
-| 13 | Parametar 116: nabavna sa PDV iz cene bez PDV | nabavnu | pokrenuto | [BR-PRC-073](BR-PRC-073.md) |
-| 14 | `RM_` tipovi 56, 58: neto cena veća od bruto posle izmene marže | iznos dokumenta | pokrenuto | [BR-DOC-007](BR-DOC-007.md) |
-| 15 | `VRED_RAZLIKA_U_CENI` na izlazu ne odbija rabat | izveštaj zarade | pokrenuto | [BR-PRC-058](BR-PRC-058.md) |
-| 16 | Oznaka „na bruto” i procenat u istoj naredbi daju različit iznos i cenu | iznos računa | pokrenuto | [BR-PRC-054](BR-PRC-054.md) |
-| 17 | Ulazni PDV posle izmene carine po izlaznoj tarifi | PDV | pročitano | [BR-PRC-064](BR-PRC-064.md) |
-| 18 | Nivelacija: promena količine daje pogrešnu maržu | maržu | pokrenuto | [BR-PRC-071](BR-PRC-071.md) |
-| 19 | Rabat 5 ne odbija rabat 4 u iznosu | iznos rabata | pokrenuto | [BR-PRC-052](BR-PRC-052.md) |
-| 20 | Popis u režimu komisiona meša `ULAZ` i `KOLICINA` | razliku, PDV | pokrenuto | [BR-PRC-075](BR-PRC-075.md) |
-| 21 | Rabat dobavljača jednak celoj vrednosti: greška deljenja nulom | prekida rad | pokrenuto | [BR-PRC-062](BR-PRC-062.md) |
-| 22 | `MARZA_NA_FAK_CENU` postaje NULL posle izmene troška | izveštaj | pokrenuto | [BR-PRC-066](BR-PRC-066.md) |
-| 23 | Vrednost u valuti: različita formula na ulazu i izlazu | poslednje decimale | pokrenuto | [BR-PRC-060](BR-PRC-060.md) |
-| 24 | Nivelacija, modul 1: unos planske cene upisuje negativnu staru vrednost kao razliku | razliku | pokrenuto | [BR-PRC-072](BR-PRC-072.md) |
-| 25 | Nivelacija, `KOLICINA`: `FAK_V_BEZRAB_SAP` iz cene u valuti (272) | fakturnu neto vrednost | pročitano | [BR-PRC-071](BR-PRC-071.md) |
+Redosled je po finansijskom učinku: prvo grupa (A do E), zatim udeo greške u vrednosti reda u primeru i trajanje. To je procena po jednom redu. Koliko se koji slučaj javlja u firmi nije mereno. Svi navedeni uslovi moraju da važe zajedno.
+
+
+### A. Pogrešan znak ili cela vrednost reda
+
+| # | Greška | Potpun uslov | Primer | Pomera | Provera | Kartica |
+|---|---|---|---|---|---|---|
+| 1 | Povraćaj na izlazu: ispravka pakovanja menja znak | tip 4 ili 37; `ZAGLAVLJE.STORNO` <> 1; povraćaj nije iz prošle godine; u jednu od tri kolone pakovanja unet negativan broj | -3 paketa po 6: `IZLAZ` 18 umesto -18 | zalihu, prihod, PDV | pokrenuto | [BR-DOC-006](BR-DOC-006.md) |
+| 2 | Povraćaj na ulazu: vrednosti suprotnog znaka od količine | tip 3 ili 36; `ZAGLAVLJE.STORNO` = 0; nije iz prošle godine; unet pozitivan broj pakovanja; traje do sledeće izmene količine ili cene | `ULAZ` -12, a nabavna +1200 i PDV +240 umesto -1200 i -240 | nabavnu, zalihu, PDV | pokrenuto | [BR-DOC-006](BR-DOC-006.md) |
+| 3 | Dve kolone u jednoj naredbi: obračuna se samo poslednja | bilo koji tip; dve kolone sa liste istog trigera u jednom UPDATE. Ako poslednja nema granu, ne obračuna se nijedna | nabavna 600 za 10 komada, a količina 5 | sve vrednosti reda | pokrenuto | [BR-DOC-002](BR-DOC-002.md) |
+| 4 | Tip 11: unos u valuti briše vrednosti | tip 11; 240 = 1; kurs > 0; količina u `IZLAZ`, `ULAZ` = 0; izmena kolone iz `RACUN_DVA` | prodajna 500 → 0 | iznos dokumenta, PDV | pokrenuto | [BR-DOC-006](BR-DOC-006.md) |
+| 5 | Storno red na ulazu dobija rabat od 100 % | ulazni tip iz `KALKULACIJA`; INSERT sa `STORNO` = 1 u redu i poslatom fakturnom cenom <> 0; zatim bilo koja izmena | nabavna 1000 → 0, PDV 200 → 0 | nabavnu, zalihu, PDV | pokrenuto | [BR-DOC-005](BR-DOC-005.md) |
+| 6 | Unos reda jednim INSERT-om: bez PDV-a i bez rabata | izlazni tip; INSERT sa količinom <> 0; posle nema nijedne izmene; ko upisuje ne popuni te kolone sam | PDV 0, neto cena bez rabata od 10 % | iznos računa, PDV | pokrenuto | [BR-DOC-005](BR-DOC-005.md) |
+
+### B. Iznos računa i obračunati PDV
+
+| # | Greška | Potpun uslov | Primer | Pomera | Provera | Kartica |
+|---|---|---|---|---|---|---|
+| 7 | Akcije 259 i 260: rabati 2–5 dobijaju prvi; cena ne ulazi u obračun | 259 > 0: posle izmene količine; 260 > 0: posle izmene količine, prodajne cene ili vrednosti, i u valuti; akcija vrati cenu ili rabat. Pogrešan procenat: akcija ima rabat 2–5 različit od prvog | neto 810 umesto 684; uz 260 neto ostaje 1000 | iznos računa, PDV | pokrenuto | [BR-PRC-059](BR-PRC-059.md) |
+| 8 | Unos iznosa rabata briše ostale ili ih duplira | unos `VRED_RAB1`–`5` kad red ima još neki rabat (za iznos 1: neki kasniji iznos <> 0). Dupliranje: obrađen je rabat 2–5, i na redu bez drugih rabata, pa sledi još jedna izmena | 5.56 % umesto 15 %; posle dupliranja 891 umesto 990 | iznos računa, PDV | pokrenuto | [BR-PRC-053](BR-PRC-053.md) |
+| 9 | Rabat kupcu obračunat dvaput | `PROC_RAB1` = 0 i neki od rabata 2–5 <> 0; izmena prodajne cene ili vrednosti, i u valuti; zatim bilo koja izmena koja računa rabat | neto cena 89.10 umesto 99 | iznos računa, PDV | pokrenuto | [BR-PRC-054](BR-PRC-054.md) |
+| 10 | Unos prodajne vrednosti briše rabate 4 i 5 iz reda | `PROC_RAB1` <> 0; rabat 4 ili 5 <> 0; unos `PROD_VRED_BEZ_P` ili `PROD_VRED_SA_P`; zatim izmena količine ili cene | neto cena 89.10, posle izmene 99 | iznos računa, PDV | pokrenuto | [BR-PRC-052](BR-PRC-052.md), [BR-PRC-054](BR-PRC-054.md) |
+| 11 | Neto cena uz rabat 2 ili 3: rabat se odbije još jednom | `PROC_RAB2` ili `PROC_RAB3` <> 0; unos neto cene ili vrednosti; zatim izmena količine, cene ili rabata | neto 836 umesto 880 | iznos računa, PDV | pokrenuto | [BR-PRC-055](BR-PRC-055.md) |
+| 12 | Oznaka „na bruto” i procenat: iznos i cena se ne slažu | rabat 2 ili 3; oznaka i procenat menjaju se u istoj naredbi. Sama izmena oznake ne računa ništa | neto 855 umesto 850 | iznos računa | pokrenuto | [BR-PRC-054](BR-PRC-054.md) |
+
+### C. Nabavna vrednost, zaliha i plaćeni PDV
+
+| # | Greška | Potpun uslov | Primer | Pomera | Provera | Kartica |
+|---|---|---|---|---|---|---|
+| 13 | Rabat dobavljača obračunat dvaput | `PROC_RAB1` = 0 i neki od rabata 2–5 <> 0; dve izmene količine, fakturne cene ili vrednosti, tarife ili cene u valuti | 810 umesto 900 | nabavnu, zalihu, PDV | pokrenuto | [BR-PRC-061](BR-PRC-061.md), [BR-PRC-062](BR-PRC-062.md) |
+| 14 | Zavisni trošak raste | procenat troška <> 0; bar jedan od rabata 1–3 <> 0; izmena količine, fakturne cene ili vrednosti, `PROC_RAB*`, tarife ili cene u valuti; iznos troška se promeni; `CARINSKA_OSNOVICA` se ne promeni. Ne važi za unos `VRED_RAB*`. Uz promenu osnovice samo jedan skok | 45 → 50 → 55.6 → 61.8 uz rabat 10 %; bez gornje granice | nabavnu, zalihu, maržu | pokrenuto | [BR-PRC-063](BR-PRC-063.md) |
+| 15 | Unos neto fakturne cene briše zavisni trošak | zavisni trošak <> 0; unos `FAK_C_BEZRAB_*` ili `FAK_V_BEZRAB_*` u dinarima. U valuti ne važi | trošak 45 → 0 (treba 40) | nabavnu, zalihu | pokrenuto | [BR-PRC-063](BR-PRC-063.md) |
+| 16 | Iznosi rabata dobavljača se gube ili se ne slažu | unos `VRED_RAB2` (vraća se stara vrednost); `VRED_RAB3`–`5` bez oznake „na bruto” (procenat 0); `VRED_RAB1` kad je rabat 2 ili 3 <> 0 | posle `ULAZ` = 11: 992.75 umesto 1045 | nabavnu, PDV | pokrenuto | [BR-PRC-062](BR-PRC-062.md) |
+| 17 | Carinska razlika se dodaje u nabavnu | strani dobavljač; stara `CARINSKA_OSNOVICA` veća od stare neto fakturne vrednosti; izmena u `KALKULACIJA`, bez obzira na 491 | 1340 umesto 1240 | nabavnu | pokrenuto | [BR-PRC-064](BR-PRC-064.md) |
+| 18 | Procenat carine vraćen na 0 uvećava osnovicu | 491 <> 1; `PROC_CARINSKOG_TROSKA` sa <> 0 na 0; `CARINSKI_TROSAK` <> 0 | osnovica 1105 umesto 1000, PDV 243.10 umesto 220 | nabavnu, PDV | pokrenuto | [BR-PRC-064](BR-PRC-064.md) |
+| 19 | Procenat carine i troška za PDV gubi decimale | unos `PROC_CARINSKOG_TROSKA` (491 <> 1) ili `PROC_TROSKA_ZA_OBRACUN_PDV_A` koji nije ceo broj | 2.5 % → 2 % | osnovicu PDV-a, nabavnu | pokrenuto | [BR-PRC-064](BR-PRC-064.md) |
+| 20 | Interni ulaz: rabat ne umanji nabavnu za pun iznos | `INTERNI_DOK` = 1 ili tip 5, 27, 36, 58; rabat <> 0; stopa PDV <> 0 | 806.67 umesto 792 | nabavnu, zalihu | pokrenuto | [BR-PRC-068](BR-PRC-068.md) |
+| 21 | Parametar 116: nabavna sa PDV iz cene bez PDV | ulazni tip; 116 = 1; način plaćanja <> 2; INSERT sa količinom <> 0; traje do prve izmene količine | 820 umesto 984 | nabavnu sa PDV | pokrenuto | [BR-PRC-073](BR-PRC-073.md) |
+| 22 | Ulazni PDV posle izmene carine po izlaznoj tarifi | izmena carine, osnovice ili troška za PDV; `TARIFA_ID` i `TARIFA_ULAZ_ID` imaju različite stope | zavisi od stopa | PDV | pročitano | [BR-PRC-064](BR-PRC-064.md) |
+
+### D. Nivelacija i popis
+
+| # | Greška | Potpun uslov | Primer | Pomera | Provera | Kartica |
+|---|---|---|---|---|---|---|
+| 23 | Ispravka stare cene upisuje nepostojeću razliku i PDV | tip 15; izmena `PROD_C_BEZRAB_BEZP` ili `PROD_C_BEZRAB_SAP`. U modulu 1 pogrešan je samo PDV | razlika -200, PDV -40 umesto 0 | razliku, PDV | pokrenuto | [BR-PRC-072](BR-PRC-072.md) |
+| 24 | Unos planske cene upisuje negativnu staru vrednost kao razliku | tip 15; modul 1; izmena `PLANSKA_CENA_SA_PDV` | razlika 300 → -1200 | razliku | pokrenuto | [BR-PRC-072](BR-PRC-072.md) |
+| 25 | Popis u režimu komisiona meša `ULAZ` i `KOLICINA` | tip 10; napomena režima komisiona; `ULAZ` <> `KOLICINA` | razlika -960 umesto 120 | razliku, PDV | pokrenuto | [BR-PRC-075](BR-PRC-075.md) |
+| 26 | PDV na osnovicu koja već sadrži PDV | tip 15; modul 1; 146 <> 1 | 60 umesto 50 | PDV | pokrenuto | [BR-PRC-071](BR-PRC-071.md) |
+| 27 | Unos razlike ne osvežava vrednost sa PDV | tip 15; modul <> 1; izmena `VRED_RAZLIKA_U_CENI` | `PROD_VRED_SA_P` 1200 umesto 1320 | vrednost sa PDV | pokrenuto | [BR-PRC-072](BR-PRC-072.md) |
+| 28 | Razlika sa PDV kao osnovica bez PDV | tip 15; modul 1; 146 = 1; izmena `VRED_RAZLIKA_U_CENI` | PDV 20 umesto 16.67 | PDV | pokrenuto | [BR-PRC-072](BR-PRC-072.md) |
+
+### E. Izveštajne kolone, prekid rada i zaokruživanje
+
+| # | Greška | Potpun uslov | Primer | Pomera | Provera | Kartica |
+|---|---|---|---|---|---|---|
+| 29 | `RM_` tipovi 56, 58: neto cena veća od bruto | `RM_DNEVNIK`; tip 56 ili 58; izmena marže, razlike ili nabavne cene u `KALKULACIJA_DVA` | neto 100, bruto 78 | iznos dokumenta | pokrenuto | [BR-DOC-007](BR-DOC-007.md) |
+| 30 | Parametar 116: neto vrednost iz prvog, cena iz drugog poziva | izlazni tip; 116 = 1; način plaćanja <> 2; pozivi vrate različitu cenu; INSERT sa količinom <> 0; do prve izmene | 1000 umesto 2000 | neto vrednost | pokrenuto | [BR-PRC-074](BR-PRC-074.md) |
+| 31 | `VRED_RAZLIKA_U_CENI` na izlazu ne odbija rabat | izlazni tip; bilo koji rabat <> 0 | 163.33 umesto 105 | izveštaj zarade | pokrenuto | [BR-PRC-058](BR-PRC-058.md) |
+| 32 | Nivelacija: `FAK_V_BEZRAB_SAP` iz cene u valuti (272) | tip 15; izmena `KOLICINA` | zavisi od kursa | fakturnu neto vrednost | pročitano | [BR-PRC-071](BR-PRC-071.md) |
+| 33 | Nivelacija: promena količine daje pogrešnu maržu | tip 15; modul 1; 146 <> 1; izmena `KOLICINA` | 16.67 umesto 8.33 | maržu | pokrenuto | [BR-PRC-071](BR-PRC-071.md) |
+| 34 | Rabat 5 ne odbija rabat 4 u iznosu | `PROC_RAB4` i `PROC_RAB5` <> 0; `RABAT5_NA_BRUTO` <> 1; izmena `PROC_RAB*` | 85.50 umesto 76.95 | iznos rabata | pokrenuto | [BR-PRC-052](BR-PRC-052.md) |
+| 35 | Deljenje nulom | ulazni tip; `VRED_RAB1` jednak celoj fakturnoj vrednosti, bez ostalih rabata | greška, UPDATE se odbija | prekida rad | pokrenuto | [BR-PRC-062](BR-PRC-062.md) |
+| 36 | `MARZA_NA_FAK_CENU` postaje NULL | ulazni tip; stara prodajna cena <> 0; izmena zavisnog troška ili carine u `KALKULACIJA_DVA` | 20.00 → NULL | izveštaj | pokrenuto | [BR-PRC-066](BR-PRC-066.md) |
+| 37 | Vrednost u valuti: različita formula na ulazu i izlazu | kurs > 0 | 6.8259 prema 6.8260 | poslednje decimale | pokrenuto | [BR-PRC-060](BR-PRC-060.md) |
+
+Manje sumnje su samo u karticama: [BR-PRC-055](BR-PRC-055.md) (zaokruživanje neto cene), [BR-PRC-057](BR-PRC-057.md), [BR-PRC-064](BR-PRC-064.md) (brisanje ručno unete osnovice, deljenje nulom), [BR-PRC-065](BR-PRC-065.md), [BR-PRC-069](BR-PRC-069.md), [BR-PRC-070](BR-PRC-070.md), [BR-PRC-071](BR-PRC-071.md) (dve izmene odjednom), [BR-PRC-074](BR-PRC-074.md) (marža).
 
 ## Kartice
 

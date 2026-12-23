@@ -26,6 +26,7 @@ O = 1000, q = 10, cena 100 / 120.
 - Samo `VRED_RAB1`: O = 583.3100, q = 7, cena 83.3300, r1 = 50 → p1 = 8.57; neto cena 76.1886, neto vrednost 533.3202 (umesto 533.3100).
 - Red ima p1 = 10 (r1 = 100). Unosi se `VRED_RAB2` = 50 → p2 = R2(50 × 100 / 900) = 5.56, p1 = 0. Neto cena = R4(100 × 0.9444) = 94.4400, `PROC_RAB1` = 5.56. `VRED_RAB1` ostaje 100.0000.
 - `VRED_RAB4` = 100 na redu bez rabata → p4 = 10.00, neto 90.0000, `PROC_RAB1` = 10.00, `VRED_RAB4` = 0.0000. Sledeća promena `IZLAZ` = 11 daje oba rabata: neto cena 81.0000, neto vrednost 891.0000 (umesto 990.0000).
+- Red ima p1 = 10 i p2 = 5 (iznosi 100 i 45). Unosi se `VRED_RAB1` = 50. Obrađuje se r2, jer nije 0: p2 = R2(45 × 100 / 950) = 4.74. Zatim i `PROC_RAB1` = 4.74, a neto cena je 95.2600. Kupac dobija 4.74 % umesto oba rabata. Isto je kad je umesto drugog upisan četvrti ili peti rabat od 5 %.
 
 ## Dokazi
 `P_IZRAC_RAB_KUPCU` 64–69, 116–203; `RACUN` 648–684. Brojevi linija su iz tela bez komentara.
@@ -34,6 +35,6 @@ O = 1000, q = 10, cena 100 / 120.
 Na kopiji ponoviti drugi i treći slučaj i proveriti neto cenu.
 
 ## Sumnja na grešku u postojećem kodu
-1. Unos iznosa drugog do petog rabata briše dejstvo prethodnih rabata: kupcu se obračuna 5.56 % umesto 15 %.
-2. Isti rabat se upiše i kao `PROC_RAB1` i kao svoj procenat, pa sledeća izmena obračuna rabat dvaput.
+1. Kad red ima više rabata, unos bilo kog iznosa (1–5) ostavlja samo poslednji iznos različit od nule; za iznos 1 to važi kad je neki kasniji iznos <> 0. Kupcu se obračuna 5.56 % umesto 15 %, odnosno 4.74 % umesto oba rabata. Samo unos iznosa 1 na redu bez kasnijih rabata radi ispravno.
+2. Kad je obrađeni rabat drugi do peti, isti rabat se upiše i kao `PROC_RAB1` i kao svoj procenat, pa sledeća izmena obračuna rabat dvaput.
 3. Iznos četvrtog rabata se upiše kao 0 (linija 66 dodeljuje pogrešnu promenljivu).

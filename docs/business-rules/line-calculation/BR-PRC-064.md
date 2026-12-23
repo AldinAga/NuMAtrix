@@ -14,7 +14,7 @@ F = `FAK_VRED_BEZ_P` − r1 − r2 − r3; cs = zbirna carinska stopa.
 |---|---|
 | količina, cena, rabat | osnovica = R2(neto fakturna vrednost); carina = R4(osnovica × cs / 100). Ručno uneta osnovica se briše. Ako se ona pri tome promenila, sledi i red `CARINSKA_OSNOVICA` |
 | `CARINSKA_OSNOVICA` | carina = R4(osnovica × cs / 100); `PROC_CARINSKOG_TROSKA` = R2((osnovica − F) × 100 / F) |
-| `PROC_CARINSKOG_TROSKA` (samo ako 491 <> 1) | osnovica = F + R4(F × T); T = procenat / 100 odsečeno na 2 decimale; carina iz osnovice |
+| `PROC_CARINSKOG_TROSKA` (samo ako 491 <> 1) | osnovica = F + R4(F × T); T = procenat / 100 odsečeno na 2 decimale; carina iz osnovice. Za procenat 0: osnovica = F + stari `CARINSKI_TROSAK` |
 | `CARINSKI_TROSAK` (samo ako 491 <> 1) | osnovica = F + carina × 100 / cs; procenat kao gore |
 | `PROC_TROSKA_ZA_OBRACUN_PDV_A` | iznos = R4((osnovica + carina) × T), T odsečeno na 2 decimale |
 | `IZNOS_TROSKA_ZA_OBRACUN_PDV_A` | procenat = R2(iznos × 100 / (osnovica + carina)) |
@@ -31,7 +31,7 @@ Osnovica R2 u `KALKULACIJA` (promenljiva na 2 decimale), R4 u `KALKULACIJA_DVA`.
 q = 10, fakturna 100, cs = 10, st = 20, 491 = 0.
 
 - Početno: osnovica 1000.0000, carina 100.0000, PDV 220.0000, `NAB_VRED_BEZ_P` 1100.0000.
-- `PROC_CARINSKOG_TROSKA` = 5: osnovica 1050.0000, carina 105.0000, PDV 231.0000, nabavna 1105.0000.
+- `PROC_CARINSKOG_TROSKA` = 5: osnovica 1050.0000, carina 105.0000, PDV 231.0000, nabavna 1105.0000. Zatim `PROC_CARINSKOG_TROSKA` = 0: osnovica 1000 + 105 = 1105.0000, carina 110.5000, PDV 243.1000, nabavna 1110.5000 (treba 1000, 100, 220 i 1100).
 - `PROC_CARINSKOG_TROSKA` = 2.5: T = 0.02, osnovica 1020.0000 (treba 1025.0000), carina 102.0000, PDV 224.4000, nabavna 1102.0000.
 - `CARINSKA_OSNOVICA` = 1100: carina 110.0000; nabavna 1110.0000 (491 = 0) ili 1210.0000 (491 = 1); PDV 242.0000.
 
@@ -47,3 +47,4 @@ Na kopiji uneti 2.5 % i 0.5 %. Zatim po bazi proveriti (osnovica − F) / F prem
 3. Izmena količine briše ručno unetu osnovicu bez upozorenja.
 4. `KALKULACIJA` 988–992 poredi staru osnovicu sa starom neto vrednošću i ne gleda 491. Na redu sa osnovicom 1100, neto 1000 i iznosom troška 30 promena `ULAZ` = 11 daje `NAB_VRED_BEZ_P` = 1340.0000 umesto 1100 + 110 + 30 = 1240.0000.
 5. Samo u `DNEVNIK`: unos osnovice kad je F = 0 deli nulom (418–420).
+6. Vraćanje procenta na 0 ne poništava uvećanje, nego u osnovicu ugradi staru carinu (`KALKULACIJA_DVA` 384–390). Važi samo uz 491 <> 1.

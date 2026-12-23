@@ -18,6 +18,8 @@ Ako je bar jedan procenat različit od nule, iznosi se računaju redom iz osnovi
 
 U grani izmene procenta ulazni iznosi su 0, pa je x = 0.
 
+Pri unosu `PROD_VRED_BEZ_P` ili `PROD_VRED_SA_P` u `RACUN` četvrti i peti procenat se ne prosleđuju: `PROC_RAB4`, `PROC_RAB5`, `VRED_RAB4` i `VRED_RAB5` postaju 0. Neto cena se u istoj naredbi ipak računa sa starim procentima 4 i 5 (BR-PRC-054).
+
 ## Zaokruživanje
 Svaki iznos R4, pre sledećeg koraka. Procenat ima 2 decimale.
 
@@ -30,10 +32,11 @@ O = 1000, q = 10, st = 20, p1 = 10, p2 = 5: r1 = 100.0000, r2 = 45.0000. Zatim p
 Ispravan niz bi dao r5 = R4((1000 − 100 − 45 − 85.5) × 0.10) = 76.9500. Neto vrednost je i dalje 692.5500 (BR-PRC-054), pa zbir rabata (316.0000) ne odgovara razlici 1000 − 692.55 = 307.4500.
 
 ## Dokazi
-`P_IZRAC_RAB_KUPCU` 70–114 (linija 109: x); `RACUN` 614–646. Brojevi linija su iz tela bez komentara.
+`P_IZRAC_RAB_KUPCU` 70–114 (linija 109: x); `RACUN` 614–646, 855–898. Brojevi linija su iz tela bez komentara.
 
 ## Test na kopiji
 Na kopiji naći redove sa `PROC_RAB4` i `PROC_RAB5` <> 0 i uporediti `VRED_RAB5` sa oba načina.
 
 ## Sumnja na grešku u postojećem kodu
-Peti rabat ne oduzima četvrti. Greška je u iznosu `VRED_RAB5`, ne u neto ceni.
+1. Peti rabat ne oduzima četvrti. Greška je u iznosu `VRED_RAB5`, ne u neto ceni.
+2. Unos prodajne vrednosti briše rabate 4 i 5 iz reda, a ne iz neto cene. Primer i posledica su u BR-PRC-054.

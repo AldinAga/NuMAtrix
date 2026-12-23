@@ -10,6 +10,8 @@ Oznake: `R4(x)` / `R2(x)` = zaokruživanje na 4 / 2 decimale, polovina od nule (
 ## Pravilo
 Cene dobija iz `P_IZRAC_CENU_ZA_ULAZ` (prodajna, prosečna i poslednja nabavna i fakturna).
 
+Red sa `STORNO` = 1 se preskače: nema početnih cena, tarifa i carinska stopa ostaju iz `DNEVNIK_BI` (linija 103).
+
 1. Ulazna cena U: poslednja fakturna; 160 = 1: poslednja nabavna; 161 = 1: prosečna fakturna, a uz 160 = 1 prosečna nabavna.
 2. Opšti slučaj: `NAB_CENA_*` = `FAK_CENA_*` = `FAK_C_BEZRAB_*` = U.
 3. Tip 15: nabavna = prosečna, fakturna = poslednja; `KOLICINA` = `TRENUTNO_STANJE.KOLICINA` objekta; stare vrednosti = cena × ta količina.
@@ -30,7 +32,7 @@ Prodajna 120 / 144, U = 80 / 96, `ULAZ` = 10, st = 20: `NAB_VRED_BEZ_P` 800.0000
 116 = 1, prosečna nabavna 80 / 96, poslednja fakturna 82 / 98.4: `NAB_CENA_BEZ_P` 82.0000, `NAB_VRED_BEZ_P` 800.0000, `NAB_VRED_SA_P` 820.0000, `FAK_VRED_SA_P` 984.0000.
 
 ## Dokazi
-`CENA_TARIFA` 331–687. Brojevi linija su iz tela bez komentara.
+`CENA_TARIFA` 103, 331–687. Brojevi linija su iz tela bez komentara.
 
 ## Test na kopiji
 Na kopiji pročitati parametar 116 i naći redove gde je `NAB_VRED_SA_P` manje od `FAK_VRED_SA_P` bez rabata.

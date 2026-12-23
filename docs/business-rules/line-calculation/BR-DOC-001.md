@@ -8,7 +8,7 @@
 Oznake: `R4(x)` / `R2(x)` = zaokruživanje na 4 / 2 decimale, polovina od nule (i za negativne brojeve); `q` = količina; `st` = zbirna stopa PDV u procentima; `C` = cena, `V` = vrednost, `BP` = bez PDV, `SP` = sa PDV. Decimalni znak je tačka. Trigeri se navode bez prefiksa `DNEVNIK_BIU0_`; važi i za `RM_` blizanca osim odstupanja iz BR-DOC-007.
 
 ## Pravilo
-Trigeri rade pre upisa reda, redom po poziciji. Svaki prvo proverava `ISKLJUCI_SVE_TRIGERE` (BR-DOC-004), zatim tip dokumenta iz `VRSTA_DOKUMENTA.TIP_DOKUMENTA`.
+Trigeri rade pre upisa reda, redom po poziciji. Svaki prvo proverava `ISKLJUCI_SVE_TRIGERE` (BR-DOC-004), zatim tip dokumenta iz `VRSTA_DOKUMENTA.TIP_DOKUMENTA`. Izuzetak je `CENA_TARIFA`: ona pre svega izlazi ako je kolona `STORNO` samog reda = 1 (linija 103), pa takav red ne dobija početne cene. To nije `ZAGLAVLJE.STORNO`.
 
 | Poz. | Triger | Tipovi dokumenta |
 |---|---|---|
@@ -30,10 +30,10 @@ Nema iznosa.
 Nema parametara.
 
 ## Primer
-Unos stavke za artikal sa ulaznim uslovima: prodajna cena 100 / 120. Tip 2: `PROD_CENA_BEZ_P` = 100.0000. Tip 49: `PROD_CENA_BEZ_P` = 0.0000, jer `CENA_TARIFA` ne obrađuje tip 49.
+Unos stavke za artikal sa ulaznim uslovima: prodajna cena 100 / 120. Tip 2: `PROD_CENA_BEZ_P` = 100.0000. Tip 49: `PROD_CENA_BEZ_P` = 0.0000, jer `CENA_TARIFA` ne obrađuje tip 49. Tip 2 uz `STORNO` = 1 u redu: takođe 0.0000.
 
 ## Dokazi
-`CENA_TARIFA` 331, 689; `RACUN` 136; `RACUN_DVA` 127; `KALKULACIJA` 147; `KALKULACIJA_DVA` 128; `DNEVNIK_BI` 10. Brojevi linija su iz tela bez komentara.
+`CENA_TARIFA` 103, 331, 689; `RACUN` 136; `RACUN_DVA` 127; `KALKULACIJA` 147; `KALKULACIJA_DVA` 128; `DNEVNIK_BI` 10. Brojevi linija su iz tela bez komentara.
 
 ## Test na kopiji
 Za svaki tip dokumenta na kopiji uneti stavku, pa zabeležiti koje kolone su popunjene.

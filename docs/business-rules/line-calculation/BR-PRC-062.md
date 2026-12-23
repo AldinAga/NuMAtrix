@@ -20,6 +20,8 @@ Iznosi u procente: samo prvi iznos od petog ka prvom. Ponašanje po koloni:
 
 Procenat za rabate 2–5 se iz iznosa računa samo uz oznaku „na bruto”.
 
+Ako je `PROC_RAB1` = 0, a neki od rabata 2–5 nije, prva sledeća izmena količine, cene ili vrednosti upisuje ukupni procenat u `PROC_RAB1` (BR-PRC-061).
+
 ## Zaokruživanje
 Iznosi R4, procenti R2.
 
@@ -43,4 +45,5 @@ Na kopiji tražiti ulazne redove gde je zbir rabata različit od `FAK_VRED_BEZ_P
 1. Unos iznosa rabata 2 se tiho odbacuje.
 2. Iznosi rabata 3–5 daju nabavnu vrednost koja se ne slaže sa neto fakturnom.
 3. Unos iznosa rabata 1 na redu sa dva procenta ostavlja oba procenta, pa sledeća izmena pogrešno smanji nabavnu vrednost.
-4. Rabat 1 u iznosu jednakom celoj vrednosti prekida rad greškom deljenja nulom (linija 167; potvrđeno na test bazi).
+4. Drugi rabat od 10 % bez prvog se posle dve izmene količine obračuna dvaput: `NAB_VRED_BEZ_P` 810.0000 umesto 900.0000 (primer u BR-PRC-061).
+5. Rabat 1 u iznosu jednakom celoj vrednosti prekida rad greškom deljenja nulom (linija 167; potvrđeno na test bazi).

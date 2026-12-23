@@ -19,6 +19,10 @@ Put sa PDV: isto, ali od `PROD_CENA_SA_P`, uz Rc posle svakog rabata; zatim cena
 
 Neto vrednost nije bruto vrednost minus zbir rabata; računa se iz zaokružene neto cene.
 
+Upis `PROC_RAB1`: ako je `PROC_RAB1` = 0, rutina za neto cenu vraća ukupni procenat svih rabata. Grane prodajne cene, prodajne vrednosti, cene u valuti i iznosa rabata ga upisuju u `PROC_RAB1`. Grane količine i procenta rabata ga ne upisuju.
+
+Pri unosu `PROD_VRED_*` neto cena se računa sa starim procentima 4 i 5, iako se oni u redu brišu (BR-PRC-052).
+
 ## Zaokruživanje
 R4 posle svakog rabata. Rc i Rv: parametri 565 i 566, samo iznosi sa PDV.
 
@@ -30,11 +34,17 @@ q = 7, `PROD_CENA_SA_P` = 99.99, `PROD_CENA_BEZ_P` = 83.3250, p1 = 7.5, st = 20:
 
 Uz 569 = 1: vrednost sa PDV 647.4350. Uz 565 = 566 = 2 i 569 = 0: 92.4900 i 647.4300; uz 569 = 1: 92.4900 i 647.4400.
 
+Dvostruki rabat: cena 100, q = 10, p1 = 0, p2 = 10. Unos `PROD_CENA_BEZ_P` = 110: neto cena 99.0000, ali `PROC_RAB1` = 10.00. Zatim `IZLAZ` = 11: neto cena 89.1000, neto vrednost 980.1000 (treba 99.0000 i 1089.0000).
+
+Vrednost uz rabat 4: cena 100, q = 10, p1 = p4 = 10. Unos `PROD_VRED_BEZ_P` = 1100: neto cena 89.1000, a `PROC_RAB4` = 0.00. Zatim `IZLAZ` = 11: neto cena 99.0000, neto vrednost 1089.0000 (treba 89.1000 i 980.1000).
+
 ## Dokazi
-`P_IZRAC_PROD_VR_BEZ_RABAT` 76–217; `RACUN` 440–481, 614–646. Brojevi linija su iz tela bez komentara.
+`P_IZRAC_PROD_VR_BEZ_RABAT` 76–217; `RACUN` 440–481, 614–646, 757–803, 855–898; `RACUN_DVA` 300–335. Brojevi linija su iz tela bez komentara.
 
 ## Test na kopiji
 Na kopiji uporediti za sve izlazne redove `PROD_VRED_BEZ_P` − zbir rabata sa `PROD_V_BEZRAB_BEZP`; prikazati raspodelu razlika.
 
 ## Sumnja na grešku u postojećem kodu
-Izmena procenta 2 ili 3 zajedno sa njegovom oznakom „na bruto” u istoj naredbi: iznos koristi novu, a cena staru oznaku (`RACUN` 616, 625). Primer: cena 100, q = 10, p1 = 10, p2 = 5 na bruto → `VRED_RAB2` = 50.0000, a neto vrednost 855.0000 (treba 850.0000). Izmena same oznake ne pokreće obračun.
+1. Dvostruki rabat: `PROC_RAB1` = 0, a neki od rabata 2–5 nije. Unos prodajne cene ili vrednosti (dinarske ili u valuti) upiše ukupni procenat u `PROC_RAB1`. Svaka sledeća izmena reda ga obračuna još jednom. Samo izmene količine ne izazivaju upis.
+2. Unos prodajne vrednosti kad su `PROC_RAB1` <> 0 i rabat 4 ili 5 <> 0: rabati 4 i 5 nestaju iz reda, pa sledeća izmena povećava neto cenu i PDV. Kad je `PROC_RAB1` = 0, ukupni procenat iz tačke 1 slučajno nadoknađuje obrisani.
+3. Izmena procenta 2 ili 3 zajedno sa njegovom oznakom „na bruto” u istoj naredbi: iznos koristi novu, a cena staru oznaku (`RACUN` 616, 625). Primer: cena 100, q = 10, p1 = 10, p2 = 5 na bruto → `VRED_RAB2` = 50.0000, a neto vrednost 855.0000 (treba 850.0000). Izmena same oznake ne pokreće obračun.

@@ -15,7 +15,7 @@ Stara cena = `PROD_C_BEZRAB_*`, nova cena = `PROD_CENA_*`, q = `KOLICINA`.
 3. Osnovica B: modul 1 i parametar 146 <> 1 → D_SP; inače D_BP.
 4. `OBRACUNATI_PDVi` = R4(B × stopa i / 100).
 5. `VRED_RAZLIKA_U_CENI` = D_SP u modulu 1, inače B.
-6. `MARZA` = R2(B / (stara količina × stara cena) × 100); cena je sa PDV kad je B sa PDV.
+6. `MARZA` = R2(B / (stara količina × stara cena) × 100); cena je sa PDV kad je B sa PDV. Pri izmeni `KOLICINA` marža se upisuje samo u modulu 1 uz 146 <> 1; inače ostaje stara.
 
 ## Zaokruživanje
 R4 iznosi, R2 marža.
@@ -40,5 +40,5 @@ Na kopiji pročitati parametar 146 i uporediti PDV nivelacije sa glavnom knjigom
 
 ## Sumnja na grešku u postojećem kodu
 1. Uz modul 1 i 146 <> 1 PDV je 20 % od iznosa koji već sadrži PDV: 60.0000 umesto 50.0000.
-2. Izmena količine deli novu razliku starom količinom: razlika 100, marža 8.33 za q = 10; `KOLICINA` = 20 daje `MARZA` = 16.67 umesto 8.33.
-3. `PROD_CENA_BEZ_P` računa novu vrednost sa starom, a staru vrednost sa novom količinom, pa je pogrešno ako se obe promene odjednom.
+2. Samo modul 1 i 146 <> 1: izmena količine deli novu razliku starom količinom. Razlika 100, marža 8.33 za q = 10; `KOLICINA` = 20 daje `MARZA` = 16.67 umesto 8.33. U ostalim slučajevima marža se ne upisuje i ostaje 8.33, što je ispravno.
+3. `PROD_CENA_BEZ_P` i `PROD_VRED_BEZ_P` (335, 380) koriste staru količinu za novu cenu ili vrednost, a novu količinu za staru vrednost, pa je pogrešno ako se u istoj naredbi promeni i `KOLICINA`. Modul 2, stara 100 / 120, q = 10; `KOLICINA` = 20 i `PROD_VRED_BEZ_P` = 2500 odjednom: `PROD_CENA_BEZ_P` = 250.0000 umesto 125.0000.
