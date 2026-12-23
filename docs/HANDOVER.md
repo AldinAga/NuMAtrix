@@ -8,7 +8,8 @@ Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0001-AGE
 
 ## Unfinished
 1. TASK-0001-101, 103 and 106 are in TESTING. In a local clone, run `claude` once and accept the trust question, then start `claude --agent master-orchestrator` and check three things: a director starts a specialist, an edit outside a scope is refused, and a `src/` file is refused. Record the result as evidence.
-2. BATCH-0002 waits for the owner's approval. Part A needs nothing else; part B also needs the isolated copy (U-01).
+2. TASK-0001-108 is in TESTING: GitHub did not start CI because of a billing problem on the account. After the owner resolves it, re-run the checks on the pull request.
+3. BATCH-0002 waits for the owner's approval. Part A needs nothing else; part B also needs the isolated copy (U-01).
 
 ## Blockers and warnings
 - Blockers B1 to B4 in `PROJECT-STATUS.md` are unchanged.

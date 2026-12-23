@@ -22,7 +22,7 @@
     "CI run on the pull request"
   ],
   "risk": "MEDIUM",
-  "status": "COMPLETED",
+  "status": "TESTING",
   "evidence": [
     "QUALITY-GATES.md covers every status transition",
     "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
@@ -30,6 +30,6 @@
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": [
-    "CI result is visible only after the pull request is open"
+    "GitHub did not start the CI job on 2026-12-23: account payments failed or the spending limit was reached. The owner must resolve this under Billing & plans"
   ]
 }

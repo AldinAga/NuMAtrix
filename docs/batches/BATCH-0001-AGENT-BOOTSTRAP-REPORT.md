@@ -15,6 +15,7 @@ Organizacija agenata postoji u repozitorijumu i Claude Code je učitava. Čine j
 | Testovi `tools/governance` | 22 od 22 prolazi |
 | Testovi `tools/metadata` | 7 od 7 prolazi |
 | Ugnežđeno delegiranje u cloud sesiji | **Nije uspelo:** okruženje ograničava dubinu na 1, pa probni subagent nije imao alat za pokretanje drugih |
+| CI na GitHubu | **Nije pokrenut:** GitHub javlja neuspelo plaćanje ili dostignut limit potrošnje na nalogu. Iste tri provere prolaze lokalno |
 | Nezavisan pregled | Prvi pregled: odbijeno, 4 blokirajuća nalaza (najvažniji: zaštita opsega bi na Windowsu propustila izmene sa našim slovima). Posle ispravki drugi recenzent: **odobreno**, bez blokirajućih nalaza |
 
 ## Šta nije provereno
@@ -23,7 +24,7 @@ Organizacija agenata postoji u repozitorijumu i Claude Code je učitava. Čine j
 - Zaštita opsega (hook) u stvarnoj sesiji. Testirana je kao program, sa istim oblikom ulaza, ali ne uživo.
 - Rad na Windows računaru vlasnika. Potreban je Python dostupan kao `python`.
 
-Zato zadaci TASK-0001-101, 103 i 106 ostaju u statusu TESTING. Postupak provere je u [primopredaji](../HANDOVER.md).
+Zato zadaci TASK-0001-101, 103, 106 i 108 (CI) ostaju u statusu TESTING. Postupak provere je u [primopredaji](../HANDOVER.md).
 
 ## Izvršenje 12 zadataka
 
