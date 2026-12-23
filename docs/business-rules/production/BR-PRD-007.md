@@ -12,7 +12,7 @@ Oznake dokaza su u [README](README.md#oznake).
 2. Provera za **rad** poredi stari procenat rada sa novim procentom **ostalog troška**, a stari iznos rada sa novim iznosom ostalog troška. Trebalo bi da poredi rad sa radom [pročitano; ime polja to pokazuje].
 3. Posledice [sve izvršeno]:
    - ako red ima rad ili ostali trošak, a oni nisu jednaki, **promena količine i planske cene se ne preračunava**. Vrednosti ostaju stare;
-   - ručno unet iznos rada odmah postaje 0, ako red nema ni rad ni ostali trošak. Ako red već ima rad ili trošak, uneti iznos ostaje i procenat se računa iz njega (V = 100, rad 20 %, unos 300: ostaje 300, procenat 200) [izvršeno];
+   - ručno unet iznos rada ne ostaje ako red nema ni rad ni ostali trošak (postaje 0), ni ako su rad i ostali trošak jednaki (vraća se na iznos iz procenta: V = 100, rad 20 % i trošak 20 %, unos 300: ostaje 120). Ako se rad i ostali trošak razlikuju, uneti iznos ostaje i procenat se računa iz njega (V = 100, rad 20 %, unos 300: ostaje 300, procenat 200) [izvršeno];
    - iznos ostalog troška unet u izmeni ne ostaje: vraća se na iznos iz upisanog procenta troška, a bez procenta postaje 0, i kada je jednak starom iznosu rada. Ostaje samo ako se u istoj izmeni i procenat i iznos troška izjednače sa starim procentom i iznosom rada. Na redu bez rada se tada upisuje i procenat rada −100;
    - ako red ima ostali trošak bez rada, sledeća **bilo koja** izmena upisuje procenat rada −100;
    - ako red ima rad ili trošak, a oni nisu jednaki, uneti iznos energije se ne prihvata: vraća se na iznos iz procenta, a bez procenta na 0;
