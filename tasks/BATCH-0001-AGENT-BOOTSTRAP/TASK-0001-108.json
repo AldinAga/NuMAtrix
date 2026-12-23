@@ -30,6 +30,6 @@
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": [
-    "GitHub did not start the CI job on 2026-12-23: account payments failed or the spending limit was reached. The owner must resolve this under Billing & plans"
+    "GitHub did not start the CI job on 2026-12-23, for a reason outside the code; re-run it when Actions is available"
   ]
 }
