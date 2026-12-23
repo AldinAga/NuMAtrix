@@ -44,99 +44,102 @@
           <DockPanel MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
             <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
             <TextBlock DockPanel.Dock="Top" Text="{Binding [exec.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
-            <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Kpis}" Margin="{DynamicResource TilesMargin}" Focusable="False">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
-                    <StackPanel>
-                      <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" />
-                      <TextBlock Text="{Binding Value}" Style="{StaticResource Figure}" />
-                      <TextBlock Text="{Binding Note}" Style="{StaticResource Small}" />
-                    </StackPanel>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="{DynamicResource GapLength}" /><ColumnDefinition /><ColumnDefinition Width="{DynamicResource GapLength}" /><ColumnDefinition /></Grid.ColumnDefinitions>
-              <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="{DynamicResource GapLength}" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-              <Border x:Name="FlowCard" Style="{StaticResource Card}">
-                <DockPanel>
-                  <TextBlock DockPanel.Dock="Top" Text="{Binding [flow.title]}" Style="{StaticResource Heading}" Margin="0,0,0,2" />
-                  <TextBlock DockPanel.Dock="Top" Text="{Binding [flow.unit]}" Style="{StaticResource Small}" Margin="0,0,0,10" />
-                  <CheckBox DockPanel.Dock="Bottom" x:Name="FlowTable" Content="{Binding [flow.table]}" HorizontalAlignment="Left" Margin="0,12,0,0" />
-                  <Grid>
-                    <DockPanel Visibility="{Binding IsChecked, ElementName=FlowTable, Converter={StaticResource HiddenWhenTrue}}">
-                      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
-                        <Border Width="10" Height="10" CornerRadius="3" Background="{DynamicResource Series1Brush}" />
-                        <TextBlock Text="{Binding [flow.in]}" FontSize="12" Margin="6,0,16,0" />
-                        <Border Width="10" Height="10" CornerRadius="3" Background="{DynamicResource Series2Brush}" />
-                        <TextBlock Text="{Binding [flow.out]}" FontSize="12" Margin="6,0,0,0" />
+            <DockPanel Margin="{DynamicResource TilesMargin}">
+              <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Kpis}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding Value}" Style="{StaticResource Figure}" />
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource Small}" />
                       </StackPanel>
-                      <Grid Height="176" VerticalAlignment="Top" AutomationProperties.Name="{Binding FlowSummary}">
-                        <!-- 45 px is one million. Each number stands in the margin, centered on its line. -->
-                        <Grid Margin="0,0,0,24" Height="152">
-                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="1" VerticalAlignment="Bottom" Margin="18,0,0,0" />
-                          <TextBlock Text="0" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,-8" />
-                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="46" VerticalAlignment="Bottom" Margin="18,0,0,0" />
-                          <TextBlock Text="1" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,37" />
-                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="91" VerticalAlignment="Bottom" Margin="18,0,0,0" />
-                          <TextBlock Text="2" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,82" />
-                          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="136" VerticalAlignment="Bottom" Margin="18,0,0,0" />
-                          <TextBlock Text="3" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,127" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid>
+                <Grid.ColumnDefinitions><!-- Two columns in the ratio of the cards above: three equal ones would each be rounded up and push the last card 1 px out. -->
+                <ColumnDefinition /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Border x:Name="FlowCard" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding [flow.title]}" Style="{StaticResource Heading}" Margin="0,0,0,2" />
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding [flow.unit]}" Style="{StaticResource Small}" Margin="0,0,0,10" />
+                    <CheckBox DockPanel.Dock="Bottom" x:Name="FlowTable" Content="{Binding [flow.table]}" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                    <Grid>
+                      <DockPanel Visibility="{Binding IsChecked, ElementName=FlowTable, Converter={StaticResource HiddenWhenTrue}}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                          <Border Width="10" Height="10" CornerRadius="3" Background="{DynamicResource Series1Brush}" />
+                          <TextBlock Text="{Binding [flow.in]}" FontSize="12" Margin="6,0,16,0" />
+                          <Border Width="10" Height="10" CornerRadius="3" Background="{DynamicResource Series2Brush}" />
+                          <TextBlock Text="{Binding [flow.out]}" FontSize="12" Margin="6,0,0,0" />
+                        </StackPanel>
+                        <Grid Height="176" VerticalAlignment="Top" AutomationProperties.Name="{Binding FlowSummary}">
+                          <!-- 45 px is one million. Each number stands in the margin, centered on its line. -->
+                          <Grid Margin="0,0,0,24" Height="152">
+                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="1" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                            <TextBlock Text="0" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,-8" />
+                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="46" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                            <TextBlock Text="1" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,37" />
+                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="91" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                            <TextBlock Text="2" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,82" />
+                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Height="136" VerticalAlignment="Bottom" Margin="18,0,0,0" />
+                            <TextBlock Text="3" Style="{StaticResource Small}" FontSize="11" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,127" />
+                          </Grid>
+                          <ItemsControl ItemsSource="{Binding Flow}" Margin="18,0,0,0" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate>
+                                <DockPanel Background="Transparent" ToolTip="{Binding Detail}">
+                                  <TextBlock DockPanel.Dock="Bottom" Text="{Binding Week}" Style="{StaticResource Small}" FontSize="11" Height="16" Margin="0,8,0,0" TextAlignment="Center" TextWrapping="NoWrap" />
+                                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                                    <Border Width="14" Height="{Binding InHeight}" VerticalAlignment="Bottom" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource Series1Brush}" Margin="0,0,2,0" />
+                                    <TextBlock Text="0" Visibility="{Binding NoReceipts}" Style="{StaticResource Small}" FontSize="11" Width="14" TextAlignment="Center" VerticalAlignment="Bottom" Margin="-14,0,0,1" />
+                                    <Border Width="14" Height="{Binding OutHeight}" VerticalAlignment="Bottom" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource Series2Brush}" />
+                                    <TextBlock Text="0" Visibility="{Binding NoObligations}" Style="{StaticResource Small}" FontSize="11" Width="14" TextAlignment="Center" VerticalAlignment="Bottom" Margin="-14,0,0,1" />
+                                  </StackPanel>
+                                </DockPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
                         </Grid>
-                        <ItemsControl ItemsSource="{Binding Flow}" Margin="18,0,0,0" Focusable="False">
-                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                              <DockPanel Background="Transparent" ToolTip="{Binding Detail}">
-                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Week}" Style="{StaticResource Small}" FontSize="11" Height="16" Margin="0,8,0,0" TextAlignment="Center" TextWrapping="NoWrap" />
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                                  <Border Width="14" Height="{Binding InHeight}" VerticalAlignment="Bottom" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource Series1Brush}" Margin="0,0,2,0" />
-                                  <TextBlock Text="0" Visibility="{Binding NoReceipts}" Style="{StaticResource Small}" FontSize="11" Width="14" TextAlignment="Center" VerticalAlignment="Bottom" Margin="-14,0,0,1" />
-                                  <Border Width="14" Height="{Binding OutHeight}" VerticalAlignment="Bottom" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource Series2Brush}" />
-                                  <TextBlock Text="0" Visibility="{Binding NoObligations}" Style="{StaticResource Small}" FontSize="11" Width="14" TextAlignment="Center" VerticalAlignment="Bottom" Margin="-14,0,0,1" />
-                                </StackPanel>
-                              </DockPanel>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                      </Grid>
-                    </DockPanel>
-                    <DataGrid ItemsSource="{Binding Flow}" Visibility="{Binding IsChecked, ElementName=FlowTable, Converter={StaticResource ShownWhenTrue}}" AutomationProperties.Name="{Binding [flow.title]}">
+                      </DockPanel>
+                      <DataGrid ItemsSource="{Binding Flow}" Visibility="{Binding IsChecked, ElementName=FlowTable, Converter={StaticResource ShownWhenTrue}}" AutomationProperties.Name="{Binding [flow.title]}">
+                        <DataGrid.Columns>
+                          <DataGridTextColumn Header="{Binding DataContext[flow.week], Source={x:Reference Navigation}}" Binding="{Binding Week}" Width="*" />
+                          <DataGridTextColumn Header="{Binding DataContext[flow.in], Source={x:Reference Navigation}}" Binding="{Binding In}" Width="*" />
+                          <DataGridTextColumn Header="{Binding DataContext[flow.out], Source={x:Reference Navigation}}" Binding="{Binding Out}" Width="*" />
+                        </DataGrid.Columns>
+                      </DataGrid>
+                    </Grid>
+                  </DockPanel>
+                </Border>
+                <Border x:Name="PlanCard" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding [pay.title]}" Style="{StaticResource Heading}" />
+                    <DataGrid ItemsSource="{Binding Payments}" AutomationProperties.Name="{Binding [pay.title]}">
                       <DataGrid.Columns>
-                        <DataGridTextColumn Header="{Binding DataContext[flow.week], Source={x:Reference Navigation}}" Binding="{Binding Week}" Width="*" />
-                        <DataGridTextColumn Header="{Binding DataContext[flow.in], Source={x:Reference Navigation}}" Binding="{Binding In}" Width="*" />
-                        <DataGridTextColumn Header="{Binding DataContext[flow.out], Source={x:Reference Navigation}}" Binding="{Binding Out}" Width="*" />
+                        <DataGridTextColumn Header="{Binding DataContext[pay.due], Source={x:Reference Navigation}}" Binding="{Binding Due}" Width="100" />
+                        <DataGridTextColumn Header="{Binding DataContext[pay.partner], Source={x:Reference Navigation}}" Binding="{Binding Partner}" Width="*" />
+                        <DataGridTextColumn Header="{Binding DataContext[pay.doc], Source={x:Reference Navigation}}" Binding="{Binding Document}" Width="94" />
+                        <DataGridTextColumn Header="{Binding DataContext[pay.amount], Source={x:Reference Navigation}}" Binding="{Binding Amount}" Width="116" HeaderStyle="{StaticResource NumberHeader}">
+                          <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextAlignment" Value="Right" /><Setter Property="Margin" Value="2,0" /></Style>
+                          </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="{Binding DataContext[pay.status], Source={x:Reference Navigation}}" Width="124">
+                          <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><ContentControl Margin="2,0,0,0" Style="{StaticResource Badge}" Tag="{Binding Kind}" Content="{Binding Status}" /></DataTemplate>
+                          </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                       </DataGrid.Columns>
                     </DataGrid>
-                  </Grid>
-                </DockPanel>
-              </Border>
-              <Border x:Name="PlanCard" Style="{StaticResource Card}">
-                <DockPanel>
-                  <TextBlock DockPanel.Dock="Top" Text="{Binding [pay.title]}" Style="{StaticResource Heading}" />
-                  <DataGrid ItemsSource="{Binding Payments}" AutomationProperties.Name="{Binding [pay.title]}">
-                    <DataGrid.Columns>
-                      <DataGridTextColumn Header="{Binding DataContext[pay.due], Source={x:Reference Navigation}}" Binding="{Binding Due}" Width="100" />
-                      <DataGridTextColumn Header="{Binding DataContext[pay.partner], Source={x:Reference Navigation}}" Binding="{Binding Partner}" Width="*" />
-                      <DataGridTextColumn Header="{Binding DataContext[pay.doc], Source={x:Reference Navigation}}" Binding="{Binding Document}" Width="94" />
-                      <DataGridTextColumn Header="{Binding DataContext[pay.amount], Source={x:Reference Navigation}}" Binding="{Binding Amount}" Width="116" HeaderStyle="{StaticResource NumberHeader}">
-                        <DataGridTextColumn.ElementStyle>
-                          <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextAlignment" Value="Right" /></Style>
-                        </DataGridTextColumn.ElementStyle>
-                      </DataGridTextColumn>
-                      <DataGridTemplateColumn Header="{Binding DataContext[pay.status], Source={x:Reference Navigation}}" Width="124">
-                        <DataGridTemplateColumn.CellTemplate>
-                          <DataTemplate><ContentControl Style="{StaticResource Badge}" Tag="{Binding Kind}" Content="{Binding Status}" /></DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                      </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                  </DataGrid>
-                </DockPanel>
-              </Border>
-            </Grid>
+                  </DockPanel>
+                </Border>
+              </Grid>
+            </DockPanel>
           </DockPanel>
         </ScrollViewer>
 
@@ -144,11 +147,12 @@
           <DockPanel MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
             <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
             <TextBlock DockPanel.Dock="Top" Text="{Binding [br.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="{DynamicResource GapLength}" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
-              <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="{DynamicResource GapLength}" /><RowDefinition /></Grid.RowDefinitions>
-              <Border Style="{StaticResource Card}">
+            <Grid Margin="{DynamicResource TilesMargin}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /></Grid.RowDefinitions>
+              <Border Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
                 <StackPanel>
+                  <TextBlock Text="{Binding [br.form]}" Style="{StaticResource Heading}" Margin="0" />
                   <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="20" /><ColumnDefinition /></Grid.ColumnDefinitions>
                     <StackPanel>
@@ -178,7 +182,7 @@
                   </StackPanel>
                 </StackPanel>
               </Border>
-              <Border Grid.Row="2" Style="{StaticResource Card}">
+              <Border Grid.Row="1" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Top" Text="{Binding [br.check]}" Style="{StaticResource Heading}" />
                   <ItemsControl ItemsSource="{Binding Findings}" Focusable="False">
@@ -189,7 +193,7 @@
                   </ItemsControl>
                 </DockPanel>
               </Border>
-              <Border Grid.Column="2" Grid.RowSpan="3" Style="{StaticResource Card}">
+              <Border Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource Card}" Margin="{DynamicResource TileMargin}">
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Top" Text="{Binding [br.history]}" Style="{StaticResource Heading}" />
                   <Button DockPanel.Dock="Bottom" Content="{Binding [br.back]}" Click="Restore" Margin="0,12,0,0" />
@@ -293,8 +297,8 @@
               <TextBlock Text="{Binding [login.user]}" Style="{StaticResource Label}" Margin="0,24,0,4" />
               <TextBox AutomationProperties.Name="{Binding [login.user]}" />
               <TextBlock Text="{Binding [login.pass]}" Style="{StaticResource Label}" />
-              <PasswordBox IsEnabled="False" AutomationProperties.Name="{Binding [login.pass]}" />
-              <Button Content="{Binding [login.go]}" Style="{StaticResource Primary}" IsEnabled="False" Margin="0,20,0,0" />
+              <PasswordBox AutomationProperties.Name="{Binding [login.pass]}" />
+              <Button Content="{Binding [login.go]}" Style="{StaticResource Primary}" Click="SignIn" Margin="0,20,0,0" />
               <TextBlock Text="{Binding [login.note]}" Style="{StaticResource Small}" Margin="0,14,0,0" />
               <TextBlock Text="{Binding LoginMessage}" Style="{StaticResource Small}" Margin="0,14,0,0" />
             </StackPanel>

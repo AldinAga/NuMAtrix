@@ -25,9 +25,8 @@ public static class ThemeResources
         var s = brand.Spacing;
         target["PagePadding"] = new Thickness(s.Page, s.Page * 0.8, s.Page, s.Page * 0.8);
         target["CardPadding"] = new Thickness(s.Card);
-        target["GapLength"] = new GridLength(s.Gap);
         target["TileMargin"] = new Thickness(s.Gap / 2.0);
-        target["TilesMargin"] = new Thickness(-s.Gap / 2.0, 0, -s.Gap / 2.0, s.Gap / 2.0);
+        target["TilesMargin"] = new Thickness(-s.Gap / 2.0);
         target["ControlPadding"] = new Thickness(s.ControlX, s.ControlY, s.ControlX, s.ControlY);
 
         var w = brand.Typography.Weights;

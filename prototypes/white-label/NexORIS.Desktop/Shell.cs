@@ -132,7 +132,7 @@ public sealed class Shell : INotifyPropertyChanged
     public string SplashTitle => Text(Brand.Splash.Title);
     public string SplashSubtitle => Text(Brand.Splash.Subtitle);
     public string Tagline => Brand.Tagline(_language) ?? "";
-    public ImageSource? WindowIcon => Brand.Assets.WindowsIcon is { } icon ? BitmapFrame.Create(new Uri(Path.Combine(Assets, icon)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad) : null;
+    public ImageSource? WindowIcon => Load(Brand.Assets.WindowsIcon, file => BitmapFrame.Create(new Uri(file), BitmapCreateOptions.None, BitmapCacheOption.OnLoad));
     /// <summary>The navigation is dark in every theme, so it takes the logo for dark surfaces.</summary>
     public ImageSource? NavigationLogo => Image(Brand.Assets.LogoDark);
     /// <summary>Paper is always light, whatever theme the screen uses.</summary>
@@ -173,13 +173,14 @@ public sealed class Shell : INotifyPropertyChanged
     ];
 
     /// <summary>Overdue items are not here: they are in the table and in their own figure.</summary>
-    public IReadOnlyList<FlowWeek> Flow => [Week("23.12.", 1.42m, 1.25m), Week("30.12.", 0.98m, 0.685m), Week("06.01.", 1.13m, 0), Week("13.01.", 1.24m, 2.1m), Week("20.01.", 0.54m, 1.9m)];
+    public IReadOnlyList<FlowWeek> Flow => [Week("23.12.", 1.42m, 1.25m), Week("30.12.", 0.98m, 0.685m), Week("06.01.", 1.13m, 0), Week("13.01.", 1.24m, 2.1m), Week("20.01.", 0.54m, 1.9m, "22.01.")];
 
     /// <summary>What a screen reader says instead of the picture.</summary>
     public string FlowSummary => $"{this["flow.title"]}. {this["flow.unit"]}. " + string.Join("; ", Flow.Select(f => f.Detail.Replace("\n", ", ")));
 
-    private FlowWeek Week(string from, decimal receipts, decimal obligations) => new(from, receipts * 1_000_000, obligations * 1_000_000,
-        $"{this["flow.week"]} {from}\n{this["flow.in"]}: {FlowWeek.Amount(receipts * 1_000_000)}\n{this["flow.out"]}: {FlowWeek.Amount(obligations * 1_000_000)}");
+    /// <param name="until">Last day, when the 30 days end before the week does.</param>
+    private FlowWeek Week(string from, decimal receipts, decimal obligations, string? until = null) => new(from, receipts * 1_000_000, obligations * 1_000_000,
+        $"{this["flow.week"]} {from}{(until is null ? "" : $" ({this["flow.until"]} {until})")}\n{this["flow.in"]}: {FlowWeek.Amount(receipts * 1_000_000)}\n{this["flow.out"]}: {FlowWeek.Amount(obligations * 1_000_000)}");
 
     // Components page
     public double Progress { get; private set; } = 40;
@@ -245,10 +246,9 @@ public sealed class Shell : INotifyPropertyChanged
             _history.Publish(Draft(), _basedOn, this["user"], EditReason);
             LoadEditor();
             Show(_history.Profile);
-            Findings = Describe(_validator.Check(_history.Current.Changes).Findings);
             Notify("Success", $"{this["br.published"]} {_history.Current.Number}.");
         }
-        catch (Exception e) when (e is BrandRefusedException or ArgumentException or BrandConflictException)
+        catch (Exception e) when (e is BrandRefusedException or ArgumentException or BrandConflictException or IOException)
         {
             Refuse(e);
         }
@@ -260,6 +260,7 @@ public sealed class Shell : INotifyPropertyChanged
         {
             BrandRefusedException refused => Describe(refused.Findings),
             BrandConflictException conflict => [new("Danger", string.Format(this["br.conflict"], conflict.Newest))],
+            IOException => [new("Danger", this["br.busy"])],
             _ => [new("Danger", this["br.noreason"])],
         };
         Notify("Danger", this["br.refused"]);
@@ -275,7 +276,7 @@ public sealed class Shell : INotifyPropertyChanged
         {
             _history.Rollback(SelectedVersion.Number, _basedOn, this["user"]);
         }
-        catch (Exception e) when (e is BrandRefusedException or BrandConflictException)
+        catch (Exception e) when (e is BrandRefusedException or BrandConflictException or IOException)
         {
             // Today's rules may refuse a version that was fine when it was published.
             Refuse(e);
@@ -311,16 +312,18 @@ public sealed class Shell : INotifyPropertyChanged
 
     private static JsonObject Read(string file) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(Home, file)))!;
 
+    private static ImageSource? Image(string? asset) => Load(asset, SvgLogo.Load);
+
     /// <summary>A logo that cannot be drawn becomes the name in letters; it must never stop the program.</summary>
-    private static DrawingImage? Image(string? asset)
+    internal static ImageSource? Load(string? asset, Func<string, ImageSource> read)
     {
         if (asset is null)
             return null;
         try
         {
-            return SvgLogo.Load(Path.Combine(Assets, asset));
+            return read(Path.Combine(Assets, asset));
         }
-        catch (Exception e) when (e is IOException or FormatException or System.Xml.XmlException or NotSupportedException)
+        catch (Exception e) when (e is IOException or FormatException or System.Xml.XmlException or NotSupportedException or ArgumentException or OverflowException)
         {
             return null;
         }
@@ -352,6 +355,8 @@ public sealed class Shell : INotifyPropertyChanged
         (EditProduct, EditEdition, EditCompany) = (p.Identity.ProductName, p.Identity.EditionName ?? "", p.Identity.CompanyName ?? "");
         (EditAction, EditOnAction, EditNavigation, EditAccent) = (p.Themes.Light.Action, p.Themes.Light.OnAction, p.Themes.Light.Navigation, p.Themes.Light.NavigationAccent);
         Findings = Describe(_validator.Check(_history.Current.Changes).Findings);
+        if (_history.DamagedLines > 0)
+            Findings = [new("Danger", string.Format(this["br.damaged"], _history.DamagedLines)), .. Findings];
     }
 
     /// <summary>Only the fields that the person changed; the rest keeps following the product defaults.</summary>
@@ -373,7 +378,7 @@ public sealed class Shell : INotifyPropertyChanged
         Edit(light, "navigationAccent", EditAccent, p.Themes.Light.NavigationAccent);
 
         // Assigned by hand: a merge patch would drop the null that means "the company has no such value".
-        var draft = (JsonObject)_history.Current.Changes.DeepClone();
+        var draft = (JsonObject)_history.UsableChanges.DeepClone();
         Assign(Child(draft, "identity"), identity);
         Assign(Child(Child(draft, "themes"), "light"), light);
         return draft;

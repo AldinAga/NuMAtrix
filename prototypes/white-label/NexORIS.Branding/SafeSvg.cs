@@ -38,6 +38,10 @@ internal static partial class SafeSvg
         {
             return "not valid XML, line " + e.LineNumber;
         }
+        catch (IOException)
+        {
+            return "cannot be read";
+        }
     }
 
     private static string? Attributes(XmlReader reader)
@@ -53,9 +57,10 @@ internal static partial class SafeSvg
                 "xmlns" or "role" or "aria-label" or "aria-labelledby" or "id" => true,
                 "fill" or "stroke" => Color().IsMatch(reader.Value),
                 "viewBox" => ViewBox().IsMatch(reader.Value),
-                "d" => PathData().IsMatch(reader.Value),
+                "d" => PathData().IsMatch(reader.Value) && !LongNumber().IsMatch(reader.Value),
                 "transform" => Transform().IsMatch(reader.Value),
-                "x" or "y" or "width" or "height" or "rx" or "ry" or "stroke-width" => Number().IsMatch(reader.Value),
+                "x" or "y" => Number().IsMatch(reader.Value),
+                "width" or "height" or "rx" or "ry" or "stroke-width" => Number().IsMatch(reader.Value) && !reader.Value.StartsWith('-'),
                 "stroke-linecap" or "stroke-linejoin" => reader.Value is "round" or "butt" or "miter",
                 _ => false,
             };
@@ -81,6 +86,10 @@ internal static partial class SafeSvg
     private static partial Regex Transform();
 
     // Empty path data is valid SVG and draws nothing.
-    [GeneratedRegex(@"\A(\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,\s]*)?\z", RegexOptions.NonBacktracking)]
+    [GeneratedRegex(@"\A(\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9+\-.,\s]*)?\z", RegexOptions.NonBacktracking)]
     private static partial Regex PathData();
+
+    // A number that overflows gives the drawing an endless size, and then the window cannot be laid out.
+    [GeneratedRegex(@"\d{10,}")]
+    private static partial Regex LongNumber();
 }

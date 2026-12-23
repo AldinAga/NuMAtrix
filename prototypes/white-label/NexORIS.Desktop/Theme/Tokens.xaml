@@ -35,7 +35,6 @@
   <Thickness x:Key="TileMargin">8</Thickness>
   <Thickness x:Key="TilesMargin">8</Thickness>
   <Thickness x:Key="ControlPadding">8</Thickness>
-  <GridLength x:Key="GapLength">8</GridLength>
   <FontFamily x:Key="BrandFont">Segoe UI</FontFamily>
   <FontWeight x:Key="LightWeight">Normal</FontWeight>
   <FontWeight x:Key="BookWeight">Normal</FontWeight>

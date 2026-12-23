@@ -19,6 +19,8 @@ internal static class SvgLogo
         var drawing = Draw(svg);
         // A transparent frame keeps the clear space of the original.
         drawing.Children.Insert(0, new GeometryDrawing(Brushes.Transparent, null, new RectangleGeometry(box)));
+        if (!double.IsFinite(drawing.Bounds.Width + drawing.Bounds.Height))
+            throw new FormatException("The drawing has no finite size");
         drawing.Freeze();
         return new DrawingImage(drawing);
     }

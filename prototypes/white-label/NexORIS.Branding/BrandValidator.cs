@@ -128,9 +128,24 @@ public sealed partial class BrandValidator(JsonObject defaults, JsonObject schem
 
     private static string? IconProblem(string file)
     {
-        using var stream = File.OpenRead(file);
-        var start = new byte[4];
-        return stream.Length > 1_000_000 ? "larger than 1 MB" : stream.ReadAtLeast(start, 4, throwOnEndOfStream: false) == 4 && start is [0, 0, 1, 0] ? null : "not a Windows icon";
+        try
+        {
+            if (new FileInfo(file).Length > 1_000_000)
+                return "larger than 1 MB";
+            // Header: reserved 0, type 1, count. Then 16 bytes per picture, the last 8 being its size and offset.
+            var icon = File.ReadAllBytes(file);
+            var count = icon is [0, 0, 1, 0, _, 0, ..] ? icon[4] : 0;
+            if (count == 0 || icon.Length < 6 + 16 * count)
+                return "not a Windows icon";
+            for (var i = 0; i < count; i++)
+                if (BitConverter.ToUInt32(icon, 14 + 16 * i) is var size && (size == 0 || BitConverter.ToUInt32(icon, 18 + 16 * i) + (long)size > icon.Length))
+                    return "not a complete Windows icon";
+            return null;
+        }
+        catch (IOException)
+        {
+            return "cannot be read";
+        }
     }
 
     public static double Contrast(string a, string b)

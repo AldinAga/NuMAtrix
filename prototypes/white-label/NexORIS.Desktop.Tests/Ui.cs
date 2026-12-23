@@ -60,6 +60,12 @@ public sealed class Ui : IDisposable
     public Shell Shell(string profile, bool dark = false, string page = "executive", string language = "sr-Latn-RS") =>
         new(language, profile, dark, page, Path.Combine(_data, Guid.NewGuid().ToString("N")));
 
+    public (Shell Shell, string File) ShellWithHistory(string profile, string page)
+    {
+        var data = Path.Combine(_data, Guid.NewGuid().ToString("N"));
+        return (new("sr-Latn-RS", profile, false, page, data), Path.Combine(data, profile + ".jsonl"));
+    }
+
     /// <summary>Two administrators who opened the same company at the same time.</summary>
     public (Shell First, Shell Second) TwoShells(string profile, string page)
     {

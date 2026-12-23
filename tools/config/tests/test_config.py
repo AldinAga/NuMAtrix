@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/config"))
 
+from jsonschema import Draft202012Validator  # noqa: E402
+
 from validate_config import annotation_errors, check, load, schema_errors, secret_names  # noqa: E402
 
 BRANDING = load(ROOT / "config/schemas/branding.schema.json")
@@ -26,6 +28,14 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_repository_configuration_is_valid(self):
         self.assertEqual(check(ROOT), [])
+
+    def test_shared_cases_mean_what_they_say(self):
+        """The same file is run against the evaluator of the prototype."""
+        for case in load(ROOT / "tools/config/tests/schema-cases.json"):
+            for expected, documents in ((True, case["valid"]), (False, case["invalid"])):
+                for document in documents:
+                    with self.subTest(case=case["name"], document=document):
+                        self.assertEqual(Draft202012Validator(case["schema"]).is_valid(document), expected)
 
     def test_bad_branding_is_refused(self):
         base = {"schemaVersion": 1, "profileId": "demo"}

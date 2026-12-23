@@ -74,6 +74,16 @@ public class CompanyConfigurationTests
     public void Wrong_structure_cannot_go_around_the_lock(string patch) =>
         Assert.Throws<ConfigurationRefusedException>(() => Policy.Authorize(Numanovic, With(patch), "ana", hasPostings: true, Accountant));
 
+    [Theory]
+    [InlineData("", "chief accountant")]
+    [InlineData("marko", " ")]
+    [InlineData("ANA", "chief accountant")]
+    public void Approval_needs_another_named_person_with_a_role(string user, string role) =>
+        Assert.Throws<ConfigurationRefusedException>(() => Policy.Authorize(Numanovic, With("""{"identity":{"legalName":"Test d.o.o."}}"""), "ana", hasPostings: false, new(user, role)));
+
+    [Fact]
+    public void Active_company_has_at_least_one_module() => Assert.Contains("/operational/enabledModules", Policy.Missing(With("""{"operational":{"enabledModules":[]}}""")));
+
     [Fact]
     public void Numbering_may_grow_but_existing_numbering_is_locked()
     {

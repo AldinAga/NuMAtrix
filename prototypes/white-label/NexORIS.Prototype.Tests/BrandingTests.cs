@@ -125,6 +125,9 @@ public class BrandingTests
     [InlineData("<path fill='none'/>")]
     [InlineData("<path d='M0 0' transform='rotate(45)'/>")]
     [InlineData("<rect width='1' height='NaN'/>")]
+    [InlineData("<rect width='-1' height='5'/>")]
+    [InlineData("<path d='M0 0L1e999 1e999'/>")]
+    [InlineData("<path d='M0 0L99999999999999999999 1'/>")]
     [InlineData("<?xml-stylesheet href='http://x'?>")]
     public void Unsafe_logo_is_refused(string content) => AssertError("assetUnsafe x/logo.svg", CheckLogo($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'>{content}</svg>"));
 
@@ -213,6 +216,38 @@ public class BrandingTests
         var bad = (JsonObject)JsonNode.Parse("""{"themes":{"light":{"text":"#FFFFFF"}}}""")!;
         Assert.Throws<BrandRefusedException>(() => history.Publish(bad, 1, "ana", "Bad"));
         Assert.Single(history.Versions);
+    }
+
+    [Theory]
+    [InlineData("{\"Number\":2,\"At")]
+    [InlineData("null\n")]
+    [InlineData("""{"Number":2,"At":"2026-01-01T00:00:00+00:00","By":"x","Reason":"x","Changes":null}""")]
+    [InlineData("""{"Number":2,"At":"2026-01-01T00:00:00+00:00","By":"x","Reason":"x","Changes":{"website":null,"website":null}}""")]
+    public void Damaged_line_is_reported_kept_and_does_not_stop_the_program(string line)
+    {
+        using var folder = new TempFolder();
+        var file = folder.File("history.jsonl");
+        _ = new BrandHistory(file, Validator(), Repo.Numatrix);
+        File.AppendAllText(file, line);
+        var history = new BrandHistory(file, Validator(), Repo.Numatrix);
+        Assert.Equal((1, "Numatrix"), (history.DamagedLines, history.Profile.Identity.ProductName));
+
+        history.Publish(Edition("Test"), basedOn: 1, "ana", "After the damage");
+        var reopened = new BrandHistory(file, Validator(), Repo.Numatrix);
+        Assert.Equal([1, 3], reopened.Versions.Select(v => v.Number));
+        Assert.Equal(("Test", 1), (reopened.Profile.Identity.EditionName, reopened.DamagedLines));
+        Assert.Contains(line.Trim(), File.ReadAllText(file));
+    }
+
+    [Theory]
+    [InlineData(new byte[] { 0, 0, 1, 0 })]
+    [InlineData(new byte[] { 0, 0, 1, 0, 1, 0, 16, 16, 0, 0, 1, 0, 32, 0, 255, 255, 0, 0, 22, 0, 0, 0 })]
+    public void Broken_icon_is_refused(byte[] content)
+    {
+        using var folder = new TempFolder();
+        Directory.CreateDirectory(folder.File("x"));
+        File.WriteAllBytes(folder.File("x/app.ico"), content);
+        AssertError("assetUnsafe x/app.ico", Check("""{"assets":{"logoLight":null,"logoDark":null,"logoMono":null,"icon":null,"windowsIcon":"x/app.ico"}}""", folder.Path));
     }
 
     [Fact]

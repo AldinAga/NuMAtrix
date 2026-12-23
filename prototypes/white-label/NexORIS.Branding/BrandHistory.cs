@@ -26,6 +26,7 @@ public sealed class BrandHistory
 {
     private readonly string _file;
     private readonly BrandValidator _validator;
+    private static readonly JsonSerializerOptions Strict = new() { AllowDuplicateProperties = false };
     private IReadOnlyList<BrandVersion> _versions = [];
 
     public BrandHistory(string file, BrandValidator validator, JsonObject initial)
@@ -41,10 +42,15 @@ public sealed class BrandHistory
     public IReadOnlyList<BrandVersion> Versions => _versions;
     public BrandVersion Current => _versions[^1];
 
+    /// <summary>Lines that cannot be read, for example after an interrupted write. They stay in the file and are never used.</summary>
+    public int DamagedLines { get; private set; }
+
     /// <summary>
-    /// The newest version that passes today's rules. An update may tighten a rule, and a damaged or old version must not stop the program.
+    /// Changes of the newest version that passes today's rules, or none. An update may tighten a rule, and an old version must not stop the program.
     /// </summary>
-    public BrandProfile Profile => _validator.Compose(_versions.LastOrDefault(v => Errors(v.Changes).Count == 0)?.Changes);
+    public JsonObject UsableChanges => _versions.LastOrDefault(v => Errors(v.Changes).Count == 0)?.Changes ?? [];
+
+    public BrandProfile Profile => _validator.Compose(UsableChanges);
 
     /// <param name="basedOn">The version the editor started from; protects against overwriting someone else's change.</param>
     public BrandVersion Publish(JsonObject changes, int basedOn, string by, string reason)
@@ -76,17 +82,34 @@ public sealed class BrandHistory
         using var stream = Lock();
         using var reader = new StreamReader(stream, Encoding.UTF8);
         var versions = new List<BrandVersion>();
-        while (reader.ReadLine() is { } line)
-            versions.Add(JsonSerializer.Deserialize<BrandVersion>(line)!);
-        _versions = versions;
+        var text = reader.ReadToEnd();
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (var line in lines)
+            if (Parse(line) is { } version && version.Number > (versions.LastOrDefault()?.Number ?? 0))
+                versions.Add(version);
+        (_versions, DamagedLines) = (versions, lines.Length - versions.Count);
         work((changes, by, reason) =>
         {
             if (Errors(changes) is { Count: > 0 } errors)
                 throw new BrandRefusedException(errors);
-            var version = new BrandVersion(versions.Count + 1, DateTimeOffset.UtcNow, by, reason, (JsonObject)changes.DeepClone());
-            stream.Write(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(version) + "\n"));
+            var version = new BrandVersion(Math.Max(lines.Length, versions.LastOrDefault()?.Number ?? 0) + 1, DateTimeOffset.UtcNow, by, reason, (JsonObject)changes.DeepClone());
+            // An interrupted write may have left half a line; the new version must not be joined to it.
+            var start = text.Length > 0 && text[^1] != '\n' ? "\n" : "";
+            stream.Write(Encoding.UTF8.GetBytes(start + JsonSerializer.Serialize(version) + "\n"));
             versions.Add(version);
         });
+    }
+
+    private static BrandVersion? Parse(string line)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<BrandVersion>(line, Strict) is { Changes: not null } version ? version : null;
+        }
+        catch (Exception e) when (e is JsonException or ArgumentException) // ArgumentException: the same name twice inside Changes
+        {
+            return null;
+        }
     }
 
     private FileStream Lock()

@@ -7,15 +7,21 @@ namespace NexORIS.Core;
 public sealed record SchemaProblem(string Path, string Rule);
 
 /// <summary>
-/// Checks a document against the part of JSON Schema 2020-12 that config/schemas uses. An unknown keyword is an error,
-/// so a rule can never be written in a schema and silently ignored here. tools/config runs a full implementation over the same files.
+/// Checks a document against the part of JSON Schema 2020-12 that config/schemas uses. The whole schema is read first and an
+/// unknown keyword is an error, so no rule is silently ignored. tools/config runs a full implementation over the same files,
+/// and both run the same cases (tools/config/tests/schema-cases.json).
 /// </summary>
 public static class SchemaCheck
 {
-    private static readonly HashSet<string> Annotations = ["$schema", "$defs", "title", "description"];
+    private static readonly HashSet<string> Known =
+    [
+        "$schema", "$defs", "title", "description", "$ref", "type", "const", "enum", "pattern", "minLength", "maxLength", "minimum", "maximum",
+        "minItems", "uniqueItems", "items", "required", "propertyNames", "properties", "additionalProperties",
+    ];
 
     public static IReadOnlyList<SchemaProblem> Check(JsonObject schema, JsonNode? document)
     {
+        RequireSupported(schema);
         var problems = new List<SchemaProblem>();
         Check(schema, schema, document, "", problems);
         return problems;
@@ -51,16 +57,16 @@ public static class SchemaCheck
                     Require(Matches((string)setting!, text), "format " + setting);
                     break;
                 case "minLength" when Text(value) is { } text:
-                    Require(text.Length >= (int)setting!, "minimum length " + setting);
+                    Require(Length(text) >= (int)setting!, "minimum length " + setting);
                     break;
                 case "maxLength" when Text(value) is { } text:
-                    Require(text.Length <= (int)setting!, "maximum length " + setting);
+                    Require(Length(text) <= (int)setting!, "maximum length " + setting);
                     break;
                 case "minimum" when Number(value) is { } number:
-                    Require(number >= (decimal)setting!, "minimum " + setting);
+                    Require(number >= (double)setting!, "minimum " + setting);
                     break;
                 case "maximum" when Number(value) is { } number:
-                    Require(number <= (decimal)setting!, "maximum " + setting);
+                    Require(number <= (double)setting!, "maximum " + setting);
                     break;
                 case "minItems" when value is JsonArray items:
                     Require(items.Count >= (int)setting!, "minimum items " + setting);
@@ -91,14 +97,21 @@ public static class SchemaCheck
                         else if (!(bool)setting!)
                             problems.Add(new($"{path}.{name}".TrimStart('.'), "unknown setting"));
                     break;
-                case "pattern" or "minLength" or "maxLength" or "minimum" or "maximum" or "minItems" or "uniqueItems" or "items" or "required"
-                    or "propertyNames" or "properties" or "additionalProperties":
-                    break; // The value has another type; "type" decides whether that is allowed.
-                default:
-                    if (!Annotations.Contains(keyword) && !keyword.StartsWith("x-", StringComparison.Ordinal))
-                        throw new NotSupportedException($"JSON Schema keyword {keyword}");
-                    break;
             }
+        }
+    }
+
+    private static void RequireSupported(JsonObject rule)
+    {
+        foreach (var (keyword, setting) in rule)
+        {
+            if (!Known.Contains(keyword) && !keyword.StartsWith("x-", StringComparison.Ordinal))
+                throw new NotSupportedException($"JSON Schema keyword {keyword}");
+            if (keyword is "properties" or "$defs")
+                foreach (var (_, child) in (JsonObject)setting!)
+                    RequireSupported((JsonObject)child!);
+            else if (keyword is "items" or "propertyNames" or "additionalProperties" && setting is JsonObject child)
+                RequireSupported(child);
         }
     }
 
@@ -108,8 +121,11 @@ public static class SchemaCheck
 
     private static string? Text(JsonNode? value) => value?.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
 
-    private static decimal? Number(JsonNode? value) =>
-        value?.GetValueKind() == JsonValueKind.Number && decimal.TryParse(value.ToJsonString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
+    // JSON Schema counts characters, not UTF-16 units.
+    private static int Length(string text) => text.EnumerateRunes().Count();
+
+    private static double? Number(JsonNode? value) =>
+        value?.GetValueKind() == JsonValueKind.Number && double.Parse(value.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture) is var n && double.IsFinite(n) ? n : null;
 
     private static bool IsType(JsonNode? value, string type) => type switch
     {
@@ -119,7 +135,7 @@ public static class SchemaCheck
         "string" => value?.GetValueKind() == JsonValueKind.String,
         "boolean" => value?.GetValueKind() is JsonValueKind.True or JsonValueKind.False,
         "number" => Number(value) is not null,
-        "integer" => Number(value) is { } n && n == decimal.Truncate(n),
+        "integer" => Number(value) is { } n && n == Math.Truncate(n),
         _ => throw new NotSupportedException($"JSON Schema type {type}"),
     };
 }

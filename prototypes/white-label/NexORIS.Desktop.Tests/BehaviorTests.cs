@@ -90,6 +90,49 @@ public class BehaviorTests(Ui ui)
         });
     });
 
+    /// <summary>The editor shows the last usable version, so that is what an edit continues from.</summary>
+    [Fact]
+    public void Edit_does_not_revive_a_version_that_was_skipped() => ui.Run(() =>
+    {
+        var (shell, file) = ui.ShellWithHistory("nexoris", "branding");
+        File.AppendAllText(file, """{"Number":2,"At":"2026-01-01T00:00:00+00:00","By":"x","Reason":"by hand","Changes":{"identity":{"productName":"Hidden ERP"},"palette":{"primary":"red"}}}""" + "\n{half");
+        shell.ProfileId = "nexoris";
+        Assert.Equal("NexORIS", shell.EditProduct);
+        Assert.Contains(shell.Findings, f => f.Text.StartsWith(shell["br.damaged"][..15]));
+        (shell.EditCompany, shell.EditReason) = ("Test d.o.o.", "Name");
+        shell.Publish();
+        Assert.Equal(("NexORIS", "Test d.o.o."), (shell.Brand.Identity.ProductName, shell.Brand.Identity.CompanyName));
+    });
+
+    [Fact]
+    public void Busy_version_file_is_reported() => ui.Run(() =>
+    {
+        var (shell, file) = ui.ShellWithHistory("nexoris", "branding");
+        (shell.EditCompany, shell.EditReason) = ("Test d.o.o.", "Name");
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            shell.Publish();
+        Assert.Equal(shell["br.busy"], shell.Findings.Single().Text);
+    });
+
+    /// <summary>The last line of defence behind the validator: whatever is in the file, the window opens.</summary>
+    [Theory]
+    [InlineData("<path d='M0 0L1e999 1e999'/>")]
+    [InlineData("<rect width='-1' height='5'/>")]
+    [InlineData("<path d='banana'/>")]
+    public void Logo_that_cannot_be_drawn_is_refused_by_the_reader(string content) => ui.Run(() =>
+    {
+        var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".svg");
+        File.WriteAllText(file, $"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'>{content}</svg>");
+        try
+        {
+            Assert.Null(Shell.Load(file, SvgLogo.Load));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    });
+
     /// <summary>Every finding must have words in every language, or the screen fails when it is needed most.</summary>
     [Theory]
     [InlineData("sr-Latn-RS")]

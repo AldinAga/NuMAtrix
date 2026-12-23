@@ -1,0 +1,222 @@
+[
+  {
+    "name": "type",
+    "schema": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "valid": [
+      "a",
+      null
+    ],
+    "invalid": [
+      1,
+      true,
+      [],
+      {}
+    ]
+  },
+  {
+    "name": "integer",
+    "schema": {
+      "type": "integer"
+    },
+    "valid": [
+      2,
+      2.0,
+      1e+30
+    ],
+    "invalid": [
+      2.5,
+      "2",
+      true
+    ]
+  },
+  {
+    "name": "limits",
+    "schema": {
+      "minimum": 0,
+      "maximum": 5
+    },
+    "valid": [
+      0,
+      5,
+      "text"
+    ],
+    "invalid": [
+      -1,
+      5.1,
+      1e+40
+    ]
+  },
+  {
+    "name": "length counts characters",
+    "schema": {
+      "minLength": 2,
+      "maxLength": 3
+    },
+    "valid": [
+      "ab",
+      "😀😀😀",
+      1
+    ],
+    "invalid": [
+      "a",
+      "😀",
+      "abcd"
+    ]
+  },
+  {
+    "name": "pattern",
+    "schema": {
+      "pattern": "^#[0-9A-F]{6}$"
+    },
+    "valid": [
+      "#593B7A",
+      7
+    ],
+    "invalid": [
+      "#593b7a",
+      "x#593B7A"
+    ]
+  },
+  {
+    "name": "const and enum",
+    "schema": {
+      "properties": {
+        "a": {
+          "const": 1
+        },
+        "b": {
+          "enum": [
+            "x",
+            null
+          ]
+        }
+      }
+    },
+    "valid": [
+      {
+        "a": 1,
+        "b": null
+      },
+      {}
+    ],
+    "invalid": [
+      {
+        "a": 2
+      },
+      {
+        "b": "y"
+      }
+    ]
+  },
+  {
+    "name": "object",
+    "schema": {
+      "type": "object",
+      "required": [
+        "a"
+      ],
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "a": "x"
+      }
+    ],
+    "invalid": [
+      {},
+      {
+        "a": 1
+      },
+      {
+        "a": "x",
+        "b": 1
+      }
+    ]
+  },
+  {
+    "name": "additional schema and names",
+    "schema": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z]+$"
+      }
+    },
+    "valid": [
+      {
+        "a": 1
+      },
+      {}
+    ],
+    "invalid": [
+      {
+        "a": "x"
+      },
+      {
+        "A": 1
+      }
+    ]
+  },
+  {
+    "name": "array",
+    "schema": {
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "valid": [
+      [
+        1,
+        2
+      ]
+    ],
+    "invalid": [
+      [],
+      [
+        1,
+        1
+      ],
+      [
+        "x"
+      ]
+    ]
+  },
+  {
+    "name": "reference",
+    "schema": {
+      "$defs": {
+        "color": {
+          "type": "string"
+        }
+      },
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "valid": [
+      {
+        "a": "x"
+      }
+    ],
+    "invalid": [
+      {
+        "a": 1
+      }
+    ]
+  }
+]

@@ -41,7 +41,9 @@ public sealed class CompanyConfigurationPolicy(JsonObject schema, ModuleCatalog 
         {
             if (approval is null)
                 throw new ConfigurationRefusedException($"{controlled.Path} needs approval by a business owner");
-            if (approval.UserId == author)
+            if (string.IsNullOrWhiteSpace(approval.UserId) || string.IsNullOrWhiteSpace(approval.Role))
+                throw new ConfigurationRefusedException("An approval names the person and the business role");
+            if (string.Equals(approval.UserId.Trim(), author.Trim(), StringComparison.OrdinalIgnoreCase))
                 throw new ConfigurationRefusedException("The author of a change cannot approve it");
         }
         return changes;
@@ -49,7 +51,7 @@ public sealed class CompanyConfigurationPolicy(JsonObject schema, ModuleCatalog 
 
     /// <summary>Values that an active company must have and this configuration lacks.</summary>
     public IReadOnlyList<string> Missing(JsonObject configuration) =>
-        [.. schema["x-required-for-activation"]!.AsArray().Select(p => (string)p!).Where(p => At(configuration, p) is null)];
+        [.. schema["x-required-for-activation"]!.AsArray().Select(p => (string)p!).Where(p => At(configuration, p) is null or JsonArray { Count: 0 })];
 
     public IReadOnlyList<string> Problems(JsonObject configuration)
     {

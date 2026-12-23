@@ -33,12 +33,12 @@ public partial class MainWindow : Window
     /// <summary>The payment plan stands beside the chart, or below it when the window is too narrow for both.</summary>
     private void Arrange(bool narrow)
     {
-        Grid.SetColumnSpan(FlowCard, narrow ? 5 : 1);
-        Grid.SetRowSpan(FlowCard, narrow ? 1 : 3);
-        Grid.SetRow(PlanCard, narrow ? 2 : 0);
-        Grid.SetRowSpan(PlanCard, narrow ? 1 : 3);
-        Grid.SetColumn(PlanCard, narrow ? 0 : 2);
-        Grid.SetColumnSpan(PlanCard, narrow ? 5 : 3);
+        Grid.SetColumnSpan(FlowCard, narrow ? 2 : 1);
+        Grid.SetRowSpan(FlowCard, narrow ? 1 : 2);
+        Grid.SetRow(PlanCard, narrow ? 1 : 0);
+        Grid.SetRowSpan(PlanCard, narrow ? 1 : 2);
+        Grid.SetColumn(PlanCard, narrow ? 0 : 1);
+        Grid.SetColumnSpan(PlanCard, narrow ? 2 : 1);
     }
 
     private void ShellChanged(object? sender, PropertyChangedEventArgs e) => Update();
@@ -64,6 +64,7 @@ public partial class MainWindow : Window
     private Color Token(string name) => ((SolidColorBrush)FindResource(name + "Brush")).Color;
 
     private void Navigate(object sender, RoutedEventArgs e) => _shell.Page = (string)((RadioButton)sender).Tag;
+    private void SignIn(object sender, RoutedEventArgs e) => _shell.Notify("Neutral", _shell["login.note"]);
     private void Preview(object sender, RoutedEventArgs e) => _shell.Preview();
     private void Publish(object sender, RoutedEventArgs e) => _shell.Publish();
     private void Advance(object sender, RoutedEventArgs e) => _shell.Advance();

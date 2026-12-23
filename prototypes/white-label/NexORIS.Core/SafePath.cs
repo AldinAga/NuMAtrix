@@ -5,7 +5,7 @@ public static class SafePath
     /// <summary>The full path of a file inside the folder, or null when the name leaves it, is empty, or goes through a link.</summary>
     public static string? Inside(string folder, string name)
     {
-        var home = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
+        var home = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + Path.DirectorySeparatorChar;
         // A colon starts a drive or an alternate data stream on Windows.
         if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(['\\', ':', '\0']) >= 0)
             return null;

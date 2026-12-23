@@ -41,7 +41,7 @@ public class ScreenTests(Ui ui)
                 var texts = Ui.Visible<TextBlock>(window).Where(t => t.Text.Length > 0).ToList();
                 Assert.Contains(texts, t => t.Text == shell[page == "executive" ? "exec.sub" : "nav." + page]);
                 problems.AddRange(texts.SelectMany(t => new[] { Clipped(t), CutOff(t, window), Unreadable(t) })
-                    .Concat(Ui.Visible<Control>(window).Select(Unnamed)).OfType<string>().Select(p => $"{page} at {size.Width:0}: {p}"));
+                    .Concat(Ui.Visible<Control>(window).Select(Unnamed)).Concat(Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Select(CutEdge)).OfType<string>().Select(p => $"{page} at {size.Width:0}: {p}"));
             }
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         });
@@ -110,6 +110,18 @@ public class ScreenTests(Ui ui)
             if (area is { } visible && !Rect.Inflate(visible, 1, 1).Contains(text))
                 return $"Cut off: {t.Text}";
         }
+        return null;
+    }
+
+    /// <summary>A card that is wider than the area around it loses its edge.</summary>
+    private static string? CutEdge(Border card)
+    {
+        for (var p = VisualTreeHelper.GetParent(card); p is FrameworkElement parent; p = VisualTreeHelper.GetParent(p))
+            if (p is ScrollContentPresenter)
+            {
+                var edges = card.TransformToVisual(parent).TransformBounds(new Rect(card.RenderSize));
+                return edges.Left < -0.01 || edges.Right > parent.ActualWidth + 0.01 ? $"Card edge cut off: {edges.Left:0.00} to {edges.Right:0.00} of {parent.ActualWidth:0.00}" : null;
+            }
         return null;
     }
 

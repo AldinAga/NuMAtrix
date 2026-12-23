@@ -57,7 +57,7 @@ public partial class App : Application
     private static void Save(FrameworkElement source, string file)
     {
         var content = source is Window window ? (FrameworkElement)window.Content : source;
-        var picture = new RenderTargetBitmap((int)source.ActualWidth * 2, (int)source.ActualHeight * 2, 192, 192, PixelFormats.Pbgra32);
+        var picture = new RenderTargetBitmap((int)content.ActualWidth * 2, (int)content.ActualHeight * 2, 192, 192, PixelFormats.Pbgra32);
         picture.Render(content);
         var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(picture) } };
         using var stream = File.Create(file);
