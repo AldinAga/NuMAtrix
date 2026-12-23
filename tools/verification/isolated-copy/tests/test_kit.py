@@ -58,11 +58,16 @@ class KitTest(unittest.TestCase):
     def rows(self, name):
         return [tuple(r.values()) for r in privacy.read_csv(self.out / f"{name}.csv")]
 
+    def local_log(self):
+        """The data are invented here, so a failure can show what the kit keeps on the machine."""
+        return (self.home / "rezultati" / "NE-IZNOSITI" / "dnevnik.txt").read_text("utf-8")[-3000:]
+
     def test_everything_ran_and_the_copy_did_not_change(self):
         self.assertEqual((self.prepared[0], self.finished[0]), (0, 0), self.prepared[1] + self.finished[1])
         # The invented database has only a few of the views, so that stage cannot be complete.
         self.assertEqual({r[0]: r[1] for r in self.rows("pregled")},
-                         {k: kit.PARTLY if k == "kontrole" else kit.DONE for k in kit.STAGES})
+                         {k: kit.PARTLY if k == "kontrole" else kit.DONE for k in kit.STAGES},
+                         "\n" + self.local_log())
         self.assertEqual(self.before, {n: kit.sha256(p) for n, p in self.databases.items()})
         self.assertEqual(sorted(p.name for p in self.engine.databases.iterdir()), ["MAIN.fdb", "SUF.fdb", "kopija.json"])
 
@@ -149,6 +154,7 @@ class KitTest(unittest.TestCase):
         self.assertEqual(len(self.rows("brzina-zbir")), 6)
         self.assertEqual(len(self.rows("brzina-planovi")), 2)
         for clients, attempts, saved, *_ in self.rows("brzina-numeracija"):
+            self.assertTrue(attempts, self.local_log())
             self.assertEqual(int(attempts), int(clients) * benchmark.DOCUMENTS_PER_CLIENT)
             self.assertEqual(saved, attempts)
 
