@@ -38,3 +38,13 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0002-013](BATCH-0002/TASK-0002-013.json) | Documents in use and stock comparison | inventory-warehouse-specialist | data-integrity-specialist | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-014](BATCH-0002/TASK-0002-014.json) | First 20 characterization examples | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-015](BATCH-0002/TASK-0002-015.json) | First benchmark round | performance-engineer | database-director |  | MEDIUM | BLOCKED |
+
+## BATCH-0004
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0004-001](BATCH-0004/TASK-0004-001.json) | Synthetic data and engine comparison | master-orchestrator | postgresql-specialist |  | MEDIUM | IN_PROGRESS |
+| [TASK-0004-002](BATCH-0004/TASK-0004-002.json) | Direct client against central backend over a delayed link | master-orchestrator | chief-software-architect |  | MEDIUM | IN_PROGRESS |
+| [TASK-0004-003](BATCH-0004/TASK-0004-003.json) | WPF grid with 128 columns and 5,000 rows | master-orchestrator | wpf-desktop-specialist |  | LOW | IN_PROGRESS |
+| [TASK-0004-004](BATCH-0004/TASK-0004-004.json) | Money, one-way feed and recovery | master-orchestrator | backup-dr-specialist | financial-reconciliation-specialist | HIGH | IN_PROGRESS |
+| [TASK-0004-005](BATCH-0004/TASK-0004-005.json) | Report and recommendation | master-orchestrator | independent-code-reviewer |  | MEDIUM | IN_PROGRESS |

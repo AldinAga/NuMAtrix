@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0004-005",
+  "title": "Report and recommendation",
+  "batch": "BATCH-0004",
+  "parent": "BATCH-0004",
+  "agent": "master-orchestrator",
+  "objective": "Turn the measurements into one recommendation per open ADR for the owner.",
+  "business_context": "The owner accepts or rejects an ADR; this gives the evidence and its limits.",
+  "inputs": [
+    "DECISIONS.md",
+    "ROADMAP.md"
+  ],
+  "allowed_files": [
+    "docs/batches/BATCH-0004-REPORT.md",
+    "docs/benchmarks/BATCH-0004/README.md",
+    "docs/benchmarks/BATCH-0004/results/",
+    "tasks/BATCH-0004/",
+    "tasks/BOARD.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Batch report with recommendation, limits and updates for shared documents",
+  "acceptance_criteria": [
+    "Every number traces to a results file",
+    "What synthetic data and this machine cannot prove is stated",
+    "No ADR status is changed"
+  ],
+  "required_tests": [
+    "Numbers in the report compared with the results files"
+  ],
+  "risk": "MEDIUM",
+  "status": "IN_PROGRESS",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}
