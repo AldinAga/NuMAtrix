@@ -121,11 +121,11 @@ public static class Arch
             using var proxy = new DelayProxy(port) { OneWayMs = 15 };
             using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{proxy.Port}") };
             var rng = new Rng(99);
-            int lost = 0, single = 0, overlapping = 0;
-            int Saved(NewDocument doc)
+            int lost = 0, savedBefore = 0, single = 0, overlapping = 0;
+            long[] Saved(NewDocument doc)
             {
                 using var con = engine.Open("s1");
-                return Convert.ToInt32(Sql.Scalar(con, "select count(*) from n_document where request_id = @r", null, ("r", doc.RequestId)));
+                return [.. Sql.Rows(con, "select id from n_document where request_id = @r", null, ("r", doc.RequestId)).Select(r => Convert.ToInt64(r[0]))];
             }
             for (int i = 0; i < 20; i++)
             {
@@ -133,9 +133,13 @@ public static class Arch
                 proxy.CutNextReply();
                 try { using var _ = http.PostAsJsonAsync("/documents", doc).GetAwaiter().GetResult(); }
                 catch (HttpRequestException) { lost++; }
+                // The proxy cuts the connection as soon as the reply appears, so the document must already be there.
+                var before = Saved(doc);
+                if (before.Length == 1) savedBefore++;
                 using var retry = http.PostAsJsonAsync("/documents", doc).GetAwaiter().GetResult();
                 retry.EnsureSuccessStatusCode();
-                if (Saved(doc) == 1) single++;
+                long answered = retry.Content.ReadFromJsonAsync<Posted>().GetAwaiter().GetResult()!.Id;
+                if (Saved(doc) is [var id] && before is [var first] && id == first && answered == first) single++;
 
                 // The impatient client: the same request five times at once. All must get the same document back.
                 var again = Posting.Invent(rng, 5);
@@ -144,10 +148,10 @@ public static class Arch
                     using var reply = await http.PostAsJsonAsync("/documents", again);
                     return (await reply.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Posted>())!.Id;
                 })).GetAwaiter().GetResult();
-                if (replies.Distinct().Count() == 1 && Saved(again) == 1) overlapping++;
+                if (replies.Distinct().Count() == 1 && Saved(again) is [var only] && only == replies[0]) overlapping++;
             }
-            Console.WriteLine($"{engine.Name} lost-reply: attempts=20 replies_lost={lost} saved_exactly_once={single} five_at_once_saved_once={overlapping}");
-            return lost == 20 && single == 20 && overlapping == 20 && Writes.Totals(engine, "s1").Problems == 0;
+            Console.WriteLine($"{engine.Name} lost-reply: attempts=20 replies_lost={lost} saved_before_retry={savedBefore} retry_returned_the_same_document={single} five_at_once_saved_once={overlapping}");
+            return lost == 20 && savedBefore == 20 && single == 20 && overlapping == 20 && Writes.Totals(engine, "s1").Problems == 0;
         }
         finally { backend.Kill(); }
     }

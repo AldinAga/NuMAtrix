@@ -60,7 +60,7 @@ public static class Reads
             (r, _) => [("q", $"%{r.Between(100, 9999)}%")]),
     ];
 
-    public static void Run(Engine engine, int scale, Recorder recorder, int repetitions, string only)
+    public static void Run(Engine engine, int scale, Recorder recorder, int repetitions, string only, string variant = "warm")
     {
         string db = $"s{scale}";
         using var con = engine.Open(db);
@@ -77,9 +77,21 @@ public static class Reads
             for (int i = 0; i < count; i++) results[i] = Execute(con, cmd, args[i]);
             var ms = new double[count];
             for (int i = 0; i < count; i++) ms[i] = Recorder.Time(() => Execute(con, cmd, args[i]));
-            recorder.Add(engine.Name, db, q.Design, q.Name, "warm", ms,
+            recorder.Add(engine.Name, db, q.Design, q.Name, variant, ms,
                 $"rows={results.Sum(r => r.Count)} digest={Digest.Of(results.SelectMany(r => r))}");
         }
+    }
+
+    /// <summary>Does an index that starts with the date help the yearly analysis? Expects a freshly loaded database.</summary>
+    public static void DateIndex(Engine engine, int scale, Recorder recorder)
+    {
+        void Change(string sql) { using var con = engine.Open($"s{scale}"); Sql.Run(con, sql); }
+        Run(engine, scale, recorder, 30, "sales-analysis-year", "without-date-index");
+        Change("create index ix_n_document_date on n_document (doc_date)");
+        if (!engine.IsFirebird) Change("analyze n_document");
+        Run(engine, scale, recorder, 30, "sales-analysis-year", "with-date-index");
+        Plans(engine, scale, "sales-analysis-year");
+        Change("drop index ix_n_document_date");
     }
 
     /// <summary>First execution after the server and the operating system lost their caches, one restart per sample.</summary>
@@ -107,22 +119,35 @@ public static class Reads
         }
     }
 
-    /// <summary>Row count and the sum of every number in every table; equal text means the restored copy holds the same figures.</summary>
+    /// <summary>A digest of every value in every row, table by table; equal text means the restored copy holds the same data.</summary>
     public static void Fingerprint(Engine engine, string db)
     {
-        using var con = engine.Open(db);
-        foreach (var t in Schema.Common.Concat(Schema.New))
+        var tables = Schema.Common.Concat(Schema.New).ToArray();
+        var lines = new string[tables.Length];
+        Parallel.For(0, tables.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
         {
-            string sums = string.Join(", ", t.Columns.Where(c => c.Type is "integer" or "bigint" || c.Type.StartsWith("numeric")).Select(c => $"sum({c.Name})"));
-            Console.WriteLine($"{t.Name} {Digest.Of(Sql.Rows(con, $"select count(*), {sums} from {t.Name}"))}");
-        }
+            using var con = engine.Open(db);
+            string key = tables[i].Columns[0].Name == "id" ? "1" : "1, 2, 3";
+            using var cmd = Sql.Command(con, $"select * from {tables[i].Name} order by {key}", null);
+            long rows = 0;
+            string digest = Digest.Of(Stream());
+            lines[i] = $"{tables[i].Name} rows={rows} {digest}";
+
+            IEnumerable<object[]> Stream()
+            {
+                using var reader = cmd.ExecuteReader();
+                var row = new object[reader.FieldCount];
+                while (reader.Read()) { reader.GetValues(row); rows++; yield return row; }
+            }
+        });
+        foreach (string line in lines) Console.WriteLine(line);
     }
 
     /// <summary>How each engine answers each question, to explain the times.</summary>
-    public static void Plans(Engine engine, int scale)
+    public static void Plans(Engine engine, int scale, string only = "")
     {
         using var con = engine.Open($"s{scale}");
-        foreach (var q in All.Where(q => q.Design == "new"))
+        foreach (var q in All.Where(q => q.Design == "new" && (only == "" || q.Name == only)))
         {
             var args = q.Args(new Rng(7), Generator.LastYear - scale + 1);
             Console.WriteLine($"-- {engine.Name} s{scale} {q.Name}");

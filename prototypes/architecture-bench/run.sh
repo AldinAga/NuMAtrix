@@ -46,6 +46,7 @@ for e in $engines; do
   bench numbering --engine $e
   bench load --engine $e --scale 10
   bench reads --engine $e --scale 10 --n 30
+  log date-index --engine $e --scale 10
   bench documents --engine $e --scale 10
   bench mixed --engine $e --scale 10
   bench arch --engine $e

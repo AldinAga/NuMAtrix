@@ -12,6 +12,7 @@ switch (command)
     case "generate": Loader.Generate(scale); break;
     case "load": Loader.Load(Selected(), scale, recorder); break;
     case "reads": Reads.Run(Selected(), scale, recorder, int.Parse(Option("n", "60")), Option("only", "")); break;
+    case "date-index": Reads.DateIndex(Selected(), scale, recorder); break;
     case "cold": Reads.Cold(Selected(), scale, recorder, int.Parse(Option("n", "10")), Option("script", "./engines.sh")); break;
     case "fingerprint": Reads.Fingerprint(Selected(), Option("db", "s1")); break;
     case "documents": Writes.Documents(Selected(), scale, recorder, 30); break;
@@ -31,6 +32,6 @@ switch (command)
     case "backend": Backend.Run(Selected(), Option("db", "s1"), int.Parse(Option("port", "5080"))); break;
     case "money": Money.Run(recorder); break;
     case "feed": Feed.Run(recorder); break;
-    default: Console.WriteLine("commands: generate load reads cold fingerprint documents stock items numbering mixed check plans compare calibrate arch lost-reply backend money feed"); break;
+    default: Console.WriteLine("commands: generate load reads date-index cold fingerprint documents stock items numbering mixed check plans compare calibrate arch lost-reply backend money feed"); break;
 }
 return 0;

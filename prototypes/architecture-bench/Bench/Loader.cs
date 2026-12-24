@@ -8,7 +8,10 @@ public static class Loader
     /// <summary>Writes each table once as CSV for PostgreSQL and once as fixed-width text for Firebird external tables.</summary>
     public static void Generate(int scale)
     {
-        string dir = Directory.CreateDirectory(Path.Combine(Engine.Exchange, $"s{scale}")).FullName;
+        // An interrupted run leaves only the temporary folder, so it is never mistaken for complete data.
+        string final = Path.Combine(Engine.Exchange, $"s{scale}"), dir = final + ".tmp";
+        if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        Directory.CreateDirectory(dir);
         bool legacy = scale == 1;
         var tables = Tables(legacy).ToDictionary(t => t.Name);
         var writers = tables.Keys.ToDictionary(n => n, n =>
@@ -32,6 +35,7 @@ public static class Loader
             counts[name]++;
         });
         foreach (var (csv, fix) in writers.Values) { csv.Dispose(); fix.Dispose(); }
+        Directory.Move(dir, final);
         foreach (var (name, count) in counts) Console.WriteLine($"{name},{count}");
     }
 

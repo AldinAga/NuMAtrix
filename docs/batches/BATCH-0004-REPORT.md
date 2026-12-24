@@ -1,6 +1,6 @@
 # BATCH-0004: merenje baze i arhitekture
 
-**Datum:** 24.12.2026. · **Stanje:** čeka pregled vlasnika · **Zadaci:** [TASK-0004-001 do 005](../../tasks/BATCH-0004/)
+**Datum:** 24.12.2026. · **Stanje:** nacrt, rad na pauzi do 26.12.2026. · **Zadaci:** [TASK-0004-001 do 005](../../tasks/BATCH-0004/)
 
 Sve je mereno na izmišljenim podacima, na zasebnoj mašini. Produkcijski server nije korišćen, a kod za merenje nije deo buduće aplikacije.
 
@@ -8,18 +8,18 @@ Sve je mereno na izmišljenim podacima, na zasebnoj mašini. Produkcijski server
 
 | Odluka | Preporuka | Šta je izmereno | Šta nedostaje pre prihvatanja |
 |---|---|---|---|
-| [ADR-0003](../adr/0003-modular-monolith-central-backend.md) centralni server aplikacije | **Prihvatiti pravac**, uz posebnu odluku o radu bez veze | Čuvanje dokumenta sa 50 stavki pri kašnjenju od 30 ms traje oko 5 s kada program sam šalje upite bazi, a ispod 0,1 s preko centralnog servera | Stvarno kašnjenje veze ([U-12](../../UNKNOWN-DATA.md)) i šta radnja mora da radi bez veze ([U-14](../../UNKNOWN-DATA.md)) |
-| [ADR-0004](../adr/0004-dotnet-wpf-platform.md) C# i WPF | **Sačekati još jedan test** | Obična WPF tabela sa 128 kolona i 5.000 redova: strana dole za oko 0,1 s, unos količine 64 do 79 ms | Isti test na najstarijem računaru u firmi, sa pravom tastaturom ([U-17](../../UNKNOWN-DATA.md)) |
-| [ADR-0005](../adr/0005-database-engine.md) baza | **PostgreSQL 18 za novi sistem**, ACIS ostaje na Firebirdu | Izveštaji su 2 do 6 puta, a čuvanje dokumenta 2 do 4 puta brži nego na Firebirdu 5. Kratki upiti su praktično jednaki. Povratak iz kopije prošao je na sve tri baze, a PostgreSQL se vraća i na izabrani trenutak | Potvrda na kopiji pravih podataka i ko će održavati PostgreSQL |
-| [ADR-0006](../adr/0006-incremental-replacement.md) postepena zamena | **Prihvatiti**, sa dnevnim poređenjem kao obaveznim delom | Kopiranje samo novih redova nije primetilo nijednu od 3 izmenjene stare stavke; poređenje zbirova našlo je sve 3 | Odobrenje vlasnika; način čitanja iz ACIS-a |
-| [ADR-0010](../adr/0010-money-and-rounding.md) novac i zaokruživanje | **Prihvatiti pravilo o decimalnom računanju**; redosled zaokruživanja PDV-a određuje računovođa | Obične binarne decimale daju drugačiji iznos na 3.713 od milion stavki | Pravilo računovođe i provera na stvarnim dokumentima |
+| [ADR-0003](../adr/0003-modular-monolith-central-backend.md) centralni server aplikacije | **Zadržati pravac**, a prihvatiti ga kada se zna kako poslovnice danas rade i šta moraju bez veze | Pri kašnjenju od 30 ms dokument sa 50 stavki čuva se za manje od 0,1 s preko centralnog servera. Kada program sam šalje upite bazi, traje oko 5 s stavku po stavku, a 0,2 do 0,8 s kada ih šalje u grupi. Nisu mereni rad više radnji na jednom serveru ni varijanta sa procedurom u bazi | Stvarno kašnjenje veze (U-12), da li poslovnice rade direktno na centralnoj bazi (U-13) i šta moraju da rade bez veze (U-14), sve iz [liste pitanja](../../UNKNOWN-DATA.md) |
+| [ADR-0004](../adr/0004-dotnet-wpf-platform.md) C# i WPF | **Sačekati još jedan test** | Obična WPF tabela sa 128 kolona i 5.000 redova: strana dole obično za oko 0,1 s, unos količine obično 64 do 79 ms, a sporiji unosi (p95) 95 do 111 ms | Isti test na najstarijem računaru u firmi, sa pravom tastaturom ([U-17](../../UNKNOWN-DATA.md)) |
+| [ADR-0005](../adr/0005-database-engine.md) baza | **PostgreSQL 18 za novi sistem**, ACIS ostaje na Firebirdu | Kada radi jedan korisnik, duži izveštaji su oko 2 do 6 puta, a čuvanje dokumenta 2 do 4 puta brži nego na Firebirdu 5. Kada radi 20 korisnika, čuvanje je podjednako, a liste i stanja su nešto brži na Firebirdu 5. Prednost PostgreSQL-a su izveštaji, veća čuvanja i povratak na izabrani trenutak | Potvrda na kopiji pravih podataka i ko će održavati PostgreSQL |
+| [ADR-0006](../adr/0006-incremental-replacement.md) postepena zamena | **Prihvatiti**, uz predlog dnevnog poređenja | Kopiranje samo novih redova nije primetilo nijednu od 3 izmenjene stare stavke; poređenje količina i vrednosti našlo je sve 3. Promenu datuma, partnera ili cene ono ne vidi | Odobrenje vlasnika; način čitanja iz ACIS-a |
+| [ADR-0010](../adr/0010-money-and-rounding.md) novac i zaokruživanje | **Prihvatiti pravilo o decimalnom računanju**; način zaokruživanja, PDV po stavci ili na zbir i polazna cena su odluke računovođe | Računanje u binarnom zapisu (`double`) daje drugačiji iznos na 3.713 od milion stavki | Pravilo računovođe i provera na stvarnim dokumentima |
 
 Prihvatanje je odluka vlasnika. Nijedan status nije promenjen.
 
 ## Tri najvažnija nalaza
 
-1. **Raspored podataka je važniji od izbora baze.** Kada se stanje čuva uz svaku promenu, umesto da se računa iz cele istorije, najprometniji artikal se nalazi za manje od 1 ms umesto za 130 do 260 ms. To važi na sve tri baze.
-2. **Broj odlazaka preko mreže određuje brzinu u poslovnicama.** Isti dokument traži 168 odlazaka kada program sam radi sa bazom, a jedan preko centralnog servera. Zato promena baze sama ne bi ubrzala rad na daljinu.
+1. **Raspored podataka je za svakodnevni rad važniji od izbora baze.** Kada se stanje čuva uz svaku promenu, stanje najprometnijeg artikla se dobija obično za manje od 1 ms. Kada se istorija sabira osam puta, bez odgovarajućih indeksa, traje 130 do 260 ms. Slično važi za liste i čuvanje dokumenta. Godišnji izveštaji od toga nisu brži i traže unapred pripremljene zbirove.
+2. **Broj odlazaka preko mreže određuje brzinu u poslovnicama.** Isti dokument traži oko 160 do 170 odlazaka kada program šalje stavku po stavku, a jedan preko centralnog servera. Kod takvog čuvanja promena baze skoro ništa ne menja, dok bi se liste i unos artikla direktno iz PostgreSQL-a otvarali oko dva puta brže nego iz Firebirda.
 3. **„Najveći broj plus jedan" pravi duple brojeve dokumenata** čim više ljudi radi istovremeno: sa 20 korisnika 867 do 899 od 1.000 na svim bazama. Zaključani brojač nije napravio nijedan. Isti način dodele pročitan je u kodu ACIS-a, a da li duplikati postoje u pravim podacima nije provereno.
 
 ## Šta ovo merenje ne dokazuje
@@ -28,7 +28,7 @@ Prihvatanje je odluka vlasnika. Nijedan status nije promenjen.
 - **Ponašanje pravih podataka.** Izmišljeni podaci nemaju greške, stare verzije redova ni stvaran raspored prometa.
 - **Vašu vezu između objekata.** Kašnjenje od 10, 30 i 60 ms je zadato, bez gubitka paketa i bez enkripcije.
 - **Vaš hardver.** Mereno je na deljenoj mašini sa 4 procesora, pa vredi odnos između rešenja, a ne sama vremena.
-- **Broj korisnika koje server podnosi.** Dvadeset istovremenih korisnika pravilo je pauze od 0,1 do 0,3 sekunde, što nije prognoza za radni dan.
+- **Broj korisnika koje server podnosi.** Test sa 20 istovremenih korisnika išao je direktno na bazu, bez centralnog servera, sa pauzama kraćim od 0,3 sekunde. To nije prognoza za radni dan.
 
 Ograničenja svakog merenja su uz rezultate.
 
@@ -36,12 +36,12 @@ Ograničenja svakog merenja su uz rezultate.
 
 | Provera | Rezultat |
 |---|---|
-| Isti odgovori na sve tri baze | 20 pitanja po krugu, 168 poređenja, bez razlike |
-| Stanje, knjiženja i brojevi posle istovremenog rada | Bez greške na sve tri baze |
-| Izgubljen odgovor servera | 20 od 20 dokumenata sačuvano tačno jednom, na svakoj bazi |
-| Povratak iz rezervne kopije | Isti brojevi i zbirovi u 10 tabela, na svakoj bazi |
-| Ponovljivost | **Delimično.** Plan traži razliku ispod 10%. Preko veze sa kašnjenjem to ispunjava 131 od 132 merenja, a u lokalnim merenjima 131 od 241. Zaključci se oslanjaju samo na razlike koje stoje u oba kruga |
-| Nezavisan pregled | U toku |
+| Isti odgovori na sve tri baze | 10 pitanja na dve veličine podataka u oba kruga, 168 merenja, bez razlike |
+| Posle istovremenog rada: stanje jednako zbiru promena, duguje jednako potražuje, brojevi bez rupa i duplikata | Bez greške na sve tri baze; ostali odnosi, na primer knjiženja prema zbiru dokumenta, nisu provereni |
+| Izgubljen odgovor servera | 20 od 20 dokumenata sačuvano tačno jednom i isti dokument vraćen pri ponavljanju, na svakoj bazi |
+| Povratak iz rezervne kopije | Isti brojevi i zbirovi u 10 tabela, na svakoj bazi. Stroža provera svake vrednosti prošla je na Firebirdu 3; ostaju Firebird 5 i PostgreSQL 18 |
+| Ponovljivost | **Delimično.** Plan traži razliku ispod 10%. Preko veze sa kašnjenjem to ispunjava 131 od 132 merenja, a u lokalnim merenjima 131 od 241. Uz svaki odnos baza prikazan je raspon iz oba kruga |
+| Nezavisan pregled | Šest pregleda je završeno i tražilo je ispravke; ispravke su unete, a ponovna provera nije urađena |
 
 ## Isporučeno
 

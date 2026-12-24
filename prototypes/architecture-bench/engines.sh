@@ -85,13 +85,15 @@ start() {
 stop() {
   case $1 in
     fb*) [ -f "$ROOT/$1.pid" ] || return 0
+         # After a reboot the number may belong to another program.
+         [ "$(readlink "/proc/$(cat "$ROOT/$1.pid")/exe")" = "$ROOT/$1/bin/firebird" ] || { rm "$ROOT/$1.pid"; return 0; }
          kill "$(cat "$ROOT/$1.pid")" 2>/dev/null || true
          while kill -0 "$(cat "$ROOT/$1.pid")" 2>/dev/null; do sleep 0.1; done; rm "$ROOT/$1.pid" ;;
     pg18) runuser -u bench -- "$ROOT/pg18/bin/pg_ctl" -D "$ROOT/data/pg18" -m fast -w stop >/dev/null 2>&1 || true ;;
   esac
 }
 
-[ -f "$ROOT/env" ] || { umask 077; echo "BENCH_PASSWORD=$(head -c12 /dev/urandom | base32 | tr -d =)" > "$ROOT/env"; }
+[ -f "$ROOT/env" ] || ( umask 077; echo "BENCH_PASSWORD=$(head -c12 /dev/urandom | base32 | tr -d =)" > "$ROOT/env" )
 . "$ROOT/env"
 case $1 in
   install) install_fb fb3 $FB3 v3.0.14 $FB3_SHA; install_fb fb5 $FB5 v5.0.4 $FB5_SHA; install_pg ;;
