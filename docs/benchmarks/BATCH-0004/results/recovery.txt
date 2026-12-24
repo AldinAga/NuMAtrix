@@ -1,0 +1,37 @@
+== fb3 s10
+fb3 gbak backup: 26.6 s
+fb3 gbak restore: 107.7 s
+fb3 sizes MB: database 1327, backup 581
+fb3 fingerprint: identical (10 tables)
+fb3 indexes: 27
+fb3 indexes: 27
+fb3 nbackup level 0: 1.0 s
+fb3 nbackup level 1: 0.3 s
+fb3 counters before the mistake: 19717
+fb3 nbackup restore: 0.7 s
+fb3 after return to level 1: markers 1, counters 19717
+== fb5 s10
+fb5 gbak backup: 15.8 s
+fb5 gbak restore: 54.8 s
+fb5 sizes MB: database 1550, backup 583
+fb5 fingerprint: identical (10 tables)
+fb5 indexes: 27
+fb5 indexes: 27
+fb5 nbackup level 0: 0.9 s
+fb5 nbackup level 1: 0.2 s
+fb5 counters before the mistake: 19717
+fb5 nbackup restore: 0.8 s
+fb5 after return to level 1: markers 1, counters 19717
+== pg18 s10
+NOTICE:  database "restored" does not exist, skipping
+pg18 pg_dump backup: 44.9 s
+pg18 pg_restore: 13.9 s
+pg18 sizes MB: database 1348, backup 185
+pg18 fingerprint: identical (10 tables)
+pg18 indexes: 20
+pg18 indexes: 20
+NOTICE:  table "marker" does not exist, skipping
+pg18 base backup, whole server: 4.7 s
+pg18 replay to the chosen moment: 0.2 s
+pg18 after return to the moment before the mistake: markers 2, counters 19717 (before the mistake: 19717)
+note: this test empties n_counter in pg18 s10; reload that database before the next measurement

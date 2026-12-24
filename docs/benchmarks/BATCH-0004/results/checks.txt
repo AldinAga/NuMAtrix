@@ -1,0 +1,354 @@
+run1: fb3 lost-reply: attempts=20 replies_lost=20 saved_exactly_once=20 five_at_once_saved_once=20
+run1: fb3 s1: documents=130542 violated_invariants=0
+run1: -- fb3 s10 document-list-month
+run1: PLAN JOIN (D ORDER IX_N_DOCUMENT_LIST INDEX (FK_N_DOCUMENT_LOCATION_ID), P INDEX (PK_PARTNERS))
+run1: -- fb3 s10 stock-at-location
+run1: PLAN JOIN (B ORDER PK_N_BALANCE INDEX (IX_N_BALANCE_LOCATION), I INDEX (PK_ITEMS))
+run1: -- fb3 s10 balance-from-history
+run1: PLAN (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD))
+run1: -- fb3 s10 item-card-year
+run1: PLAN SORT (SORT (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD)))
+run1: -- fb3 s10 vat-book-month
+run1: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run1: -- fb3 s10 vat-book-year
+run1: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run1: -- fb3 s10 account-card-month
+run1: PLAN SORT (SORT (N_ENTRY INDEX (IX_N_ENTRY_ACCOUNT)))
+run1: -- fb3 s10 trial-balance-year
+run1: PLAN (N_ENTRY ORDER IX_N_ENTRY_ACCOUNT INDEX (IX_N_ENTRY_DATE))
+run1: -- fb3 s10 sales-analysis-year
+run1: PLAN SORT (SORT (JOIN (D INDEX (UQ_N_DOCUMENT_NO, UQ_N_DOCUMENT_NO), L INDEX (FK_N_LINE_DOCUMENT_ID), I INDEX (PK_ITEMS))))
+run1: -- fb3 s10 item-search
+run1: PLAN (ITEMS ORDER PK_ITEMS)
+run1: fb3 s10: documents=1302183 violated_invariants=0
+run1: fb5 lost-reply: attempts=20 replies_lost=20 saved_exactly_once=20 five_at_once_saved_once=20
+run1: fb5 s1: documents=130619 violated_invariants=0
+run1: -- fb5 s10 document-list-month
+run1: PLAN JOIN (D ORDER IX_N_DOCUMENT_LIST, P INDEX (PK_PARTNERS))
+run1: -- fb5 s10 stock-at-location
+run1: PLAN JOIN (B ORDER PK_N_BALANCE INDEX (IX_N_BALANCE_LOCATION), I INDEX (PK_ITEMS))
+run1: -- fb5 s10 balance-from-history
+run1: PLAN (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD))
+run1: -- fb5 s10 item-card-year
+run1: PLAN SORT (SORT (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD)))
+run1: -- fb5 s10 vat-book-month
+run1: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run1: -- fb5 s10 vat-book-year
+run1: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run1: -- fb5 s10 account-card-month
+run1: PLAN SORT (SORT (N_ENTRY INDEX (IX_N_ENTRY_ACCOUNT)))
+run1: -- fb5 s10 trial-balance-year
+run1: PLAN (N_ENTRY ORDER IX_N_ENTRY_ACCOUNT INDEX (IX_N_ENTRY_DATE))
+run1: -- fb5 s10 sales-analysis-year
+run1: PLAN SORT (SORT (HASH (JOIN (D INDEX (UQ_N_DOCUMENT_NO), L INDEX (FK_N_LINE_DOCUMENT_ID)), I NATURAL)))
+run1: -- fb5 s10 item-search
+run1: PLAN (ITEMS ORDER PK_ITEMS)
+run1: fb5 s10: documents=1302338 violated_invariants=0
+run1: pg18 lost-reply: attempts=20 replies_lost=20 saved_exactly_once=20 five_at_once_saved_once=20
+run1: pg18 s1: documents=130619 violated_invariants=0
+run1: -- pg18 s10 document-list-month
+run1: Limit
+run1:   ->  Nested Loop
+run1:         ->  Index Scan Backward using ix_n_document_list on n_document d
+run1:               Index Cond: ((location_id = 5) AND (doc_date >= '2021-07-01 00:00:00'::timestamp without time zone) AND (doc_date <= '2021-07-31 00:00:00'::timestamp without time zone))
+run1:         ->  Index Scan using pk_partners on partners p
+run1:               Index Cond: (id = d.partner_id)
+run1: -- pg18 s10 stock-at-location
+run1: Sort
+run1:   Sort Key: i.id
+run1:   ->  Hash Join
+run1:         Hash Cond: (b.item_id = i.id)
+run1:         ->  Bitmap Heap Scan on n_balance b
+run1:               Recheck Cond: (location_id = 5)
+run1:               Filter: (qty <> '0'::numeric)
+run1:               ->  Bitmap Index Scan on ix_n_balance_location
+run1:                     Index Cond: (location_id = 5)
+run1:         ->  Hash
+run1:               ->  Seq Scan on items i
+run1: -- pg18 s10 balance-from-history
+run1: Aggregate
+run1:   ->  Index Scan using ix_n_movement_card on n_movement
+run1:         Index Cond: ((item_id = 1234) AND (location_id = 1))
+run1: -- pg18 s10 item-card-year
+run1: WindowAgg
+run1:   Window: w1 AS (ORDER BY move_date, id)
+run1:   ->  Index Scan using ix_n_movement_card on n_movement
+run1:         Index Cond: ((item_id = 38) AND (location_id = 5) AND (move_date >= '2023-01-01 00:00:00'::timestamp without time zone) AND (move_date <= '2023-12-31 00:00:00'::timestamp without time zone))
+run1: -- pg18 s10 vat-book-month
+run1: Sort
+run1:   Sort Key: vat_rate
+run1:   ->  HashAggregate
+run1:         Group Key: vat_rate
+run1:         ->  Index Scan using ix_n_salesbook_date on n_salesbook
+run1:               Index Cond: ((book_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (book_date <= '2024-01-31 00:00:00'::timestamp without time zone))
+run1: -- pg18 s10 vat-book-year
+run1: Sort
+run1:   Sort Key: vat_rate
+run1:   ->  HashAggregate
+run1:         Group Key: vat_rate
+run1:         ->  Index Scan using ix_n_salesbook_date on n_salesbook
+run1:               Index Cond: ((book_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (book_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run1: -- pg18 s10 account-card-month
+run1: WindowAgg
+run1:   Window: w1 AS (ORDER BY entry_date, id)
+run1:   ->  Incremental Sort
+run1:         Sort Key: entry_date, id
+run1:         Presorted Key: entry_date
+run1:         ->  Index Scan using ix_n_entry_date on n_entry
+run1:               Index Cond: ((entry_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (entry_date <= '2024-01-31 00:00:00'::timestamp without time zone))
+run1:               Filter: ((account)::text = '2040'::text)
+run1: -- pg18 s10 trial-balance-year
+run1: Finalize GroupAggregate
+run1:   Group Key: account
+run1:   ->  Gather Merge
+run1:         Workers Planned: 2
+run1:         ->  Sort
+run1:               Sort Key: account
+run1:               ->  Partial HashAggregate
+run1:                     Group Key: account
+run1:                     ->  Parallel Index Scan using ix_n_entry_date on n_entry
+run1:                           Index Cond: ((entry_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (entry_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run1: -- pg18 s10 sales-analysis-year
+run1: GroupAggregate
+run1:   Group Key: i.group_id, d.location_id, (EXTRACT(month FROM d.doc_date))
+run1:   ->  Gather Merge
+run1:         Workers Planned: 2
+run1:         ->  Sort
+run1:               Sort Key: i.group_id, d.location_id, (EXTRACT(month FROM d.doc_date))
+run1:               ->  Hash Join
+run1:                     Hash Cond: (l.item_id = i.id)
+run1:                     ->  Nested Loop
+run1:                           ->  Parallel Bitmap Heap Scan on n_document d
+run1:                                 Recheck Cond: ((doc_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (doc_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run1:                                 Filter: (kind_id = ANY ('{1,2}'::integer[]))
+run1:                                 ->  Bitmap Index Scan on ix_n_document_list
+run1:                                       Index Cond: ((doc_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (doc_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run1:                           ->  Index Scan using ix_n_line_document on n_line l
+run1:                                 Index Cond: (document_id = d.id)
+run1:                     ->  Hash
+run1:                           ->  Seq Scan on items i
+run1: -- pg18 s10 item-search
+run1: Limit
+run1:   ->  Sort
+run1:         Sort Key: id
+run1:         ->  Seq Scan on items
+run1:               Filter: ((name)::text ~~ '%7087%'::text)
+run1: pg18 s10: documents=1302448 violated_invariants=0
+run1: -- fb3
+run1: fb3 | cast(2.345 as numeric(18,2)) | 2.35
+run1: fb3 | cast(-2.345 as numeric(18,2)) | -2.35
+run1: fb3 | cast(2.335 as numeric(18,2)) | 2.34
+run1: fb3 | cast(10 as numeric(18,4)) / cast(3 as numeric(18,4)) | 3.33333333
+run1: fb3 | cast(20 as numeric(18,4)) / cast(3 as numeric(18,4)) | 6.66666666
+run1: fb3 | cast(2 as numeric(18,2)) / cast(3 as numeric(18,2)) | 0.6666
+run1: fb3 | 1 / 3 | 0
+run1: fb3 | cast(1234567.8912 as numeric(18,4)) * cast(1.2345 as numeric(18,4)) | 1524074.06168640
+run1: fb3 | cast(12345678.1234 as numeric(18,4)) * cast(9876.5432 as numeric(18,4)) | ERROR Integer overflow.  The result of an integer operation caused the most significant bit of the result to carry.
+run1: -- fb5
+run1: fb5 | cast(2.345 as numeric(18,2)) | 2.35
+run1: fb5 | cast(-2.345 as numeric(18,2)) | -2.35
+run1: fb5 | cast(2.335 as numeric(18,2)) | 2.34
+run1: fb5 | cast(10 as numeric(18,4)) / cast(3 as numeric(18,4)) | 3.33333333
+run1: fb5 | cast(20 as numeric(18,4)) / cast(3 as numeric(18,4)) | 6.66666666
+run1: fb5 | cast(2 as numeric(18,2)) / cast(3 as numeric(18,2)) | 0.6666
+run1: fb5 | 1 / 3 | 0
+run1: fb5 | cast(1234567.8912 as numeric(18,4)) * cast(1.2345 as numeric(18,4)) | 1524074.06168640
+run1: fb5 | cast(12345678.1234 as numeric(18,4)) * cast(9876.5432 as numeric(18,4)) | 121932623319.05503088
+run1: -- pg18
+run1: pg18 | cast(2.345 as numeric(18,2)) | 2.35
+run1: pg18 | cast(-2.345 as numeric(18,2)) | -2.35
+run1: pg18 | cast(2.335 as numeric(18,2)) | 2.34
+run1: pg18 | cast(10 as numeric(18,4)) / cast(3 as numeric(18,4)) | 3.3333333333333333
+run1: pg18 | cast(20 as numeric(18,4)) / cast(3 as numeric(18,4)) | 6.6666666666666667
+run1: pg18 | cast(2 as numeric(18,2)) / cast(3 as numeric(18,2)) | 0.66666666666666666667
+run1: pg18 | 1 / 3 | 0
+run1: pg18 | cast(1234567.8912 as numeric(18,4)) * cast(1.2345 as numeric(18,4)) | 1524074.06168640
+run1: pg18 | cast(12345678.1234 as numeric(18,4)) * cast(9876.5432 as numeric(18,4)) | 121932623319.05503088
+run1: lines=1000000 half_even_differs=15390 double_differs=3713 entered_with_vat_differs=656055
+run1: documents_of_20_lines=50000 vat_per_line_differs_from_vat_on_total=34789
+run1: run1,none,none,decimal,compute-1M-lines,net-and-vat,30,77.77,81.015,87.901,91.798,91.798,
+run1: run1,none,none,double,compute-1M-lines,net-and-vat,30,4.248,5.38,6.872,6.9,6.9,
+run1: 30 totals: decimal 10552354674346.80 double 10552354672210.443
+run1: run1,fb3-to-pg18,s1,feed,full-copy,all-lines,1,4032.919,4032.919,4032.919,4032.919,4032.919,rows=277916
+run1: after full copy: differences=0
+run1: run1,fb3-to-pg18,s1,feed,copy-new-rows,300-new-lines,1,27.683,27.683,27.683,27.683,27.683,rows=300
+run1: after copying new rows: differences=0
+run1: run1,fb3-to-pg18,s1,feed,reconcile,sum-per-item-and-location,5,1489.167,1743.795,2079.163,2079.163,2079.163,differences=3
+run1: after changing 3 old lines: rows copied by ID=0, differences found by reconciliation=3
+run2: pg18 lost-reply: attempts=20 replies_lost=20 saved_exactly_once=20 five_at_once_saved_once=20
+run2: pg18 s1: documents=130619 violated_invariants=0
+run2: -- pg18 s10 document-list-month
+run2: Limit
+run2:   ->  Nested Loop
+run2:         ->  Index Scan Backward using ix_n_document_list on n_document d
+run2:               Index Cond: ((location_id = 5) AND (doc_date >= '2021-07-01 00:00:00'::timestamp without time zone) AND (doc_date <= '2021-07-31 00:00:00'::timestamp without time zone))
+run2:         ->  Index Scan using pk_partners on partners p
+run2:               Index Cond: (id = d.partner_id)
+run2: -- pg18 s10 stock-at-location
+run2: Sort
+run2:   Sort Key: i.id
+run2:   ->  Hash Join
+run2:         Hash Cond: (b.item_id = i.id)
+run2:         ->  Bitmap Heap Scan on n_balance b
+run2:               Recheck Cond: (location_id = 5)
+run2:               Filter: (qty <> '0'::numeric)
+run2:               ->  Bitmap Index Scan on ix_n_balance_location
+run2:                     Index Cond: (location_id = 5)
+run2:         ->  Hash
+run2:               ->  Seq Scan on items i
+run2: -- pg18 s10 balance-from-history
+run2: Aggregate
+run2:   ->  Index Scan using ix_n_movement_card on n_movement
+run2:         Index Cond: ((item_id = 1234) AND (location_id = 1))
+run2: -- pg18 s10 item-card-year
+run2: WindowAgg
+run2:   Window: w1 AS (ORDER BY move_date, id)
+run2:   ->  Index Scan using ix_n_movement_card on n_movement
+run2:         Index Cond: ((item_id = 38) AND (location_id = 5) AND (move_date >= '2023-01-01 00:00:00'::timestamp without time zone) AND (move_date <= '2023-12-31 00:00:00'::timestamp without time zone))
+run2: -- pg18 s10 vat-book-month
+run2: Sort
+run2:   Sort Key: vat_rate
+run2:   ->  HashAggregate
+run2:         Group Key: vat_rate
+run2:         ->  Index Scan using ix_n_salesbook_date on n_salesbook
+run2:               Index Cond: ((book_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (book_date <= '2024-01-31 00:00:00'::timestamp without time zone))
+run2: -- pg18 s10 vat-book-year
+run2: Sort
+run2:   Sort Key: vat_rate
+run2:   ->  HashAggregate
+run2:         Group Key: vat_rate
+run2:         ->  Index Scan using ix_n_salesbook_date on n_salesbook
+run2:               Index Cond: ((book_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (book_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run2: -- pg18 s10 account-card-month
+run2: WindowAgg
+run2:   Window: w1 AS (ORDER BY entry_date, id)
+run2:   ->  Incremental Sort
+run2:         Sort Key: entry_date, id
+run2:         Presorted Key: entry_date
+run2:         ->  Index Scan using ix_n_entry_date on n_entry
+run2:               Index Cond: ((entry_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (entry_date <= '2024-01-31 00:00:00'::timestamp without time zone))
+run2:               Filter: ((account)::text = '2040'::text)
+run2: -- pg18 s10 trial-balance-year
+run2: Finalize GroupAggregate
+run2:   Group Key: account
+run2:   ->  Gather Merge
+run2:         Workers Planned: 2
+run2:         ->  Sort
+run2:               Sort Key: account
+run2:               ->  Partial HashAggregate
+run2:                     Group Key: account
+run2:                     ->  Parallel Index Scan using ix_n_entry_date on n_entry
+run2:                           Index Cond: ((entry_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (entry_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run2: -- pg18 s10 sales-analysis-year
+run2: GroupAggregate
+run2:   Group Key: i.group_id, d.location_id, (EXTRACT(month FROM d.doc_date))
+run2:   ->  Gather Merge
+run2:         Workers Planned: 2
+run2:         ->  Sort
+run2:               Sort Key: i.group_id, d.location_id, (EXTRACT(month FROM d.doc_date))
+run2:               ->  Hash Join
+run2:                     Hash Cond: (l.item_id = i.id)
+run2:                     ->  Nested Loop
+run2:                           ->  Parallel Bitmap Heap Scan on n_document d
+run2:                                 Recheck Cond: ((doc_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (doc_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run2:                                 Filter: (kind_id = ANY ('{1,2}'::integer[]))
+run2:                                 ->  Bitmap Index Scan on ix_n_document_list
+run2:                                       Index Cond: ((doc_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (doc_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+run2:                           ->  Index Scan using ix_n_line_document on n_line l
+run2:                                 Index Cond: (document_id = d.id)
+run2:                     ->  Hash
+run2:                           ->  Seq Scan on items i
+run2: -- pg18 s10 item-search
+run2: Limit
+run2:   ->  Sort
+run2:         Sort Key: id
+run2:         ->  Seq Scan on items
+run2:               Filter: ((name)::text ~~ '%7087%'::text)
+run2: pg18 s10: documents=1302431 violated_invariants=0
+run2: fb5 lost-reply: attempts=20 replies_lost=20 saved_exactly_once=20 five_at_once_saved_once=20
+run2: fb5 s1: documents=130619 violated_invariants=0
+run2: -- fb5 s10 document-list-month
+run2: PLAN JOIN (D ORDER IX_N_DOCUMENT_LIST, P INDEX (PK_PARTNERS))
+run2: -- fb5 s10 stock-at-location
+run2: PLAN JOIN (B ORDER PK_N_BALANCE INDEX (IX_N_BALANCE_LOCATION), I INDEX (PK_ITEMS))
+run2: -- fb5 s10 balance-from-history
+run2: PLAN (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD))
+run2: -- fb5 s10 item-card-year
+run2: PLAN SORT (SORT (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD)))
+run2: -- fb5 s10 vat-book-month
+run2: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run2: -- fb5 s10 vat-book-year
+run2: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run2: -- fb5 s10 account-card-month
+run2: PLAN SORT (SORT (N_ENTRY INDEX (IX_N_ENTRY_ACCOUNT)))
+run2: -- fb5 s10 trial-balance-year
+run2: PLAN (N_ENTRY ORDER IX_N_ENTRY_ACCOUNT INDEX (IX_N_ENTRY_DATE))
+run2: -- fb5 s10 sales-analysis-year
+run2: PLAN SORT (SORT (HASH (JOIN (D INDEX (UQ_N_DOCUMENT_NO), L INDEX (FK_N_LINE_DOCUMENT_ID)), I NATURAL)))
+run2: -- fb5 s10 item-search
+run2: PLAN (ITEMS ORDER PK_ITEMS)
+run2: fb5 s10: documents=1302423 violated_invariants=0
+run2: fb3 lost-reply: attempts=20 replies_lost=20 saved_exactly_once=20 five_at_once_saved_once=20
+run2: fb3 s1: documents=130360 violated_invariants=0
+run2: -- fb3 s10 document-list-month
+run2: PLAN JOIN (D ORDER IX_N_DOCUMENT_LIST INDEX (FK_N_DOCUMENT_LOCATION_ID), P INDEX (PK_PARTNERS))
+run2: -- fb3 s10 stock-at-location
+run2: PLAN JOIN (B ORDER PK_N_BALANCE INDEX (IX_N_BALANCE_LOCATION), I INDEX (PK_ITEMS))
+run2: -- fb3 s10 balance-from-history
+run2: PLAN (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD))
+run2: -- fb3 s10 item-card-year
+run2: PLAN SORT (SORT (N_MOVEMENT INDEX (IX_N_MOVEMENT_CARD)))
+run2: -- fb3 s10 vat-book-month
+run2: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run2: -- fb3 s10 vat-book-year
+run2: PLAN SORT (N_SALESBOOK INDEX (IX_N_SALESBOOK_DATE))
+run2: -- fb3 s10 account-card-month
+run2: PLAN SORT (SORT (N_ENTRY INDEX (IX_N_ENTRY_ACCOUNT)))
+run2: -- fb3 s10 trial-balance-year
+run2: PLAN (N_ENTRY ORDER IX_N_ENTRY_ACCOUNT INDEX (IX_N_ENTRY_DATE))
+run2: -- fb3 s10 sales-analysis-year
+run2: PLAN SORT (SORT (JOIN (D INDEX (UQ_N_DOCUMENT_NO, UQ_N_DOCUMENT_NO), L INDEX (FK_N_LINE_DOCUMENT_ID), I INDEX (PK_ITEMS))))
+run2: -- fb3 s10 item-search
+run2: PLAN (ITEMS ORDER PK_ITEMS)
+run2: fb3 s10: documents=1302190 violated_invariants=0
+run2: -- fb3
+run2: fb3 | cast(2.345 as numeric(18,2)) | 2.35
+run2: fb3 | cast(-2.345 as numeric(18,2)) | -2.35
+run2: fb3 | cast(2.335 as numeric(18,2)) | 2.34
+run2: fb3 | cast(10 as numeric(18,4)) / cast(3 as numeric(18,4)) | 3.33333333
+run2: fb3 | cast(20 as numeric(18,4)) / cast(3 as numeric(18,4)) | 6.66666666
+run2: fb3 | cast(2 as numeric(18,2)) / cast(3 as numeric(18,2)) | 0.6666
+run2: fb3 | 1 / 3 | 0
+run2: fb3 | cast(1234567.8912 as numeric(18,4)) * cast(1.2345 as numeric(18,4)) | 1524074.06168640
+run2: fb3 | cast(12345678.1234 as numeric(18,4)) * cast(9876.5432 as numeric(18,4)) | ERROR Integer overflow.  The result of an integer operation caused the most significant bit of the result to carry.
+run2: -- fb5
+run2: fb5 | cast(2.345 as numeric(18,2)) | 2.35
+run2: fb5 | cast(-2.345 as numeric(18,2)) | -2.35
+run2: fb5 | cast(2.335 as numeric(18,2)) | 2.34
+run2: fb5 | cast(10 as numeric(18,4)) / cast(3 as numeric(18,4)) | 3.33333333
+run2: fb5 | cast(20 as numeric(18,4)) / cast(3 as numeric(18,4)) | 6.66666666
+run2: fb5 | cast(2 as numeric(18,2)) / cast(3 as numeric(18,2)) | 0.6666
+run2: fb5 | 1 / 3 | 0
+run2: fb5 | cast(1234567.8912 as numeric(18,4)) * cast(1.2345 as numeric(18,4)) | 1524074.06168640
+run2: fb5 | cast(12345678.1234 as numeric(18,4)) * cast(9876.5432 as numeric(18,4)) | 121932623319.05503088
+run2: -- pg18
+run2: pg18 | cast(2.345 as numeric(18,2)) | 2.35
+run2: pg18 | cast(-2.345 as numeric(18,2)) | -2.35
+run2: pg18 | cast(2.335 as numeric(18,2)) | 2.34
+run2: pg18 | cast(10 as numeric(18,4)) / cast(3 as numeric(18,4)) | 3.3333333333333333
+run2: pg18 | cast(20 as numeric(18,4)) / cast(3 as numeric(18,4)) | 6.6666666666666667
+run2: pg18 | cast(2 as numeric(18,2)) / cast(3 as numeric(18,2)) | 0.66666666666666666667
+run2: pg18 | 1 / 3 | 0
+run2: pg18 | cast(1234567.8912 as numeric(18,4)) * cast(1.2345 as numeric(18,4)) | 1524074.06168640
+run2: pg18 | cast(12345678.1234 as numeric(18,4)) * cast(9876.5432 as numeric(18,4)) | 121932623319.05503088
+run2: lines=1000000 half_even_differs=15390 double_differs=3713 entered_with_vat_differs=656055
+run2: documents_of_20_lines=50000 vat_per_line_differs_from_vat_on_total=34789
+run2: run2,none,none,decimal,compute-1M-lines,net-and-vat,30,78.424,91.092,94.432,95.059,95.059,
+run2: run2,none,none,double,compute-1M-lines,net-and-vat,30,6.696,7.507,8.265,8.537,8.537,
+run2: 30 totals: decimal 10552354674346.80 double 10552354672210.443
+run2: run2,fb3-to-pg18,s1,feed,full-copy,all-lines,1,3274.288,3274.288,3274.288,3274.288,3274.288,rows=276766
+run2: after full copy: differences=0
+run2: run2,fb3-to-pg18,s1,feed,copy-new-rows,300-new-lines,1,25.876,25.876,25.876,25.876,25.876,rows=300
+run2: after copying new rows: differences=0
+run2: run2,fb3-to-pg18,s1,feed,reconcile,sum-per-item-and-location,5,1624.161,1784.1,1962.132,1962.132,1962.132,differences=3
+run2: after changing 3 old lines: rows copied by ID=0, differences found by reconciliation=3

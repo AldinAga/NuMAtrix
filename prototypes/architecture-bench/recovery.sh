@@ -24,10 +24,11 @@ for e in fb3 fb5; do
   port=$([ $e = fb3 ] && echo 3051 || echo 3055) data=$R/data/${e}_s$scale.fdb copy=$R/data/${e}_restored.fdb
   par=$([ $e = fb5 ] && echo "-par 2" || true)
   ./engines.sh start $e; rm -f "$copy"
+  # -se runs gbak inside the server. Without it the restore makes a network call for every row.
   # shellcheck disable=SC2086
-  seconds "$e gbak backup" fb $e gbak -b $par "localhost/$port:$data" "$work/$e.fbk"
+  seconds "$e gbak backup" fb $e gbak -b $par -se "localhost/$port:service_mgr" "$data" "$work/$e.fbk"
   # shellcheck disable=SC2086
-  seconds "$e gbak restore" fb $e gbak -c $par "$work/$e.fbk" "localhost/$port:$copy"
+  seconds "$e gbak restore" fb $e gbak -c $par -se "localhost/$port:service_mgr" "$work/$e.fbk" "$copy"
   echo "$e sizes MB: database $(($(stat -c %s "$data") / 1048576)), backup $(($(stat -c %s "$work/$e.fbk") / 1048576))"
   same $e s$scale restored
   for d in "$data" "$copy"; do echo "set heading off; select count(*) from rdb\$indices where rdb\$system_flag = 0;" | fb $e isql -q "localhost/$port:$d" | xargs echo "$e indexes:"; done
