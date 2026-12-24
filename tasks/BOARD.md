@@ -38,3 +38,17 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0002-013](BATCH-0002/TASK-0002-013.json) | Documents in use and stock comparison | inventory-warehouse-specialist | data-integrity-specialist | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-014](BATCH-0002/TASK-0002-014.json) | First 20 characterization examples | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-015](BATCH-0002/TASK-0002-015.json) | First benchmark round | performance-engineer | database-director |  | MEDIUM | BLOCKED |
+
+## BATCH-0005
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0005-001](BATCH-0005/TASK-0005-001.json) | Fiscal receipt rules and scenarios | fiscalization-specialist | esir-pfr-specialist | legal-compliance-specialist | HIGH | ACCEPTED |
+| [TASK-0005-002](BATCH-0005/TASK-0005-002.json) | ESIR to PFR protocol and failure handling | esir-pfr-specialist | fiscalization-specialist | integration-architect | HIGH | ACCEPTED |
+| [TASK-0005-003](BATCH-0005/TASK-0005-003.json) | Security element and smart card | smart-card-specialist | esir-pfr-specialist | cybersecurity-specialist | HIGH | ACCEPTED |
+| [TASK-0005-004](BATCH-0005/TASK-0005-004.json) | SEF e-invoice interface | sef-api-specialist | integration-architect | legal-compliance-specialist | HIGH | ACCEPTED |
+| [TASK-0005-005](BATCH-0005/TASK-0005-005.json) | eOtpremnica interface | integration-architect | sef-api-specialist | legal-compliance-specialist | HIGH | ACCEPTED |
+| [TASK-0005-006](BATCH-0005/TASK-0005-006.json) | What the ACIS schema holds for fiscal, SEF and dispatch data | firebird-reverse-engineer | sql-business-logic-specialist |  | MEDIUM | ACCEPTED |
+| [TASK-0005-007](BATCH-0005/TASK-0005-007.json) | Local mock PFR with failure tests | esir-pfr-specialist | independent-code-reviewer | fiscalization-specialist | HIGH | ACCEPTED |
+| [TASK-0005-008](BATCH-0005/TASK-0005-008.json) | Local mock SEF and eOtpremnica with failure tests | sef-api-specialist | independent-code-reviewer | integration-architect | HIGH | ACCEPTED |
+| [TASK-0005-009](BATCH-0005/TASK-0005-009.json) | Open questions and batch report | master-orchestrator | independent-code-reviewer |  | MEDIUM | ACCEPTED |
