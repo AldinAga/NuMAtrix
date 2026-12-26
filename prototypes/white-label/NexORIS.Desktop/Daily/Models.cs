@@ -34,6 +34,7 @@ public sealed class DailyWork
         Orders = new(this);
         Stock = new(this);
         Card = new(this);
+        Travel = new(this);
     }
 
     public Store Store { get; } = DemoCompany.Create();
@@ -41,6 +42,9 @@ public sealed class DailyWork
     public OrdersModel Orders { get; }
     public StockModel Stock { get; }
     public CardModel Card { get; }
+    public TravelModel Travel { get; }
+    /// <summary>Shows the paper of a travel order. The shell sets it, because it owns the documents.</summary>
+    public Action<TravelPaper> Print { get; set; } = _ => { };
     /// <summary>Asks a yes or no question. The window sets it; tests answer by themselves.</summary>
     public Func<DialogText, bool> Ask { get; set; } = _ => false;
 

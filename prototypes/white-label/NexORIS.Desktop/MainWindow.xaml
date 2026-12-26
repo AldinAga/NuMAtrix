@@ -22,6 +22,7 @@
           <RadioButton Style="{StaticResource NavigationItem}" Tag="orders" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.orders]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="stock" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.stock]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="card" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.card]}" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="travels" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.travels]}" />
           <TextBlock Text="{Binding [group.look]}" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" Margin="34,14,12,4" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="branding" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.branding]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="modules" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.modules]}" />
@@ -51,6 +52,7 @@
         <d:OrdersView x:Name="Orders" t:Motion.Enter="True" Tag="orders" />
         <d:StockView x:Name="Stock" t:Motion.Enter="True" Tag="stock" />
         <d:CardView x:Name="Card" t:Motion.Enter="True" Tag="card" />
+        <d:TravelView x:Name="Travel" t:Motion.Enter="True" Tag="travels" />
         <ScrollViewer t:Motion.Enter="True" Tag="executive" VerticalScrollBarVisibility="Auto" Focusable="False">
           <DockPanel MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
             <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />

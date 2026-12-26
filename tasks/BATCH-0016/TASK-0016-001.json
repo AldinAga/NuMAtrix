@@ -1,0 +1,41 @@
+{
+  "id": "TASK-0016-001",
+  "title": "Rules for travel orders in memory",
+  "batch": "BATCH-0016",
+  "parent": "BATCH-0016",
+  "agent": "csharp-dotnet-specialist",
+  "objective": "Give travel orders for people and vehicles their states, refusals and sums.",
+  "business_context": "On 2026-12-26 the owner answered that travel orders are written \"U Numatrix-u\". No blank form was supplied and ACIS has no trace of any, so this is read as a request for a screen in the new program.",
+  "inputs": [
+    "docs/ux/PUTNI-NALOZI.md, table of sources",
+    "prototypes/white-label/NexORIS.Demo/Store.cs"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Demo/",
+    "prototypes/white-label/NexORIS.Prototype.Tests/TravelTests.cs"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/NexORIS.Demo/Travel.cs",
+  "acceptance_criteria": [
+    "Amounts and periods are data of the company, not constants of the rules",
+    "Every refusal has its own text",
+    "No real person, place or vehicle"
+  ],
+  "required_tests": [
+    "TravelTests"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "181 of 181 library tests pass",
+    "Three independent read-only reviews on 2026-12-26: two rejected, the third accepted; the author fixed and tested its two remaining findings without a fourth review",
+    "Two independent checks of the legal sources; the last asked for one sentence, replaced with the proposed text"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "legal-compliance-specialist",
+  "known_limitations": [
+    "Counting beyond 24 hours is a hypothesis for the accountant",
+    "Only trips in the country; nothing is paid or posted"
+  ]
+}

@@ -150,3 +150,11 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |
+
+## BATCH-0016
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0016-001](BATCH-0016/TASK-0016-001.json) | Rules for travel orders in memory | csharp-dotnet-specialist | independent-code-reviewer | legal-compliance-specialist | MEDIUM | ACCEPTED |
+| [TASK-0016-002](BATCH-0016/TASK-0016-002.json) | Travel orders screen and papers | wpf-desktop-specialist | independent-code-reviewer |  | LOW | ACCEPTED |
+| [TASK-0016-003](BATCH-0016/TASK-0016-003.json) | Guide, sources and questions for travel orders | ux-ui-director | legal-compliance-specialist |  | LOW | ACCEPTED |

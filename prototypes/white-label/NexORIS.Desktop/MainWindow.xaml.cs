@@ -73,6 +73,7 @@ public partial class MainWindow : Window
             "orders" => Orders.Handle(e.Key),
             "stock" => Stock.Handle(e.Key),
             "card" => Card.Handle(e.Key),
+            "travels" => Travel.Handle(e.Key),
             _ => false,
         };
     }

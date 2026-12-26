@@ -381,4 +381,161 @@ public class DailyTests(Ui ui)
                 Assert.InRange(table.Columns.Where(c => c.Visibility == Visibility.Visible).Sum(c => c.ActualWidth), 1, table.ActualWidth);
         }
     });
+
+    [Fact]
+    public void Trip_goes_from_the_request_to_the_accepted_settlement() => In("travels", (shell, window) =>
+    {
+        var (travel, desk) = (shell.Daily.Travel, shell.Daily.Store.Travel);
+        Click(window, shell["trv.new"]);
+        Press(window, Key.F9);
+        Assert.True(Shows(window, shell["e.trv.place"]));
+        Assert.Same(Field(window, shell["trv.place"]), FocusManager.GetFocusedElement(window));
+        Type(window, shell["trv.place"], "Mesto");
+        Type(window, shell["trv.purpose"], "Posao");
+        Type(window, shell["trv.leavedate"], "26.12.2026");
+        Type(window, shell["trv.leavetime.full"], "8:00");
+        Type(window, shell["trv.returndate"], "26.12.2026.");
+        Type(window, shell["trv.returntime"], "17:00");
+        Type(window, shell["trv.estimate"], "1.000");
+        Type(window, shell["trv.advance"], "2.735,51");
+        Press(window, Key.F9);
+        Assert.True(Shows(window, string.Format(shell["e.trv.advance"], "2.735,50")));
+        Type(window, shell["trv.advance"], "2.735,50");
+        Press(window, Key.F9);
+        var trip = Assert.IsType<BusinessTrip>(desk.Papers[0]);
+        Ui.Settle();
+        Assert.True(FocusManager.GetFocusedElement(window) is ListBox or ListBoxItem);
+        Assert.True(Shows(window, shell["trv.TravelState.Waiting"]));
+
+        Click(window, shell["trv.approve"]);
+        Click(window, shell["trv.settle"]);
+        Click(window, shell["trv.addcost"]);
+        Type(window, shell["trv.receipt"] + ", 1", "Račun 1");
+        Assert.Same(Field(window, shell["trv.receipt"] + ", 1"), FocusManager.GetFocusedElement(window));
+        Type(window, shell["trv.costamount"] + ", 1", "79228162514264337593543950335");
+        Press(window, Key.F9);
+        Assert.True(Shows(window, string.Format(shell["e.trv.large"], "10.000.000,00")));
+        Type(window, shell["trv.costamount"] + ", 1", "500");
+        Press(window, Key.F9);
+        Assert.True(Shows(window, shell["e.trv.report"]));
+        Type(window, shell["trv.report"], "Završeno");
+        Assert.True(Shows(window, shell["trv.giveback"]));
+        Press(window, Key.F9);
+        Assert.Equal(-500m, desk.ToPay(trip));
+        Assert.True(Shows(window, "500,00"));
+        Click(window, shell["trv.print"]);
+        Assert.Equal(shell["trv.TravelState.Settled"], shell.Document.Mark);
+        shell.Page = "travels";
+        Ui.Settle();
+        shell.Daily.Ask = _ => true;
+        Click(window, shell["trv.accept"]);
+        Assert.Equal(TravelState.Closed, trip.State);
+
+        Click(window, shell["trv.print"]);
+        Assert.Equal("document", shell.Page);
+        Assert.Contains(trip.Number, shell.Document.Subtitle);
+        Assert.Equal(("travelcosts", shell["trv.giveback"], "500,00"), (shell.Document.Id, shell.Document.Main!.Label, shell.Document.Main.Value));
+        // A sample can still be opened afterwards.
+        shell.Document = shell.Documents[0];
+        Ui.Settle();
+        Assert.Same(shell.Documents[0], shell.Document);
+    });
+
+    [Fact]
+    public void Vehicle_order_takes_drives_until_the_vehicle_returns() => In("travels", (shell, window) =>
+    {
+        var desk = shell.Daily.Store.Travel;
+        Click(window, shell["trv.newvehicle"]);
+        Type(window, shell["d.route"], "A – B – A");
+        Press(window, Key.F9);
+        var order = Assert.IsType<VehicleOrder>(desk.Papers[0]);
+        Click(window, shell["trv.return.go"]);
+        Assert.True(Shows(window, shell["e.trv.nodrive"]));
+        Type(window, shell["d.route"], "A – B");
+        Type(window, shell["trv.left"], "7:00");
+        Type(window, shell["trv.came"], "8:15");
+        Type(window, shell["trv.endkm"], "84.697");
+        Click(window, shell["trv.adddrive"]);
+        Assert.True(Shows(window, string.Format(shell["e.trv.km"], "84.697")));
+        Type(window, shell["trv.endkm"], "84.750");
+        Click(window, shell["trv.adddrive"]);
+        Assert.Equal(53, order.Kilometres);
+        Assert.Equal("", Field(window, shell["d.route"]).Text);
+        Type(window, shell["trv.fuel"], "10 l");
+        // A drive that passes midnight, first forgotten and then added; the fuel stays.
+        Type(window, shell["d.route"], "B – A");
+        Type(window, shell["trv.left"], "9:00");
+        Type(window, shell["trv.came"], "8:00");
+        Type(window, shell["trv.endkm"], "84.800");
+        Click(window, shell["trv.return.go"]);
+        Assert.True(Shows(window, shell["e.trv.unsaved"]));
+        Click(window, shell["trv.adddrive"]);
+        Assert.True(Shows(window, shell["e.trv.drive"]));
+        Type(window, shell["trv.came"], "10:00");
+        // Neither a filter nor another order may take the typed drive away without a question.
+        var asked = 0;
+        shell.Daily.Ask = _ => ++asked < 0;
+        shell.Daily.Travel.Filter = shell.Daily.Travel.Filters.Single(f => f.Value == TravelFilter.Done);
+        Ui.Settle();
+        Assert.Equal("B – A", Field(window, shell["d.route"]).Text);
+        shell.Daily.Travel.SelectedRow = shell.Daily.Travel.Rows[0];
+        Ui.Settle();
+        Assert.Equal((1, "B – A"), (asked, Field(window, shell["d.route"]).Text));
+        Click(window, shell["trv.adddrive"]);
+        Assert.Equal(103, order.Kilometres);
+        shell.Daily.Travel.Select(order);
+        Type(window, shell["trv.fuel"], "10 l");
+        shell.Daily.Ask = _ => true;
+        Click(window, shell["trv.return.go"]);
+        Assert.False(order.Open);
+        shell.Daily.Travel.Select(order);
+        Ui.Settle();
+        Click(window, shell["trv.reopen"]);
+        Assert.Equal("10 l", Field(window, shell["trv.fuel"]).Text);
+        // The saved note is no typed text: leaving asks nothing, and coming back finds it again.
+        shell.Daily.Ask = _ => throw new InvalidOperationException();
+        shell.Daily.Travel.Filter = shell.Daily.Travel.Filters.Single(f => f.Value == TravelFilter.All);
+        shell.Daily.Travel.SelectedRow = shell.Daily.Travel.Rows[0];
+        shell.Daily.Travel.SelectedRow = shell.Daily.Travel.Rows.Single(r => r.Paper == order);
+        Ui.Settle();
+        Assert.Equal("10 l", Field(window, shell["trv.fuel"]).Text);
+        shell.Daily.Ask = _ => true;
+        Click(window, shell["trv.return.go"]);
+        Assert.False(order.Open);
+        Assert.Equal("10 l", order.Fuel);
+        Click(window, shell["trv.print"]);
+        Assert.Equal("vehicle", shell.Document.Id);
+        Assert.Contains(order.Number, shell.Document.Subtitle);
+    });
+
+    [Fact]
+    public void Travel_form_is_left_only_after_a_question_when_something_was_typed() => In("travels", (shell, window) =>
+    {
+        Click(window, shell["trv.new"]);
+        Click(window, shell["cancel"]);
+        Assert.Null(shell.Daily.Travel.Form);
+        Click(window, shell["trv.new"]);
+        Click(window, shell["cancel"]);
+        Ui.Settle();
+        Assert.True(FocusManager.GetFocusedElement(window) is ListBox or ListBoxItem);
+        // An order that is withdrawn takes its typed text along.
+        shell.Daily.Travel.StartVehicle();
+        var order = shell.Daily.Travel.Vehicle!;
+        (order.Vehicle, order.Route) = (order.Vehicles[0], "A – B");
+        order.Save();
+        Ui.Settle();
+        Type(window, shell["trv.fuel"], "5 l");
+        shell.Daily.Ask = _ => true;
+        Click(window, shell["trv.withdraw"]);
+        Assert.Equal("", shell.Daily.Travel.Fuel);
+        Click(window, shell["trv.new"]);
+        // A choice counts as well as a text.
+        shell.Daily.Travel.Trip!.Person = shell.Daily.Travel.Trip.People[2];
+        var asked = 0;
+        shell.Daily.Ask = _ => asked++ > 0;
+        Click(window, shell["cancel"]);
+        Assert.NotNull(shell.Daily.Travel.Form);
+        Click(window, shell["cancel"]);
+        Assert.Null(shell.Daily.Travel.Form);
+    });
 }

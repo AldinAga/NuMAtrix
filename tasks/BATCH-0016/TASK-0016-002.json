@@ -1,0 +1,50 @@
+{
+  "id": "TASK-0016-002",
+  "title": "Travel orders screen and papers",
+  "batch": "BATCH-0016",
+  "parent": "BATCH-0016",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Let a person write, approve and settle a travel order, keep the drives of a vehicle, and open the filled paper.",
+  "business_context": "On 2026-12-26 the owner answered that travel orders are written \"U Numatrix-u\". No blank form was supplied and ACIS has no trace of any, so this is read as a request for a screen in the new program.",
+  "inputs": [
+    "prototypes/white-label/NexORIS.Desktop/Daily/OrdersView.xaml",
+    "docs/ux/PUTNI-NALOZI.md"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/Daily/",
+    "prototypes/white-label/NexORIS.Desktop/lang/",
+    "prototypes/white-label/NexORIS.Desktop/App.xaml.cs",
+    "prototypes/white-label/NexORIS.Desktop/MainWindow.xaml",
+    "prototypes/white-label/NexORIS.Desktop/MainWindow.xaml.cs",
+    "prototypes/white-label/NexORIS.Desktop/Shell.cs",
+    "prototypes/white-label/NexORIS.Desktop/SampleDocuments.cs",
+    "prototypes/white-label/NexORIS.Desktop/SampleDocuments.Office.cs",
+    "prototypes/white-label/NexORIS.Desktop/SampleDocuments.Travel.cs",
+    "prototypes/white-label/NexORIS.Desktop.Tests/"
+  ],
+  "dependencies": [
+    "TASK-0016-001"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/Daily/TravelView.xaml",
+  "acceptance_criteria": [
+    "Works with the keyboard, in both brands, themes and languages, at the smallest window",
+    "The three travel papers are filled in from the orders"
+  ],
+  "required_tests": [
+    "DailyTests",
+    "ScreenTests",
+    "BehaviorTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "115 of 115 UI tests pass (Wine)",
+    "Three independent read-only reviews on 2026-12-26: two rejected, the third accepted; the author fixed and tested its two remaining findings without a fourth review"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Not yet tried by an employee or seen on a real Windows computer"
+  ]
+}

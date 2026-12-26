@@ -9,6 +9,9 @@ Rewritten at the end of each session. State: **2026-12-26, batches 0002 to 0011 
 - **Tests:** commands in [QUALITY-GATES.md](testing/QUALITY-GATES.md), results in the batch report.
 - **Changed areas:** `config/`, `assets/`, `prototypes/white-label/`, `docs/{product,architecture,branding}`, root documents, eight product specialists in `.claude/agents/product/`.
 
+## BATCH-0016, 2026-12-26
+Travel orders for people and vehicles in the white-label prototype. Report: [BATCH-0016-REPORT.md](batches/BATCH-0016-REPORT.md). The three travel papers are now filled in from the demo orders. Next step: answers to U-75.
+
 ## BATCH-0011, 2026-12-26
 Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REPORT.md](batches/BATCH-0011-REPORT.md). `tasks/BOARD.md` is generated: resolve a conflict there with `validate.py --write`, never by hand. Next step: answers to U-40 to U-43, then a look at `POSLAT_MAIL` on the database copy.
 
