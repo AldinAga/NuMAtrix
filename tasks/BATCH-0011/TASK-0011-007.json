@@ -1,0 +1,37 @@
+{
+  "id": "TASK-0011-007",
+  "title": "Run the report tests in CI",
+  "batch": "BATCH-0011",
+  "parent": "BATCH-0011",
+  "agent": "automated-testing-specialist",
+  "objective": "Run the tests of the daily reports prototype on every pull request.",
+  "business_context": "ACIS mails daily reports to the company. The new system needs the same, with figures that can be checked and a record of what was sent.",
+  "inputs": [
+    "Library licence pages",
+    "Microsoft announcement on SMTP sign-in"
+  ],
+  "allowed_files": [
+    ".github/workflows/"
+  ],
+  "dependencies": [
+    "TASK-0011-004"
+  ],
+  "expected_output": ".github/workflows/checks.yml",
+  "acceptance_criteria": [
+    "The job runs the same command as the README"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [
+    "validate.py reports no error"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started",
+    "No separate reviewer has read these files yet; the pull request is the review"
+  ]
+}

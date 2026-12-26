@@ -1,0 +1,38 @@
+{
+  "id": "TASK-0011-005",
+  "title": "Open questions and risks of daily reports",
+  "batch": "BATCH-0011",
+  "parent": "BATCH-0011",
+  "agent": "knowledge-curator",
+  "objective": "Register what only the owner, the accountant or the administrator can answer.",
+  "business_context": "ACIS mails daily reports to the company. The new system needs the same, with figures that can be checked and a record of what was sent.",
+  "inputs": [
+    "Library licence pages",
+    "Microsoft announcement on SMTP sign-in"
+  ],
+  "allowed_files": [
+    "UNKNOWN-DATA.md",
+    "RISK-REGISTER.md"
+  ],
+  "dependencies": [
+    "TASK-0011-004"
+  ],
+  "expected_output": "UNKNOWN-DATA.md",
+  "acceptance_criteria": [
+    "U-40 to U-43 and R-30 to R-32 are registered"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [
+    "validate.py reports no error"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started",
+    "No separate reviewer has read these files yet; the pull request is the review"
+  ]
+}

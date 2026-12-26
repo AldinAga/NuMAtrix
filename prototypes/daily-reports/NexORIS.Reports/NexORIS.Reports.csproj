@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.2.0" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NexORIS.Reports.Tests" />
+    <ProjectReference Include="../../white-label/NexORIS.Core/NexORIS.Core.csproj" />
+    <ProjectReference Include="../../white-label/NexORIS.Branding/NexORIS.Branding.csproj" />
+    <Content Include="../../../assets/branding/**/*.png" LinkBase="assets/branding" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../assets/fonts/**/*.ttf;../../../assets/fonts/**/OFL.txt" LinkBase="assets/fonts" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../config/**/branding.json" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="demo.schedules.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

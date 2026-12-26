@@ -59,3 +59,7 @@ Ne blokira Discovery. Dodato u BATCH-0003.
 | U-34 | Šta novi Zakon o zaštiti potrošača, koji se prema Paragrafu primenjuje od 2.8.2026, traži od programa i od teksta ugovora | Primer reklamacionog lista, bez dizajna modula |
 | U-35 | Koje od [37 vrsta dokumenata](docs/branding/DOCUMENT-CATALOG.md) firma stvarno koristi i šta na njima nedostaje. Putni nalozi se koriste (vlasnik, 23.12.2026) | Spisak je izveden iz ACIS šeme |
 | U-36 | Pravila prodaje u radnji: prodaja u minus, isporuka pre pune uplate, popusti, obavezan avans, roba koju kupac odmah nosi. [Osam pitanja](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene). Dodato u BATCH-0009 | Prototip upozorava, ali ništa ne zabranjuje |
+| U-40 | Koje dnevne izveštaje ACIS danas šalje, kome i u koje vreme, i koje od njih neko stvarno čita. Deo odgovora je možda u tabeli `POSLAT_MAIL` na kopiji baze | Prototip ima ugovore, pazar i zbirni pregled; robni izveštaj je samo opisan |
+| U-41 | Kada je dan u prodavnici zaključen, i da li ispravka posle slanja traži novi izveštaj | Čeka se do 60 minuta, zatim ide privremeni izveštaj |
+| U-42 | Računovođa i vlasnik: storno, povraćaj unet sa plusom, više prodavaca na ugovoru, usluga prevoza među artiklima, zaokruživanje, dozvoljeno odstupanje PDV-a, bonovi i avansi u pazaru ([opis](docs/integrations/daily-reports/REPORTS.md)) | Pravila su predlog i označena su kao takva |
+| U-43 | Pošta: ko je pruža, da li ACIS šalje kroz Microsoft 365, i koliko se čuvaju PDF i dnevnik slanja | Samo lokalno test sanduče |

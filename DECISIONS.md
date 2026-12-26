@@ -20,5 +20,6 @@
 | [0014](docs/adr/0014-configuration-and-branding-engine.md) | Podešavanja sa verzijama i odvojen brending | Proposed | Pregled vlasnika i računovođe |
 | [0015](docs/adr/0015-jurisdiction-packs-and-localization.md) | Paket propisa po državi, odvojen od jezika | Proposed | Pregled vlasnika |
 | [0016](docs/adr/0016-module-activation-and-licensing.md) | Moduli se proveravaju na serveru; licenciranje je samo tačka proširenja | Proposed | Pregled vlasnika, poslovni model |
+| [0021](docs/adr/0021-report-generation-and-delivery.md) | Izveštaj se čuva kao PDF i šalje kroz odlaznu listu sa dnevnikom | Proposed | Izabrana baza, pružalac pošte, odgovori U-40 do U-43 |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

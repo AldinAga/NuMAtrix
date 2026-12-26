@@ -33,6 +33,7 @@ NexORIS je samostalna modularna ERP platforma za više firmi. Prvo izdanje je **
 - [Izolacija firmi](docs/architecture/TENANT-ISOLATION.md)
 - [Jezici i propisi država](docs/architecture/LOCALIZATION-STRATEGY.md)
 - [Prototip tema](prototypes/white-label/README.md)
+- [Prototip dnevnih izveštaja](prototypes/daily-reports/README.md)
 
 ## Analize i planovi
 
@@ -59,6 +60,7 @@ python tools/governance/validate.py --write
 pip install jsonschema && python tools/config/validate_config.py
 python -m unittest discover -s tools/config/tests
 dotnet test prototypes/white-label/NexORIS.Prototype.Tests
+dotnet test prototypes/daily-reports/NexORIS.Reports.Tests
 python tools/metadata/build_catalog.py --main MAIN.sql --suf SUF.sql --out data/catalog
 python tools/metadata/verify_catalog.py --main MAIN.sql --suf SUF.sql --csv <03-Technical-Analysis>
 ```
