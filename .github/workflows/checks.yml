@@ -23,6 +23,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - run: dotnet test prototypes/white-label/NexORIS.Prototype.Tests
+      - run: dotnet test prototypes/daily-reports/NexORIS.Reports.Tests
   user-interface:
     runs-on: windows-latest
     timeout-minutes: 15
