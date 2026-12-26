@@ -55,8 +55,9 @@ dotnet run --project prototypes/white-label/NexORIS.Desktop -- --profile numanov
 | Dozvole uključuje i isključuje SuperAdministrator, po korisniku, u paketu ili pojedinačno | Vlasnik, 26.12.2026. Raspored dozvola po paketima je `PROPOSED` |
 | Zarade vide direktor, zamenici i obračun zarada | Vlasnik, 26.12.2026. |
 | Primaoci dnevnih izveštaja unose se u podešavanjima | Vlasnik, 26.12.2026. Pravila spiska: [DELIVERY.md](../integrations/daily-reports/DELIVERY.md#spisak-primalaca) |
-| Količinski popust: preko 300.000 RSD 3%, preko 600.000 RSD 5%, preko 900.000 RSD 7% | [Sajt firme](https://numanovic.com/korisnicki-servis/), pročitano 26.12.2026, za salone u Beogradu |
-| Popusti se ne sabiraju, važi veći | [Uslovi korišćenja](https://numanovic.com/uslovi-koriscenja/), tačka 4.2. Da to važi i u salonu je naše tumačenje |
+| Količinski popust: preko 300.000 RSD 3%, preko 600.000 RSD 5%, preko 900.000 RSD 7% | [Sajt firme](https://numanovic.com/korisnicki-servis/), pročitano 26.12.2026. |
+| Količinski popust važi samo u beogradskim salonima | Vlasnik, 26.12.2026. U prototipu je to Prodavnica 1, a Prodavac 2 radi u prodavnici bez tog popusta |
+| Popusti se ne sabiraju, važi veći | [Uslovi korišćenja](https://numanovic.com/uslovi-koriscenja/), tačka 4.2. Vlasnik, 26.12.2026. potvrdio je da se ne sabiraju; da se tada daje veći je naše tumačenje |
 | Prag se računa na robu bez usluga, po ceni sa PDV-om pre popusta | `PROPOSED` |
 | Odobren popust važi jednom, samo za celu prikazanu korpu, bez roka | `PROPOSED` |
 | Narudžbina ima dezen, napomenu, rok u danima, prodavca i avans | `REPORTED`: polja viđena u izveštaju iz ACIS-a koji je dostavio vlasnik |
@@ -74,8 +75,8 @@ Vode se kao `U-36` i `U-80` u [registru](../../UNKNOWN-DATA.md).
 6. Sme li prodavac da vidi nabavnu cenu? **Odgovor: ne.**
 7. Koje šifre objekata zaposleni zaista koriste?
 8. Šta nedostaje na ovim ekranima, a u ACIS-u se koristi svaki dan?
-9. Važi li količinski popust u svim salonima, ili samo u Beogradu kako piše na sajtu?
-10. Da li se količinski popust sabira sa popustom koji daje šef salona? Prototip uzima veći.
+9. Važi li količinski popust u svim salonima, ili samo u Beogradu kako piše na sajtu? **Odgovor: samo u Beogradu.**
+10. Da li se količinski popust sabira sa popustom koji daje šef salona? **Odgovor: ne sabiraju se.** Prototip uzima veći.
 11. Računa li se prag za količinski popust sa uslugama, kao što su prevoz i montaža?
 12. Koliko dugo važi odobren popust?
 

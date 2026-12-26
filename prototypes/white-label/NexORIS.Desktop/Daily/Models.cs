@@ -86,7 +86,8 @@ public sealed class DailyWork : Model
     }
 
     /// <summary>Says that the discount for quantity is in the prices; empty when there is none.</summary>
-    internal string Quantitative(IReadOnlyList<Line> lines) => Store.QuantityPercent(lines) is > 0 and var percent ? Format("disc.quantity", Numbers.Quantity(percent)) : "";
+    internal string Quantitative(IReadOnlyList<Line> lines) => Quantitative(Store.QuantityPercent(lines));
+    internal string Quantitative(decimal percent) => percent > 0 ? Format("disc.quantity", Numbers.Quantity(percent)) : "";
 
     internal void OpenCard(Item item)
     {

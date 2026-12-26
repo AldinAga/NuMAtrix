@@ -19,8 +19,10 @@ public sealed class Store
     public IReadOnlyList<Item> Items { get; init; } = [];
     /// <summary>Percent. A country rule, so it belongs to the data of the company and not to this code.</summary>
     public required decimal VatRate { get; init; }
-    /// <summary>The shop in which the demo user works.</summary>
-    public required Location Shop { get; init; }
+    /// <summary>Where people work, by their id, when it is not the first shop.</summary>
+    public IReadOnlyDictionary<string, Location> Workplaces { get; init; } = new Dictionary<string, Location>();
+    /// <summary>The shop in which the present user works.</summary>
+    public Location Shop => Workplaces.GetValueOrDefault(UserId, Shops[0]);
     /// <summary>Goods made or bought for an order arrive here.</summary>
     public required Location Warehouse { get; init; }
     public TravelDesk Travel { get; internal set; } = null!;
@@ -30,7 +32,7 @@ public sealed class Store
     public required decimal DiscountLimit { get; init; }
     /// <summary>Lowest step first.</summary>
     public IReadOnlyList<QuantityDiscount> QuantityDiscounts { get; init; } = [];
-    public IReadOnlyList<Location> Shops { get; init; } = [];
+    public required IReadOnlyList<Location> Shops { get; init; }
     public required AccessBook Access { get; init; }
     /// <summary>Id of the person who works now. Every action below asks what this person may do.</summary>
     public required string UserId { get; set; }
@@ -180,9 +182,11 @@ public sealed class Store
         order.Delivered = Today;
     }
 
-    /// <summary>Percent on all goods, by their value before any discount.</summary>
+    /// <summary>Percent on all goods, by their value before any discount, in a shop that gives it.</summary>
     public decimal QuantityPercent(IEnumerable<Line> lines)
     {
+        if (!Shop.QuantityDiscount)
+            return 0;
         var value = lines.Where(l => !l.Item.Service).Sum(l => (l with { Discount = 0 }).Total);
         return QuantityDiscounts.LastOrDefault(d => value > d.Above)?.Percent ?? 0;
     }
@@ -222,7 +226,7 @@ public sealed class Store
             throw new RefusedException("state");
         if (Approvers.Count == 0)
             throw new RefusedException("nobody");
-        var request = new DiscountRequest($"UP-{++_request:0000}/{Today:yy}", Today, UserId, Sorted(lines), Priced(lines));
+        var request = new DiscountRequest($"UP-{++_request:0000}/{Today:yy}", Today, UserId, Sorted(lines), Priced(lines), QuantityPercent(lines));
         _requests.Add(request);
         return request;
     }

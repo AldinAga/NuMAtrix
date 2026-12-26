@@ -27,7 +27,11 @@
             <StackPanel Visibility="{Binding GoodsVisibility}">
               <DataGrid ItemsSource="{Binding PlaceRows}" Margin="-12,0,-8,0" AutomationProperties.Name="{Binding DataContext[nav.stock], ElementName=Heading}">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="{Binding DataContext[card.place], Source={x:Reference Heading}}" Binding="{Binding Name}" Width="*" />
+                  <DataGridTextColumn Header="{Binding DataContext[card.place], Source={x:Reference Heading}}" Binding="{Binding Name}" Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock"><Setter Property="Margin" Value="2,0" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
                   <DataGridTextColumn Header="{Binding DataContext[card.hand], Source={x:Reference Heading}}" Binding="{Binding OnHand}" Width="66" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
                   <DataGridTextColumn Header="{Binding DataContext[card.res], Source={x:Reference Heading}}" Binding="{Binding Reserved}" Width="52" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
                   <DataGridTextColumn Header="{Binding DataContext[card.avail], Source={x:Reference Heading}}" Binding="{Binding Available}" Width="58" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />

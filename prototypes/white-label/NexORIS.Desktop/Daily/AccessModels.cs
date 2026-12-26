@@ -66,7 +66,7 @@ public sealed class RequestsModel(DailyWork daily) : Model
         var (before, after) = (r.Basket.Sum(l => (l with { Discount = 0 }).Total), r.Basket.Sum(l => l.Total));
         var title = $"{daily.Store.Access[r.By].Name} · {r.Number} · {Numbers.Date(r.Date)}";
         IEnumerable<string> lines = r.Basket.Select(l => daily.Format(l.Discount > 0 ? "req.line" : "req.line.full", Numbers.Quantity(l.Quantity), l.Item.Name, Numbers.Quantity(l.Discount)));
-        if (daily.Quantitative(r.Basket) is { Length: > 0 } quantity)
+        if (daily.Quantitative(r.QuantityPercent) is { Length: > 0 } quantity)
             lines = lines.Append(quantity);
         var kind = r.State switch { RequestState.Refused => "Danger", RequestState.Used => "Neutral", _ => "Success" };
         return new(r, title, [.. lines],

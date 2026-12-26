@@ -94,4 +94,4 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 
 | ID | Pitanje | Dok ne stigne odgovor |
 |---|---|---|
-| U-80 | Popusti: važi li količinski popust sa sajta u svim salonima ili samo u Beogradu, sabira li se sa popustom šefa salona, računa li se prag sa uslugama i koliko dugo važi odobren popust. [Pitanja 9 do 12](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene) | Važi svuda, ne sabira se, bez usluga, odobrenje nema rok |
+| U-80 | Popusti: računa li se prag količinskog popusta sa uslugama i koliko dugo važi odobren popust. Vlasnik je 26.12.2026. odgovorio da količinski popust važi samo u Beogradu i da se popusti ne sabiraju. [Pitanja 11 i 12](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene) | Bez usluga, odobrenje nema rok |
