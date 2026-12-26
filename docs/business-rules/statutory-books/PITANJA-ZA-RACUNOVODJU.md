@@ -37,7 +37,7 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | Q-13 | Povraćaj kupca: umanjenje u KIR ili red u KPR (parametar 421)? | [BR-TAX-007](BR-TAX-007.md) |
 | Q-14 | Povraćaj dobavljaču: umanjenje u KPR ili red u KIR (parametar 420)? Sa kojim znakom? | [BR-TAX-014](BR-TAX-014.md) |
 | Q-15 | Za šta se koristi napomena `NOVI PROMET`? | [BR-TAX-007](BR-TAX-007.md) |
-| Q-16 | Koji dokument je tip 55 i treba li da umanji odbitak? Koristi li se i za strane dobavljače i one van PDV? | [BR-TAX-013](BR-TAX-013.md) |
+| Q-16 | Koji dokument je tip 55 i treba li da umanji odbitak? Koristi li se i za strane dobavljače i one van PDV? Kada se stavka unese ručno, u knjizi je osnovica 0, a PDV je iz nabavne cene na stavci (podrazumevano prosečne): vidite li takve redove? | [BR-TAX-013](BR-TAX-013.md) |
 | Q-17 | U kom periodu se knjiži ispravka: u periodu originala ili u tekućem? | [BR-FIN-001](BR-FIN-001.md) |
 
 ## Ulazna strana (KPR)
@@ -49,7 +49,7 @@ Za svako pitanje dovoljan je kratak odgovor i, ako postoji, jedan primer dokumen
 | Q-20 | Avans dobavljaču: osnovica 0 ili puna (parametar 229)? | [BR-TAX-012](BR-TAX-012.md) |
 | Q-21 | Uvoz: koji iznos je račun u KPR, carinska osnovica ili faktura (parametar 357)? Gde se vodi PDV plaćen carini? | [BR-TAX-011](BR-TAX-011.md) |
 | Q-22 | Dobavljač van PDV: treba li nabavka da ide i u kolonu oslobođenih nabavki (parametar 343)? Treba li to da važi i za strane dobavljače? Kod sada ne pravi razliku. | [BR-TAX-009](BR-TAX-009.md) |
-| Q-23 | Otkupljuje li firma od poljoprivrednika? Knjiži li se PDV nadoknada posebnim dokumentom pri isplati (parametar 246)? Koje se napomene tada upisuju i imaju li te stavke i običan PDV? | [BR-TAX-010](BR-TAX-010.md) |
+| Q-23 | Otkupljuje li firma od poljoprivrednika? Knjiži li se PDV nadoknada posebnim dokumentom pri isplati (parametar 246)? Koje se napomene tada upisuju i imaju li te stavke i običan PDV? Uz 246 = 0 ACIS na otkup od 1.000 upisuje račun 1.080 i odbitak 80 odmah pri knjiženju, a zakon odbitak vezuje za to da su nadoknada i roba plaćene (Zakon o PDV, čl. 34 st. 5): kada vi priznajete odbitak i koji iznos računa treba da stoji u knjizi? Šta u ACIS-u znači `U_PDVU` = 1 kod poljoprivrednika: nadoknada ili opredeljenje za PDV (čl. 34 st. 7)? | [BR-TAX-010](BR-TAX-010.md) |
 | Q-24 | Kada je kupac poreski dužnik, kako se nabavka i obračunati PDV danas knjiže u obe knjige? | [BR-TAX-015](BR-TAX-015.md) |
 | Q-40 | Robni ulaz sa zavisnim troškom (npr. prevoz): vidite li u KPR više redova istog dokumenta sa istim iznosima? Kako se to danas primećuje i ispravlja? Ponovno knjiženje robe prepisuje i red troška. | [BR-TAX-015](BR-TAX-015.md) |
 

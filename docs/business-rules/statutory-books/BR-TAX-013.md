@@ -41,7 +41,7 @@ Iznosi ostaju na 4 decimale (`DN_IZNOS`). Nema zaokruživanja na 2 decimale ni n
 343 (BR-TAX-009, 011); 357 (strani dobavljač, ponovno knjiženje; BR-TAX-011).
 
 ## Primer
-1.000 bez PDV, 20 %:
+Fakturni iznosi i PDV su **upisani direktno**, sa isključenim trigerima (slučaj BOK-018). 1.000 bez PDV, 20 %:
 
 | Knjiga | Račun | `PDV_ODBITI` | Osnovica / PDV |
 |---|---|---|---|
@@ -51,7 +51,17 @@ Iznosi ostaju na 4 decimale (`DN_IZNOS`). Nema zaokruživanja na 2 decimale ni n
 
 Ako je namera umanjenje, razlika u odbitku konačnog KPR je 400 na svakih 200 PDV.
 
-Isti dokument u KPR, ostali slučajevi (carinska osnovica 1.100):
+**Običan unos stavke daje drugačiji red.** Artikal sa prosečnom nabavnom i prosečnom fakturnom cenom 600, `IZLAZ` = 1, fakturna cena 1.000, 20 %:
+
+| Knjiga | Račun | `PDV_ODBITI` | Osnovica / PDV |
+|---|---|---|---|
+| KPR konačni | −1.000 / −1.120 | 120 | **0** / 120 |
+| KPR početni | −1.000 / −1.120 | −120 | **0** / 120 |
+| KPD | −1.000 / −1.120 | −120 | **0** / −120 |
+
+PDV je izračunat iz nabavne vrednosti reda (`NAB_VRED_BEZ_P`), a ne iz fakturne. ACIS nabavnu cenu sam popuni prosečnom; ako se unese druga, PDV prati nju (nabavna 900 daje PDV 180). Osnovica je 0 jer triger ne upiše `FAK_V_BEZRAB_BEZP`. Bez unete fakturne cene uzima se prosečna **fakturna** cena, pa je ovde račun −600 / −720. Šta klijent stvarno upisuje nije poznato, pa ne znamo koji od dva primera odgovara firmi (Q-16).
+
+Isti dokument sa direktno upisanim iznosima u KPR, ostali slučajevi (carinska osnovica 1.100):
 
 | Slučaj | Račun bez / sa | `PDV_ODBITI` | `PDV_NE_ODBITI` | Osnovica / PDV | Osnovica / PDV `*_NE_ODBITI` |
 |---|---|---|---|---|---|

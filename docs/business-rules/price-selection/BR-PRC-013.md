@@ -24,6 +24,13 @@ Traženje **ne staje** na prvom nađenom nivou. Svi nivoi se pozivaju, a svaki p
 
 Firma za vrste 2–5 dodaje `PROD_VRED_SA_P` ostalih redova iste grupe. Parametar 260 proverava samo okidač; sama procedura ne proverava ni njega, ni tip dokumenta, ni oznaku objekta.
 
+Traženje praga i upis rabata su dve stvari (izvršeno, slučaj PRC-013, akcija 10 % za partnera, iznosi 1.000 i 5.000):
+
+| Skup | Šta ostane na redu |
+|---|---|
+| Konačni (`DNEVNIK`) | Rabata nema. Triger traži prag kao za početni dokument, pa ne nađe zaglavlje; ako u `RM_ZAGLAVLJE` postoji tuđi dokument sa istim ID **i** u `RM_AKCIJA_IZLAZ` akcija koja važi za taj dokument (za njegovog partnera ili za celu firmu), upiše se tuđi procenat (sumnja D-05, izvršeno: 10 na dokumentu drugog partnera, u oba slučaja); iznosi se ni tada ne menjaju pri upisu |
+| Početni (`RM_DNEVNIK`) | `PROC_RAB1` = 10, ali iznos rabata, neto vrednost i PDV ostaju kao da rabata nema **do sledeće izmene količine, prodajne cene, fakturne cene bez PDV ili procenta rabata na redu**; izmena nabavne cene ili napomene ne pokreće obračun. Tada se upisani procenat obračuna (posle izmene fakturne cene: 1.000 postaje 900, PDV 150) i ostaje i kada iznos padne ispod praga (3 komada: 750 postaje 675). Vidi [BR-PRC-059](../line-calculation/BR-PRC-059.md) |
+
 ## Zaokruživanje
 
 Iznos je DECIMAL(18,4). Neto i bruto po BR-PRC-011.
@@ -35,6 +42,8 @@ Iznos je DECIMAL(18,4). Neto i bruto po BR-PRC-011.
 - `P_NADJI_C_IZL_INT_OBJ_ZA_IZN`, od linije 191, osam mesta: kraj se računa sa `OD_VREMENA`.
 
 ## Primer
+
+Rezultat same procedure, a ne reda dokumenta:
 
 | Slučaj | Rabat |
 |---|---|
@@ -49,4 +58,4 @@ Uneti akciju po iznosu za interni objekat i dokument na poslednji dan akcije.
 
 ## Napomene i sumnje
 
-Poslednji dan je sumnja D-06. `OBJEKAT.POSTOJE_AKCIJE_IZL_PO_IZNOSU` postoji, ali ga nijedna procedura ili okidač ne čita (nalazi se samo u pogledu `VW_OBJEKAT`).
+Konačni dokument je sumnja D-05. Poslednji dan je sumnja D-06. `OBJEKAT.POSTOJE_AKCIJE_IZL_PO_IZNOSU` postoji, ali ga nijedna procedura ili okidač ne čita (nalazi se samo u pogledu `VW_OBJEKAT`).
