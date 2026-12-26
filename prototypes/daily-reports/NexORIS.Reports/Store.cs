@@ -7,13 +7,17 @@ public enum DeliveryState
     Pending, Sending, Sent, Failed,
     /// <summary>A provisional report that was still waiting when the final one was made. Sent now, it would arrive after the final one.</summary>
     Superseded,
+    /// <summary>The recipient was removed, switched off, blocked or given fewer reports or shops while the message was waiting.</summary>
+    Cancelled,
 }
 
 public sealed record ReportFile(string Name, byte[] Content);
 
 /// <param name="Version">1 for the first report on a day; 2 replaces a provisional one.</param>
-/// <param name="Skipped">Too old to be sent when the program came back; recorded so that the gap can be seen.</param>
-public sealed record Run(long Id, string Schedule, DateOnly Day, int Version, DateTimeOffset Due, DateTimeOffset Created, bool Provisional, bool Skipped, string Subject, string Body);
+/// <param name="Schedule">The line in the list of recipients.</param>
+/// <param name="Skipped">Not sent, for the reason in <c>Body</c>; recorded so that the gap can be seen.</param>
+/// <param name="ListVersion">The version of the list of recipients that decided the content.</param>
+public sealed record Run(long Id, string Schedule, DateOnly Day, int Version, DateTimeOffset Due, DateTimeOffset Created, bool Provisional, bool Skipped, string Subject, string Body, int ListVersion);
 
 public sealed record Delivery(long Id, long RunId, string Recipient, string MessageId, DeliveryState State, int Attempts, DateTimeOffset Next, string Error);
 
@@ -34,7 +38,7 @@ public sealed class Store
         Command(db, """
             PRAGMA journal_mode = WAL;
             CREATE TABLE IF NOT EXISTS run (id INTEGER PRIMARY KEY, schedule TEXT NOT NULL, day TEXT NOT NULL, version INTEGER NOT NULL, due INTEGER NOT NULL, created INTEGER NOT NULL,
-                provisional INTEGER NOT NULL, skipped INTEGER NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, UNIQUE (schedule, day, version));
+                provisional INTEGER NOT NULL, skipped INTEGER NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, list_version INTEGER NOT NULL, UNIQUE (schedule, day, version));
             CREATE TABLE IF NOT EXISTS file (run INTEGER NOT NULL REFERENCES run, position INTEGER NOT NULL, name TEXT NOT NULL, content BLOB NOT NULL, PRIMARY KEY (run, position));
             CREATE TABLE IF NOT EXISTS delivery (id INTEGER PRIMARY KEY, run INTEGER NOT NULL REFERENCES run, recipient TEXT NOT NULL COLLATE NOCASE, message_id TEXT NOT NULL UNIQUE,
                 state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next INTEGER NOT NULL, error TEXT NOT NULL DEFAULT '', UNIQUE (run, recipient));
@@ -50,8 +54,8 @@ public sealed class Store
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
-        var id = Command(db, "INSERT INTO run (schedule, day, version, due, created, provisional, skipped, subject, body) VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING RETURNING id",
-            run.Schedule, run.Day.ToString("O"), run.Version, Ms(run.Due), Ms(run.Created), run.Provisional, run.Skipped, run.Subject, run.Body).ExecuteScalar();
+        var id = Command(db, "INSERT INTO run (schedule, day, version, due, created, provisional, skipped, subject, body, list_version) VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT DO NOTHING RETURNING id",
+            run.Schedule, run.Day.ToString("O"), run.Version, Ms(run.Due), Ms(run.Created), run.Provisional, run.Skipped, run.Subject, run.Body, run.ListVersion).ExecuteScalar();
         if (id is null)
             return false;
         foreach (var (file, i) in files.Select((f, i) => (f, i)))
@@ -63,8 +67,8 @@ public sealed class Store
     }
 
     public IReadOnlyList<Run> Runs(string? schedule = null, DateOnly? day = null) => Read(
-        "SELECT id, schedule, day, version, due, created, provisional, skipped, subject, body FROM run WHERE ($0 IS NULL OR schedule = $0) AND ($1 IS NULL OR day = $1) ORDER BY due, id, version",
-        r => new Run(r.GetInt64(0), r.GetString(1), DateOnly.Parse(r.GetString(2)), r.GetInt32(3), At(r.GetInt64(4)), At(r.GetInt64(5)), r.GetBoolean(6), r.GetBoolean(7), r.GetString(8), r.GetString(9)),
+        "SELECT id, schedule, day, version, due, created, provisional, skipped, subject, body, list_version FROM run WHERE ($0 IS NULL OR schedule = $0) AND ($1 IS NULL OR day = $1) ORDER BY due, id, version",
+        r => new Run(r.GetInt64(0), r.GetString(1), DateOnly.Parse(r.GetString(2)), r.GetInt32(3), At(r.GetInt64(4)), At(r.GetInt64(5)), r.GetBoolean(6), r.GetBoolean(7), r.GetString(8), r.GetString(9), r.GetInt32(10)),
         schedule, day?.ToString("O"));
 
     public Run Run(long id) => Runs().Single(r => r.Id == id);

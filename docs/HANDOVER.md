@@ -12,6 +12,9 @@ Rewritten at the end of each session. State: **2026-12-26, batches 0002 to 0011 
 ## BATCH-0011, 2026-12-26
 Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REPORT.md](batches/BATCH-0011-REPORT.md). `tasks/BOARD.md` is generated: resolve a conflict there with `validate.py --write`, never by hand. Next step: answers to U-40 to U-43, then a look at `POSLAT_MAIL` on the database copy.
 
+## BATCH-0015, 2026-12-26
+Recipients of the daily reports come from one list, `prototypes/white-label/NexORIS.Core/ReportRecipients.cs`. The sender reads it; the settings screen (BATCH-0017) binds to the same file. Report: [BATCH-0015-REPORT.md](batches/BATCH-0015-REPORT.md). What is missing before real data is listed at the end of [DELIVERY.md](integrations/daily-reports/DELIVERY.md).
+
 ## Unfinished
 1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.
 2. TASK-0003-007 is in TESTING: the pattern must be repeated on the chosen database (ADR-0005) before a security sign-off.

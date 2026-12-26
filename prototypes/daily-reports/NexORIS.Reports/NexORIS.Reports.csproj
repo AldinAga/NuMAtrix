@@ -14,6 +14,6 @@
     <Content Include="../../../assets/branding/**/*.png" LinkBase="assets/branding" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../../assets/fonts/**/*.ttf;../../../assets/fonts/**/OFL.txt" LinkBase="assets/fonts" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../../config/**/branding.json" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="demo.schedules.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="demo.mail.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
