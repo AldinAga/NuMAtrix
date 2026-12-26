@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0006-001",
+  "title": "General ledger and automatic posting",
+  "batch": "BATCH-0006",
+  "parent": "BATCH-0006",
+  "agent": "financial-accounting-specialist",
+  "objective": "Describe the journal (FIN_NALOG, FIN_NALOG_DNEVNIK and RM_ twins), its numbering, locking and totals, the posting scheme tables (KNJIZENJE_*), and how an account is resolved from item, group, category, kind and object.",
+  "business_context": "The ledger is the final control of every other module.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/discovery/BUSINESS-LOGIC-METHODOLOGY.md",
+    "docs/business-rules/statutory-books/ (card format)"
+  ],
+  "allowed_files": [
+    "docs/business-rules/general-ledger/"
+  ],
+  "dependencies": [],
+  "expected_output": "FIN rule cards BR-FIN-100 and up, suspected defects, questions",
+  "acceptance_criteria": [
+    "All FIN_NALOG* triggers and P_* procedures that touch the journal, accounts or posting schemes are covered or listed as out of scope with a reason",
+    "The part of posting that the database does not contain is named explicitly",
+    "Each statement is marked as proven by code, executed, inferred, or visible only in the client or real data"
+  ],
+  "required_tests": [
+    "Examples executed on an empty Firebird 3 database with invented rows",
+    "Reviewer re-reads the bodies; validator recomputes the examples independently"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: the owner asked for agents to work on everything that needs no decision from them; the coordinator chose this scope",
+    "2026-12-23: author ran the examples on an empty Firebird 3.0.11 copy with invented rows; limitations are in the folder README",
+    "2026-12-23: docs/business-rules/general-ledger: 12 cards, 22 suspected defects; questions in PITANJA-BATCH-0006.md",
+    "2026-12-23: reviewer and validator, neither an author, checked the cards in two rounds; findings applied in 24a6393 and ba39ba3",
+    "2026-12-23: final pass on ba39ba3: approved by reviewer and validator"
+  ],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

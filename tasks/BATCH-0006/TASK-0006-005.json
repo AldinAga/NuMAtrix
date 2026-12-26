@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0006-005",
+  "title": "Production: bills of material, work orders and product cost",
+  "batch": "BATCH-0006",
+  "parent": "BATCH-0006",
+  "agent": "inventory-warehouse-specialist",
+  "objective": "Describe bills of material, operations, work orders, consumption and output documents, and the cost of a finished product.",
+  "business_context": "The company makes furniture; product cost decides margin and stock value.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/discovery/BUSINESS-LOGIC-METHODOLOGY.md",
+    "docs/business-rules/statutory-books/ (card format)"
+  ],
+  "allowed_files": [
+    "docs/business-rules/production/"
+  ],
+  "dependencies": [],
+  "expected_output": "PRD rule cards BR-PRD-001 and up, suspected defects, questions",
+  "acceptance_criteria": [
+    "All ARTIKAL_NORMATIV* and ARTIKAL_ELEMENT_NORMATIV triggers, P_IZRAC_CENU_GOTOVOG_PROIZVODA and operation triggers are covered",
+    "One product cost example with two materials and one operation is recomputed",
+    "Each statement is marked as proven by code, executed, inferred, or visible only in the client or real data"
+  ],
+  "required_tests": [
+    "Examples executed on an empty Firebird 3 database with invented rows",
+    "Reviewer re-reads the bodies; validator recomputes the examples independently"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: the owner asked for agents to work on everything that needs no decision from them; the coordinator chose this scope",
+    "2026-12-23: author ran the examples on an empty Firebird 3.0.11 copy with invented rows; limitations are in the folder README",
+    "2026-12-23: docs/business-rules/production: 12 cards, 23 suspected defects; questions in PITANJA-BATCH-0006.md",
+    "2026-12-23: reviewer and validator, neither an author, checked the cards in two rounds; findings applied in 24a6393 and ba39ba3",
+    "2026-12-23: final pass asked for wording corrections, applied in 50e06c5 and re-executed by the validator, which replaced over-broad sentences; its own executed wording was applied, with no further round"
+  ],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The DDL does not show client logic or active configuration; every result stays HYPOTHESIS until it is measured on the copy"
+  ]
+}

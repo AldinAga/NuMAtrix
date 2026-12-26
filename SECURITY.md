@@ -2,7 +2,9 @@
 
 ## Šta ne ulazi u repozitorij, projektni folder ni chat
 
-Lozinke, API ključevi (SEF, web), PIN i PAC smart kartica, certifikati (`.pfx`, `.p12`), backupi baza, lični i platni podaci, te originalni SQL eksporti. Ako tajna ipak dospije u Git, smatra se kompromitovanom: prvo se mijenja, pa se onda uklanja iz istorije.
+Repozitorijum je javan od 23.12.2026, odlukom vlasnika. Sve što se pošalje smatra se trajno objavljenim, uključujući istoriju.
+
+Lozinke, API ključevi (SEF, web), PIN i PAC smart kartica, certifikati (`.pfx`, `.p12`), backupi baza, lični i platni podaci, te originalni SQL eksporti. Isto važi za fontove i slike bez licence za objavljivanje, i za stvarne podatke firmi (PIB, računi, adrese lokacija) u `config/`. Ako tajna ipak dospije u Git, smatra se kompromitovanom: prvo se mijenja, pa se onda uklanja iz istorije.
 
 ## Nalazi iz BATCH-0001
 
@@ -26,6 +28,15 @@ Promjenu lozinke baze ne raditi bez Art Computera: klijenti i servisi je mogu im
 - Razdvojene okoline; u testnoj samo pseudonimizovani podaci.
 - Backup 3-2-1 sa jednom kopijom van mreže i redovno isprobanim vraćanjem.
 - Potpisani instalacioni paketi, provjera zavisnosti i skeniranje tajni u CI.
+
+## Odvajanje firmi
+
+- Firma se određuje pri prijavi na serveru, nikad iz zahteva klijenta. Brend nije zaštita.
+- Svaka firma ima svoju bazu, nalog baze, ključeve, foldere, backup i audit. Nepoznata firma je greška.
+- Server proverava dozvolu i aktivan modul; sakriveno dugme nije zaštita.
+- Logo i šabloni koje firma otpremi smatraju se nepouzdanim. SVG sme da sadrži samo putanje.
+- Podešavanja sadrže samo naziv tajne (`secret://...`), nikad vrednost.
+- Pravila po slojevima i obavezni testovi: [TENANT-ISOLATION.md](docs/architecture/TENANT-ISOLATION.md).
 
 ## Lični podaci
 

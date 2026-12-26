@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime" xmlns:t="clr-namespace:NexORIS.Desktop.Theme">
+  <!-- Order matters: a file may use StaticResource only for its own keys, and BasedOn for styles of earlier files. Inside a template use DynamicResource for keys of another file. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Tokens.xaml" />
+    <ResourceDictionary Source="Typography.xaml" />
+    <ResourceDictionary Source="Surfaces.xaml" />
+    <ResourceDictionary Source="Controls.xaml" />
+    <ResourceDictionary Source="Data.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

@@ -1,0 +1,40 @@
+{
+  "id": "TASK-0005-002",
+  "title": "ESIR to PFR protocol and failure handling",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "esir-pfr-specialist",
+  "objective": "Specify the L-PFR and V-PFR interfaces, states, error codes and the reaction to a lost connection or power.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/compliance/REGULATORY-BASELINE.md",
+    "docs/adr/0009-isolated-regulatory-adapters.md",
+    "https://tap.suf.purs.gov.rs/Help/view"
+  ],
+  "allowed_files": [
+    "docs/integrations/fiscalization/PFR-PROTOCOL.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Interface contract, state machine and failure matrix",
+  "acceptance_criteria": [
+    "Each requirement cites an official page or document with its version and the date read; secondary sources are marked",
+    "Open points name who must confirm them: accountant, lawyer, owner or vendor",
+    "Every failure point has one defined next step, and none of them can create a second fiscal receipt unnoticed"
+  ],
+  "required_tests": [
+    "Reviewer walks each failure point through the state machine"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Checked against the original official documents downloaded on 2026-12-23; unreadable or publisher-only sources are marked in the file",
+    "Reviewer fiscalization-specialist: ACCEPT, 2026-12-24, after four rounds",
+    "Validator integration-architect: ACCEPT (architecture and contract section), 2026-12-24"
+  ],
+  "reviewer": "fiscalization-specialist",
+  "validator": "integration-architect",
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system",
+    "The official protocol pages are withdrawn from the public help; repeated RequestId behaviour is undocumented"
+  ]
+}

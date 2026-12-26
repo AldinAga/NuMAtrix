@@ -1,0 +1,44 @@
+{
+  "id": "TASK-0009-002",
+  "title": "Screens for daily work",
+  "batch": "BATCH-0009",
+  "parent": "BATCH-0009",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Show retail sale, customer orders, stock and item card as clickable screens.",
+  "business_context": "On 2026-12-26 the owner asked to continue everything that can go on without them. Clickable screens let the owner and staff react to something concrete.",
+  "inputs": [
+    "Prototype of BATCH-0003 (PR 3)",
+    "BR-INV-001 and BR-INV-003 of BATCH-0002 (PR 4)"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Desktop.Tests/"
+  ],
+  "dependencies": [
+    "TASK-0009-001"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/Daily/",
+  "acceptance_criteria": [
+    "A sale, an order and a delivery can be done from start to end, mostly from the keyboard",
+    "Text is complete and readable in both brands, themes and languages, also at 1024 x 700",
+    "The NUMANOVIĆ edition does not show the platform name"
+  ],
+  "required_tests": [
+    "DailyTests",
+    "ScreenTests",
+    "BehaviorTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "19 daily work, 22 screen and 63 behavior tests pass (Wine)",
+    "Two independent read-only reviews on 2026-12-26: the first rejected, the second approved for owner feedback; the author fixed and tested its six remaining findings without a third review"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "No cancellation, returns, fiscal receipt, printing or user rights",
+    "Not yet tried by staff or seen by a person on Windows"
+  ]
+}

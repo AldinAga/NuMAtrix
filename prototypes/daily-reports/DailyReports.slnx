@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="NexORIS.Reports/NexORIS.Reports.csproj" />
+  <Project Path="NexORIS.Reports.Tests/NexORIS.Reports.Tests.csproj" />
+</Solution>

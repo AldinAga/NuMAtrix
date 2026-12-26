@@ -24,7 +24,7 @@ Organizacija agenata postoji u repozitorijumu i Claude Code je učitava. Čine j
 - Zaštita opsega (hook) u stvarnoj sesiji. Testirana je kao program, sa istim oblikom ulaza, ali ne uživo.
 - Rad na Windows računaru vlasnika. Potreban je Python dostupan kao `python`.
 
-Zato zadaci TASK-0001-101, 103, 106 i 108 (CI) ostaju u statusu TESTING. Postupak provere je u [primopredaji](../HANDOVER.md).
+**Dopuna, 23.12.2026.** Provera uživo na Windows računaru vlasnika je u međuvremenu urađena: tri nivoa agenata su radila, a zaštita opsega je odbila oba nedozvoljena fajla. CI radi i prolazi na `main` grani. Zadatak TASK-0001-108 je završen. Zadaci 101, 103 i 106 ostaju u statusu TESTING dok nezavisan recenzent ne potvrdi tu proveru.
 
 ## Izvršenje 12 zadataka
 

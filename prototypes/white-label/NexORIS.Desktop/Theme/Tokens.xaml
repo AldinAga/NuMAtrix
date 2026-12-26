@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime" xmlns:t="clr-namespace:NexORIS.Desktop.Theme">
+  <!--
+    The list of design tokens. The values here are neutral placeholders for the XAML designer only:
+    ThemeResources replaces every one with the active brand profile before the first window opens.
+  -->
+  <SolidColorBrush x:Key="BackgroundBrush" Color="White" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="White" />
+  <SolidColorBrush x:Key="SurfaceAltBrush" Color="White" />
+  <SolidColorBrush x:Key="TextBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="BorderBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="ActionBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="OnActionBrush" Color="White" />
+  <SolidColorBrush x:Key="NavigationBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="OnNavigationBrush" Color="White" />
+  <SolidColorBrush x:Key="NavigationAccentBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="FocusBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="WarningBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="DangerBrush" Color="DimGray" />
+  <SolidColorBrush x:Key="Series1Brush" Color="DimGray" />
+  <SolidColorBrush x:Key="Series2Brush" Color="DimGray" />
+  <SolidColorBrush x:Key="SelectionEdgeBrush" Color="Transparent" />
+  <CornerRadius x:Key="WindowCorner">0</CornerRadius>
+  <CornerRadius x:Key="CardCorner">0</CornerRadius>
+  <CornerRadius x:Key="ControlCorner">0</CornerRadius>
+  <CornerRadius x:Key="SmallCorner">0</CornerRadius>
+  <CornerRadius x:Key="NavigationCorner">0</CornerRadius>
+  <CornerRadius x:Key="IndicatorCorner">0</CornerRadius>
+  <CornerRadius x:Key="BarCorner">0</CornerRadius>
+  <Thickness x:Key="PagePadding">8</Thickness>
+  <Thickness x:Key="CardPadding">8</Thickness>
+  <Thickness x:Key="TileMargin">8</Thickness>
+  <Thickness x:Key="TilesMargin">8</Thickness>
+  <Thickness x:Key="ControlPadding">8</Thickness>
+  <FontFamily x:Key="BrandFont">Segoe UI</FontFamily>
+  <FontWeight x:Key="LightWeight">Normal</FontWeight>
+  <FontWeight x:Key="BookWeight">Normal</FontWeight>
+  <FontWeight x:Key="MediumWeight">Normal</FontWeight>
+  <FontWeight x:Key="BoldWeight">Normal</FontWeight>
+
+  <!-- Status shapes: a status is never shown by color alone. -->
+  <Geometry x:Key="SuccessIcon">M2,7.5 L6,11.5 L13,3.5</Geometry>
+  <Geometry x:Key="WarningIcon">M7.5,1.5 L14,13 L1,13 Z M7.5,5.5 L7.5,9 M7.5,10.9 L7.5,11</Geometry>
+  <Geometry x:Key="DangerIcon">M3,3 L12,12 M12,3 L3,12</Geometry>
+  <Geometry x:Key="NeutralIcon">M7.5,2.5 A5,5 0 1 1 7.49,2.5 M7.5,4.8 L7.5,7.7 L9.6,8.9</Geometry>
+  <Geometry x:Key="SearchIcon">M6.5,1.5 A5,5 0 1 1 6.49,1.5 M10.2,10.2 L14,14</Geometry>
+</ResourceDictionary>

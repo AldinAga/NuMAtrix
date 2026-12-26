@@ -1,0 +1,39 @@
+{
+  "id": "TASK-0003-019",
+  "title": "Import the official NUMANOVIĆ logo",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "branding-design-system-specialist",
+  "objective": "Import the version of the official logo that fits documents, unchanged, and describe its use.",
+  "business_context": "An invoice is issued by the company, not by the program, so it carries the company logo.",
+  "inputs": [
+    "Owner's delivery of 2026-12-23: eleven versions of the official logo and the old blank letterhead"
+  ],
+  "allowed_files": [
+    "assets/branding/numanovic/",
+    "docs/branding/"
+  ],
+  "dependencies": [
+    "TASK-0003-014"
+  ],
+  "expected_output": "assets/branding/numanovic/",
+  "acceptance_criteria": [
+    "The logo equals the delivery",
+    "No company detail from the letterhead is in the repository"
+  ],
+  "required_tests": [
+    "Hash test in BrandingTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Hash test passes; the letterhead's address, phone, e-mail and registration numbers have no match in the change",
+    "Independent review by separate read-only subagents on 2026-12-23: first round CHANGES REQUESTED, fixed; second round APPROVED"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "Raster only; a vector original is open (U-29)"
+  ]
+}

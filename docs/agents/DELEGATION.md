@@ -6,9 +6,9 @@ Checked on 2026-12-23 against the [subagent documentation](https://code.claude.c
 
 | Need | Supported | How this project uses it |
 |---|---|---|
-| Permanent specialists | Yes, as definitions in `.claude/agents/**.md` | 50 definitions; the subfolders only sort them, the `name` field is the identity |
+| Permanent specialists | Yes, as definitions in `.claude/agents/**.md` | 50 definitions at that check, 58 since BATCH-0003; the subfolders only sort them, the `name` field is the identity |
 | Agents that keep running between sessions | No. An agent exists only while it works on a call | State lives in `tasks/`, `docs/HANDOVER.md` and Git |
-| Master Orchestrator | Yes, as the main session | `claude --agent master-orchestrator`, or any session that follows its definition |
+| NexORIS Master Orchestrator | Yes, as the main session | `claude --agent master-orchestrator`, or any session that follows its definition |
 | Subagents that start subagents | Documented: three layers below the main session by default. In a cloud project thread the host limits this to one layer (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`), and the test subagent had no `Agent` tool | Director, specialist, dynamic subagent where available; otherwise every request goes back to the orchestrator |
 | Limiting whom a subagent may call | No. `Agent(type)` lists work only in the main session | Rules below, checked by review |
 | Limiting which files an agent may edit | Not as an agent setting; possible with a hook | `.claude/hooks/scope_guard.py` |

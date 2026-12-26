@@ -1,0 +1,47 @@
+{
+  "id": "TASK-0008-002",
+  "title": "Reference document set",
+  "batch": "BATCH-0008",
+  "parent": "BATCH-0008",
+  "agent": "automated-testing-specialist",
+  "objective": "Describe invented reference documents for every document type that ACIS code names, with the values of the rule cards, and record them.",
+  "business_context": "The reference set decides what a new system is measured against.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/business-rules (PR 4 and PR 5)",
+    "data/catalog/hard_coded_ids.csv"
+  ],
+  "allowed_files": [
+    "parity/cases/",
+    "parity/recorded/",
+    "parity/COVERAGE.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Case files, recordings and a coverage table",
+  "acceptance_criteria": [
+    "All 57 document types have a case",
+    "Values printed in rule cards are checked in the case, not adjusted to the result",
+    "Cards without a case are listed",
+    "Only invented data"
+  ],
+  "required_tests": [
+    "verify on a bench built from the export",
+    "validator recomputes a sample from the cards independently"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: first validation recomputed 65 stock quantities and 382 average prices without a mismatch and asked for changes; fixed in 94bfe96",
+    "2026-12-26: second validation recomputed 275 of 275 changed check values and 1,702 recorded values; 4 differ from card BR-TAX-010 and are now stated in BOK-009",
+    "2026-12-26: third validation APPROVED 3a3c91f: 390 check values and 112 unchecked card values recomputed, no mismatch",
+    "2026-12-26: last three cases recomputed, all numbers right; two notes corrected with the validator's own wording, without a further round"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Which types and settings the company really uses is unknown until the copy arrives",
+    "The order of procedure calls is chosen by the author, not recorded from the client",
+    "Cards BR-TAX-010, BR-PRC-013, BR-TAX-013, BR-FIN-014 and BR-PRC-064 need a correction, see the batch report"
+  ]
+}

@@ -28,12 +28,14 @@
   "status": "TESTING",
   "evidence": [
     "tools/governance tests: 22 of 22 pass, including UTF-8 input under cp1250 and cp1252",
-    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE",
+    "Reported by the thread that ran it: on the owner's Windows computer, 2026-12-23, clone at a5fc4fd, Claude Code 2.1.357, the guard refused SECURITY-probe.md (outside the scope) and src/probe.cs (closed until the exit of Phase 2)"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": [
-    "A refusal in a real session has not been observed",
-    "The hook does not run in cloud project threads"
+    "The hook does not run in cloud project threads",
+    "A write inside the scope was not completed in that run: a headless session cannot get the write permission",
+    "No separate reviewer has confirmed the live run; its transcript is on the owner's computer"
   ]
 }

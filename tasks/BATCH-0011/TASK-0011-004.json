@@ -1,0 +1,38 @@
+{
+  "id": "TASK-0011-004",
+  "title": "Proposed decision on report generation and delivery",
+  "batch": "BATCH-0011",
+  "parent": "BATCH-0011",
+  "agent": "adr-agent",
+  "objective": "Record the proposed decision with library licences and alternatives.",
+  "business_context": "ACIS mails daily reports to the company. The new system needs the same, with figures that can be checked and a record of what was sent.",
+  "inputs": [
+    "Library licence pages",
+    "Microsoft announcement on SMTP sign-in"
+  ],
+  "allowed_files": [
+    "docs/adr/",
+    "DECISIONS.md"
+  ],
+  "dependencies": [
+    "TASK-0011-003"
+  ],
+  "expected_output": "docs/adr/0021-report-generation-and-delivery.md",
+  "acceptance_criteria": [
+    "The ADR stays Proposed",
+    "Licences are named with a source"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "validate.py reports no error"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started"
+  ]
+}

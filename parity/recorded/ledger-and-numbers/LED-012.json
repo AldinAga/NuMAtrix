@@ -1,0 +1,37 @@
+{
+ "id": "LED-012",
+ "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "POSLOVNI_PARTNER", "row": "cust", "op": "insert", "set": {"ID": 5, "MESTO_ID": null, "NAZIV": "PARTNER 5", "ULICA_ID": null, "DELATNOST_ID": null, "KONTO_DOB": null, "KONTO_KUP": null, "VRSTA_PRAVNOG_LICA_ID": null, "KUPAC_ROK_PLACANJA": 30}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 5, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "DATUM_DOK_PP": "2025-05-01", "NACIN_PLACANJA_ID": 1, "DATUM_PLACANJA": "2025-05-31", "KURS": "0", "PREFIKS": "", "SUFIKS": "", "ROK_PLACANJA": 21}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_PLACANJA": "2025-05-25", "ROK_PLACANJA": 15}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_PLACANJA": "2025-07-01", "ROK_PLACANJA": 52}}]},
+  {"step": 10,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_DOKUMENTA": "2025-05-20", "DATUM_KNJIZENJA": "2025-05-20", "DATUM_PROMETA": "2025-05-20", "DATUM_DOK_PP": "2025-05-20", "DATUM_OTPREMNICE": "2025-05-20", "DATUM_PLACANJA": "2025-05-20", "ROK_PLACANJA": 0}}]}],
+ "initial": [
+  {"step": 0,
+   "changes": [
+    {"table": "POSLOVNI_PARTNER", "row": "cust", "op": "insert", "set": {"ID": 5, "MESTO_ID": null, "NAZIV": "PARTNER 5", "ULICA_ID": null, "DELATNOST_ID": null, "KONTO_DOB": null, "KONTO_KUP": null, "VRSTA_PRAVNOG_LICA_ID": null, "KUPAC_ROK_PLACANJA": 30}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 5, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "DATUM_DOK_PP": "2025-05-01", "NACIN_PLACANJA_ID": 1, "DATUM_PLACANJA": "2025-06-09", "KURS": "0", "PREFIKS": "", "SUFIKS": "", "ROK_PLACANJA": 30}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"ROK_PLACANJA": 15}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_PLACANJA": "2025-07-01"}}]},
+  {"step": 10,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_DOKUMENTA": "2025-05-20"}}]}]
+}

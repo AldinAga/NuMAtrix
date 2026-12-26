@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0003-004",
+  "title": "Import the official logo and build the Windows icon",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "branding-design-system-specialist",
+  "objective": "Task 6.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "assets/branding/nexoris/",
+    "docs/branding/BRANDING-SPECIFICATION.md"
+  ],
+  "dependencies": [],
+  "expected_output": "assets/branding/nexoris/, docs/branding/BRANDING-SPECIFICATION.md",
+  "acceptance_criteria": [
+    "Originals are unchanged; the ICO holds nine sizes"
+  ],
+  "required_tests": [
+    "Official_logos_are_unchanged"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "build_icon.py stops when an official file differs from the manifest; tried with a changed file"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "NexORIS icon is hard to see on a dark taskbar (U-31)"
+  ]
+}

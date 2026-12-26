@@ -1,0 +1,212 @@
+[
+  {
+    "id": "INV-001",
+    "title": "Average cost of two receipts",
+    "rules": ["BR-INV-001", "BR-INV-002"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "10", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "100"}],
+      ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "20", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "115"}],
+      ["doc", "s1", {"type": 2, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "15"}]
+    ]
+  },
+  {
+    "id": "INV-002",
+    "title": "Late price correction distorts the average",
+    "rules": ["BR-INV-007"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s1", {"type": 2, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "6"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "4", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "100"}],
+      ["update", "bl1", {"FAK_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "4", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "175"}]
+    ]
+  },
+  {
+    "id": "INV-003",
+    "title": "Late price correction after everything was sold",
+    "rules": ["BR-INV-007"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s1", {"type": 2, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["stock", 1],
+      ["update", "bl1", {"FAK_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "0", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "130"}],
+      ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "10", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "160"}]
+    ]
+  },
+  {
+    "id": "INV-004",
+    "title": "Negative stock, then a receipt",
+    "rules": ["BR-INV-003"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "5", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s1", {"type": 2, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "8"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "-3"}],
+      ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "120"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "7"}],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "7", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "128.5714"}]
+    ]
+  },
+  {
+    "id": "INV-005",
+    "title": "Two sites keep separate balances",
+    "rules": ["BR-INV-001"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 2}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "4", "FAK_CENA_BEZ_P": "150"}],
+      ["stock", 1],
+      ["stock", 1, 2],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "10", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "100"}],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=2].KOLICINA": "4"}]
+    ]
+  },
+  {
+    "id": "INV-006",
+    "title": "Transfer between sites: internal issue and internal receipt",
+    "rules": ["BR-INV-001"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s1", {"type": 6, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "4"}],
+      ["doc", "r", {"type": 5, "OBJEKAT_ID": 2, "ZAGLAVLJE_ID": "@s1"}],
+      ["line", "rl", "r", {"ARTIKAL_ID": 1, "ULAZ": "4", "NAB_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["stock", 1, 2],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "6", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "100"}]
+    ]
+  },
+  {
+    "id": "INV-007",
+    "title": "Write-off and stock count",
+    "rules": ["BR-INV-001"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s1", {"type": 11, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "2"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "8"}],
+      ["doc", "c", {"type": 10}],
+      ["line", "cl", "c", {"ARTIKAL_ID": 1, "ULAZ": "1"}],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "INV-008",
+    "title": "Outgoing cost recalculated after a late price correction",
+    "rules": ["BR-INV-006", "BR-INV-007"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s1", {"type": 2, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "6"}],
+      ["stock", 1],
+      ["update", "bl1", {"FAK_CENA_BEZ_P": "130"}],
+      ["call", "P_AZUR_NAB_C_ART_PO_OBJ", ["$rm"]],
+      ["check", {"sl1.NAB_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "4", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "130"}]
+    ]
+  },
+  {
+    "id": "INV-009",
+    "title": "Fractional quantity and a repeating average",
+    "rules": ["BR-INV-002"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "3", "FAK_CENA_BEZ_P": "10"}],
+      ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "4", "FAK_CENA_BEZ_P": "11"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "7", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "10.5714"}],
+      ["doc", "s1", {"type": 2, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "0.3333"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "6.6667"}]
+    ]
+  },
+  {
+    "id": "INV-010",
+    "title": "Deleting a receipt line, then recalculating",
+    "rules": ["BR-INV-001"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["delete", "bl2"],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "10", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "100"}],
+      ["delete", "bl1"],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "INV-011",
+    "title": "Last purchase price and margins",
+    "rules": ["BR-INV-004"],
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100", "PROD_CENA_BEZ_P": "150"}],
+      ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-05", "OBJEKAT_ID": 1}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "5", "FAK_CENA_BEZ_P": "120", "PROD_CENA_BEZ_P": "160"}],
+      ["stock", 1],
+      ["doc", "n", {"type": 15, "DATUM_DOKUMENTA": "2025-06-07"}],
+      ["line", "nl", "n", {"ARTIKAL_ID": 1, "KOLICINA": "15", "PROD_CENA_SA_P": "240"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].NABAVNA_CENA_BEZ_P": "120"}]
+    ]
+  },
+  {
+    "id": "INV-012",
+    "title": "Value correction without a quantity, kind 875",
+    "rules": ["BR-INV-005"],
+    "kinds": {"875": {"TIP_DOKUMENTA": 10}},
+    "steps": [
+      ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
+      ["line", "bl1", "b1", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["doc", "k", {"VRSTA_DOKUMENTA_ID": 875}],
+      ["insert", "kl", "~DNEVNIK", {"ZAGLAVLJE_ID": "@k", "ARTIKAL_ID": 1, "ULAZ": 0, "IZLAZ": 0}],
+      ["update", "kl", {"ISKLJUCI_SVE_TRIGERE": 1, "NAB_VRED_BEZ_P": "50", "NAB_VRED_SA_P": "60"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "10", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "105"}],
+      ["doc", "s1", {"type": 2, "DATUM_DOKUMENTA": "2025-06-10"}],
+      ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["stock", 1]
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "id": "TASK-0011-002",
+  "title": "Prototype: reports as PDF",
+  "batch": "BATCH-0011",
+  "parent": "BATCH-0011",
+  "agent": "reporting-printing-specialist",
+  "objective": "Create the contract, takings and summary reports as PDF in the approved look, on invented data.",
+  "business_context": "ACIS mails daily reports to the company. The new system needs the same, with figures that can be checked and a record of what was sent.",
+  "inputs": [
+    "Look approved by the owner on 2026-12-23",
+    "docs/integrations/daily-reports/REPORTS.md"
+  ],
+  "allowed_files": [
+    "prototypes/daily-reports/"
+  ],
+  "dependencies": [
+    "TASK-0011-001"
+  ],
+  "expected_output": "prototypes/daily-reports/NexORIS.Reports/Reports.cs",
+  "acceptance_criteria": [
+    "All parts of a report give the same total",
+    "Entries that disagree are reported and never corrected",
+    "No text is lost, cut or printed over another",
+    "The company edition shows no platform name",
+    "A table that goes on alone on a page takes the whole width (owner's remark of 2026-12-26)"
+  ],
+  "required_tests": [
+    "dotnet test prototypes/daily-reports/NexORIS.Reports.Tests"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "72 tests pass",
+    "Recalculation of 23.12.2026 from the PDF text by the validator: no unexplained difference"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started",
+    "Invented data only; nothing was compared with a real ACIS report",
+    "PDF/A and accessible PDF were not examined",
+    "The full-width continuation was added after the reviews and checked by two tests and by the author's look at the page"
+  ]
+}

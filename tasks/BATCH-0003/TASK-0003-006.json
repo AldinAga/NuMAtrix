@@ -1,0 +1,43 @@
+{
+  "id": "TASK-0003-006",
+  "title": "Define the company configuration schema and change policy",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "company-configuration-specialist",
+  "objective": "Task 8.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "config/",
+    "tools/config/",
+    "docs/architecture/COMPANY-CONFIGURATION.md",
+    "prototypes/white-label/NexORIS.Configuration/",
+    "prototypes/white-label/NexORIS.Core/SchemaCheck.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/CompanyConfigurationTests.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/SchemaCheckTests.cs"
+  ],
+  "dependencies": [],
+  "expected_output": "config/, tools/config/, docs/architecture/COMPANY-CONFIGURATION.md, prototypes/white-label/NexORIS.Configuration/, prototypes/white-label/NexORIS.Core/SchemaCheck.cs, prototypes/white-label/NexORIS.Prototype.Tests/CompanyConfigurationTests.cs, prototypes/white-label/NexORIS.Prototype.Tests/SchemaCheckTests.cs",
+  "acceptance_criteria": [
+    "Each setting has a change class; accounting settings lock after the first posting"
+  ],
+  "required_tests": [
+    "CompanyConfigurationTests",
+    "tools/config tests"
+  ],
+  "risk": "HIGH",
+  "status": "TESTING",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "CompanyConfigurationTests and SchemaCheckTests pass (part of 119 of 119); tools/config: 6 tests pass, 0 configuration errors"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "owner",
+  "known_limitations": [
+    "The classification of locked settings needs the accountant's confirmation",
+    "The owner validates this task"
+  ]
+}

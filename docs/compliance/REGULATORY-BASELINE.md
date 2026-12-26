@@ -4,6 +4,8 @@ Provjereno **23.12.2026.** Ovo je tehnički pregled, ne pravni savjet. Prije imp
 
 ## Hitno: PDV od 1.1.2027.
 
+**Dopuna 23.12.2026:** odredbe su pročitane u tekstovima propisa. Važi [VAT-2027.md](VAT-2027.md); tačke ispod su raniji kratak pregled.
+
 - Od poreskog perioda januar 2027. (odnosno januar–mart 2027.) uvodi se **preliminarna poreska prijava PDV**, koja se sačinjava u SEF-u na osnovu podataka iz SEF-a. Mijenjaju se obrazac PP PDV i PDV evidencije (Sl. glasnik RS 71/2026). Sekundarno: [KPMG](https://kpmg.com/rs/sr/analize-i-istrazivanja/poreske-vesti/2026/09/usvojene-su-izmene-i-dopune-pravilnika-o-porezu-na-dodatu-vrednost.html).
 - Prema medijima se obrazac POPDV ukida, a udruženje proizvođača softvera traži odlaganje od 12 mjeseci. Odluka o odlaganju nije pronađena. Sekundarno: [Biznis i Finansije, 17.12.2026.](https://bif.rs/2026/12/udruzenje-proizvodjaca-softvera-traze-odlaganje-novog-sistema-za-prijavu-pdv/)
 - ACIS popunjava POPDV oznake na nivou dokumenta (`OBRAZAC_POPDV_RED_KIR`, `OBRAZAC_POPDV_RED_KPR`), pa ga promjena direktno pogađa.
@@ -38,6 +40,14 @@ ESIR i L-PFR prolaze postupak odobravanja Poreske uprave. **Strateška odluka:**
 - Zvanično: Pravilnik se primjenjuje od 1.1.2026.; produkcija radi od 30.12.2025.; trenutna verzija je 1.8.0; tehničko uputstvo 1.6.0. Izmjene zakona: Sl. glasnik RS 109/2025 i 80/2026. [eotpremnica.efaktura.gov.rs](https://eotpremnica.efaktura.gov.rs/)
 - Obaveza između privatnih firmi počinje **1.10.2027.** Prema javnom sektoru važi od 1.1.2026. Maloprodaja po propisima o fiskalizaciji je izuzeta. Sekundarno: [pregled izmjena](https://knjigovodstvene-usluge.rs/e-otpremnica-izmene-septembar-2026/).
 - ACIS šema **već ima pripremu za eOtpremnicu**: tabelu `RM_ZAGLAVLJE_OTPREMNICA` (adrese otpreme i isporuke, GLN, vozači, opasne materije) i oznake u `NACIN_ISPORUKE`. Brojač te tabele je 0, pa se u ovoj bazi još nije koristila. Od Art Computera tražiti potvrdu da li je funkcija završena.
+
+## Zaštita potrošača
+
+Dodato u BATCH-0003, 23.12.2026. Novi Zakon o zaštiti potrošača objavljen je u Sl. glasniku RS 35/2026. Sekundarno: [Paragraf](https://www.paragraf.rs/propisi/zakon-o-zastiti-potrosaca-2026.html). Objavljen je 23.4.2026, a primenjuje se [od 2.8.2026.](https://www.paragraf.rs/dnevne-vesti/080626/080626-vest1.html), osim čl. 4 st. 1 i čl. 6, koji važe od stupanja na snagu. Zvanični tekst još treba pročitati u celini.
+
+- Reklamacije (čl. 63): odgovor u roku od 8 dana, rešavanje do 15 dana, a **za nameštaj i tehničku robu do 30 dana**. Rok se produžava jednom, uz saglasnost potrošača. Evidencija se čuva najmanje dve godine.
+- Zakon je [stupio na snagu 1.5.2026](https://biznis.kurir.rs/novcanik/9989699/novi-zakon-o-zastiti-potrosaca-akcije-trgovaca), tri meseca pre početka primene, pa se izvori ne protivreče. Šta traži od programa i ugovora: U-34.
+- Prema istom članku menjaju se i pravila isticanja sniženja: najniža cena u prethodnih 30 dana.
 
 ## Ostalo za provjeru
 

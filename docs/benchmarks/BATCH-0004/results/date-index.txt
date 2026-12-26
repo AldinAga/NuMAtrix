@@ -1,0 +1,31 @@
+pg18 lost-reply: attempts=20 replies_lost=20 saved_before_retry=20 retry_returned_the_same_document=20 five_at_once_saved_once=20
+fb5 lost-reply: attempts=20 replies_lost=20 saved_before_retry=20 retry_returned_the_same_document=20 five_at_once_saved_once=20
+fb3 lost-reply: attempts=20 replies_lost=20 saved_before_retry=20 retry_returned_the_same_document=20 five_at_once_saved_once=20
+run3,pg18,s10,new,sales-analysis-year,without-date-index,30,304.127,328.37,389.861,415.184,415.184,rows=1152160 digest=05F16BDE8EBD
+run3,pg18,s10,new,sales-analysis-year,with-date-index,30,371.517,381.953,423.277,506.124,506.124,rows=1152160 digest=05F16BDE8EBD
+-- pg18 s10 sales-analysis-year
+GroupAggregate
+  Group Key: i.group_id, d.location_id, (EXTRACT(month FROM d.doc_date))
+  ->  Gather Merge
+        Workers Planned: 2
+        ->  Sort
+              Sort Key: i.group_id, d.location_id, (EXTRACT(month FROM d.doc_date))
+              ->  Hash Join
+                    Hash Cond: (l.item_id = i.id)
+                    ->  Parallel Hash Join
+                          Hash Cond: (l.document_id = d.id)
+                          ->  Parallel Seq Scan on n_line l
+                          ->  Parallel Hash
+                                ->  Parallel Index Scan using ix_n_document_date on n_document d
+                                      Index Cond: ((doc_date >= '2024-01-01 00:00:00'::timestamp without time zone) AND (doc_date <= '2024-12-31 00:00:00'::timestamp without time zone))
+                                      Filter: (kind_id = ANY ('{1,2}'::integer[]))
+                    ->  Hash
+                          ->  Seq Scan on items i
+run3,fb5,s10,new,sales-analysis-year,without-date-index,30,887.47,945.214,1194.551,1253.528,1253.528,rows=1152160 digest=05F16BDE8EBD
+run3,fb5,s10,new,sales-analysis-year,with-date-index,30,887.211,933.852,1190.261,1260.632,1260.632,rows=1152160 digest=05F16BDE8EBD
+-- fb5 s10 sales-analysis-year
+PLAN SORT (SORT (JOIN (D INDEX (IX_N_DOCUMENT_DATE, UQ_N_DOCUMENT_NO), L INDEX (FK_N_LINE_DOCUMENT_ID), I INDEX (PK_ITEMS))))
+run3,fb3,s10,new,sales-analysis-year,without-date-index,30,1061.156,1119.257,1652.55,1804.131,1804.131,rows=1152160 digest=05F16BDE8EBD
+run3,fb3,s10,new,sales-analysis-year,with-date-index,30,828.819,849.714,1009.872,1032.564,1032.564,rows=1152160 digest=05F16BDE8EBD
+-- fb3 s10 sales-analysis-year
+PLAN SORT (SORT (JOIN (D INDEX (IX_N_DOCUMENT_DATE, UQ_N_DOCUMENT_NO, UQ_N_DOCUMENT_NO), L INDEX (FK_N_LINE_DOCUMENT_ID), I INDEX (PK_ITEMS))))

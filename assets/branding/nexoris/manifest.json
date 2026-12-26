@@ -1,0 +1,25 @@
+{
+  "source": "Supplied by the owner on 2026-12-23",
+  "official": {
+    "NexORIS-dark.svg": "558f26ef5ef700333eaac9075f36e54e5cf41bb11bfb00ed41dd6592983f4730",
+    "NexORIS-icon.svg": "2d67b974ee6307303905c3e2a380dd268c6f4784f7f94c30d8bf289de5e0280e",
+    "NexORIS-light.svg": "2ff06e118737ac2451ac9550b185d8a10182c2ec410f370439b40f8128993d5d",
+    "NexORIS-mono.svg": "47e492590729e5f1e3092e2ae35c817243c04bb2cfb0e827b9162619b2636da3"
+  },
+  "derived": {
+    "NexORIS.ico": {
+      "from": "NexORIS-icon.svg",
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        128,
+        256
+      ]
+    }
+  }
+}

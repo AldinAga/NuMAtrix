@@ -1,0 +1,40 @@
+{
+  "id": "TASK-0005-001",
+  "title": "Fiscal receipt rules and scenarios",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "fiscalization-specialist",
+  "objective": "Specify what the law and the Tax Administration require of fiscal receipts and which approvals NUMANOVIĆ would need.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/compliance/REGULATORY-BASELINE.md",
+    "docs/adr/0009-isolated-regulatory-adapters.md",
+    "https://tap.suf.purs.gov.rs/Help/view"
+  ],
+  "allowed_files": [
+    "docs/integrations/fiscalization/RULES.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Rules, scenario table and approval paths",
+  "acceptance_criteria": [
+    "Each requirement cites an official page or document with its version and the date read; secondary sources are marked",
+    "Open points name who must confirm them: accountant, lawyer, owner or vendor",
+    "Sales, advance, final invoice, refund, copy, training, proforma and corporate card cases are covered"
+  ],
+  "required_tests": [
+    "Reviewer reopens the cited pages for a sample of the rules"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Checked against the original official documents downloaded on 2026-12-23; unreadable or publisher-only sources are marked in the file",
+    "Reviewer esir-pfr-specialist: three rounds, 2026-12-23/24; last verdict required two exact text fixes, applied as worded",
+    "Validator legal-compliance-specialist: ACCEPT, 2026-12-24"
+  ],
+  "reviewer": "esir-pfr-specialist",
+  "validator": "legal-compliance-specialist",
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system",
+    "Open questions 1 to 16 in the file; refund of a final receipt after an advance has no official answer"
+  ]
+}

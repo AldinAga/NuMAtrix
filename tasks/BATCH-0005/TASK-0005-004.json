@@ -1,0 +1,41 @@
+{
+  "id": "TASK-0005-004",
+  "title": "SEF e-invoice interface",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "sef-api-specialist",
+  "objective": "Specify the SEF API, invoice life cycle, VAT records, input VAT records and preliminary return as far as official documents describe them.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/compliance/REGULATORY-BASELINE.md",
+    "docs/adr/0009-isolated-regulatory-adapters.md",
+    "https://www.efaktura.gov.rs/tekst/368/specifikacija-aplikativnog-interfejsa-za-neposredan-pristup-sistemu-elektronskih-faktura.php"
+  ],
+  "allowed_files": [
+    "docs/integrations/sef/"
+  ],
+  "dependencies": [],
+  "expected_output": "API contract, state model, VAT records, failure matrix",
+  "acceptance_criteria": [
+    "Each requirement cites an official page or document with its version and the date read; secondary sources are marked",
+    "Open points name who must confirm them: accountant, lawyer, owner or vendor",
+    "Repeated sending cannot create a second invoice",
+    "Deadlines of the 2027 VAT regime are linked, not restated differently"
+  ],
+  "required_tests": [
+    "Reviewer compares endpoints and statuses with the official specification"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Checked against the original official documents downloaded on 2026-12-23; unreadable or publisher-only sources are marked in the file",
+    "Reviewer integration-architect: ACCEPT, 2026-12-24",
+    "Validator legal-compliance-specialist: ACCEPT, 2026-12-24"
+  ],
+  "reviewer": "integration-architect",
+  "validator": "legal-compliance-specialist",
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system",
+    "HTTP codes and error format need the demo system"
+  ]
+}

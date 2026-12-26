@@ -31,6 +31,8 @@ Faze nemaju datume jer obim poslovne logike nije izmjeren. Procjena je rezultat 
 - [ ] Prototip klijent, backend i baza izmjeren na mreži sa simuliranim VPN kašnjenjem
 - [ ] ADR-0003 do ADR-0006 i ADR-0010 prihvaćeni ili odbijeni na osnovu mjerenja
 - [ ] Odluka o radu poslovnice bez veze donesena
+- [ ] Testovi izolacije firmi prolaze na izabranoj bazi, a ADR-0013 do ADR-0016 su prihvaćeni ili odbijeni
+- [ ] Administrator je isprobao izmenu i vraćanje brenda, a računovođa potvrdio koja podešavanja se zaključavaju
 
 **Tek nakon ove faze počinje produkcijski kod.**
 
@@ -41,6 +43,7 @@ Faze nemaju datume jer obim poslovne logike nije izmjeren. Procjena je rezultat 
 - [ ] Poređenje automatsko, svaki dan, najmanje 30 uzastopnih dana bez neobjašnjene razlike
 - [ ] Nova aplikacija tehnički ne može pisati u ACIS bazu
 - [ ] Prijava, uloge i audit rade i testirani su
+- [ ] Aplikacija radi pod brendom Numatrix samo iz podešavanja; pretraga koda ne nalazi uslov vezan za firmu
 - [ ] p95 vrijeme odziva nije lošije od baseline-a
 
 ## Faza 4: Prvi tok koji piše
@@ -50,6 +53,7 @@ Faze nemaju datume jer obim poslovne logike nije izmjeren. Procjena je rezultat 
 - [ ] Zalihe, KIR/KPR, KEPU i finansijski nalozi slažu se sa ACIS-om; računovođa potpisao
 - [ ] Povratak na ACIS isproban, bez gubitka dokumenata
 - [ ] Brojevi dokumenata bez duplikata pod istovremenim opterećenjem
+- [ ] Izmišljena druga firma postavljena bez nove verzije programa
 
 ## Faza 5: Fiskalizacija i SEF
 **Rezultat:** zakonske integracije rade u novom sistemu.
@@ -70,5 +74,7 @@ Faze nemaju datume jer obim poslovne logike nije izmjeren. Procjena je rezultat 
 - [ ] Arhiva samo za čitanje, izvoz provjeren, restore isproban
 - [ ] Oporavak od havarije isproban u dogovorenim RPO i RTO vrijednostima
 - [ ] Vlasnik i računovođa pisano odobrili
+
+Priprema za druge kupce ide uporedo i ne pomera ove faze: [put do komercijalnog proizvoda](docs/product/COMMERCIALIZATION-ROADMAP.md).
 
 WooCommerce integracija može početi nakon faze 4, kada zalihe i cijene imaju pouzdan izvor.

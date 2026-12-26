@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0009-003",
+  "title": "Guide and questions for the owner and staff",
+  "batch": "BATCH-0009",
+  "parent": "BATCH-0009",
+  "agent": "ux-ui-director",
+  "objective": "Explain how to try the screens and collect the open questions.",
+  "business_context": "On 2026-12-26 the owner asked to continue everything that can go on without them. Clickable screens let the owner and staff react to something concrete.",
+  "inputs": [
+    "Prototype of BATCH-0003 (PR 3)",
+    "BR-INV-001 and BR-INV-003 of BATCH-0002 (PR 4)"
+  ],
+  "allowed_files": [
+    "docs/ux/"
+  ],
+  "dependencies": [
+    "TASK-0009-002"
+  ],
+  "expected_output": "docs/ux/SVAKODNEVNI-RAD.md",
+  "acceptance_criteria": [
+    "Every behavior names its evidence or is marked as a proposal"
+  ],
+  "required_tests": [
+    "validate.py"
+  ],
+  "risk": "LOW",
+  "status": "TESTING",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "Pictures were made from the final build",
+    "Not yet reviewed; the owner and staff are to try the guide"
+  ],
+  "reviewer": "documentation-agent",
+  "validator": null,
+  "known_limitations": []
+}

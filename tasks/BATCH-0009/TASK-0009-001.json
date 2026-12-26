@@ -1,0 +1,39 @@
+{
+  "id": "TASK-0009-001",
+  "title": "Invented company in memory",
+  "batch": "BATCH-0009",
+  "parent": "BATCH-0009",
+  "agent": "csharp-dotnet-specialist",
+  "objective": "Give the demo screens one source of stock, orders and payments.",
+  "business_context": "On 2026-12-26 the owner asked to continue everything that can go on without them. Clickable screens let the owner and staff react to something concrete.",
+  "inputs": [
+    "Prototype of BATCH-0003 (PR 3)",
+    "BR-INV-001 and BR-INV-003 of BATCH-0002 (PR 4)"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Demo/",
+    "prototypes/white-label/NexORIS.Prototype.Tests/",
+    "prototypes/white-label/WhiteLabel.slnx"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/NexORIS.Demo/Store.cs",
+  "acceptance_criteria": [
+    "Every quantity comes from one list of movements and the open orders",
+    "No real person, company or item of the legacy system"
+  ],
+  "required_tests": [
+    "StoreTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "154 of 154 library tests pass",
+    "Two independent read-only reviews on 2026-12-26: the first rejected, the second approved for owner feedback; the author fixed and tested its six remaining findings without a third review"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Demo arithmetic; rounding, negative stock, VAT and advances need the domain validators before a real implementation"
+  ]
+}

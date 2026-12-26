@@ -1,0 +1,35 @@
+{
+ "id": "PUR-005",
+ "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90001]", "op": "insert", "set": {"ID": 90001, "NAZIV": "KIND 90001", "TIP_DOKUMENTA": 1, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "r", "op": "insert", "set": {"ID": "r", "VRSTA_DOKUMENTA_ID": 90001, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK", "row": "c1", "op": "insert", "set": {"ID": "c1", "ZAGLAVLJE_ID": "r", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOK_PP": "2025-06-15", "PDV_SE_MOZE_ODBITI": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK", "row": "c1", "op": "update", "set": {"RACUN_BEZ_PDV_DOBUPDV": "1000", "RACUN_SA_PDV_DOBUPDV": "1200", "PDV_ODBITI": "200", "OSNOVICA_OPSTA_STOPA": "1000", "PDV_OPSTA_STOPA": "200"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK_PODELA", "row": "s1", "op": "insert", "set": {"ID": "s1", "ZAGLAVLJE_TROSAK_ID": "c1", "RACUN_BEZ_PDV": "1000", "RACUN_SA_PDV": "1200"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK_PODELA", "row": "s1", "op": "update", "set": {"PROCENAT": "33.33", "IZNOS_BEZ_PDV": "333.3", "IZNOS_SA_PDV": "399.96"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK_PODELA", "row": "s2", "op": "insert", "set": {"ID": "s2", "ZAGLAVLJE_TROSAK_ID": "c1", "RACUN_BEZ_PDV": "1000", "RACUN_SA_PDV": "1200"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK_PODELA", "row": "s2", "op": "update", "set": {"PROCENAT": "33.33", "IZNOS_BEZ_PDV": "333.3", "IZNOS_SA_PDV": "399.96"}}]},
+  {"step": 8,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK_PODELA", "row": "s3", "op": "insert", "set": {"ID": "s3", "ZAGLAVLJE_TROSAK_ID": "c1", "RACUN_BEZ_PDV": "1000", "RACUN_SA_PDV": "1200"}}]},
+  {"step": 9,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK_PODELA", "row": "s3", "op": "update", "set": {"PROCENAT": "33.33", "IZNOS_BEZ_PDV": "333.3", "IZNOS_SA_PDV": "399.96"}}]}],
+ "initial": "same as final"
+}

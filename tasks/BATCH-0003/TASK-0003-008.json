@@ -1,0 +1,33 @@
+{
+  "id": "TASK-0003-008",
+  "title": "Prepare localization and jurisdiction packs",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "localization-specialist",
+  "objective": "Task 10.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "docs/architecture/LOCALIZATION-STRATEGY.md",
+    "prototypes/white-label/NexORIS.Core/Jurisdictions.cs"
+  ],
+  "dependencies": [],
+  "expected_output": "docs/architecture/LOCALIZATION-STRATEGY.md, prototypes/white-label/NexORIS.Core/Jurisdictions.cs",
+  "acceptance_criteria": [
+    "Language and tax jurisdiction are separate; no default country"
+  ],
+  "required_tests": [
+    "Serbian_rules_are_not_applied_to_another_country"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

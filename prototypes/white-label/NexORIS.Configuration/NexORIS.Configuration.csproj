@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../NexORIS.Core/NexORIS.Core.csproj" />
+  </ItemGroup>
+</Project>

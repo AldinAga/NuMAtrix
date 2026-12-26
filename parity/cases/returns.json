@@ -1,0 +1,130 @@
+[
+  {
+    "id": "RET-001",
+    "title": "Return takes today's price, not the price of the sale",
+    "rules": ["BR-DOC-202"],
+    "steps": [
+      ["doc", "b", {"type": 1}],
+      ["line", "bl", "b", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "60", "PROD_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s", {"type": 2}],
+      ["line", "sl", "s", {"ARTIKAL_ID": 1, "IZLAZ": "3"}],
+      ["stock", 1],
+      ["doc", "b2", {"type": 1}],
+      ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "90", "PROD_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["doc", "r", {"type": 4, "ZAGLAVLJE_ID": "@s"}],
+      ["line", "rl", "r", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
+      ["check", {"sl.PROD_VRED_BEZ_P": "300", "rl.PROD_VRED_BEZ_P": "-130", "rl.OBRACUNATI_PDV1": "-26", "rl.NAB_VRED_BEZ_P": "-77.6471"}],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "RET-002",
+    "title": "Return linked to a sale of another buyer is accepted",
+    "rules": ["BR-DOC-200"],
+    "steps": [
+      ["doc", "b", {"type": 1}],
+      ["line", "bl", "b", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "60", "PROD_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s", {"type": 2}],
+      ["line", "sl", "s", {"ARTIKAL_ID": 1, "IZLAZ": "3"}],
+      ["stock", 1],
+      ["doc", "r", {"type": 4, "ZAGLAVLJE_ID": "@s", "POSLOVNI_PARTNER_ID": 2}],
+      ["line", "rl", "r", {"ARTIKAL_ID": 1, "IZLAZ": "50"}],
+      ["check", {"rl.IZLAZ": "-50"}],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "RET-003",
+    "title": "Quantity entered with the insert keeps the wrong sign",
+    "rules": ["BR-DOC-201"],
+    "steps": [
+      ["doc", "b", {"type": 1}],
+      ["line", "bl", "b", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "60", "PROD_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "r", {"type": 4}],
+      ["insert", "rl", "~DNEVNIK", {"ZAGLAVLJE_ID": "@r", "ARTIKAL_ID": 1, "IZLAZ": "2"}],
+      ["check", {"rl.IZLAZ": "2"}],
+      ["update", "rl", {"NAPOMENA": "any change"}],
+      ["check", {"rl.IZLAZ": "2"}],
+      ["update", "rl", {"IZLAZ": "3"}],
+      ["check", {"rl.IZLAZ": "-3"}],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "RET-004",
+    "title": "Return of goods sold in the previous year",
+    "rules": ["BR-DOC-201"],
+    "steps": [
+      ["doc", "b", {"type": 1}],
+      ["line", "bl", "b", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "60", "PROD_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "r", {"type": 4, "IZ_PROSLE_GODINE": 1}],
+      ["line", "rl", "r", {"ARTIKAL_ID": 1, "IZLAZ": "2"}],
+      ["check", {"rl.IZLAZ": "2"}],
+      ["update", "rl", {"IZLAZ": "-2"}],
+      ["check", {"rl.IZLAZ": "-2"}],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "RET-005",
+    "title": "Exchange: return, new sale and write-off",
+    "rules": ["BR-DOC-203"],
+    "setup": [
+      ["price", 2, {"PROD_CENA_BEZ_P": "150", "PROD_CENA_SA_P": "180", "PROSECNA_NAB_CENA_BEZ_P": "80", "PROSECNA_NAB_CENA_SA_P": "96", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "b", {"type": 1}],
+      ["line", "bl", "b", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "60", "PROD_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s", {"type": 2}],
+      ["line", "sl", "s", {"ARTIKAL_ID": 1, "IZLAZ": "3"}],
+      ["stock", 1],
+      ["doc", "r", {"type": 4, "ZAGLAVLJE_ID": "@s"}],
+      ["line", "rl", "r", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
+      ["doc", "n", {"type": 2}],
+      ["line", "nl", "n", {"ARTIKAL_ID": 2, "IZLAZ": "1"}],
+      ["stock", 1],
+      ["doc", "w", {"type": 11}],
+      ["line", "wl", "w", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
+      ["stock", 1],
+      ["stock", 2],
+      ["check", {"nl.PROD_VRED_BEZ_P": "150", "nl.OBRACUNATI_PDV1": "30", "rl.PROD_VRED_BEZ_P": "-100"}]
+    ]
+  },
+  {
+    "id": "RET-006",
+    "title": "Negative line on the same invoice",
+    "rules": ["BR-DOC-203"],
+    "steps": [
+      ["doc", "b", {"type": 1}],
+      ["line", "bl", "b", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "60", "PROD_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s", {"type": 2}],
+      ["line", "sl", "s", {"ARTIKAL_ID": 1, "IZLAZ": "-1"}],
+      ["check", {"sl.PROD_VRED_BEZ_P": "-100", "sl.OBRACUNATI_PDV1": "-20"}],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "RET-007",
+    "title": "Return linked through the link table; deleting the sale",
+    "rules": ["BR-DOC-200"],
+    "steps": [
+      ["doc", "b", {"type": 1}],
+      ["line", "bl", "b", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "60", "PROD_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["doc", "s", {"type": 2}],
+      ["line", "sl", "s", {"ARTIKAL_ID": 1, "IZLAZ": "3"}],
+      ["stock", 1],
+      ["doc", "r", {"type": 4}],
+      ["insert", "v", "~ZAGLAVLJE_VEZA", {"ZAGLAVLJE_ID": "@r", "KREIRAN_OD_ZAGLAVLJE_ID": "@s"}],
+      ["delete", "sl"],
+      ["fails", ["delete", "s"]]
+    ]
+  }
+]

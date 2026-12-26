@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0003-015",
+  "title": "Define design tokens and resource dictionaries",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "xaml-ui-specialist",
+  "objective": "Put corners, spacing, weights, motion and chart colors into the profile and into central WPF dictionaries.",
+  "business_context": "The owner asked for one rounded Numatrix design in every module, replaceable per company.",
+  "inputs": [
+    "Owner's request of 2026-12-23: Numatrix brand identity and rounded design system"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/Theme/"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/Theme/",
+  "acceptance_criteria": [
+    "A profile changes every token in an open window without a new build"
+  ],
+  "required_tests": [
+    "Switching_the_brand_changes_every_token_in_the_open_window"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "UI tests: 35 of 35 pass under Wine 9"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "Nunito stands in for Gotham Rounded until the licence is confirmed (U-28)"
+  ]
+}

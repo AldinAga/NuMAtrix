@@ -1,0 +1,55 @@
+{
+  "id": "TASK-0004-001",
+  "title": "Synthetic data and engine comparison",
+  "batch": "BATCH-0004",
+  "parent": "BATCH-0004",
+  "agent": "master-orchestrator",
+  "objective": "Measure scenarios B-01 to B-08 on Firebird 3, Firebird 5 and PostgreSQL 18 with invented data.",
+  "business_context": "The database choice (ADR-0005) must rest on measurements, not on opinion.",
+  "inputs": [
+    "docs/plans/BENCHMARK-PLAN.md"
+  ],
+  "allowed_files": [
+    "prototypes/architecture-bench/Bench/Generator.cs",
+    "prototypes/architecture-bench/Bench/Schema.cs",
+    "prototypes/architecture-bench/Bench/Loader.cs",
+    "prototypes/architecture-bench/Bench/Engine.cs",
+    "prototypes/architecture-bench/Bench/Stats.cs",
+    "prototypes/architecture-bench/Bench/Reads.cs",
+    "prototypes/architecture-bench/Bench/Writes.cs",
+    "prototypes/architecture-bench/Bench/Posting.cs",
+    "prototypes/architecture-bench/Bench/Program.cs",
+    "prototypes/architecture-bench/Bench/Bench.csproj",
+    "prototypes/architecture-bench/run.sh",
+    "prototypes/architecture-bench/engines.sh",
+    "prototypes/architecture-bench/README.md",
+    "docs/benchmarks/BATCH-0004/ENGINES.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Repeatable benchmark, raw samples and a comparison of the three engines",
+  "acceptance_criteria": [
+    "The same question returns the same rows on all three engines",
+    "Two full runs, with the differences between them reported",
+    "Environment and settings are recorded"
+  ],
+  "required_tests": [
+    "Digest comparison between engines",
+    "Ledger, balance and numbering checks after concurrent load"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Two complete runs: docs/benchmarks/BATCH-0004/results/summary.csv, raw.csv",
+    "Same answers on all engines: docs/benchmarks/BATCH-0004/results/compare.txt",
+    "Balance, debit = credit and numbering after concurrent load: docs/benchmarks/BATCH-0004/results/checks.txt",
+    "Review by postgresql-specialist: changes requested twice, applied; final check of ENGINES.md accepted by independent-code-reviewer"
+  ],
+  "reviewer": "postgresql-specialist",
+  "validator": null,
+  "known_limitations": [
+    "Invented data on a shared cloud machine",
+    "Only 127 of 236 local measurements repeat within 10% at p50",
+    "Equal tuning time per engine was not spent",
+    "Legacy-shaped times are not the speed of ACIS"
+  ]
+}
