@@ -24,6 +24,7 @@ BATCH-0013. Read 2026-12-26. Everything under "Design" is `PROPOSED`; the real c
 | Prices include VAT; delivery and assembly are extra. No card payment online | same, 4 and 6 | VERIFIED |
 | Discounts of 3, 5 and 7 % over 300,000, 600,000 and 900,000 RSD in one contract | [payment terms](https://numanovic.com/korisnicki-servis/) | VERIFIED |
 | The shop runs on WooCommerce | Project goal set by the owner; the pages themselves do not show it | REPORTED |
+| Item codes on the site are the same as in ACIS | Owner, 2026-12-26 (U-63); stage 0 compares them before anything is written | REPORTED |
 | WooCommerce version, theme, extensions, stock management on or off, who updates the site | U-60 | UNKNOWN |
 
 **Consequence.** There is probably no stream of web orders to connect today. The useful first step is correct prices and availability. **Owner's decision, 2026-12-26: the site stays a catalogue with inquiries (U-61).** Stages 0 to 2 in section 10 apply; sections 4 to 6 stay as the specification for a later change or another company.
@@ -74,7 +75,7 @@ The pages were read through a text extraction tool, so wording is not quoted her
 
 ## 2. Who owns what
 
-One owner per fact (ADR-0006). The other side holds a copy and never writes back.
+One owner per fact (ADR-0006). The other side holds a copy and never writes back. Confirmed by the owner on 2026-12-26: after the connection prices change only in the ERP, pictures and descriptions stay on the site.
 
 | Data | Owner | Note |
 |---|---|---|

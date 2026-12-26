@@ -42,7 +42,7 @@ Veza je opisana i isprobana sa izmišljenim podacima: na lokalnoj zameni za prod
 
 ## Potrebno od vlasnika
 
-Pitanja 2 do 6 u [PITANJA](../integrations/web-shop/PITANJA.md). Na prvo je vlasnik odgovorio 26.12.2026: sajt ostaje katalog sa upitom, pa se povezuju samo cene i dostupnost.
+Pitanja 2, 4 i 6 u [PITANJA](../integrations/web-shop/PITANJA.md): upiti danas, zaliha i cena za sajt, probna kopija sajta. Vlasnik je 26.12.2026. odgovorio: sajt ostaje katalog sa upitom, šifre su iste kao u ACIS-u, a posle povezivanja cene se menjaju samo u ERP-u.
 
 ## Sledeće
 

@@ -13,7 +13,7 @@ Rewritten at the end of each session. State: **2026-12-26, batches 0002 to 0011 
 Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REPORT.md](batches/BATCH-0011-REPORT.md). `tasks/BOARD.md` is generated: resolve a conflict there with `validate.py --write`, never by hand. Next step: answers to U-40 to U-43, then a look at `POSLAT_MAIL` on the database copy.
 
 ## BATCH-0013, 2026-12-26
-Web shop connection, built on the combined branch. Report: [BATCH-0013-REPORT.md](batches/BATCH-0013-REPORT.md). No adapter exists; `prototypes/mock-shop` is throwaway. Next step: the site stays a catalogue (owner, 2026-12-26), so only prices and availability; owner's answers 2 to 6 in [PITANJA.md](integrations/web-shop/PITANJA.md), then a read-only comparison of codes and prices on a copy of the site.
+Web shop connection, built on the combined branch. Report: [BATCH-0013-REPORT.md](batches/BATCH-0013-REPORT.md). No adapter exists; `prototypes/mock-shop` is throwaway. Next step: the site stays a catalogue (owner, 2026-12-26), so only prices and availability; codes match ACIS and prices will change only in the ERP (owner); still open are questions 2, 4 and 6 in [PITANJA.md](integrations/web-shop/PITANJA.md), then a read-only comparison of codes and prices on a copy of the site.
 
 ## Unfinished
 1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.

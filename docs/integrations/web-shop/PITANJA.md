@@ -8,6 +8,8 @@ Javne strane sajta pokazuju cene, šifru i oznaku „Na zalihama", ali na pregle
 
 **Odgovoreno 26.12.2026, pitanje 1:** sajt ostaje **katalog sa upitom**. ERP šalje samo cene i dostupnost. Pitanja 7, 8, 9, 12 i 13 zato sada ne traže odgovor.
 
+**Odgovoreno 26.12.2026, pitanje 3:** šifra na sajtu je ista kao u ACIS-u. **Pitanje 5, drugi deo:** posle povezivanja cene se menjaju samo u ERP-u, a slike i opisi ostaju na sajtu. Otvorena su još pitanja 2, 4 i 6 i ko danas menja cene.
+
 | # | Pitanje | Zašto | Predlog dok nema odgovora |
 |---|---|---|---|
 | 1 | Želite li da se na sajtu **kupuje** (korpa i porudžbina), ili sajt ostaje katalog sa upitom? | Bez korpe nema porudžbina za prenos, i veza je mnogo jednostavnija | Katalog: ERP šalje samo cene i dostupnost |
