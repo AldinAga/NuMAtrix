@@ -1,0 +1,31 @@
+{
+  "id": "TASK-0013-003",
+  "title": "ADR-0026: web shops as sales channels",
+  "batch": "BATCH-0013",
+  "parent": "BATCH-0013",
+  "agent": "adr-agent",
+  "objective": "Record the proposed decision and its alternatives.",
+  "business_context": "A wrong connection sells goods that are not there, publishes wrong prices or loses orders; the rules must be known before any adapter is written.",
+  "inputs": [
+    "docs/integrations/web-shop/SPEC.md"
+  ],
+  "allowed_files": [
+    "docs/adr/0026-sales-channel-adapter.md",
+    "DECISIONS.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Proposed ADR",
+  "acceptance_criteria": [
+    "Status is Proposed",
+    "Consequences name the known weaknesses"
+  ],
+  "required_tests": [
+    "Reviewer compares it with the specification"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

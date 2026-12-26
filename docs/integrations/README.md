@@ -12,8 +12,9 @@ Interface contracts and failure matrices for ESIR/PFR, smart card, SEF, eOtpremn
 | SEF: invoice fields | [UBL-MAPPING.md](sef/UBL-MAPPING.md) | |
 | Daily reports by e-mail: figures and delivery | [REPORTS.md](daily-reports/REPORTS.md), [DELIVERY.md](daily-reports/DELIVERY.md) | |
 | eOtpremnica | [SPEC.md](eotpremnica/SPEC.md) | [mock-sef](../../prototypes/mock-sef/README.md) |
+| Web shop: items, prices, stock, orders | [SPEC.md](web-shop/SPEC.md), [PITANJA.md](web-shop/PITANJA.md) | [mock-shop](../../prototypes/mock-shop/README.md) |
 | What the ACIS schema holds for all of this | [regulatory-schema.md](../database/regulatory-schema.md) | |
 
-Questions for the owner, accountant, lawyer and authorities, in Serbian: [PITANJA-ZA-POTVRDU.md](PITANJA-ZA-POTVRDU.md). WooCommerce and the ACIS feed have no document yet.
+Questions for the owner, accountant, lawyer and authorities, in Serbian: [PITANJA-ZA-POTVRDU.md](PITANJA-ZA-POTVRDU.md). The ACIS feed has no document yet.
 
 The mocks answer only on the local machine and hold invented data. They show that a protocol is sound on paper; they are no evidence about the real systems and no production code.

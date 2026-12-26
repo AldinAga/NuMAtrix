@@ -25,5 +25,6 @@
 | [0019](docs/adr/0019-backup-and-recovery.md) | Drugi server, kopija na drugoj lokaciji, nedeljna proba vraćanja | Proposed | Prihvatljiv gubitak i zastoj (U-16), druga lokacija |
 | [0020](docs/adr/0020-store-node-and-single-writer.md) | Mali računar u svakoj radnji vodi prodaju i bez veze | Proposed | Šta radnja mora da može (U-14) i ko produžava rok kada vlasnik nije dostupan; granica od 24 sata je odlučena |
 | [0021](docs/adr/0021-report-generation-and-delivery.md) | Izveštaj se čuva kao PDF i šalje kroz odlaznu listu sa dnevnikom | Proposed | Izabrana baza, pružalac pošte, odgovori U-40 do U-43 |
+| [0026](docs/adr/0026-sales-channel-adapter.md) | Sajt kao prodajni kanal: ERP vlada cenom i zalihom, sam čita porudžbine | Proposed | Odgovori U-60 do U-64 i proba na kopiji sajta |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).
