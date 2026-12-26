@@ -84,7 +84,7 @@ Before each batch the ERP reads the products that it is about to change. If the 
 - `date_on_sale_from_gmt` and `date_on_sale_to_gmt` are sent with the sale price, so that a sale ends on time also when the ERP is down.
 - The ERP refuses to publish when there is no price above zero, or the sale price is not below the regular one. In ACIS, price selection ends with **0** when it finds nothing (BR-PRC-001), so this is a real case.
 - A change larger than a set percentage waits for a person. **Both** amounts are watched, because a wrong regular price with an unchanged sale price is a false discount. The approval belongs to that exact price and ends when another price comes, so it cannot be used again months later.
-- The change is measured from the last price that the shop confirmed to us, not from what it shows now.
+- The change is measured from the last price of ours that the shop has: the last confirmed one, or a later one whose answer was lost, if the shop shows it. A price typed in the shop does not count.
 - When the shop shows something else than we sent, someone changed it there. Ours is put back without waiting for approval, and reported. If a new price of ours waits for a person, the last confirmed one is put back meanwhile.
 - A sale that ends, or a start date that has passed, is not a change by hand, also when the shop clears those fields itself.
 - A sale whose end has passed is not sent again.

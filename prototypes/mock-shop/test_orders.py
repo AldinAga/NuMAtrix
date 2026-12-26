@@ -630,6 +630,19 @@ class Orders(ShopCase):
         self.assertEqual((self.client.free("A"), self.client.free("B")), (4, 5))
         self.assertEqual((self.order(order)["state"], self.stock("B")), ("MANUAL", 5))
 
+    def test_back_to_the_first_content_after_a_settlement(self):
+        order = self.shop.order(("A", 1), ("B", 1))
+        first = order["line_items"]
+        self.go()
+        self.shop.change(order, line_items=[{"product_id": self.product("A")["id"], "quantity": 2}])
+        self.go()
+        self.client.settle_order(self.order(order)["id"], {"A": 1})
+        self.go()
+        self.shop.change(order, line_items=first)
+        self.go()
+        self.assertEqual(self.order(order)["state"], "MANUAL")
+        self.alerted("changed in the shop after a person settled it")
+
     def test_settled_goods_that_were_not_ordered_are_published_again(self):
         for end in ("cancelled", "refund", "other settlement"):
             with self.subTest(end):

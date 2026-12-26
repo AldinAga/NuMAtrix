@@ -315,10 +315,11 @@ class SyncClient:
 
     def find_old_open_orders(self):
         """Once, at the connection: an order from before may still wait, and the shop has taken its goods."""
+        start = min(self.set["orders_from"], self.now())   # before reading: the list can take long
         for order in self.pages("orders", before=self.set["orders_from"], dates_are_gmt="true", dp=6):
             if order["status"] not in WAITS + ENDS + ("completed",):
                 self.apply(order)
-        self.db.execute("INSERT INTO cursor VALUES(1, ?)", (min(self.set["orders_from"], self.now()),))
+        self.db.execute("INSERT INTO cursor VALUES(1, ?)", (start,))
 
     def hint(self, body, signature, secret):
         """A webhook. It only says where to look; its content is never used and the cursor does not move."""
@@ -482,6 +483,8 @@ class SyncClient:
             self.db.execute("UPDATE orders SET erp_no=(SELECT COALESCE(MAX(erp_no), 0) + 1 FROM orders), "
                             "taken_content=? WHERE id=?", (content, row["id"]))
         elif not settled:
+            if row["settled_content"]:
+                problems.append("changed in the shop after a person settled it")
             if content != row["taken_content"]:
                 problems.append("changed in the shop after we took it over")
             if not had_goods:
