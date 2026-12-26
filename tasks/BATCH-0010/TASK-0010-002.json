@@ -25,9 +25,17 @@
     "python tools/governance/validate.py"
   ],
   "risk": "HIGH",
-  "status": "REVIEW",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "Decision documents: BACKUP-AND-RECOVERY.md, ADR-0019",
+    "Measured support: prototypes/resilience/results/loss-window.txt",
+    "Reviews on 2026-12-26: backup-dr-specialist required changes at 52133d1 and 01bba4b and approved at 3436143; independent-code-reviewer required changes at 52133d1 and approved at 01bba4b and 3436143. Minor findings applied afterwards"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": "backup-dr-specialist",
-  "known_limitations": []
+  "known_limitations": [
+    "Targets are design goals until rehearsed on the real hardware",
+    "Fetching the log with pg_receivewal, the partial file and exact totals at a mark were not tested",
+    "No statement about the present backups; that is U-15"
+  ]
 }

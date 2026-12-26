@@ -26,9 +26,17 @@
     "python tools/governance/validate.py"
   ],
   "risk": "HIGH",
-  "status": "REVIEW",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "Decision documents: IDENTITY-ACCESS-AUDIT.md, ADR-0017, ADR-0018",
+    "Measured support: prototypes/resilience/results/audit.txt, pin-cost.txt",
+    "Reviews on 2026-12-26: independent-code-reviewer and cybersecurity-specialist required changes at 52133d1; cybersecurity-specialist again at 01bba4b; both approved at 3436143. Minor findings applied afterwards"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": "cybersecurity-specialist",
-  "known_limitations": []
+  "known_limitations": [
+    "Roles are typical, not taken from the company",
+    "Restart of the seal series and sign-in on a spare node were not tested",
+    "Legal interpretation needs a lawyer"
+  ]
 }

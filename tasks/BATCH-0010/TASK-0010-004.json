@@ -26,9 +26,18 @@
     "python loss_window.py"
   ],
   "risk": "MEDIUM",
-  "status": "REVIEW",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "27 tests pass: prototypes/resilience/results/store-sync.txt",
+    "mutate.py: each of 27 removed rules is noticed, 3 of them by a database error",
+    "audit_check.py, loss_window.py and pin_cost.py ran; output in prototypes/resilience/results/",
+    "Reviews on 2026-12-26: independent-code-reviewer required changes at 52133d1 and 01bba4b and approved at 3436143 and 298110c, with 4,600 further random sequences"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "Simulated failures and invented data on one shared cloud machine",
+    "Limits are listed in prototypes/resilience/README.md",
+    "CI does not run these tests"
+  ]
 }

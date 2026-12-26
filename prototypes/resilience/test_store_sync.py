@@ -555,8 +555,9 @@ class NodeFails(Case):
 
 class RandomRuns(Case):
     def test_all_rules(self):
-        results = [random_run(seed) for seed in range(int(os.environ.get("FIRST", 0)), int(os.environ.get("FIRST", 0)) + 150)]
-        self.assertEqual([n for n, (ok, _) in enumerate(results) if not ok], [])
+        first = int(os.environ.get("FIRST", 0))  # other seeds: FIRST=1000 python -m unittest ...
+        results = [random_run(seed) for seed in range(first, first + 150)]
+        self.assertEqual([n for n, (ok, _) in enumerate(results, first) if not ok], [])
         total = sum((c for _, c in results), Counter())
         for what in ("centre restored", "node replaced", "right moved", "used after a move", "died with unsent work", "receipts looked up",
                      "shop and centre together"):

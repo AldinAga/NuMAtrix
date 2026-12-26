@@ -21,7 +21,7 @@ Pitanja sa predlozima odgovora: [PITANJA-BATCH-0010.md](../architecture/PITANJA-
 2. **Radnja ne sme da obriše svoje podatke čim ih centrala primi, ni čim uđu u najnoviju kopiju.** Kada se centrala vrati na stariju kopiju, te prodaje nestaju. Zato ih radnja čuva najmanje 90 dana.
 3. **Rezervni računar sa starom kopijom može drugi put da iskoristi isti avans ili povraćaj**, i proba bez zaštite je to pokazala. Predložen je tačan redosled preuzimanja. Dok na fiskalnoj kartici ima račun koji rezervni računar ne poznaje, radnja ne izdaje nove račune.
 4. **Dva servera koja čekaju jedan drugog** zaustavljaju rad kada otkaže bilo koji. Zato drugi server prati prvi, ali ga ne čeka.
-5. **PIN od šest cifara** iz ukradene baze radnje pogađa se za oko pola sata na jačem računaru, prema izračunatom vremenu. Mora da bude vezan za čip u računaru.
+5. **PIN od šest cifara** iz ukradene baze radnje pogađa se za oko pola sata na jačem računaru, prema izračunatom vremenu. Zato se vezuje za čip (TPM) u računaru; gde čipa nema, zaštita je slabija.
 6. **Administrator baze može da prepravi trag, ako su i otisci samo u bazi.**
 
 Zakon o računovodstvu (član 28) za isprave koje se čuvaju elektronski traži i rezervnu bazu na drugoj lokaciji. Tumačenje potvrđuje računovođa ili pravnik.
@@ -33,7 +33,7 @@ Zakon o računovodstvu (član 28) za isprave koje se čuvaju elektronski traži 
 | Model radnje i centrale | 27 testova prolazi. U 150 nasumičnih nizova po 100 koraka nema izgubljene ni duple prodaje, uz uslov da ljudi pronađu svaki račun koji nedostaje (438 u ovim probama). Još 2.600 nizova pokrenuto je jednom, sa istim ishodom |
 | Testovi primećuju grešku | Uklonjeno je jedno po jedno od 27 pravila, i svaki put je bar jedan test pao |
 | PostgreSQL 18.7: gubitak, oštećenje, prebacivanje, trag o izmenama | Izvršeno, izlaz je u [results](../../prototypes/resilience/results/) |
-| Nezavisan pregled | U toku |
+| Nezavisan pregled | Recenzent i po jedan stručni validator za bezbednost, oporavak i fiskalizaciju. Prva dva kruga tražila su ispravke, u trećem su prošli bezbednost i backup, a u četvrtom i rad radnje. Posle toga su unete samo sitne dopune iz tih pregleda. Pregled su radili Claude agenti, ne ljudi |
 
 ## Šta nije dokazano
 

@@ -121,7 +121,7 @@ Needed after a restore **and after a switch to the second server**, unless the s
 |---|---|
 | 1 | Old server off and disconnected. One named person leads and writes the times down |
 | 2 | Restore or switch; note the last moment that is present |
-| 3 | Start in recovery mode, with a new series of audit seals. Nothing goes to SEF, eOtpremnica, bank or customers, **and nothing to the shops**: old prices, or users and nodes that were blocked meanwhile, must not come back |
+| 3 | Withdraw all copies newer than the restored one; they are kept as evidence, never restored. Start in recovery mode, with a new series of audit seals. Nothing goes to SEF, eOtpremnica, bank or customers, **and nothing to the shops**: old prices, or users and nodes that were blocked meanwhile, must not come back |
 | 4 | Shops send what is missing by themselves. No right moves between shops until all have reported |
 | 5 | Look outside for what the database does not know: documents and answers in SEF and eOtpremnica, bank statements, sent mail |
 | 6 | Every unsent message is searched at the receiver. Found: record it. **Not found: a person decides**, because an empty search in SEF proves nothing (PR 7) |
