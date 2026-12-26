@@ -19,28 +19,34 @@ public sealed record Choice<T>(T Value, string Text)
 }
 
 /// <summary>The screens for daily work. They share one invented company, so a sale is at once visible in the stock and on the item card.</summary>
-public sealed class DailyWork
+public sealed class DailyWork : Model
 {
+    /// <summary>Every person has their own basket and their own unfinished order, as on their own computer.</summary>
+    private readonly Dictionary<string, (SaleModel Sale, OrdersModel Orders)> _desks = [];
     private readonly Func<string, string> _text;
     private readonly Action<string, string> _notify;
     private readonly Action<string> _open;
 
     /// <param name="notify">Kind and text of a notification.</param>
     /// <param name="open">Opens a page by its name.</param>
-    public DailyWork(Func<string, string> text, Action<string, string> notify, Action<string> open)
+    public DailyWork(Store store, Func<string, string> text, Action<string, string> notify, Action<string> open)
     {
-        (_text, _notify, _open) = (text, notify, open);
-        Sale = new(this);
-        Orders = new(this);
+        (Store, _text, _notify, _open) = (store, text, notify, open);
         Stock = new(this);
         Card = new(this);
+        Requests = new(this);
+        Users = new(this);
+        Recipients = new(this);
     }
 
-    public Store Store { get; } = DemoCompany.Create();
-    public SaleModel Sale { get; }
-    public OrdersModel Orders { get; }
+    public Store Store { get; }
+    public SaleModel Sale => Desk.Sale;
+    public OrdersModel Orders => Desk.Orders;
     public StockModel Stock { get; }
     public CardModel Card { get; }
+    public RequestsModel Requests { get; }
+    public UsersModel Users { get; }
+    public RecipientsModel Recipients { get; }
     /// <summary>Asks a yes or no question. The window sets it; tests answer by themselves.</summary>
     public Func<DialogText, bool> Ask { get; set; } = _ => false;
 
@@ -51,20 +57,54 @@ public sealed class DailyWork
     internal IReadOnlyList<Choice<PaymentMethod>> PaymentMethods => [.. Enum.GetValues<PaymentMethod>().Select(m => new Choice<PaymentMethod>(m, _text("pm." + m)))];
     internal Notice Refusal(RefusedException e) => new("Danger", string.Format(_text("e." + e.Code), e.About));
 
+    private (SaleModel Sale, OrdersModel Orders) Desk
+    {
+        get
+        {
+            if (!_desks.TryGetValue(Store.UserId, out var desk))
+                _desks[Store.UserId] = desk = (new(this), new(this));
+            return desk;
+        }
+    }
+
+    /// <summary>Another person sits down. Only the demo lets anybody do this without a password.</summary>
+    internal void SignIn(string user)
+    {
+        // A list that one person was changing must not be saved under the name of another.
+        if (user != Store.UserId && Recipients.Unsaved)
+        {
+            Recipients.Undo();
+            Notify("Warning", _text("rcp.dropped"));
+        }
+        Store.UserId = user;
+        Refresh();
+        Changed();
+    }
+
+    /// <summary>Says that the discount for quantity is in the prices; empty when there is none.</summary>
+    internal string Quantitative(IReadOnlyList<Line> lines) => Quantitative(Store.QuantityPercent(lines));
+    internal string Quantitative(decimal percent) => percent > 0 ? Format("disc.quantity", Numbers.Quantity(percent)) : "";
+
     internal void OpenCard(Item item)
     {
         Card.Show(item);
         _open("card");
     }
 
-    /// <summary>After a sale, an order, a payment or a delivery.</summary>
+    /// <summary>After a sale, an order, a payment, a delivery, an answer or a switched permission.</summary>
     internal void Refresh()
     {
-        Sale.Refresh();
-        Orders.Draft?.Refresh();
-        Orders.Changed();
+        foreach (var (sale, orders) in _desks.Values)
+        {
+            sale.Refresh();
+            orders.Draft?.Refresh();
+            orders.Changed();
+        }
         Stock.Changed();
         Card.Changed();
+        Requests.Changed();
+        Users.Refresh();
+        Recipients.Refresh();
     }
 }
 

@@ -1,0 +1,11 @@
+<UserControl x:Class="NexORIS.Desktop.Daily.DiscountGateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Visibility="{Binding NoticeVisibility}">
+    <DockPanel>
+      <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Notice.Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
+      <TextBlock Text="{Binding Notice.Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+    </DockPanel>
+    <Button Content="{Binding AskName}" Visibility="{Binding AskVisibility}" Click="Ask" Margin="0,10,0,0" />
+  </StackPanel>
+</UserControl>

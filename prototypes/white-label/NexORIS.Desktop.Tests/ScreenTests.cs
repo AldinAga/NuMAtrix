@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using NexORIS.Branding;
+using NexORIS.Demo;
 using NexORIS.Desktop.Theme;
 
 namespace NexORIS.Desktop.Tests;
@@ -11,7 +12,7 @@ namespace NexORIS.Desktop.Tests;
 /// <summary>Rules that every screen must keep in every brand, theme and language.</summary>
 public class ScreenTests(Ui ui)
 {
-    private static readonly string[] Pages = ["executive", "sale", "orders", "stock", "card", "branding", "modules", "document", "login", "components"];
+    private static readonly string[] Pages = ["executive", "sale", "orders", "stock", "card", "requests", "users", "recipients", "branding", "modules", "document", "login", "components"];
 
     public static TheoryData<string, bool, string> Looks()
     {
@@ -38,9 +39,11 @@ public class ScreenTests(Ui ui)
             foreach (var (size, page, document) in new[] { opened, new Size(window.MinWidth, window.MinHeight) }.SelectMany(s => Pages.Select(p => (s, p, shell.Documents[0])))
                 .Concat(shell.Documents.Skip(1).Select(d => (opened, "document", d))))
             {
+                if (page == "document")
+                    shell.SignIn("direktor"); // May see every document.
                 shell.Document = document;
                 (window.Width, window.Height) = (size.Width, size.Height);
-                shell.Page = page;
+                shell.OpenAs(page);
                 Ui.Settle();
                 var texts = Ui.Visible<TextBlock>(window).Where(t => t.Text.Length > 0).ToList();
                 Assert.Contains(texts, t => t.Text == shell[page == "executive" ? "exec.sub" : "nav." + page]);
@@ -82,14 +85,34 @@ public class ScreenTests(Ui ui)
             daily.Sale.Search.Query = "qqq";
             Look("search without result");
             (daily.Sale.Search.Query, daily.Sale.Lines[1].Quantity) = ("", "2");
+            Look("discount without permission");
+            daily.Sale.Gate.Ask();
+            shell.CloseNotice();
+            Look("discount asked for");
+            daily.Store.Access.Switch("superadmin", "prodavac-1", "price.purchase.read", true);
+            shell.SignIn("direktor");
+            shell.Page = "requests";
+            Look("request");
+            daily.Requests.Answer(daily.Requests.Waiting[0], true);
+            shell.CloseNotice();
+            Look("answered request");
+            shell.SignIn("prodavac-1");
+            shell.Page = "sale";
+            Look("approved discount");
             daily.Sale.Order();
             var draft = daily.Orders.Draft!;
+            draft.Settlement = draft.Settlements[^1];
             draft.Lines[0].Quantity = "0";
             draft.Save();
             Look("refused order");
             (draft.Lines[0].Quantity, draft.Customer, draft.Lines[1].Note) = ("5", "Kupac", string.Join(' ', Enumerable.Repeat("Napomena", 30)));
+            (draft.Agreement, draft.Advance) = ("Ostatak u tri dela, svakog prvog u mesecu", draft.Total);
             draft.Save();
             Assert.Null(daily.Orders.Draft);
+            var owing = daily.Store.PlaceOrder("Kupac", "", "", 7, [new(new(daily.Store.Items[0], 1), "", null)], new(daily.Store.Today, PaymentMethod.Cash, daily.Store.Items[0].Price / 2), settlement: Settlement.Other, agreement: draft.Agreement);
+            daily.Store.Complete(owing);
+            daily.Store.Dispatch(owing);
+            daily.Store.Deliver(owing);
             shell.CloseNotice();
             Look("saved order");
             daily.Orders.Filter = daily.Orders.Filters[^1];
@@ -108,6 +131,22 @@ public class ScreenTests(Ui ui)
                 daily.OpenCard(item);
                 Look("card of " + item.Name);
             }
+            shell.OpenAs("users");
+            foreach (var user in daily.Users.Users)
+            {
+                daily.Users.SelectedUser = user;
+                Look("permissions of " + user);
+            }
+            daily.Users.SelectedUser = daily.Users.Users[0];
+            daily.Users.Active.On = false;
+            Look("blocked user");
+            shell.Page = "recipients";
+            daily.Recipients.Add();
+            Look("new recipient");
+            daily.Recipients.Save();
+            daily.Recipients.Selected!.EveryShop.On = false;
+            shell.CloseNotice();
+            Look("refused recipients");
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         });
     });
@@ -125,7 +164,8 @@ public class ScreenTests(Ui ui)
                 foreach (var page in window is MainWindow ? Pages : ["executive"])
                     foreach (var document in page == "document" ? shell.Documents : [shell.Documents[0]])
                     {
-                        (shell.Page, shell.Document) = (page, document);
+                        shell.OpenAs(page);
+                        shell.Document = document;
                         Ui.Settle();
                         Assert.DoesNotContain(Names(window), t => t.Contains("nexoris", StringComparison.OrdinalIgnoreCase));
                     }

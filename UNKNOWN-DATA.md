@@ -58,8 +58,8 @@ Ne blokira Discovery. Dodato u BATCH-0003.
 | U-33 | Moduli potrebni firmi NUMANOVIĆ i njihov redosled | Prototip prikazuje sve |
 | U-34 | Šta novi Zakon o zaštiti potrošača, koji se prema Paragrafu primenjuje od 2.8.2026, traži od programa i od teksta ugovora | Primer reklamacionog lista, bez dizajna modula |
 | U-35 | Koje od [37 vrsta dokumenata](docs/branding/DOCUMENT-CATALOG.md) firma stvarno koristi i šta na njima nedostaje. Putni nalozi se koriste (vlasnik, 23.12.2026) | Spisak je izveden iz ACIS šeme |
-| U-36 | Pravila prodaje u radnji: prodaja u minus, isporuka pre pune uplate, popusti, obavezan avans, roba koju kupac odmah nosi. [Osam pitanja](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene). Dodato u BATCH-0009 | Prototip upozorava, ali ništa ne zabranjuje |
-| U-40 | Koje dnevne izveštaje ACIS danas šalje, kome i u koje vreme, i koje od njih neko stvarno čita. Deo odgovora je možda u tabeli `POSLAT_MAIL` na kopiji baze | Prototip ima ugovore, pazar i zbirni pregled; robni izveštaj je samo opisan |
+| U-36 | Prodaja u radnji: da li je avans obavezan već pri prijemu narudžbine, vodi li se roba koju kupac odmah nosi kao narudžbina, stvarne šifre objekata i šta nedostaje na ekranima. Prodaja u minus, isporuka pre pune uplate, popusti i nabavna cena rešeni su odgovorima vlasnika od 26.12.2026. [Pitanja](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene) | Avans nije obavezan pri prijemu, ali bez 30% roba ne kreće |
+| U-40 | Koje dnevne izveštaje ACIS danas šalje i koje od njih neko stvarno čita. Ko ih u novom sistemu dobija i kada više nije otvoreno: vlasnik to unosi sam u podešavanjima (odgovor od 26.12.2026). Deo odgovora je možda u tabeli `POSLAT_MAIL` na kopiji baze | Prototip ima ugovore, pazar i zbirni pregled; robni izveštaj je samo opisan |
 | U-41 | Kada je dan u prodavnici zaključen, i da li ispravka posle slanja traži novi izveštaj | Čeka se do 60 minuta, zatim ide privremeni izveštaj |
 | U-42 | Računovođa i vlasnik: storno, povraćaj unet sa plusom, više prodavaca na ugovoru, usluga prevoza među artiklima, zaokruživanje, dozvoljeno odstupanje PDV-a, bonovi i avansi u pazaru ([opis](docs/integrations/daily-reports/REPORTS.md)) | Pravila su predlog i označena su kao takva |
 | U-43 | Pošta: ko je pruža, da li ACIS šalje kroz Microsoft 365, i koliko se čuvaju PDF i dnevnik slanja | Samo lokalno test sanduče |
@@ -73,3 +73,9 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
 | U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada (Q-78). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
 | U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge i granice, radnje sa jednom osobom, druga lokacija i drugi server. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su predlozi |
+
+## Iz paketa 0017
+
+| ID | Pitanje | Dok ne stigne odgovor |
+|---|---|---|
+| U-80 | Popusti: računa li se prag količinskog popusta sa uslugama i koliko dugo važi odobren popust. Vlasnik je 26.12.2026. odgovorio da količinski popust važi samo u Beogradu i da se popusti ne sabiraju. [Pitanja 11 i 12](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene) | Bez usluga, odobrenje nema rok |

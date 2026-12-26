@@ -1,0 +1,44 @@
+{
+  "id": "TASK-0015-001",
+  "title": "Prototype: recipients from the settings",
+  "batch": "BATCH-0015",
+  "parent": "BATCH-0015",
+  "agent": "reporting-printing-specialist",
+  "objective": "Send the daily reports to a versioned list of users and typed addresses, with reports, shops, days and time.",
+  "business_context": "The owner wants to choose in the SuperAdministrator settings who gets the daily reports.",
+  "inputs": [
+    "Owner's answer of 2026-12-26 on daily reports",
+    "docs/integrations/daily-reports/DELIVERY.md"
+  ],
+  "allowed_files": [
+    "prototypes/daily-reports/",
+    "prototypes/white-label/NexORIS.Core/ReportRecipients.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/ReportRecipientsTests.cs"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/NexORIS.Core/ReportRecipients.cs",
+  "acceptance_criteria": [
+    "Only a person with the permission saves, inside the own company",
+    "Nobody gets reports from before they were on the list",
+    "A change of the time neither loses nor repeats a report",
+    "A waiting message is withdrawn when the recipient may no longer get it",
+    "Only .test addresses and a mail server on this computer"
+  ],
+  "required_tests": [
+    "dotnet test prototypes/daily-reports/NexORIS.Reports.Tests",
+    "dotnet test prototypes/white-label/NexORIS.Prototype.Tests"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "87 tests of the sender and 184 tests of the white-label prototype pass on Linux",
+    "Code review: approved on commit 5b0554e after three rounds of fixes",
+    "Security validation: signed off on commit 8d481f0; later changes had the code review only"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "cybersecurity-specialist",
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started",
+    "Requirements before real data are in DELIVERY.md"
+  ]
+}

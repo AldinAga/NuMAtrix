@@ -258,6 +258,7 @@ public class BehaviorTests(Ui ui)
     public void Every_document_fits_on_the_page_and_has_one_logo(string profile) => ui.Run(() =>
     {
         var shell = ui.Shell(profile, page: "document");
+        shell.SignIn("direktor");
         Assert.Equal(shell.Documents.Count, shell.Documents.Select(d => d.Id).Distinct().Count());
         var window = new MainWindow(shell);
         Ui.With(window, () =>

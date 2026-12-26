@@ -9,19 +9,25 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="232" /><ColumnDefinition /></Grid.ColumnDefinitions>
 
     <Border Background="{DynamicResource NavigationBrush}">
-      <DockPanel LastChildFill="False">
-        <StackPanel DockPanel.Dock="Top" Margin="20,24,20,24">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="20,24,20,20">
           <Image Source="{Binding NavigationLogo}" Visibility="{Binding LogoVisibility}" Height="36" HorizontalAlignment="Left" AutomationProperties.Name="{Binding ProductName}" />
           <TextBlock Text="{Binding ProductName}" Visibility="{Binding NameVisibility}" Style="{StaticResource Title}" Foreground="{DynamicResource OnNavigationBrush}" />
           <TextBlock Text="{Binding Edition}" Visibility="{Binding NameVisibility}" FontSize="12" Foreground="{DynamicResource NavigationAccentBrush}" />
         </StackPanel>
-        <StackPanel x:Name="Navigation" DockPanel.Dock="Top">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding NavigationFooter}" Margin="20,8,20,18" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel x:Name="Navigation">
           <RadioButton Style="{StaticResource NavigationItem}" Tag="executive" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.executive]}" />
           <TextBlock Text="{Binding [group.daily]}" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" Margin="34,14,12,4" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="sale" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.sale]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="orders" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.orders]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="stock" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.stock]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="card" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.card]}" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="requests" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.requests]}" />
+          <TextBlock x:Name="Administration" Text="{Binding [group.admin]}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" Margin="34,14,12,4" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="users" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.users]}" />
+          <RadioButton Style="{StaticResource NavigationItem}" Tag="recipients" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.recipients]}" />
           <TextBlock Text="{Binding [group.look]}" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" Margin="34,14,12,4" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="branding" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.branding]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="modules" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.modules]}" />
@@ -29,7 +35,7 @@
           <RadioButton Style="{StaticResource NavigationItem}" Tag="login" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.login]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="components" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.components]}" />
         </StackPanel>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding NavigationFooter}" Margin="20,0,20,18" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" />
+        </ScrollViewer>
       </DockPanel>
     </Border>
 
@@ -37,7 +43,9 @@
       <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="28,10">
         <DockPanel LastChildFill="False">
           <TextBlock Text="{Binding [demo]}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
-          <TextBlock DockPanel.Dock="Right" Text="{Binding [user]}" VerticalAlignment="Center" />
+          <Button x:Name="UserButton" DockPanel.Dock="Right" Content="{Binding UserButton}" Click="ChooseUser" Padding="12,6" Margin="0,-4" VerticalAlignment="Center">
+            <Button.ContextMenu><ContextMenu FontFamily="{DynamicResource BrandFont}" /></Button.ContextMenu>
+          </Button>
           <CheckBox DockPanel.Dock="Right" Content="{Binding [theme]}" IsChecked="{Binding Dark}" Margin="0,0,24,0" VerticalAlignment="Center" />
           <ListBox DockPanel.Dock="Right" Visibility="{Binding BrandSwitchVisibility}" ItemsSource="{Binding Profiles}" SelectedItem="{Binding ProfileId}" Margin="0,0,20,0" AutomationProperties.Name="{Binding [brand]}">
             <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
@@ -51,6 +59,9 @@
         <d:OrdersView x:Name="Orders" t:Motion.Enter="True" Tag="orders" />
         <d:StockView x:Name="Stock" t:Motion.Enter="True" Tag="stock" />
         <d:CardView x:Name="Card" t:Motion.Enter="True" Tag="card" />
+        <d:RequestsView t:Motion.Enter="True" Tag="requests" />
+        <d:UsersView t:Motion.Enter="True" Tag="users" />
+        <d:RecipientsView t:Motion.Enter="True" Tag="recipients" />
         <ScrollViewer t:Motion.Enter="True" Tag="executive" VerticalScrollBarVisibility="Auto" Focusable="False">
           <DockPanel MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
             <TextBlock DockPanel.Dock="Top" Text="{Binding PageTitle}" Style="{StaticResource Title}" />
