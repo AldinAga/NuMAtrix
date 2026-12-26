@@ -76,6 +76,7 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | U-70 | Zatvoreno 26.12.2026: firma **ne kupuje od poljoprivrednika** (odgovor vlasnika). Ranije pitanje za računovođu: otkupljuje li firma od poljoprivrednika, kada priznaje odbitak PDV nadoknade i šta znači `U_PDVU` = 1 kod poljoprivrednika ([Q-23](docs/business-rules/statutory-books/PITANJA-ZA-RACUNOVODJU.md)) | Pitanje više ne pogađa firmu; kartica BR-TAX-010 ostaje kao opis ACIS-a |
 | U-71 | Ministarstvo finansija: ulaze li u preliminarnu prijavu zbirna evidencija i prethodni porez uneti posle 12. zbog prekida rada SEF-a ([V](docs/integrations/sef/VAT-RECORDS.md#open-questions)) | Interni cilj je unos do 10. |
 | U-72 | Pravnik: važi li jednogodišnja zabrana rada zbog QR koda koji nije iz sistema eFiskalizacije, vodi na drugi račun ili je na naknadno menjanom dokumentu, za jednu radnju ili za celu firmu ([opis](docs/compliance/REGULATORY-BASELINE.md)) | Računa se sa težim ishodom |
+| U-75 | Putni nalozi: za ljude, vozila ili oba, ko odobrava, dnevnica po aktu firme, brojanje za tačno 8, tačno 12 i preko 24 sata, inostranstvo, i da li firma želi nalog za vozilo. [Pitanja](docs/ux/PUTNI-NALOZI.md#pitanja) | Ekran za putne naloge je `PROPOSED` |
 
 ## Iz paketa 0013
 

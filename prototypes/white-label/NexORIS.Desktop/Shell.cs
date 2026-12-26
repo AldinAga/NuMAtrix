@@ -79,7 +79,13 @@ public sealed class Shell : INotifyPropertyChanged
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
         Daily = new(key => this[key], Notify, opened => Page = opened);
-        Documents = new SampleDocuments(key => this[key]).All();
+        var papers = new SampleDocuments(key => this[key], Daily.Store.Travel);
+        Documents = papers.All();
+        Daily.Print = paper =>
+        {
+            Document = papers.Of(paper);
+            Page = "document";
+        };
         DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) } };
         Document = Documents[0];
         Profiles = ["nexoris", .. Directory.GetDirectories(Path.Combine(Home, "config/company-profiles")).Select(d => Path.GetFileName(d)!).Order()];
@@ -179,6 +185,9 @@ public sealed class Shell : INotifyPropertyChanged
         get;
         set
         {
+            // The list reports null for a document that was filled in from an order and is not one of its samples.
+            if (value is null)
+                return;
             field = value;
             Refresh();
         }

@@ -23,6 +23,12 @@ public static partial class Numbers
     public static string Quantity(decimal value) => value.ToString("#,0.###", Serbian);
     public static string Date(DateOnly value) => value.ToString("dd.MM.yyyy.", CultureInfo.InvariantCulture);
 
+    /// <summary>21.12.2026. or 21.12.2026, and with a time after it: 07:00 or 7:00.</summary>
+    public static DateTime? Moment(string date, string time) =>
+        DateTime.TryParseExact(date.Trim().TrimEnd('.') + " " + time.Trim(), "d.M.yyyy H:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var value) ? value : null;
+    public static string Time(DateTime value) => value.ToString("HH:mm", CultureInfo.InvariantCulture);
+    public static string Moment(DateTime value) => $"{Date(DateOnly.FromDateTime(value))} {Time(value)}";
+
     [GeneratedRegex(@"^([0-9]+|[0-9]{1,3}(\.[0-9]{3})+)(,(?<d>[0-9]+))?$")]
     private static partial Regex Form();
 }

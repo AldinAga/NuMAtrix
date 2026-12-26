@@ -177,3 +177,11 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0015-003](BATCH-0015/TASK-0015-003.json) | Update the records | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0015-004](BATCH-0015/TASK-0015-004.json) | Add the list to ADR-0021 | adr-agent | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0015-005](BATCH-0015/TASK-0015-005.json) | Narrow open question U-40 | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
+
+## BATCH-0016
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0016-001](BATCH-0016/TASK-0016-001.json) | Rules for travel orders in memory | csharp-dotnet-specialist | independent-code-reviewer | legal-compliance-specialist | MEDIUM | ACCEPTED |
+| [TASK-0016-002](BATCH-0016/TASK-0016-002.json) | Travel orders screen and papers | wpf-desktop-specialist | independent-code-reviewer |  | LOW | ACCEPTED |
+| [TASK-0016-003](BATCH-0016/TASK-0016-003.json) | Guide, sources and questions for travel orders | ux-ui-director | legal-compliance-specialist |  | LOW | ACCEPTED |

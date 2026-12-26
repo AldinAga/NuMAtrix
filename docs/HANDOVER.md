@@ -11,6 +11,8 @@ Rewritten at the end of each session. State: **2026-12-26, batches 0002 to 0011 
 
 ## BATCH-0014, 2026-12-26
 Corrections to regulatory documents and six rule cards, each checked in the official text or by running the entry on an empty database. Report: [BATCH-0014-REPORT.md](batches/BATCH-0014-REPORT.md). No reading of the law was chosen where the text leaves doubt: see U-70 to U-72. Batches 0012 and 0013 run in parallel in other pull requests. The owner answered on 2026-12-26: no purchases from farmers (Q-23, U-70 closed); the vendor confirmed the 2027 VAT regime in writing, text not seen (U-08); the statutory payroll calculation will be bought, piecework and hours stay in Numatrix. Next step: the accountant answers Q-16.
+## BATCH-0016, 2026-12-26
+Travel orders for people and vehicles in the white-label prototype. Report: [BATCH-0016-REPORT.md](batches/BATCH-0016-REPORT.md). The three travel papers are now filled in from the demo orders. Next step: answers to U-75.
 
 ## BATCH-0011, 2026-12-26
 Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REPORT.md](batches/BATCH-0011-REPORT.md). `tasks/BOARD.md` is generated: resolve a conflict there with `validate.py --write`, never by hand. Next step: answers to U-40 to U-43, then a look at `POSLAT_MAIL` on the database copy.

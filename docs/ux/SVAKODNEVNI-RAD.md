@@ -53,6 +53,8 @@ Odgovori se vode kao `U-36` u [registru](../../UNKNOWN-DATA.md).
 7. Koje šifre objekata zaposleni zaista koriste?
 8. Šta nedostaje na ovim ekranima, a u ACIS-u se koristi svaki dan?
 
+Putni nalozi imaju svoj ekran i svoja pitanja: [PUTNI-NALOZI.md](PUTNI-NALOZI.md).
+
 ## Čega nema
 
 Storno i povraćaj, otkazivanje sačuvane narudžbine i povraćaj avansa, prodaja firmama sa PIB-om, fiskalni račun, štampa, prenos između objekata, prava korisnika. Pravila za avans i fiskalizaciju ovde nisu proverena.
