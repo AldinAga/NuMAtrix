@@ -19,7 +19,7 @@ public partial class App : Application
         }
 
         var page = Option("page", "executive");
-        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page switch { "splash" or "dialog" => "executive", "basket" or "sold" => "sale", "draft" => "orders", "notification" or "menu" => "components", "executive" or "sale" or "orders" or "stock" or "card" or "branding" or "modules" or "login" or "components" or "document" => page, _ => "document" })
+        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page switch { "splash" or "dialog" => "executive", "basket" or "sold" => "sale", "draft" => "orders", "trip" or "settlement" or "drive" => "travels", "notification" or "menu" => "components", "executive" or "sale" or "orders" or "stock" or "card" or "travels" or "branding" or "modules" or "login" or "components" or "document" => page, _ => "document" })
         {
             CanSwitchBrand = e.Args.Contains("--brands"),
         };
@@ -36,7 +36,7 @@ public partial class App : Application
             return;
         }
 
-        // One picture, then exit. "splash", "dialog" and "menu" are windows of their own, the name of a document is the paper alone, "notification", "basket", "sold" and "draft" are states, everything else is a page.
+        // One picture, then exit. "splash", "dialog" and "menu" are windows of their own, the name of a document is the paper alone, "notification", "basket", "sold", "draft", "trip", "settlement" and "drive" are states, everything else is a page.
         Motion.Off = true;
         Window window = page switch
         {
@@ -49,6 +49,8 @@ public partial class App : Application
             (window.Width, window.Height) = (int.Parse(size.Split('x')[0]), int.Parse(size.Split('x')[1]));
         if (page is "basket" or "sold" or "draft")
             Fill(shell.Daily, page);
+        if (page is "trip" or "settlement" or "drive")
+            Fill(shell.Daily.Travel, page);
         if (window is SplashWindow splashWindow)
             splashWindow.Report(60);
         if (page == "notification")
@@ -89,6 +91,31 @@ public partial class App : Application
         {
             daily.Ask = _ => true;
             daily.Sale.Pay();
+        }
+    }
+
+    /// <summary>A travel order in the middle of the work.</summary>
+    private static void Fill(TravelModel travel, string page)
+    {
+        switch (page)
+        {
+            case "trip":
+                travel.StartTrip();
+                var trip = travel.Trip!;
+                (trip.Place, trip.Purpose, trip.LeaveDate, trip.ReturnDate, trip.Estimate, trip.Advance) = ("[Mesto K]", "Pregled salona i dogovor o izložbenim primercima.", "28.12.2026.", "29.12.2026.", "8.500", "10.000");
+                (trip.Lodging, trip.ReturnTime) = (trip.Lodgings[1], "16:30");
+                break;
+            case "settlement":
+                travel.Filter = travel.Filters.Single(f => f.Value == TravelFilter.Late);
+                travel.StartSettlement();
+                var costs = travel.Settlement!;
+                costs.Add();
+                (costs.Costs[0].Kind, costs.Costs[0].Document, costs.Costs[0].Amount) = (costs.Costs[0].Kinds[2], "Potvrde 1 i 2 (demo)", "1.240");
+                costs.Report = "Kuhinja je montirana. Zamenjena su dva fronta.";
+                break;
+            default:
+                travel.Select(travel.Rows.First(r => r.Paper is NexORIS.Demo.VehicleOrder).Paper);
+                break;
         }
     }
 

@@ -22,6 +22,7 @@ public sealed class Store
     /// <summary>Goods made or bought for an order arrive here.</summary>
     public required Location Warehouse { get; init; }
     public required string Seller { get; init; }
+    public TravelDesk Travel { get; internal set; } = null!;
     /// <summary>Newest first.</summary>
     public IReadOnlyList<Order> Orders => [.. _orders.AsEnumerable().Reverse()];
 

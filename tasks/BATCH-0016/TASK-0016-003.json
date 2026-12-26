@@ -1,0 +1,41 @@
+{
+  "id": "TASK-0016-003",
+  "title": "Guide, sources and questions for travel orders",
+  "batch": "BATCH-0016",
+  "parent": "BATCH-0016",
+  "agent": "ux-ui-director",
+  "objective": "Explain how to try the travel orders, which rules they follow and what the owner and the accountant must answer.",
+  "business_context": "The prototype follows a decree for civil servants, because the company's own rules were not supplied.",
+  "inputs": [
+    "prototypes/white-label/NexORIS.Demo/Travel.cs"
+  ],
+  "allowed_files": [
+    "docs/ux/PUTNI-NALOZI.md",
+    "docs/ux/SVAKODNEVNI-RAD.md",
+    "docs/ux/images/"
+  ],
+  "dependencies": [
+    "TASK-0016-001",
+    "TASK-0016-002"
+  ],
+  "expected_output": "docs/ux/PUTNI-NALOZI.md",
+  "acceptance_criteria": [
+    "Every rule names its source and evidence label",
+    "Questions are split between the owner and the accountant"
+  ],
+  "required_tests": [
+    "validate.py"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "The legal validator checked the text twice on 2026-12-26; the one sentence it still objected to was replaced with its proposed text",
+    "The owner and staff are to try the guide"
+  ],
+  "reviewer": "legal-compliance-specialist",
+  "validator": null,
+  "known_limitations": [
+    "Sources were read on Paragraf, not in the Official Gazette"
+  ]
+}

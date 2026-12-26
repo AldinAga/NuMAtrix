@@ -96,6 +96,59 @@ public static class DemoCompany
         Sell(new Line(coffee, 1), new Line(stool, 1));
         store.Today = new(2026, 12, 26);
         Order("Kupac G (demo)", 28, "Prodavac 1 (demo)", 35_000, Make(sofa, 1, "Sivi štof 05, noge crne, dva mala jastuka"), Make(loveseat, 1, "Sivi štof 05, noge crne"), Take(coffee, 1, p1), Do(delivery));
+        Travels(store);
         return store;
+    }
+
+    /// <summary>Travel orders in every state. The amount for a day is the tax-free limit read on 2026-12-26; the company sets its own.</summary>
+    private static void Travels(Store store)
+    {
+        Employee buyer = new("Zaposleni 1 (demo)", "Nabavka (demo)", "Magacin"), fitter = new("Zaposleni 2 (demo)", "Montažer (demo)", "Magacin"),
+            seller = new("Zaposleni 3 (demo)", "Prodavac (demo)", "Prodavnica 2"), driver = new("Zaposleni 4 (demo)", "Vozač (demo)", "Magacin");
+        Vehicle van = new("Kombi (demo)", "[Registracija 1]", 84_210), truck = new("Kamion (demo)", "[Registracija 2]", 131_480), car = new("Putničko vozilo (demo)", "[Registracija 3]", 45_120);
+        var end = store.Today;
+        var desk = store.Travel = new(() => store.Today)
+        {
+            Rules = new(PerDiem: 3_471, SettleDays: 3, VehicleOrderDays: 30, HalfFrom: 8, FullAfter: 12, LongestDays: 30, LargestAmount: 10_000_000), Approver = "Direktor (demo)", Employees = [buyer, fitter, seller, driver], Vehicles = [van, truck, car],
+        };
+        DateTime At(int day, int hour, int minute = 0) => new(2026, 12, day, hour, minute, 0);
+        BusinessTrip Ask(int day, Employee who, string place, string purpose, DateTime leaves, DateTime returns, Transport transport, Lodging lodging, decimal estimate, decimal advance, bool approve = true)
+        {
+            store.Today = new(2026, 12, day);
+            var trip = desk.Request(new(who, place, purpose, leaves, returns, transport, lodging, false, estimate, advance));
+            if (approve)
+                desk.Decide(trip, true);
+            return trip;
+        }
+
+        desk.Cancel(Ask(3, driver, "[Mesto I]", "Preuzimanje vozila sa servisa.", At(4, 7), At(4, 16), Transport.Public, Lodging.None, 1_500, 1_000));
+        desk.Cancel(desk.Issue(seller, car, "[Mesto polaska] – [Mesto A] – [Mesto polaska]", ""));
+        var fair = Ask(7, seller, "[Mesto A]", "Obuka za rad sa novim programom nameštaja.", At(8, 6, 30), At(8, 17), Transport.Public, Lodging.None, 2_400, 0);
+        store.Today = new(2026, 12, 9);
+        desk.Settle(fair, At(8, 6, 30), At(8, 17, 10), [new(CostKind.Ticket, "Karte 1 i 2 (demo)", 2_360)], "Obuka je završena, materijal je podeljen kolegama.");
+        desk.Check(fair, true);
+        desk.Decide(Ask(14, fitter, "[Mesto B]", "Poseta sajmu alata.", At(20, 8), At(20, 20), Transport.OwnCar, Lodging.None, 6_000, 5_000, approve: false), false);
+        var samples = Ask(18, buyer, "[Mesto C]", "Obilazak dobavljača i preuzimanje uzoraka.", At(21, 7), At(22, 18), Transport.CompanyCar, Lodging.Invoice, 9_500, 10_000);
+        Ask(18, fitter, "[Mesto D]", "Montaža kuhinje i otklanjanje reklamacije kod kupca.", At(21, 6), At(21, 19), Transport.CompanyCar, Lodging.None, 1_500, 3_000);
+        store.Today = new(2026, 12, 21);
+        var delivery = desk.Issue(buyer, van, "[Mesto polaska] – [Mesto C] – [Mesto polaska]", samples.Number);
+        store.Today = new(2026, 12, 22);
+        desk.Add(delivery, "[Mesto polaska] – [Mesto C]", At(21, 7), At(21, 10, 30), 84_452);
+        desk.Add(delivery, "[Mesto C] – [Mesto polaska]", At(22, 14, 20), At(22, 18), 84_697, "Utovar uzoraka, 40 minuta.");
+        desk.Return(delivery, "38 l, račun 311 (demo)");
+        store.Today = new(2026, 12, 23);
+        desk.Settle(samples, At(21, 7), At(22, 18), [new(CostKind.Lodging, "Račun 12 (demo)", 7_800), new(CostKind.Toll, "Potvrde (demo)", 1_640)], "Pregledani uzorci štofova. Dogovorena isporuka za januar.");
+        desk.Check(samples, true);
+        var service = Ask(23, seller, "[Mesto E]", "Ispomoć u drugoj prodavnici.", At(24, 8), At(24, 17, 30), Transport.Public, Lodging.None, 1_800, 0);
+        var goods = desk.Issue(driver, truck, "[Mesto polaska] – [Mesto E] – [Mesto F] – [Mesto polaska]", "Isporuka robe kupcima");
+        store.Today = new(2026, 12, 24);
+        desk.Add(goods, "[Mesto polaska] – [Mesto E]", At(24, 7, 15), At(24, 9, 40), 131_612, "Istovar kod kupca, 30 minuta.");
+        desk.Add(goods, "[Mesto E] – [Mesto F]", At(24, 10, 10), At(24, 11, 25), 131_668);
+        desk.Add(goods, "[Mesto F] – [Mesto polaska]", At(24, 12), At(24, 14, 50), 131_809);
+        store.Today = new(2026, 12, 25);
+        desk.Settle(service, At(24, 7, 45), At(24, 17, 30), [new(CostKind.Ticket, "Karta 7 (demo)", 1_720)], "Zamena za kolegu na bolovanju.");
+        Ask(25, buyer, "[Mesto G]", "Dogovor o cenama za narednu godinu.", At(28, 7), At(29, 16), Transport.CompanyCar, Lodging.Invoice, 9_000, 8_000);
+        store.Today = end;
+        Ask(26, fitter, "[Mesto H]", "Uzimanje mera za garnituru po porudžbini.", At(29, 7), At(29, 18, 30), Transport.CompanyCar, Lodging.None, 1_200, 0, approve: false);
     }
 }

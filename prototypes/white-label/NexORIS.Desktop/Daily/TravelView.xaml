@@ -1,0 +1,155 @@
+<UserControl x:Class="NexORIS.Desktop.Daily.TravelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:NexORIS.Desktop.Daily">
+  <Grid>
+    <DockPanel Visibility="{Binding Daily.Travel.ListVisibility}">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+        <Button DockPanel.Dock="Right" Content="{Binding [trv.new]}" Click="NewTrip" Style="{StaticResource Primary}" VerticalAlignment="Center" />
+        <Button DockPanel.Dock="Right" Content="{Binding [trv.newvehicle]}" Click="NewVehicle" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <StackPanel>
+          <TextBlock x:Name="Heading" Text="{Binding [nav.travels]}" Style="{StaticResource Title}" />
+          <TextBlock Text="{Binding [trv.sub]}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+        </StackPanel>
+      </DockPanel>
+      <Grid DataContext="{Binding Daily.Travel}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="346" /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Card}">
+          <DockPanel>
+            <TextBox DockPanel.Dock="Top" x:Name="Query" Style="{StaticResource Search}" Tag="{Binding DataContext[trv.search], ElementName=Heading}" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.search], ElementName=Heading}" />
+            <ListBox DockPanel.Dock="Top" Style="{StaticResource Chips}" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Margin="0,10,0,4" AutomationProperties.Name="{Binding DataContext[ord.filter], ElementName=Heading}" />
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" Style="{StaticResource Small}" Margin="0,10,0,0" />
+            <Grid>
+              <TextBlock Text="{Binding DataContext[trv.none], ElementName=Heading}" Visibility="{Binding NothingVisibility}" Style="{StaticResource Muted}" Margin="8" />
+              <ListBox x:Name="List" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{Binding DataContext[nav.travels], ElementName=Heading}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,2">
+                      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                      <TextBlock Text="{Binding Person}" Style="{StaticResource Strong}" TextWrapping="Wrap" />
+                      <ContentControl Grid.Column="1" Style="{StaticResource Badge}" Tag="{Binding Kind}" Content="{Binding Status}" VerticalAlignment="Top" Margin="8,0,0,0" />
+                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,2,0,0"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding When, Mode=OneWay}" /><LineBreak /><Run Text="{Binding Where, Mode=OneWay}" /></TextBlock>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </DockPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}" Visibility="{Binding DetailVisibility}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom">
+              <DockPanel Visibility="{Binding ProblemVisibility}" Margin="0,12,0,0">
+                <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Problem.Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Text="{Binding Problem.Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+              </DockPanel>
+              <TextBlock Text="{Binding DataContext[trv.office], ElementName=Heading}" Visibility="{Binding OfficeVisibility}" Style="{StaticResource Small}" Margin="0,12,0,0" />
+              <WrapPanel Visibility="{Binding DecideVisibility}" Margin="0,6,0,0">
+                <Button Content="{Binding DataContext[trv.approve], ElementName=Heading}" Click="Approve" Style="{StaticResource Primary}" Margin="0,6,8,0" />
+                <Button Content="{Binding DataContext[trv.refuse], ElementName=Heading}" Click="Refuse" Margin="0,6,0,0" />
+              </WrapPanel>
+              <WrapPanel Visibility="{Binding ApprovedVisibility}" Margin="0,6,0,0">
+                <Button Content="{Binding DataContext[trv.settle], ElementName=Heading}" Click="Settle" Style="{StaticResource Primary}" Margin="0,6,8,0" />
+                <Button Content="{Binding DataContext[trv.cancel], ElementName=Heading}" Click="Cancel" Visibility="{Binding CancelVisibility}" Margin="0,6,0,0" />
+              </WrapPanel>
+              <WrapPanel Visibility="{Binding CheckVisibility}" Margin="0,6,0,0">
+                <Button Content="{Binding DataContext[trv.accept], ElementName=Heading}" Click="Accept" Style="{StaticResource Primary}" Margin="0,6,8,0" />
+                <Button Content="{Binding DataContext[trv.sendback], ElementName=Heading}" Click="SendBack" Margin="0,6,0,0" />
+              </WrapPanel>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <StackPanel Margin="0,0,10,0">
+                <DockPanel>
+                  <ContentControl DockPanel.Dock="Right" Style="{StaticResource Badge}" Tag="{Binding Detail.Kind}" Content="{Binding Detail.Status}" VerticalAlignment="Top" Margin="8,0,0,0" />
+                  <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="{DynamicResource MediumWeight}" TextWrapping="Wrap" />
+                </DockPanel>
+                <DockPanel Margin="0,2,0,12">
+                  <Button DockPanel.Dock="Right" Content="{Binding DataContext[trv.print], ElementName=Heading}" Click="Print" VerticalAlignment="Top" Margin="12,0,0,0" />
+                  <StackPanel>
+                    <TextBlock TextWrapping="Wrap"><Run Text="{Binding Detail.Person, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail.Where, Mode=OneWay}" /></TextBlock>
+                    <TextBlock Text="{Binding Purpose}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DockPanel>
+                <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="{DynamicResource ControlCorner}" Padding="14,10">
+                  <ItemsControl ItemsSource="{Binding Facts}" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,2,28,2"><TextBlock Text="{Binding Label}" FontSize="12" /><TextBlock Text="{Binding Value}" Style="{StaticResource Strong}" /></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+                <StackPanel Visibility="{Binding DriveVisibility}" Margin="0,16,0,0">
+                  <TextBlock Text="{Binding DataContext[trv.newdrive], ElementName=Heading}" Style="{StaticResource Heading}" />
+                  <TextBlock Text="{Binding Meter}" Style="{StaticResource Small}" />
+                  <TextBlock Text="{Binding DataContext[d.route], ElementName=Heading}" Style="{StaticResource Label}" />
+                  <TextBox x:Name="DriveRoute" Text="{Binding DriveRoute, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[d.route], ElementName=Heading}" />
+                  <WrapPanel>
+                    <StackPanel Margin="0,10,14,0">
+                      <TextBlock Text="{Binding DataContext[trv.left], ElementName=Heading}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                      <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="DriveDate" Width="122" Text="{Binding DriveDate, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.leavedate], ElementName=Heading}" />
+                        <TextBox x:Name="DriveLeft" Width="70" Margin="8,0,0,0" Text="{Binding DriveLeft, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.left], ElementName=Heading}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <StackPanel Margin="0,10,14,0">
+                      <TextBlock Text="{Binding DataContext[trv.came], ElementName=Heading}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                      <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="DriveCameDate" Width="122" Text="{Binding DriveCameDate, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.camedate], ElementName=Heading}" />
+                        <TextBox x:Name="DriveCame" Width="70" Margin="8,0,0,0" Text="{Binding DriveCame, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.came], ElementName=Heading}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <StackPanel Margin="0,10,14,0">
+                      <TextBlock Text="{Binding DataContext[trv.endkm], ElementName=Heading}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                      <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="DriveEnd" Width="92" TextAlignment="Right" Text="{Binding DriveEnd, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.endkm], ElementName=Heading}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </WrapPanel>
+                  <TextBlock Text="{Binding DataContext[trv.stops], ElementName=Heading}" Style="{StaticResource Label}" />
+                  <TextBox Text="{Binding DriveStops, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.stops], ElementName=Heading}" />
+                  <Button Content="{Binding DataContext[trv.adddrive], ElementName=Heading}" Click="AddDrive" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+                <TextBlock Text="{Binding RowsTitle}" Style="{StaticResource Heading}" Margin="0,16,0,0" />
+                <TextBlock Text="{Binding DataContext[trv.nodrives], ElementName=Heading}" Visibility="{Binding NoAmountsVisibility}" Style="{StaticResource Muted}" Margin="0,8,0,0" />
+                <ItemsControl ItemsSource="{Binding Amounts}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Amount}" Margin="12,0,0,0" />
+                          <StackPanel>
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Detail}" Visibility="{Binding DetailVisibility}" Style="{StaticResource Small}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="0,10,0,0">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Main}" Style="{StaticResource Figure}" FontSize="20" />
+                  <TextBlock Text="{Binding MainText}" Style="{StaticResource Strong}" VerticalAlignment="Center" />
+                </DockPanel>
+                <Button Content="{Binding DataContext[trv.reopen], ElementName=Heading}" Click="Reopen" Visibility="{Binding ReopenVisibility}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                <Button Content="{Binding DataContext[trv.remove], ElementName=Heading}" Click="RemoveLast" Visibility="{Binding RemoveDriveVisibility}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                <TextBlock Text="{Binding DataContext[trv.meals.note], ElementName=Heading}" Visibility="{Binding FreeMealsVisibility}" Style="{StaticResource Small}" Margin="0,8,0,0" />
+                <StackPanel Visibility="{Binding ReportVisibility}" Margin="0,14,0,0">
+                  <TextBlock Text="{Binding DataContext[d.tripreport], ElementName=Heading}" Style="{StaticResource Heading}" />
+                  <TextBlock Text="{Binding Report}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding DriveVisibility}">
+                  <TextBlock Text="{Binding DataContext[trv.returnvehicle], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,18,0,0" />
+                  <TextBlock Text="{Binding DataContext[trv.fuel], ElementName=Heading}" Style="{StaticResource Label}" />
+                  <TextBox Text="{Binding Fuel, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[trv.fuel], ElementName=Heading}" />
+                  <Button Content="{Binding DataContext[trv.return.go], ElementName=Heading}" Click="ReturnVehicle" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                  <Button Content="{Binding DataContext[trv.withdraw], ElementName=Heading}" Click="Withdraw" Visibility="{Binding WithdrawVisibility}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </DockPanel>
+    <d:TravelFormView x:Name="FormView" Closed="BackToList" />
+  </Grid>
+</UserControl>
