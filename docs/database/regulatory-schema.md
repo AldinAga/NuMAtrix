@@ -95,7 +95,7 @@ Every table has an ID trigger that uses its generator, except where stated. All 
 | `SEF_POJEDIN_EVIDENCIJA` M24226, `SEF_ZBIRNA_EVID` M24317, `SEF_POJED_EVID_REF_DOK` M24219, `_IST` M24296, M24446 | Individual and summary VAT records downloaded or prepared (H) | No FK between main and history tables. `GEN_SEF_ZBIRNA_EVIDENCIJA_ID` unused |
 | `SEF_OBAVESTENJE_OPP` M24173, `_IST` M24207 | Notices about VAT amounts, sender, recipient, related invoice (H) | No FK to history or document |
 | `SEF_PP` M24306 | SEF partners: PIB, `JBKJS`, name, address | PIB not unique. **No link to `POSLOVNI_PARTNER`** |
-| `SEF_KORISNIK` M24160 | Local users with rights to confirm, cancel and storno (`POTVRDITI`, `OTKAZATI`, `STORNIRATI`), **all three default to 1** (M24164–24166). There is no separate right to reject | See credentials |
+| `SEF_KORISNIK` M24160 | Local users with rights to confirm, cancel and storno (`POTVRDITI`, `OTKAZATI`, `STORNIRATI`) (M24164–24166). There is no separate right to reject | See credentials |
 
 ### Fields elsewhere
 
@@ -127,11 +127,9 @@ Dispatch and delivery GLN are text on `RM_ZAGLAVLJE_OTPREMNICA` (M22503, M22505)
 
 This extends `REGULATORY-BASELINE.md`, which names only the first and the fourth object. The first three are written only by the client; their triggers only assign the ID (M125264, M125284, M125294).
 
-## Credentials in ordinary text columns
+## Credentials
 
-Both databases have plain text columns for e-invoice, SEF, local SEF user, fiscal device and API credentials, some repeated per document or record, so old values can remain after a change. Some have default values. The column list is kept outside this public repository.
-
-Whether the client encrypts the values cannot be seen. Handle every copy and backup as confidential. Check on the copy that no account still uses a default. Do not migrate these columns; replace the credentials at cutover.
+Handle every copy and backup as confidential. Do not migrate credential columns; replace the credentials at cutover.
 
 ## Which steps the schema can represent
 
@@ -196,7 +194,7 @@ The need column follows ADR-0009 (`Proposed`). The last column is `PROPOSED`.
 | One receipt per sale | Missing | Same for the invoice | Missing | Unique on sale, receipt type and transaction type; copies and refunds as separate rows |
 | Receipt to original, advance, invoice | By document, not by number | By document or text ID | — | Foreign key to the earlier receipt, plus its official number |
 | Register and location | Missing on the receipt; register only in the print queue, daily report and shift log | — | — | Mandatory foreign key |
-| Credentials | Text | Text, copied per record | Unknown | Protected store outside the business tables |
+| Credentials | Not migrated | Not migrated | Not migrated | Protected store outside the business tables |
 | Partner data | ID type without FK | No JBKJS or SEF flag | GLN present | Partner fields with date checked |
 
 ## Questions that need data or the client
@@ -214,7 +212,7 @@ The need column follows ADR-0009 (`Proposed`). The last column is `PROPOSED`.
 | Q9 | How are advances closed: by payment link, by `RM_ZAGL_VEZA_KON_AVANS`, or by hand? | Accountant | M4 |
 | Q10 | How is an instant payment recorded on a sale? | Accountant, shop | M2, M4 |
 | Q11 | How does a corporate purchase in a shop connect the receipt to the e-invoice? | Accountant | Client observation |
-| Q12 | Are credentials encrypted, and are they repeated per record? | Administrator | M5; the values must never be exported |
+| Q12 | Which credentials must be entered again at cutover? | Administrator | M5; the values must never be exported |
 | Q13 | Are any Montenegrin columns filled? | Owner | S2 |
 
 ## Read-only queries

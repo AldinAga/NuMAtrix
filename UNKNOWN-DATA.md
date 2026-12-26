@@ -21,12 +21,12 @@
 | ID | Pitanje | Kako dobiti |
 |---|---|---|
 | U-10 | Tačna verzija i build Firebirda (55 procedura sadrži nazive koje 3.0.11 odbija), arhitektura servera i `firebird.conf` | Administrator |
-| U-11 | Kako su raspoređeni CentOS 7, VirtualBox, Windows Server 2012 i R640; CPU, RAM, diskovi, RAID | Administrator |
+| U-11 | Raspored servera, operativni sistemi i virtuelizacija; CPU, RAM, diskovi, RAID. Odgovor slati privatno | Administrator |
 | U-12 | Lokacije, broj radnih stanica, broj istovremenih korisnika, VPN propusnost i kašnjenje | Administrator, mjerenje |
 | U-13 | Rade li poslovnice direktno na centralnoj bazi ili sa lokalnom kopijom; koristi li se sinhronizacija | Administrator, tabela `SINHRONIZACIJA_*` |
-| U-14 | Šta poslovnica mora moći raditi bez veze. Trajanje je odlučio vlasnik 26.12.2026: nove prodaje do 24 sata, duže samo kada vlasnik produži. Otvoreno: spisak poslova. L-PFR mora da proveri vreme preko interneta najmanje jednom u 48 sati ([pravilo](docs/integrations/fiscalization/SECURITY-ELEMENT.md)). Predlog: [ADR-0020](docs/adr/0020-store-node-and-single-writer.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
+| U-14 | Rad poslovnice bez veze. Vlasnik je 26.12.2026. odlučio šta radnja sme i da nove prodaje traju do 24 sata, duže samo uz njegovo produženje; kada on nije dostupan, ne produžava niko ([pitanja](docs/architecture/PITANJA-BATCH-0010.md)). L-PFR mora da proveri vreme preko interneta najmanje jednom u 48 sati ([pravilo](docs/integrations/fiscalization/SECURITY-ELEMENT.md)). Otvoreno: potvrda probom na stvarnoj opremi | Administrator |
 | U-15 | Backup: učestalost, lokacija, zadnji uspješno isproban restore | Administrator |
-| U-16 | Prihvatljiv gubitak podataka (RPO) i prekid rada (RTO). Predlog: [ADR-0019](docs/adr/0019-backup-and-recovery.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
+| U-16 | Prihvatljiv gubitak i prekid rada. Vlasnik je 26.12.2026. prihvatio najviše 5 minuta posla i nastavak unosa u roku od 1 sata u radno vreme, uz izuzetak kada je pukla veza između lokacija ([pitanja](docs/architecture/PITANJA-BATCH-0010.md)). Otvoreno: potvrda probom na stvarnoj opremi | Administrator |
 | U-17 | Windows verzije na radnim stanicama | Administrator |
 | U-18 | Odobreni ESIR i L-PFR u upotrebi, proizvođač i verzija, broj kasa i smart kartica, datum isteka svake kartice, rezervni uređaji po radnji | Vlasnik, registar Poreske uprave |
 | U-19 | Jesu li tri SQL eksporta potpuna: nema sekcija za prava, uloge i izuzetke | RDB$ provjera |
@@ -72,8 +72,7 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 |---|---|---|
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
 | U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada danas (Q-78; za budući rad vlasnik je odlučio 26.12.2026, vidi [zarade](docs/business-rules/payroll/README.md#praviti-ili-kupiti)). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
-| U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge i granice, radnje sa jednom osobom, druga lokacija i drugi server. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su predlozi |
-| U-47 do U-69 | Brojevi rezervisani za pakete BATCH-0012 i BATCH-0013, koji idu u posebnim zahtevima | |
+| U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge, koji objekat je druga lokacija. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su odobreni, ove pojedinosti nisu |
 | U-70 | Zatvoreno 26.12.2026: firma **ne kupuje od poljoprivrednika** (odgovor vlasnika). Ranije pitanje za računovođu: otkupljuje li firma od poljoprivrednika, kada priznaje odbitak PDV nadoknade i šta znači `U_PDVU` = 1 kod poljoprivrednika ([Q-23](docs/business-rules/statutory-books/PITANJA-ZA-RACUNOVODJU.md)) | Pitanje više ne pogađa firmu; kartica BR-TAX-010 ostaje kao opis ACIS-a |
 | U-71 | Ministarstvo finansija: ulaze li u preliminarnu prijavu zbirna evidencija i prethodni porez uneti posle 12. zbog prekida rada SEF-a ([V](docs/integrations/sef/VAT-RECORDS.md#open-questions)) | Interni cilj je unos do 10. |
 | U-72 | Pravnik: važi li jednogodišnja zabrana rada zbog QR koda koji nije iz sistema eFiskalizacije, vodi na drugi račun ili je na naknadno menjanom dokumentu, za jednu radnju ili za celu firmu ([opis](docs/compliance/REGULATORY-BASELINE.md)) | Računa se sa težim ishodom |

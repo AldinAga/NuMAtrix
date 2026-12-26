@@ -19,5 +19,3 @@ Sve što se odnosi na povraćaj (S-RK-01 do 07) isto je u konačnom i početnom 
 | S-RK-11 | Referentni dokument postoji samo u početnom skupu, uglavnom kao tekst; numerički ID izvora je bez stranog ključa, a tabela bez trigera za ID iako brojač postoji | `RM_ZAGLAVLJE_REF_DOK` | izvršeno | Neispravan datum ili broj originala prolazi | [BR-DOC-200](BR-DOC-200.md) |
 
 Srodno, već zapisano: pakovanja menjaju znak povraćaja ([BR-DOC-006](../line-calculation/BR-DOC-006.md)); S-01, S-24, S-25 i S-49 o povraćaju u knjigama ([statutory-books](../statutory-books/SUMNJE.md)).
-
-Van oblasti, za bezbednost: `KORISNIK_WEB_SERVIS` ima kolonu za lozinku kao običan tekst od 20 znakova (pročitano). To nije servis za popravke. Brojač je 0.

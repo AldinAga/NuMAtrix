@@ -1,11 +1,11 @@
 # ADR-0020: A small node in every shop, one writer for every fact
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-26
-- Decider: owner
+- Decider: owner (approved 2026-12-26; buying equipment and going live are separate decisions)
 
 ## Context
-A shop should sell when the VPN or the centre fails (R-10). Each premises needs its own local fiscal processor (`VERIFIED`, PR 7), and the fiscal specification already proposes one local issuing service with a durable store per shop. How long a shop may work alone was decided by the owner; what exactly it must do is still open (U-13, U-14).
+A shop should sell when the VPN or the centre fails (R-10). Each premises needs its own local fiscal processor (`VERIFIED`, PR 7), and the fiscal specification already proposes one local issuing service with a durable store per shop. What a shop may do alone, and for how long, was decided by the owner on 2026-12-26 (U-14); how shops work today is still open (U-13).
 
 ## Decision
 1. All retail work of a shop goes through its node, with and without a link to the centre.
@@ -25,4 +25,4 @@ A shop should sell when the VPN or the centre fails (R-10). Each premises needs 
 Waiting; second internet line only (recommended in addition); entry by hand in the fiscal program; journal per till; full replication. See `docs/architecture/STORE-OFFLINE.md`.
 
 ## Validation
-The owner's answer to U-14, and a test on shop hardware with a pulled cable, a power cut, a node that dies during an open fiscal attempt, and a takeover by an old spare, together with the L-PFR vendor's test device.
+A test on shop hardware with a pulled cable, a power cut, a node that dies during an open fiscal attempt, and a takeover by an old spare, together with the L-PFR vendor's test device.
