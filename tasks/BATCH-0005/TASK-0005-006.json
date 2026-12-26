@@ -1,0 +1,38 @@
+{
+  "id": "TASK-0005-006",
+  "title": "What the ACIS schema holds for fiscal, SEF and dispatch data",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "firebird-reverse-engineer",
+  "objective": "List the legacy tables, columns, triggers and callers that serve fiscalization, SEF and eOtpremnica, and the gaps.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "data/catalog/tables.csv",
+    "data/catalog/routines.csv",
+    "MAIN and SUF DDL exports outside Git"
+  ],
+  "allowed_files": [
+    "docs/database/regulatory-schema.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Table map with evidence and gaps",
+  "acceptance_criteria": [
+    "Each statement can be reproduced from the DDL export",
+    "No legacy source text is copied and no connection data appears"
+  ],
+  "required_tests": [
+    "Reviewer reproduces the listed facts from the DDL"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Statements read in the MAIN and SUF DDL exports, with line numbers",
+    "Reviewer sql-business-logic-specialist: APPROVE WITH FIXES, 2026-12-23; three low fixes applied",
+    "Credential details removed after the security check, 2026-12-23"
+  ],
+  "reviewer": "sql-business-logic-specialist",
+  "validator": null,
+  "known_limitations": [
+    "The delivered SQL files do not include the SEF database (U-06)"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "TASK-0005-009",
+  "title": "Open questions and batch report",
+  "batch": "BATCH-0005",
+  "parent": "BATCH-0005",
+  "agent": "master-orchestrator",
+  "objective": "Collect what the owner, accountant, lawyer, administrator and vendor must confirm, and report the batch.",
+  "business_context": "A wrong fiscal, SEF or dispatch integration breaks the law or stops sales; the design must be known before any adapter is written (ADR-0009).",
+  "inputs": [
+    "docs/integrations/"
+  ],
+  "allowed_files": [
+    "docs/integrations/PITANJA-ZA-POTVRDU.md",
+    "docs/integrations/README.md",
+    "docs/batches/BATCH-0005-REPORT.md"
+  ],
+  "dependencies": [
+    "TASK-0005-001",
+    "TASK-0005-002",
+    "TASK-0005-003",
+    "TASK-0005-004",
+    "TASK-0005-005",
+    "TASK-0005-006",
+    "TASK-0005-007",
+    "TASK-0005-008"
+  ],
+  "expected_output": "Question list and report in Serbian",
+  "acceptance_criteria": [
+    "Every open point of the specifications is listed once with who answers it",
+    "Updates needed in shared documents are listed, not made"
+  ],
+  "required_tests": [
+    "Reviewer compares the report with the task evidence"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Reviewer independent-code-reviewer: two rounds, 2026-12-24; the last verdict required exact text corrections, applied as worded and not reviewed again",
+    "python tools/governance/validate.py: 0 errors, 2026-12-24"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Documentation review only: nothing was sent to a live, sandbox or demo system"
+  ]
+}
