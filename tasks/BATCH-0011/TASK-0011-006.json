@@ -27,9 +27,10 @@
     "python tools/governance/validate.py"
   ],
   "risk": "LOW",
-  "status": "REVIEW",
+  "status": "COMPLETED",
   "evidence": [
-    "validate.py reports no error"
+    "validate.py reports no error",
+    "Merged by the owner in pull request 13"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
