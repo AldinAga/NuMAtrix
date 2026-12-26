@@ -1,0 +1,41 @@
+name: isolated-copy
+on:
+  pull_request:
+    paths: ["tools/verification/isolated-copy/**", ".github/workflows/isolated-copy.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/verification/isolated-copy/**", ".github/workflows/isolated-copy.yml"]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04  # its packages are Firebird 3.0; newer images mix in 4.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y firebird3.0-server
+      - run: sudo systemctl stop firebird3.0 || true
+      - run: python -X utf8 -m unittest discover -s tools/verification/isolated-copy/tests
+  windows:
+    # The administrator's kit as it is delivered: its own Python, its own Firebird, its own command files.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -X utf8 tools/verification/isolated-copy/build_kit.py --output C:\kit
+      - run: Expand-Archive C:\kit\ACIS-KOPIJA.zip C:\
+      - name: The delivered kit refuses this connected machine
+        shell: cmd
+        run: |
+          echo.| call C:\ACIS-KOPIJA\1-PRIPREMI.cmd > C:\kit\screen.txt
+          type C:\kit\screen.txt
+          findstr /C:"ZAUSTAVLJENO" C:\kit\screen.txt
+          if exist C:\ACIS-KOPIJA\baze exit 1
+      - name: Whole run with invented data
+        env:
+          NXR_TEST_FIREBIRD: C:\ACIS-KOPIJA\firebird
+        run: C:\ACIS-KOPIJA\python\python.exe -B -X utf8 -m unittest discover -s tools/verification/isolated-copy/tests

@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0007-005",
+  "title": "Rehearsal and continuous integration",
+  "batch": "BATCH-0007",
+  "parent": "BATCH-0007",
+  "agent": "automated-testing-specialist",
+  "objective": "Repeat the whole run on Linux and with the delivered kit on Windows.",
+  "business_context": "BATCH-0002 part B waits on the isolated copy; every question answered by a script saves the administrator a manual step.",
+  "inputs": [
+    "tools/verification/isolated-copy/tests/"
+  ],
+  "allowed_files": [
+    ".github/workflows/isolated-copy.yml"
+  ],
+  "dependencies": [],
+  "expected_output": "Workflow that builds the kit and runs it",
+  "acceptance_criteria": [
+    "The delivered kit refuses the connected build machine",
+    "The whole run passes with the kit's own Python and Firebird"
+  ],
+  "required_tests": [
+    "Workflow isolated-copy"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: Workflow isolated-copy: linux and windows jobs green; the delivered kit refused the connected build machine"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Invented data only"
+  ]
+}

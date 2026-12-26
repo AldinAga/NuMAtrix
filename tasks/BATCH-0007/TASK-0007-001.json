@@ -1,0 +1,48 @@
+{
+  "id": "TASK-0007-001",
+  "title": "Kit, guards and guide for the administrator",
+  "batch": "BATCH-0007",
+  "parent": "BATCH-0007",
+  "agent": "firebird-reverse-engineer",
+  "objective": "Restore existing gbak backups on a machine without a network and start the checks only on that copy.",
+  "business_context": "BATCH-0002 part B waits on the isolated copy; every question answered by a script saves the administrator a manual step.",
+  "inputs": [
+    "docs/plans/BENCHMARK-PLAN.md",
+    "SECURITY.md",
+    "UNKNOWN-DATA.md U-01"
+  ],
+  "allowed_files": [
+    "tools/verification/isolated-copy/guard.py",
+    "tools/verification/isolated-copy/engine.py",
+    "tools/verification/isolated-copy/privacy.py",
+    "tools/verification/isolated-copy/kit.py",
+    "tools/verification/isolated-copy/windows.py",
+    "tools/verification/isolated-copy/build_kit.py",
+    "tools/verification/isolated-copy/UPUTSTVO.txt",
+    "tools/verification/isolated-copy/README.md",
+    "tools/verification/isolated-copy/tests/"
+  ],
+  "dependencies": [],
+  "expected_output": "Kit ZIP and a Serbian guide",
+  "acceptance_criteria": [
+    "Refuses a connected machine, a running server, a live database file and every database it did not restore",
+    "No step touches production except copying an existing backup",
+    "The archive is blocked when it holds suspicious text"
+  ],
+  "required_tests": [
+    "tests/test_units.py",
+    "tests/test_kit.py on Linux and Windows"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: tests/test_units.py and tests/test_kit.py: 58 tests pass on Linux and, with the delivered kit, on Windows (workflow isolated-copy)",
+    "2026-12-23: cybersecurity-specialist, two rounds, and independent-code-reviewer, two rounds: required findings fixed"
+  ],
+  "reviewer": "cybersecurity-specialist",
+  "validator": "independent-code-reviewer",
+  "known_limitations": [
+    "Never run on a real backup or on the administrator's computer",
+    "A person's name or a bare password in a name column needs the look that the guide asks for"
+  ]
+}

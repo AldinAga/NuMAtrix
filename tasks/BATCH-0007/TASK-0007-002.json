@@ -1,0 +1,43 @@
+{
+  "id": "TASK-0007-002",
+  "title": "Structure, configuration, usage and ERR_* checks",
+  "batch": "BATCH-0007",
+  "parent": "BATCH-0007",
+  "agent": "data-integrity-specialist",
+  "objective": "Scripts that answer tasks 0002-010, 0002-011 and 0002-012.",
+  "business_context": "BATCH-0002 part B waits on the isolated copy; every question answered by a script saves the administrator a manual step.",
+  "inputs": [
+    "DDL exports",
+    "docs/database/hard-coded-ids.md (PR 4)",
+    "docs/database/err-views.md (PR 4)"
+  ],
+  "allowed_files": [
+    "tools/verification/isolated-copy/schema_check.py",
+    "tools/verification/isolated-copy/make_expected.py",
+    "tools/verification/isolated-copy/settings_export.py",
+    "tools/verification/isolated-copy/usage.py",
+    "tools/verification/isolated-copy/error_checks.py",
+    "tools/verification/isolated-copy/expected/"
+  ],
+  "dependencies": [],
+  "expected_output": "CSV files without personal data",
+  "acceptance_criteria": [
+    "No unexplained difference on a database compiled from the export",
+    "Every ERR_* view is run, replaced or explained",
+    "Unlisted text columns do not leave the machine"
+  ],
+  "required_tests": [
+    "tests/rehearsal.py on the full schema"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: Rehearsal on the full schema with invented data: structure differs only in 55 procedures shortened for the test and one trigger with a garbled comment; 106 of 106 count queries measured",
+    "2026-12-23: independent-code-reviewer: findings fixed"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Key for untransferred documents is HYPOTHESIS; the same number in two years is not told apart"
+  ]
+}
