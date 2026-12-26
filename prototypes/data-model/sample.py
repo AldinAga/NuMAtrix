@@ -251,7 +251,8 @@ class Company:
 
     def order(self, document_type, date, partner, lines, site=1, **header):
         """An order: a customer's (8) or one to a supplier (7). Its lines are in DNEVNIK_PRIV."""
-        alias = self.document(document_type, site, date, [], POSLOVNI_PARTNER_ID=partner, **{"OBRADJEN": 0, "DATUM_ISPORUKE": None, **header})  # ACIS would put the day of entry as the day of delivery
+        given = {"OBRADJEN": 0, "DATUM_ISPORUKE": None, **header}  # without the NULL, ACIS puts the day of entry as the day of delivery
+        alias = self.document(document_type, site, date, [], POSLOVNI_PARTNER_ID=partner, **given)
         for number, values in enumerate(lines, 1):
             self.run.line(f"{alias}.{number}", alias, dict(values), table="~DNEVNIK_PRIV")
         return alias
@@ -579,6 +580,38 @@ def opening_defects(company, attempt):
         bill = company.entry(day, 10, debit=80, document=sale(13), against=60)
         run.update(bill, {"ID_REDA_ZA_ZATVARANJE": "@" + company.entry(day, 10, credit=30, closes=bill, document=sale(13))})
 
+    def reserved():
+        me = order(item=36)
+        for kind, site, other, way in ((6, 1, 5, {"IZLAZ": 2}), (5, 5, 1, {"ULAZ": 2, "NAB_CENA_BEZ_P": 174})):
+            company.document(kind, site, day, [{"ARTIKAL_ID": 36, **way}], INTERNI_DOK=1, INT_OBJEKAT_ID=other, ZAGLAVLJE_ID="@" + me)
+
+    def returned():
+        delivery = sale_of(order(partner=18, item=37, quantity=4), 37, 3)
+        company.document(4, 1, day, [{"ARTIKAL_ID": 37, "ULAZ": 1}], POSLOVNI_PARTNER_ID=18, ZAGLAVLJE_ID="@" + delivery)
+
+    def sale_of(me, item, quantity, date=day):
+        return company.document(2, 1, date, [{"ARTIKAL_ID": item, "IZLAZ": quantity}], POSLOVNI_PARTNER_ID=18, ZAGLAVLJE_ID="@" + me)
+
+    def partner_account_not_listed():
+        company.insert("KONTO", ID=80, OZNAKA="2050", NAZIV="CUSTOMERS ABROAD")
+        run.execute("UPDATE POSLOVNI_PARTNER SET KONTO_KUP = 80 WHERE ID = 19")
+        company.entry(day, 80, debit=310, document=sale(19), against=60)
+
+    def paid_first():  # the payment is older than the invoice that it closes
+        bill = company.entry("2026-06-10", 10, debit=200, against=60, document=company.document(
+            2, 1, "2026-06-10", [{"ARTIKAL_ID": 33, "IZLAZ": 1}], POSLOVNI_PARTNER_ID=18, ROK_PLACANJA=10))
+        company.entry(day, 10, credit=50, closes=bill)
+
+    def settled_without_partner():
+        company.entry(day, 10, credit=66, closes=company.entry(day, 10, debit=66))
+
+    def booked_later():
+        company.entry(day, 10, credit=20, document=sale(20), closes=company.entry("2026-06-20", 10, debit=20, document=sale(20), against=60))
+
+    def foreign_rest():
+        bill = company.entry(day, 10, debit=117, document=sale(20), against=60, VALUTA_ID=2, DUGUJE_DRUGA_VALUTA=2, POTRAZUJE_DRUGA_VALUTA=0)
+        company.entry(day, 10, credit=117, closes=bill, VALUTA_ID=2, DUGUJE_DRUGA_VALUTA=0, POTRAZUJE_DRUGA_VALUTA=1)
+
     def contact():
         company.insert("KONTAKT", ID=1, NAZIV="INVENTED PERSON")
 
@@ -595,6 +628,15 @@ def opening_defects(company, attempt):
             "ZAGLAVLJE_ID": "@" + order(), "ARTIKAL_ID": 58, "IZLAZ": 1, "ISKLJUCI_SVE_TRIGERE": 1}),
         "ORDER_OF_A_CONTACT": lambda: (contact(), order(partner=0, KONTAKT_ID=1)),
         "ORDER_WITHOUT_CUSTOMER": lambda: order(partner=0),
+        "ORDER_RESERVED": reserved,
+        "ORDER_RETURNED": returned,
+        "ORDER_FOLLOWED": lambda: order(item=38, ZAGLAVLJE_ID="@" + order(item=38)),
+        "ORDER_PROCESSED_LATER": lambda: sale_of(order(item=39, OBRADJEN=1), 39, 2, "2026-06-20"),
+        "ORDER_ADDRESS_UNKNOWN": lambda: order(partner=0, ADRESA_PP_ID=999),
+        "ORDER_NOTE_DAMAGED": lambda: order(NAPOMENA="Monta?a"),
+        "ORDER_LINE_WITHOUT_TAX": lambda: run.insert(None, "~DNEVNIK_PRIV", {
+            "ZAGLAVLJE_ID": "@" + order(), "ARTIKAL_ID": 35, "ULAZ": 0, "IZLAZ": 1, "PROD_V_BEZRAB_BEZP": 100, "PROD_V_BEZRAB_SAP": 100,
+            "TARIFA_ID": None, "ISKLJUCI_SVE_TRIGERE": 1}),
         "ORDER_WITHOUT_LINES": lambda: company.order(8, day, 3, []),
         "ORDER_FOREIGN_WITHOUT_RATE": lambda: order(VALUTA_ID=2, KURS=0),
         "ORDER_ADVANCE_NOT_BOOKED": lambda: order(AVANS_IZNOS=77),
@@ -608,6 +650,12 @@ def opening_defects(company, attempt):
         "BALANCE_REVERSED": lambda: company.entry(day, 10, debit=25, document=sale(17), against=60, STORNO=1),
         "BALANCE_WITHOUT_DATE": lambda: (run.update(company.entry(day, 10, debit=15, document=sale(17), against=60), {"DATUM": None}),
                                          run.update(f"journal{company.entries}", {"DATUM": None})),
+        "BALANCE_WITHOUT_ACCOUNT": lambda: run.update(company.entry(day, 10, debit=12, document=sale(17), against=60), {"KONTO_ID": None}),
+        "BALANCE_ON_AN_ACCOUNT_NOT_LISTED": partner_account_not_listed,
+        "BALANCE_PAID_FIRST": paid_first,
+        "BALANCE_SETTLED_WITHOUT_PARTNER": settled_without_partner,
+        "BALANCE_BOOKED_LATER": booked_later,
+        "BALANCE_FOREIGN_REST": foreign_rest,
         "BALANCE_CHAIN": chain,
         "BALANCE_CIRCLE": circle,
         "BALANCE_CLOSES_MISSING": lambda: company.entry(day, 10, credit=5, document=sale(17), ID_REDA_ZA_ZATVARANJE=123456),

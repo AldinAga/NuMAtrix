@@ -32,6 +32,7 @@ python reconcile.py sample.fdb nxr_bench_sample --report result.json   # exit co
 
 python sample.py bench.fdb opening.fdb --opening          # opening state: load as above into nxr_bench_staging, then
 createdb -h 127.0.0.1 -p 5490 -U admin nxr_bench_new
+python reconcile.py opening.fdb nxr_bench_staging          # opening.py repeats this and stops at a difference
 python opening.py opening.fdb nxr_bench_staging nxr_bench_new --day 2026-06-15
 python opening_check.py opening.fdb nxr_bench_staging nxr_bench_new
 ```

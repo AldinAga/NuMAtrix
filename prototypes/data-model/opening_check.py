@@ -2,12 +2,13 @@
 
     python opening_check.py SOURCE.fdb STAGING TARGET [--port 5490] [--report FILE.json]
 
-The day is read from TARGET. Every row that must be there is worked out again from ACIS, and the whole rows are compared.
+STAGING is first compared with ACIS by reconcile.py, because O1 and O2 use it. The day is read from TARGET.
+Every row that must be there is worked out again from ACIS, and the whole rows are compared.
   LOAD   the new database is not what ACIS says for the day: an error of the program, must be 0
   ACIS   an ACIS table disagrees with ACIS's own documents: a finding about the old data
   HELD   rows that were held back, and what they carry
   REVIEW taken over, but a person has to decide
-Exit code 0: nothing in LOAD and nothing held back as BLOCK. 1: something is.
+Exit code 0: nothing in LOAD and nothing held back as BLOCK, in the staging load either. 1: something is.
 """
 import argparse
 import datetime as dt
@@ -17,6 +18,7 @@ from collections import Counter, defaultdict
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+import reconcile
 from common import HERE, Source, open_target
 from reconcile import ACIS_LINES, CLASSES, clean, damaged
 
@@ -30,10 +32,12 @@ HEADER = """SELECT Z.ID, Z.VRSTA_DOKUMENTA_ID AS KIND, Z.OBJEKAT_ID AS SITE, Z.P
  A.PP_ID AS ADDRESS_OWNER, Z.KONTAKT_ID AS CONTACT, Z.DATUM_DOKUMENTA AS D, Z.DATUM_PROMETA AS SUPPLY, Z.DATUM_KNJIZENJA AS POSTED,
  Z.DATUM_ISPORUKE AS DELIVERY, Z.DATUM_DOK_PP AS OUTSIDE, Z.NACIN_PLACANJA_ID AS PAYMENT, N.ID AS PAYMENT_KNOWN, Z.VALUTA_ID AS VALUTA,
  Z.KURS AS RATE, Z.OBRADJEN AS DONE, Z.STORNO AS REVERSED, Z.ROK_PLACANJA AS TERMS, COALESCE(Z.AVANS_PROCENAT, 0) AS ADVANCE_PERCENT,
- COALESCE(Z.AVANS_IZNOS, 0) AS ADVANCE, Z.ZAGLAVLJE_ID AS PARENT, V.TABELA_VRSTA_ID AS LINES_IN,
+ COALESCE(Z.AVANS_IZNOS, 0) AS ADVANCE, Z.ZAGLAVLJE_ID AS PARENT, CASE WHEN Z.INT_OBJEKAT_ID > 0 AND (O.OBJEKAT_ID_01_ZA_REZERVACIJE =
+ Z.INT_OBJEKAT_ID OR C.OBJEKAT_ID_01_ZA_REZERVACIJE = Z.OBJEKAT_ID) THEN 1 ELSE 0 END AS SETS_ASIDE, V.TABELA_VRSTA_ID AS LINES_IN,
  V.TIP_DOKUMENTA AS TYPE
  FROM {0} Z LEFT JOIN VRSTA_DOKUMENTA V ON V.ID = Z.VRSTA_DOKUMENTA_ID LEFT JOIN PP_OBJEKAT A ON A.ID = Z.ADRESA_PP_ID
- LEFT JOIN NACIN_PLACANJA N ON N.ID = Z.NACIN_PLACANJA_ID"""
+ LEFT JOIN NACIN_PLACANJA N ON N.ID = Z.NACIN_PLACANJA_ID LEFT JOIN OBJEKAT O ON O.ID = Z.OBJEKAT_ID
+ LEFT JOIN OBJEKAT C ON C.ID = Z.INT_OBJEKAT_ID"""
 SALE = ("PROD_CENA_BEZ_P", "PROD_CENA_SA_P", "PROD_V_BEZRAB_BEZP", "OBRACUNATI_PDV_ZBIRNO", "PROD_V_BEZRAB_SAP", "TARIFA_ID", "IZLAZ", "ULAZ")
 PURCHASE = ("FAK_CENA_BEZ_P", "FAK_CENA_SA_P", "NAB_VRED_BEZ_P", "PLACENI_PDV_ZBIRNO", "NAB_VRED_SA_P", "TARIFA_ULAZ_ID", "ULAZ", "IZLAZ")
 
@@ -167,6 +171,7 @@ class OpeningCheck:
             if quantity or cost:
                 self.find("O3", "HELD", f"site {place[0]}, item {place[1]}", f"held documents carry {quantity}, value {cost}")
         self.old_table(want, held, later, twice)
+        self.transfers()
 
     def movements(self, want):
         price = {(s, i): (g, c) for s, i, g, c in self.staging.execute(
@@ -235,6 +240,22 @@ class OpeningCheck:
                 "SELECT m.site_id, SUM(m.retail_amount) FROM stock_movement m JOIN site s ON s.id = m.site_id WHERE s.kind = 'RETAIL' "
                 "AND m.movement_date < %s GROUP BY 1 ORDER BY 1", (self.day,))}}
 
+    def flow(self, kind):
+        return self.walk["document_kinds"].get(str(kind), {}).get("flow")
+
+    def transfers(self):
+        services = {i for (i,) in self.staging.execute("SELECT id FROM item WHERE kind = 'SERVICE'")}
+        between = defaultdict(lambda: ZERO)
+        kinds = {r["ID"]: r["K"] for r in self.acis(f"SELECT ID, VRSTA_DOKUMENTA_ID AS K FROM {self.name('ZAGLAVLJE')}")}
+        for r in self.acis(ACIS_LINES.format(line=self.name("DNEVNIK"), header=self.name("ZAGLAVLJE"))):
+            if (r["COUNTER"] and r["COUNTER"] != r["SITE"] and r["ASIDE"] is None and r["COUNTER"] != r["RESERVED_AT"] and r["DOCUMENT_DAY"]
+                    and r["DOCUMENT_DAY"] < self.day and self.loaded("OBJEKAT", r["COUNTER"]) and self.flow(kinds[r["ZAGLAVLJE_ID"]]) == "INTERNAL" and r["ITEM"] not in services
+                    and (self.name("ZAGLAVLJE"), r["ZAGLAVLJE_ID"]) not in self.away):
+                between[frozenset((r["SITE"], r["COUNTER"])), r["ITEM"]] += r["QUANTITY"]
+        for (_, item), quantity in between.items():
+            if abs(quantity) >= Decimal("0.01"):
+                self.say("REVIEW", "TRANSFER_NOT_IN_BALANCE", "ARTIKAL", item)
+
     def opening_documents(self, code, sites):
         self.number = getattr(self, "number", {})
         have = {r["display_number"]: r["id"] for r in self.rows(self.target, "document")}
@@ -288,23 +309,15 @@ class OpeningCheck:
         for number, r in self.headers.items():
             parts = texts[number]
             shown = "".join(clean(str(parts[c])) or "" for c in ("PREFIKS", "BROJ_DOKUMENTA", "SUFIKS") if parts[c] is not None)
-            r.update(SHOWN=shown or f"ACIS-{number}", NOTE=clean(parts["NAPOMENA"]), OUTSIDE_NUMBER=clean(parts["BROJ_DOKUMENTA_PP"]))
+            r.update(DAMAGED=any(damaged(parts[c]) for c in ("PREFIKS", "SUFIKS", "BROJ_DOKUMENTA_PP", "NAPOMENA")),
+                     SHOWN=shown or f"ACIS-{number}", NOTE=clean(parts["NAPOMENA"]), OUTSIDE_NUMBER=clean(parts["BROJ_DOKUMENTA_PP"]))
         made_from = f"""SELECT ID AS CHILD, ZAGLAVLJE_ID AS PARENT FROM {header} WHERE ZAGLAVLJE_ID > 0 AND ZAGLAVLJE_ID <> ID
             UNION SELECT ZAGLAVLJE_ID, KREIRAN_OD_ZAGLAVLJE_ID FROM {self.name('ZAGLAVLJE_VEZA')}
             WHERE KREIRAN_OD_ZAGLAVLJE_ID > 0 AND ZAGLAVLJE_ID > 0 AND ZAGLAVLJE_ID <> KREIRAN_OD_ZAGLAVLJE_ID"""
         self.parents = defaultdict(set)
         for r in self.acis(made_from):
             self.parents[r["CHILD"]].add(r["PARENT"])
-        day = f"DATE '{self.day}'"
-        linked = f"""FROM ({made_from}) L JOIN {header} C ON C.ID = L.CHILD JOIN {header} P ON P.ID = L.PARENT
-            JOIN VRSTA_DOKUMENTA PV ON PV.ID = P.VRSTA_DOKUMENTA_ID AND PV.TABELA_VRSTA_ID = 4
-            LEFT JOIN VRSTA_DOKUMENTA CV ON CV.ID = C.VRSTA_DOKUMENTA_ID JOIN {stock_lines} D ON D.ZAGLAVLJE_ID = C.ID
-            WHERE C.DATUM_DOKUMENTA < {day} AND CV.TABELA_VRSTA_ID IS DISTINCT FROM 4"""
-        delivered = defaultdict(dict)
-        for r in self.acis(f"SELECT L.PARENT AS O, D.ARTIKAL_ID AS I, SUM(COALESCE(D.IZLAZ, 0) - COALESCE(D.ULAZ, 0)) AS Q {linked} GROUP BY 1, 2"):
-            delivered[r["O"]][r["I"]] = r["Q"]
-        several = {r["C"] for r in self.acis(f"SELECT L.CHILD AS C {linked} GROUP BY 1 HAVING COUNT(DISTINCT L.PARENT) > 1")}
-        shared = {p for c in several for p in self.parents[c]}
+        delivered, shared = self.delivered_by_order(stock_lines)
         columns = dict.fromkeys(("ID", "ZAGLAVLJE_ID", "ARTIKAL_ID", "ARTIKAL_POD_ID", "NAPOMENA", *SALE, *PURCHASE,
                                  *(f"{w}_RAB{n}" for n in range(1, 6) for w in ("PROC", "VRED"))))
         lines = defaultdict(list)
@@ -317,6 +330,8 @@ class OpeningCheck:
                 continue
             if r["DONE"] == 1 or r["D"] and r["D"] >= self.day:
                 sums["processed" if r["DONE"] == 1 else "after the day"] += 1
+                if r["DONE"] == 1 and r["D"] and r["D"] < self.day and "ORDER_PROCESSED_LATER" in self.marks[number]:
+                    self.say("REVIEW", "ORDER_PROCESSED_LATER", "ZAGLAVLJE", number)
             elif reason := self.why_not(r, lines[number], shared, delivered[number]):
                 self.hold(*reason, "ZAGLAVLJE", number)
                 sums["held back"] += 1
@@ -329,6 +344,50 @@ class OpeningCheck:
                     counted[r["SITE"], line["ARTIKAL_ID"], "IZLAZ"] += line["IZLAZ"] or 0
         self.figures["orders"] = dict(sums)
         self.ordered(counted)
+
+    def delivered_by_order(self, stock_lines):
+        """Go down from each order to the documents made from it, up to the next order. Sales deliver sales orders, purchases purchase orders."""
+        made = defaultdict(set)
+        for child, parents in self.parents.items():
+            for parent in parents:
+                made[parent].add(child)
+        self.marks, belongs = defaultdict(set), defaultdict(set)
+        for order, r in self.headers.items():
+            entry = self.walk["order_kinds"].get(str(r["KIND"]))
+            if r["LINES_IN"] != 4 or not entry:
+                continue
+            below, wait = set(), list(made[order])
+            while wait:
+                child = wait.pop()
+                if child in below or child == order or child not in self.headers:
+                    continue
+                below.add(child)
+                if self.headers[child]["LINES_IN"] != 4:
+                    wait += made[child]
+            for child in below:
+                c = self.headers[child]
+                if c["LINES_IN"] == 4:
+                    if (self.walk["order_kinds"].get(str(c["KIND"])) or {}).get("side") == entry["side"] and not c["SETS_ASIDE"]:
+                        self.marks[order].add("ORDER_FOLLOWED_BY_ORDER")
+                    continue
+                fits = self.flow(c["KIND"]) == entry["side"] and not c["SETS_ASIDE"]
+                if not c["D"] or c["D"] >= self.day:
+                    if fits:
+                        self.marks[order].add("ORDER_PROCESSED_LATER")
+                elif fits:
+                    belongs[child].add(order)
+                else:
+                    self.marks[order].add("ORDER_HAS_OTHER_DOCUMENTS")
+        delivered, shared = defaultdict(lambda: defaultdict(lambda: ZERO)), set()
+        for r in self.acis(f"SELECT ZAGLAVLJE_ID AS Z, ARTIKAL_ID AS I, COALESCE(IZLAZ, 0) - COALESCE(ULAZ, 0) AS Q FROM {stock_lines}"):
+            for order in belongs.get(r["Z"], ()):
+                delivered[order][r["I"]] += r["Q"]
+                back = r["Q"] < 0 if self.side(self.headers[order]) is SALE else r["Q"] > 0
+                if back:
+                    self.marks[order].add("ORDER_HAS_RETURN")
+                if len(belongs[r["Z"]]) > 1:
+                    shared.add(order)
+        return delivered, shared
 
     def side(self, r):
         entry = self.walk["order_kinds"].get(str(r["KIND"]))
@@ -377,6 +436,8 @@ class OpeningCheck:
         for position, line in enumerate(lines, 1):
             number, item, quantity = line["ID"], line["ARTIKAL_ID"], line[side[6]]
             values = [line[c] or ZERO for c in side[:5]]
+            if any(values[2:]) and not line[side[5]]:
+                self.say("REVIEW", "LINE_TAX_EMPTY", "DNEVNIK_PRIV", number)
             done = max(min(sign * delivered.get(item, ZERO) - used[item], quantity), ZERO)
             used[item] += done
             if done:
@@ -398,7 +459,9 @@ class OpeningCheck:
         for true, code in (
                 (currency != self.base, "FOREIGN_CURRENCY"), (not partner and r["CONTACT"], "ORDER_CUSTOMER_IS_CONTACT"),
                 (not partner and not r["CONTACT"], "ORDER_WITHOUT_PARTNER"), (wrong_address, "ADDRESS_OF_ANOTHER_PARTNER"),
-                (wrong_payment, "PAYMENT_METHOD_UNKNOWN"), ("Fisk" in (r["NOTE"] or ""), "ORDER_NOT_COUNTED_BY_ACIS"),
+                (wrong_payment, "PAYMENT_METHOD_UNKNOWN"), (r["DAMAGED"], "TEXT_MAY_BE_DAMAGED"),
+                *((mark in self.marks[me], mark) for mark in ("ORDER_HAS_OTHER_DOCUMENTS", "ORDER_FOLLOWED_BY_ORDER", "ORDER_HAS_RETURN")),
+                ("Fisk" in (r["NOTE"] or ""), "ORDER_NOT_COUNTED_BY_ACIS"),
                 (any(used.values()), "ORDER_PARTLY_DELIVERED"),
                 (any(sign * q != used[i] for i, q in delivered.items()) or any(used[i] and i not in delivered for i in items),
                  "ORDER_DELIVERY_DOES_NOT_FIT")):
@@ -436,21 +499,60 @@ class OpeningCheck:
         self.same("O5", "order_terms", self.rows(self.target, "order_terms"), self.terms, "document_id")
         self.same("O5", "order_opening", self.rows(self.target, "order_opening"), self.done, "document_line_id")
 
+    # -- what the staging load held back: missing in the new database too, unless it is later or has ended ------
+    def carried(self):
+        days = {number: r["D"] for number, r in self.headers.items()}
+        ends = {r["ID"]: r["K"] for r in self.acis(f"SELECT ID, KRAJ_AKCIJE AS K FROM {self.name('AKCIJA_IZLAZ_DNEVNIK')}")}
+        for code, table, number in self.staging.execute("SELECT code, source_table, source_id FROM import_issue WHERE severity = 'BLOCK'").fetchall():
+            later = table == self.name("ZAGLAVLJE") and days.get(number) and days[number] >= self.day
+            end = ends.get(number) if table == self.name("AKCIJA_IZLAZ_DNEVNIK") else None
+            if not later and not (end and end < self.day):
+                self.said["BLOCK", code, table, number] += 1
+
+    def not_booked(self, rows, later):
+        """Documents of a partner with an amount that no ledger row of the day refers to."""
+        booked, waiting = {r["Z"] for r in rows.values()}, set()
+        with_amount = {r["Z"]: (r["F"], r["P"]) for r in self.acis(
+            f"SELECT ZAGLAVLJE_ID AS Z, SUM(ABS(COALESCE(FAK_V_BEZRAB_SAP, 0))) AS F, SUM(ABS(COALESCE(PROD_V_BEZRAB_SAP, 0))) AS P "
+            f"FROM {self.name('DNEVNIK')} GROUP BY 1")}
+        for number, r in self.headers.items():
+            entry = self.walk["document_kinds"].get(str(r["KIND"]), {})
+            if (entry.get("flow") in ("SALE", "PURCHASE") and r["PARTNER"] and r["D"] and r["D"] < self.day and number not in booked
+                    and (self.name("ZAGLAVLJE"), number) not in self.away
+                    and with_amount.get(number, (ZERO, ZERO))[0 if entry["amounts"] == "FAK" else 1]):
+                if number in later:
+                    self.say("REVIEW", "DOCUMENT_BOOKED_LATER", "ZAGLAVLJE", number)
+                else:
+                    waiting.add(r["KIND"])
+        for kind in waiting:
+            self.say("REVIEW", "DOCUMENTS_NOT_BOOKED", "VRSTA_DOKUMENTA", kind)
+
     # -- O6: unpaid amounts and advances, from the ledger ----------------------------------------------
     def balances(self):
         ledger, journal = self.name("FIN_NALOG_DNEVNIK"), self.name("FIN_NALOG")
         prefixes = sorted(self.walk["balance_accounts"].items(), key=lambda p: -len(p[0]))
-        kind_of = {}
-        for r in self.source.table("KONTO", "ID, OZNAKA"):
+        kind_of, codes = {}, self.source.table("KONTO", "ID, OZNAKA")
+        for r in codes:
             kind_of[r["ID"]] = next((k for p, k in prefixes if (clean(r["OZNAKA"]) or "").startswith(p)), None)
         single = {r["K"]: r["P"] for r in self.acis(
             "SELECT K, MIN(P) AS P FROM (SELECT KONTO_KUP AS K, ID AS P FROM POSLOVNI_PARTNER UNION SELECT KONTO_DOB, ID FROM POSLOVNI_PARTNER) "
             "GROUP BY K HAVING COUNT(*) = 1")}
-        rows = {r["ID"]: r for r in self.acis(
+        everything = {r["ID"]: r for r in self.acis(
             f"SELECT L.ID, L.KONTO_ID AS K, COALESCE(L.DATUM, J.DATUM) AS D, COALESCE(L.DUGUJE, 0) - COALESCE(L.POTRAZUJE, 0) AS A, "
             f"COALESCE(L.DUGUJE_DRUGA_VALUTA, 0) - COALESCE(L.POTRAZUJE_DRUGA_VALUTA, 0) AS F, COALESCE(L.VALUTA_ID, 0) AS V, "
             f"COALESCE(L.ZAGLAVLJE_ID, 0) AS Z, COALESCE(L.ID_REDA_ZA_ZATVARANJE, 0) AS C, L.STORNO AS S "
-            f"FROM {ledger} L LEFT JOIN {journal} J ON J.ID = L.FIN_NALOG_ID") if kind_of.get(r["K"])}
+            f"FROM {ledger} L LEFT JOIN {journal} J ON J.ID = L.FIN_NALOG_ID")}
+        rows = {number: r for number, r in everything.items() if kind_of.get(r["K"])}
+        others = defaultdict(lambda: ZERO)
+        for number, r in everything.items():
+            if number not in rows and (r["D"] is None or r["D"] < self.day):
+                if r["K"] not in kind_of:
+                    self.hold("BLOCK", "BALANCE_WITHOUT_ACCOUNT", "FIN_NALOG_DNEVNIK", number)
+                others[r["K"]] += r["A"]
+        of_partners = {r["K"] for r in self.acis("SELECT KONTO_KUP AS K FROM POSLOVNI_PARTNER UNION SELECT KONTO_DOB FROM POSLOVNI_PARTNER")}
+        for account, amount in others.items():
+            if account in kind_of and (amount or account in of_partners):
+                self.say(*(("BLOCK", "PARTNER_ACCOUNT_NOT_LISTED") if account in of_partners else ("INFO", "ACCOUNT_NOT_TAKEN_OVER")), "KONTO", account)
         words = {r["ID"]: clean(r["OPIS"]) for r in self.source.table("FIN_NALOG_DNEVNIK", "ID, OPIS")}
         for number, r in list(rows.items()):
             if r["D"] is None:
@@ -459,24 +561,37 @@ class OpeningCheck:
                 del rows[number]
         start, unknown = self.starts(rows)
         for number in unknown:
-            self.say("REVIEW", "BALANCE_CLOSES_UNKNOWN_ROW", "FIN_NALOG_DNEVNIK", number)
+            closed = everything.get(rows[number]["C"])
+            self.say("REVIEW", "BALANCE_CLOSES_LATER_ROW" if closed and closed["D"] and closed["D"] >= self.day else "BALANCE_CLOSES_UNKNOWN_ROW",
+                     "FIN_NALOG_DNEVNIK", number)
         ledger_sum, held_sum, groups = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO), defaultdict(list)
+        nobody = defaultdict(list)
         for number, r in rows.items():
             kind = kind_of[r["K"]]
             own = (self.headers.get(r["Z"]) or {}).get("PARTNER") or None
             by_account, by_start = single.get(r["K"]), (self.headers.get(rows[start[number]]["Z"]) or {}).get("PARTNER") or None
             who = own or by_account or by_start
-            if own and by_account and own != by_account or not who or not self.loaded("POSLOVNI_PARTNER", who):
-                self.hold("BLOCK", "BALANCE_PARTNER_UNCLEAR" if own and by_account and own != by_account else "BALANCE_WITHOUT_PARTNER",
-                          "FIN_NALOG_DNEVNIK", number)
+            place = rows[start[number]]["Z"] or -start[number]
+            if own and by_account and own != by_account:
+                self.hold("BLOCK", "BALANCE_PARTNER_UNCLEAR", "FIN_NALOG_DNEVNIK", number)
                 held_sum[kind] += SUMS[kind] * r["A"]
+                continue
+            if not who or not self.loaded("POSLOVNI_PARTNER", who):
+                nobody[kind, place].append(r)
                 continue
             if r["S"] == 1:
                 self.say("REVIEW", "BALANCE_ROW_REVERSED", "FIN_NALOG_DNEVNIK", number)
             ledger_sum[kind, who] += SUMS[kind] * r["A"]
-            root = rows[start[number]]
-            groups[kind, who, root["Z"] or -root["ID"]].append(r)
-        self.items(groups, words)
+            groups[kind, who, place].append(r)
+        for (kind, _), members in nobody.items():
+            if amount := sum(r["A"] for r in members):
+                held_sum[kind] += SUMS[kind] * amount
+                for r in members:
+                    self.hold("BLOCK", "BALANCE_WITHOUT_PARTNER", "FIN_NALOG_DNEVNIK", r["ID"])
+        self.items(groups, words, rows, start)
+        if rows and not any(sum(r["A"] for r in members) for members in groups.values()):
+            self.say("BLOCK", "LEDGER_HAS_NOTHING_OPEN", "FIN_NALOG_DNEVNIK", None)
+        self.not_booked(rows, {r["Z"] for r in everything.values() if kind_of.get(r["K"]) and r["D"] and r["D"] >= self.day})
         new = {(k, p): a for k, p, a in self.target.execute("SELECT kind, partner_id, SUM(amount) FROM open_item GROUP BY 1, 2")}
         for place in sorted({p for p, a in ledger_sum.items() if a} | set(new)):
             if new.get(place, ZERO) != ledger_sum[place]:
@@ -510,13 +625,16 @@ class OpeningCheck:
                 self.say("REVIEW", "BALANCE_LINKS_IN_A_CIRCLE", "FIN_NALOG_DNEVNIK", number)
         return start, unknown
 
-    def items(self, groups, words):
+    def items(self, groups, words, rows, start):
         want, booked = {}, defaultdict(lambda: ZERO)
         for (kind, partner, _), members in groups.items():
             amount = SUMS[kind] * sum(r["A"] for r in members)
+            me = min(r["ID"] for r in members)
             if amount == 0:
+                if sum(r["F"] for r in members):
+                    self.say("REVIEW", "BALANCE_FOREIGN_REST", "FIN_NALOG_DNEVNIK", me)
                 continue
-            me, first = min(r["ID"] for r in members), sorted(members, key=lambda r: (r["D"], r["ID"]))[0]
+            first = sorted((rows[start[r["ID"]]] for r in members), key=lambda r: (r["D"], r["ID"]))[0]  # the invoice, not what closes it
             document = self.headers.get(first["Z"])
             due = order = foreign = foreign_amount = None
             if document and document["D"] and 1 <= (document["TERMS"] or 0) <= 3659:
@@ -556,7 +674,7 @@ class OpeningCheck:
         for severity, code, table, number, detail in self.target.execute(
                 "SELECT severity, code, source_table, source_id, detail FROM import_issue ORDER BY code, source_id"):
             there[severity, code, table, number] += 1
-            self.find("O7", "HELD" if (table, number) in self.held else "REVIEW", f"{table} {number}", f"{code} {detail}")
+            self.find("O7", "HELD" if (table, number) in self.held or severity == "BLOCK" else "REVIEW", f"{table} {number}", f"{code} {detail}")
         for message in sorted((there - self.said) + (self.said - there), key=str):
             self.find("O7", "LOAD", f"{message[2]} {message[3]}", f"{message[1]} is {'not true' if there[message] > self.said[message] else 'not said'}")
         self.figures["messages"] = dict(sorted(Counter(f"{s} {c}" for s, c, *_ in there.elements()).items()))
@@ -568,6 +686,7 @@ class OpeningCheck:
             self.stock()
             self.orders()
             self.written()
+            self.carried()
             self.balances()
             self.messages()
         count = Counter(f["class"] for f in self.findings)
@@ -578,10 +697,14 @@ class OpeningCheck:
 
 
 def check(source_path, staging_name, target_name, port, crosswalk_path):
+    wrong = reconcile.reconcile(source_path, staging_name, port, crosswalk_path)["count"]["LOAD"]
     source = Source(source_path)
     try:
         with open_target(port, staging_name) as staging, open_target(port, target_name) as target:
-            return OpeningCheck(source, staging, target, crosswalk_path.read_bytes()).run()
+            work = OpeningCheck(source, staging, target, crosswalk_path.read_bytes())
+            if wrong:
+                work.find("O1", "LOAD", "staging database", f"is not a correct load of this source: {wrong} differences, see reconcile.py")
+            return work.run()
     finally:
         source.close()
 

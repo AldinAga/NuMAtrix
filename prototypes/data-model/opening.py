@@ -6,7 +6,8 @@ STAGING is a database that migrate.py filled from the same source and reconcile.
 the master data, the prices that are still valid, one document with the stock of each site, the open orders with their
 advances, and the unpaid amounts of partners. ACIS documents dated before the day count, later ones do not.
 Everything happens in one transaction; what is not clear is held back and listed. Rules: ADR-0024 and
-docs/database/new-model/OPENING-STATE.md.
+docs/database/new-model/OPENING-STATE.md. Before that, reconcile.py compares STAGING with SOURCE; a single difference
+stops the program, so that an old copy cannot be used by mistake.
 """
 import argparse
 import datetime as dt
@@ -16,6 +17,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
+import reconcile
 from common import HERE, Source, open_target
 from migrate import BALANCE, LOSSY, ORDER, Loader, copy, key, number, text
 
@@ -50,6 +52,7 @@ class Opening(Loader):
         self.left_out["prices that are no longer valid"] = (
             len(self.old("SELECT 1 FROM price_list_entry")) + len(self.old("SELECT 1 FROM price_rule"))
             - len(self.out["price_list_entry"]) - len(self.out["price_rule"]))
+        self.said = set()
         self.services = {r["id"] for r in self.out["item"] if r["kind"] == "SERVICE"}
         self.site_kind = {r["id"]: r["kind"] for r in self.out["site"]}
 
@@ -57,9 +60,24 @@ class Opening(Loader):
         from psycopg.rows import dict_row
         return self.staging.cursor(row_factory=dict_row).execute(sql, {"day": self.day}).fetchall()
 
+    def still_held(self):
+        """What the staging load held back is missing here too, unless it has no meaning for the day."""
+        ended = {("AKCIJA_IZLAZ_DNEVNIK", r["ID"]) for r in self.source.table("AKCIJA_IZLAZ_DNEVNIK", "ID, KRAJ_AKCIJE")
+                 if r["KRAJ_AKCIJE"] and r["KRAJ_AKCIJE"] < self.day}
+        for r in self.old("SELECT severity, code, source_table, source_id, detail FROM import_issue WHERE severity = 'BLOCK' ORDER BY id"):
+            table = r["source_table"].removeprefix("RM_")
+            header = self.headers.get(r["source_id"]) if table == "ZAGLAVLJE" else None
+            if header and header["DATUM_DOKUMENTA"] and header["DATUM_DOKUMENTA"] >= self.day or (table, r["source_id"]) in ended:
+                self.left_out["rows held back in the staging load that are later or have ended"] += 1
+            else:
+                self.issues.append(tuple(r.values()))
+        held = {r["source_id"] for r in self.old("SELECT source_id FROM import_quarantine WHERE source_table LIKE '%%ZAGLAVLJE'")}
+        self.incomplete = {(self.headers[r["ZAGLAVLJE_ID"]]["OBJEKAT_ID"], r["ARTIKAL_ID"])
+                           for r in self.source.table("DNEVNIK", "ID, ZAGLAVLJE_ID, ARTIKAL_ID") if r["ZAGLAVLJE_ID"] in held}
+
     def convert(self):
         self.headers = {r["ID"]: r for r in self.source.table("ZAGLAVLJE", (
-            "ID, VRSTA_DOKUMENTA_ID, OBJEKAT_ID, POSLOVNI_PARTNER_ID, ADRESA_PP_ID, KONTAKT_ID, DATUM_DOKUMENTA, DATUM_PROMETA, "
+            "ID, VRSTA_DOKUMENTA_ID, OBJEKAT_ID, INT_OBJEKAT_ID, POSLOVNI_PARTNER_ID, ADRESA_PP_ID, KONTAKT_ID, DATUM_DOKUMENTA, DATUM_PROMETA, "
             "DATUM_KNJIZENJA, DATUM_ISPORUKE, PREFIKS, BROJ_DOKUMENTA, SUFIKS, BROJ_DOKUMENTA_PP, DATUM_DOK_PP, NACIN_PLACANJA_ID, "
             "VALUTA_ID, KURS, OBRADJEN, STORNO, ROK_PLACANJA, AVANS_PROCENAT, AVANS_IZNOS, ZAGLAVLJE_ID, NAPOMENA"))}
         self.parents = defaultdict(set)  # a document and the documents it was made from
@@ -69,11 +87,14 @@ class Opening(Loader):
         for r in self.source.table("ZAGLAVLJE_VEZA", "ID, ZAGLAVLJE_ID, KREIRAN_OD_ZAGLAVLJE_ID"):
             if key(r["ZAGLAVLJE_ID"]) and key(r["KREIRAN_OD_ZAGLAVLJE_ID"]) and r["ZAGLAVLJE_ID"] != r["KREIRAN_OD_ZAGLAVLJE_ID"]:
                 self.parents[r["ZAGLAVLJE_ID"]].add(r["KREIRAN_OD_ZAGLAVLJE_ID"])
+        self.still_held()
         self.orders()
         self.balances()
+        self.not_booked()
         self.last = {t: max((r["id"] for r in self.out[t]), default=0) for t in ("document", "document_line", "document_kind")}
         self.stock()
         self.reservations()
+        self.transfers()
 
     def next(self, table):
         self.last[table] += 1
@@ -118,7 +139,7 @@ class Opening(Loader):
         for r in self.old("SELECT site_id, item_id, SUM(quantity) AS quantity, SUM(cost_amount) AS cost FROM stock_movement "
                           "WHERE movement_date < %(day)s GROUP BY 1, 2 ORDER BY 1, 2"):
             site, item, quantity, cost = r["site_id"], r["item_id"], r["quantity"], r["cost"]
-            place = f"site {site}, {quantity} pieces or units"
+            place = f"site {site}, {quantity} pieces or units" + (", held documents are missing" if (site, item) in self.incomplete else "")
             if item in self.services:  # ACIS also counts how many services were sold
                 self.left_out["counted quantities of services"] += 1
                 continue
@@ -166,6 +187,15 @@ class Opening(Loader):
             self.out["stock_reservation"].append({"document_line_id": me, "document_id": documents[site], "site_id": site,
                                                   "item_id": item, "quantity": quantity})
 
+    def transfers(self):
+        """Goods that left one site before the day and did not arrive at the other, or the reverse."""
+        for r in self.old("SELECT LEAST(d.site_id, d.counter_site_id) AS a, GREATEST(d.site_id, d.counter_site_id) AS b, m.item_id, "
+                          "SUM(m.quantity) AS q FROM stock_movement m JOIN document d ON d.id = m.document_id JOIN document_kind k ON "
+                          "k.id = d.document_kind_id WHERE k.flow = 'INTERNAL' AND d.counter_site_id IS NOT NULL AND d.document_date < %(day)s "
+                          "GROUP BY 1, 2, 3 HAVING ABS(SUM(m.quantity)) >= 0.01 ORDER BY 1, 2, 3"):
+            if r["item_id"] not in self.services:
+                self.issue("REVIEW", "TRANSFER_NOT_IN_BALANCE", "ARTIKAL", r["item_id"], f"sites {r['a']} and {r['b']}, {r['q']}")
+
     # -- orders ----------------------------------------------------------------------------------
     def orders(self):
         kinds, walk = {}, self.crosswalk["order_kinds"]
@@ -181,12 +211,14 @@ class Opening(Loader):
                                    "TARIFA_ULAZ_ID, NAPOMENA, " + ", ".join(dict.fromkeys(sum(ORDER_AMOUNTS.values(), ())))
                                    + "".join(f", PROC_RAB{n}, VRED_RAB{n}" for n in range(1, 6))):
             lines[r["ZAGLAVLJE_ID"]].append(r)
-        self.delivered, self.children = self.deliveries(kinds)
+        self.deliveries(kinds)
         for me, row in self.headers.items():
             if row["VRSTA_DOKUMENTA_ID"] not in kinds:
                 continue
             if row["OBRADJEN"] == 1:
                 self.left_out["orders that ACIS marks as processed"] += 1
+                if me in self.later and row["DATUM_DOKUMENTA"] and row["DATUM_DOKUMENTA"] < self.day:
+                    self.issue("REVIEW", "ORDER_PROCESSED_LATER", "ZAGLAVLJE", me, f"by documents {sorted(self.later[me])} of the day or later")
             elif row["DATUM_DOKUMENTA"] and row["DATUM_DOKUMENTA"] >= self.day:
                 self.left_out["orders dated on or after the day"] += 1
             elif problem := self.order_problem(row, kinds[row["VRSTA_DOKUMENTA_ID"]], lines[me]):
@@ -195,25 +227,53 @@ class Opening(Loader):
             else:
                 self.order(row, kinds[row["VRSTA_DOKUMENTA_ID"]], lines[me])
 
+    def orders_of(self, me, kinds):
+        """The nearest orders that a document was made from, directly or over other documents."""
+        found, seen, wait = set(), {me}, [me]
+        while wait:
+            for parent in self.parents.get(wait.pop(), ()):
+                if parent in self.headers and parent not in seen:
+                    seen.add(parent)
+                    if self.headers[parent]["VRSTA_DOKUMENTA_ID"] in kinds:
+                        found.add(parent)
+                    else:
+                        wait.append(parent)
+        return found
+
     def deliveries(self, kinds):
-        """Quantity per order and item on documents made from it, and the documents themselves."""
-        found, children = defaultdict(lambda: defaultdict(Decimal)), defaultdict(set)
-        for child, parents in self.parents.items():
-            row = self.headers.get(child)
-            if row and row["VRSTA_DOKUMENTA_ID"] not in kinds and row["DATUM_DOKUMENTA"] and row["DATUM_DOKUMENTA"] < self.day:
-                for parent in parents:
-                    if parent in self.headers and self.headers[parent]["VRSTA_DOKUMENTA_ID"] in kinds:
-                        children[parent].add(child)
-        owners = defaultdict(set)
-        for parent, documents in children.items():
-            for child in documents:
-                owners[child].add(parent)
+        """Quantity per order and item on the sales or purchases made from it. Other documents are only listed."""
+        reserved_at = {r["ID"]: key(r["OBJEKAT_ID_01_ZA_REZERVACIJE"]) for r in self.source.table("OBJEKAT", "ID, OBJEKAT_ID_01_ZA_REZERVACIJE")}
+        self.delivered = defaultdict(lambda: defaultdict(Decimal))
+        self.children, self.others, self.later, self.followed = (defaultdict(set) for _ in range(4))
+        self.returned, owners = set(), {}
+        for child, row in self.headers.items():
+            site, counter, day = row["OBJEKAT_ID"], key(row["INT_OBJEKAT_ID"]), row["DATUM_DOKUMENTA"]
+            mine = kinds.get(row["VRSTA_DOKUMENTA_ID"])
+            flow = mine["side"] if mine else self.crosswalk["document_kinds"].get(str(row["VRSTA_DOKUMENTA_ID"]), {}).get("flow")
+            sets_aside = counter and (reserved_at.get(counter) == site or reserved_at.get(site) == counter)
+            for order in self.orders_of(child, kinds):
+                entry = kinds[self.headers[order]["VRSTA_DOKUMENTA_ID"]]
+                same = entry and entry["side"] == flow and not sets_aside
+                if row["VRSTA_DOKUMENTA_ID"] in kinds:
+                    where = self.followed if same else None
+                elif day is None or day >= self.day:
+                    where = self.later if same else None
+                else:
+                    where = self.children if same else self.others
+                    if same:
+                        owners.setdefault(child, set()).add(order)
+                if where is not None:
+                    where[order].add(child)
+        self.shared = set()
         for r in self.source.table("DNEVNIK", "ID, ZAGLAVLJE_ID, ARTIKAL_ID, ULAZ, IZLAZ"):
-            for parent in owners.get(r["ZAGLAVLJE_ID"], ()):
-                found[parent][r["ARTIKAL_ID"]] += number(r["IZLAZ"]) - number(r["ULAZ"])
-        with_lines = {r["Z"] for r in self.source.rows(f"SELECT DISTINCT ZAGLAVLJE_ID AS Z FROM {self.source.name('DNEVNIK')}")}
-        self.shared = {parent for child, parents in owners.items() if len(parents) > 1 and child in with_lines for parent in parents}
-        return found, children
+            orders = owners.get(r["ZAGLAVLJE_ID"], ())
+            if len(orders) > 1:
+                self.shared |= orders
+            for order in orders:
+                quantity = number(r["IZLAZ"]) - number(r["ULAZ"])
+                self.delivered[order][r["ARTIKAL_ID"]] += quantity
+                if (quantity < 0) == (kinds[self.headers[order]["VRSTA_DOKUMENTA_ID"]]["side"] == "SALE") and quantity:
+                    self.returned.add(order)
 
     def order_problem(self, row, entry, lines):
         """The first reason why an order cannot be taken over."""
@@ -279,7 +339,7 @@ class Opening(Loader):
             contact = key(row["KONTAKT_ID"])
             self.issue("REVIEW", "ORDER_CUSTOMER_IS_CONTACT" if contact else "ORDER_WITHOUT_PARTNER", "ZAGLAVLJE", me, str(contact or ""))
         owners = {r["id"]: r["partner_id"] for r in self.out["partner_address"]}
-        if address and owners.get(address) != partner:
+        if address and (address not in owners or owners[address] != partner):
             self.issue("REVIEW", "ADDRESS_OF_ANOTHER_PARTNER", "ZAGLAVLJE", me, str(address))
             address = None
         if payment and not self.known("NACIN_PLACANJA", payment):
@@ -295,6 +355,12 @@ class Opening(Loader):
                           currency_code=currency, exchange_rate=rate if currency != self.base else 1, note=text(row["NAPOMENA"]))
         self.out["order_terms"].append({"document_id": me, "delivery_date": row["DATUM_ISPORUKE"],
                                         "advance_percent": number(row["AVANS_PROCENAT"]), "advance_amount": number(row["AVANS_IZNOS"])})
+        if damaged := [c for c in ("PREFIKS", "SUFIKS", "BROJ_DOKUMENTA_PP", "NAPOMENA") if row[c] and LOSSY.search(row[c])]:
+            self.issue("REVIEW", "TEXT_MAY_BE_DAMAGED", "ZAGLAVLJE", me, " ".join(damaged))
+        for documents, code in ((self.others[me], "ORDER_HAS_OTHER_DOCUMENTS"), (self.followed[me], "ORDER_FOLLOWED_BY_ORDER"),
+                                (me in self.returned and self.children[me], "ORDER_HAS_RETURN")):
+            if documents:
+                self.issue("REVIEW", code, "ZAGLAVLJE", me, f"documents {sorted(documents)}")
         done = self.allocate(me, entry, lines)
         if any(d for d, _ in done.values()):
             self.issue("REVIEW", "ORDER_PARTLY_DELIVERED", "ZAGLAVLJE", me, f"documents {sorted(self.children[me])}")
@@ -308,6 +374,8 @@ class Opening(Loader):
                 self.issue("REVIEW", "NET_PLUS_VAT_IS_NOT_GROSS", "DNEVNIK_PRIV", line, " ".join(map(str, prices[2:])))
             if text(r["NAPOMENA"]) and LOSSY.search(r["NAPOMENA"]):
                 self.issue("REVIEW", "TEXT_MAY_BE_DAMAGED", "DNEVNIK_PRIV", line, "NAPOMENA")
+            if any(prices[2:]) and not self.order_tax(entry, r):
+                self.issue("REVIEW", "LINE_TAX_EMPTY", "DNEVNIK_PRIV", line, " ".join(map(str, prices[2:])))
             self.map["DNEVNIK_PRIV", line] = ("document_line", line)
             self.line_row(id=line, document_id=me, line_no=position, item_id=r["ARTIKAL_ID"], direction="NONE", quantity=sum(done[line]),
                           list_price_net=prices[0], list_price_gross=prices[1], net_amount=prices[2], vat_amount=prices[3],
@@ -327,9 +395,9 @@ class Opening(Loader):
     # -- what partners owe and are owed ------------------------------------------------------------
     def balances(self):
         """Every booked row on the listed accounts belongs to one open amount, or is held back. Paid amounts disappear."""
-        accounts = {}
+        accounts, codes = {}, {}
         for r in self.source.table("KONTO", "ID, OZNAKA"):
-            code = text(r["OZNAKA"]) or ""
+            code = codes[r["ID"]] = text(r["OZNAKA"]) or ""
             fits = [p for p in self.crosswalk["balance_accounts"] if code.startswith(p)]
             if fits:
                 accounts[r["ID"]] = self.crosswalk["balance_accounts"][max(fits, key=len)]
@@ -338,20 +406,33 @@ class Opening(Loader):
             for column in ("KONTO_KUP", "KONTO_DOB"):
                 owners[r[column]].add(r["ID"])
         journals = {r["ID"]: r["DATUM"] for r in self.source.table("FIN_NALOG", "ID, DATUM")}
-        rows = {}
+        rows, elsewhere = {}, defaultdict(Decimal)
+        self.booked, self.booked_later, self.dates = set(), set(), {}
         for r in self.source.table("FIN_NALOG_DNEVNIK", (
                 "ID, FIN_NALOG_ID, DATUM, KONTO_ID, OPIS, ZAGLAVLJE_ID, DUGUJE, POTRAZUJE, STORNO, ID_REDA_ZA_ZATVARANJE, "
                 "VALUTA_ID, KONTAKT_ID, DUGUJE_DRUGA_VALUTA, POTRAZUJE_DRUGA_VALUTA")):
+            r["DATUM"] = self.dates[r["ID"]] = r["DATUM"] or journals.get(r["FIN_NALOG_ID"])
             if r["KONTO_ID"] not in accounts:
+                if r["DATUM"] is None or r["DATUM"] < self.day:
+                    if r["KONTO_ID"] in codes:
+                        elsewhere[r["KONTO_ID"]] += number(r["DUGUJE"]) - number(r["POTRAZUJE"])
+                    else:
+                        self.hold("FIN_NALOG_DNEVNIK", r["ID"], "BALANCE_WITHOUT_ACCOUNT", f"{r['DUGUJE']} {r['POTRAZUJE']}, account {r['KONTO_ID']}")
                 continue
-            r["DATUM"] = r["DATUM"] or journals.get(r["FIN_NALOG_ID"])
             if r["DATUM"] is None:
                 self.hold("FIN_NALOG_DNEVNIK", r["ID"], "BALANCE_WITHOUT_DATE", f"{r['DUGUJE']} {r['POTRAZUJE']}")
             elif r["DATUM"] >= self.day:
                 self.left_out["booked rows dated on or after the day"] += 1
+                self.booked_later.add(r["ZAGLAVLJE_ID"])
             else:
                 rows[r["ID"]] = r
-        groups = defaultdict(list)
+                self.booked.add(r["ZAGLAVLJE_ID"])
+        for account, amount in elsewhere.items():  # the ledger is not taken over, but nobody may owe money without being listed
+            if account in owners:
+                self.issue("BLOCK", "PARTNER_ACCOUNT_NOT_LISTED", "KONTO", account, f"{codes[account]}, balance {amount}")
+            elif amount:
+                self.issue("INFO", "ACCOUNT_NOT_TAKEN_OVER", "KONTO", account, f"{codes[account]}, balance {amount}")
+        groups, nobody = defaultdict(list), defaultdict(list)
         for me, r in rows.items():
             root = self.root(rows, r)
             mine, only = self.document_partner(r), owners[r["KONTO_ID"]]
@@ -359,17 +440,25 @@ class Opening(Loader):
                 self.hold("FIN_NALOG_DNEVNIK", me, "BALANCE_PARTNER_UNCLEAR", f"document {mine}, account {min(only)}")
                 continue
             partner = mine or (min(only) if len(only) == 1 else None) or self.document_partner(root)
+            place = ("document", root["ZAGLAVLJE_ID"]) if key(root["ZAGLAVLJE_ID"]) else ("row", root["ID"])
             if not partner or not self.known("POSLOVNI_PARTNER", partner):
-                self.hold("FIN_NALOG_DNEVNIK", me, "BALANCE_WITHOUT_PARTNER",
-                          f"{r['DUGUJE']} {r['POTRAZUJE']}, contact {r['KONTAKT_ID'] or 0}")
+                nobody[accounts[r["KONTO_ID"]], place].append(r)
                 continue
             if r["STORNO"] == 1:
                 self.issue("REVIEW", "BALANCE_ROW_REVERSED", "FIN_NALOG_DNEVNIK", me, "counted, as in the sums of ACIS")
-            place = ("document", root["ZAGLAVLJE_ID"]) if key(root["ZAGLAVLJE_ID"]) else ("row", root["ID"])
-            groups[accounts[r["KONTO_ID"]], partner, place].append(r)
+            groups[accounts[r["KONTO_ID"]], partner, place].append((root, r))
+        for members in nobody.values():
+            if sum(number(r["DUGUJE"]) - number(r["POTRAZUJE"]) for r in members):
+                for r in members:
+                    self.hold("FIN_NALOG_DNEVNIK", r["ID"], "BALANCE_WITHOUT_PARTNER",
+                              f"{r['DUGUJE']} {r['POTRAZUJE']}, contact {r['KONTAKT_ID'] or 0}")
+            else:
+                self.left_out["booked rows of settled amounts"] += len(members)
         tied = defaultdict(Decimal)
         for (kind, partner, _), members in groups.items():
-            self.open_item(kind, partner, members, tied)
+            self.open_item(kind, partner, min((root for root, _ in members), key=lambda r: (r["DATUM"], r["ID"])), [r for _, r in members], tied)
+        if rows and not self.out["open_item"]:
+            self.issue("BLOCK", "LEDGER_HAS_NOTHING_OPEN", "FIN_NALOG_DNEVNIK", None, "every account is settled; perhaps the year was closed in the copy")
         for terms in self.out["order_terms"]:
             if terms["advance_amount"] and terms["advance_amount"] != tied[terms["document_id"]]:
                 self.issue("REVIEW", "ADVANCE_DIFFERS_FROM_ORDER", "ZAGLAVLJE", terms["document_id"],
@@ -384,7 +473,8 @@ class Opening(Loader):
         path = [row["ID"]]
         while target := key(rows[path[-1]]["ID_REDA_ZA_ZATVARANJE"]):
             if target not in rows:
-                self.issue("REVIEW", "BALANCE_CLOSES_UNKNOWN_ROW", "FIN_NALOG_DNEVNIK", path[-1], str(target))
+                later = self.dates.get(target) and self.dates[target] >= self.day
+                self.said_once("BALANCE_CLOSES_LATER_ROW" if later else "BALANCE_CLOSES_UNKNOWN_ROW", path[-1], str(target))
                 break
             if target in path:
                 if target != path[-1]:
@@ -393,13 +483,32 @@ class Opening(Loader):
             path.append(target)
         return rows[path[-1]]
 
-    def open_item(self, kind, partner, members, tied):
+    def said_once(self, code, row, detail):
+        if (code, row) not in self.said:
+            self.said.add((code, row))
+            self.issue("REVIEW", code, "FIN_NALOG_DNEVNIK", row, detail)
+
+    def not_booked(self):
+        """Goods of these documents are in the opening stock, but what is owed for them is not in the ledger of the day."""
+        waiting = defaultdict(list)
+        for r in self.old("SELECT d.id, d.document_kind_id AS kind, SUM(ABS(l.gross_amount)) AS gross FROM document d JOIN document_kind k ON "
+                          "k.id = d.document_kind_id JOIN document_line l ON l.document_id = d.id WHERE k.flow IN ('SALE', 'PURCHASE') AND "
+                          "d.partner_id IS NOT NULL AND d.document_date < %(day)s GROUP BY 1, 2 HAVING SUM(ABS(l.gross_amount)) <> 0 ORDER BY 1"):
+            if r["id"] in self.booked_later - self.booked:
+                self.issue("REVIEW", "DOCUMENT_BOOKED_LATER", "ZAGLAVLJE", r["id"], f"gross {r['gross']}")
+            elif r["id"] not in self.booked:
+                waiting[r["kind"]].append(r["gross"])
+        for kind, amounts in waiting.items():
+            self.issue("REVIEW", "DOCUMENTS_NOT_BOOKED", "VRSTA_DOKUMENTA", kind, f"{len(amounts)} documents, gross {sum(amounts)}")
+
+    def open_item(self, kind, partner, first, members, tied):
         sign = 1 if kind in ("RECEIVABLE", "ADVANCE_PAID") else -1
         amount = sign * sum(number(r["DUGUJE"]) - number(r["POTRAZUJE"]) for r in members)
         if not amount:
             self.left_out["booked rows of settled amounts"] += len(members)
+            if rest := sum(number(r["DUGUJE_DRUGA_VALUTA"]) - number(r["POTRAZUJE_DRUGA_VALUTA"]) for r in members):
+                self.issue("REVIEW", "BALANCE_FOREIGN_REST", "FIN_NALOG_DNEVNIK", min(r["ID"] for r in members), f"partner {partner}, {sign * rest}")
             return
-        first = min(members, key=lambda r: (r["DATUM"], r["ID"]))
         me = min(r["ID"] for r in members)
         if amount < 0:
             self.issue("REVIEW", "BALANCE_ON_OTHER_SIDE", "FIN_NALOG_DNEVNIK", me, f"{kind} {amount}")
@@ -446,7 +555,7 @@ def write(opening, target, crosswalk_hash):
     source = opening.source
     cursor.execute("INSERT INTO import_run (source_name, posting_set, started_at, crosswalk_sha256, opening_day) "
                    "VALUES ('invented sample', %s, now(), %s, %s)", (source.set, crosswalk_hash, opening.day))
-    kept = {t: {r["id"] for r in opening.out[t]} for t in COPIED if opening.out[t] and "id" in opening.out[t][0]}
+    kept = {t: {r["id"] for r in opening.out[t]} for t in COPIED if not opening.out[t] or "id" in opening.out[t][0]}
     copy(cursor, "import_map", ("source_table", "source_id", "target_table", "target_id"),
          ((source.name(t), i, where, id_) for (t, i), (where, id_) in opening.map.items() if where not in kept or id_ in kept[where] or where in NEW))
     copy(cursor, "import_quarantine", ("source_table", "source_id", "code"),
@@ -463,6 +572,8 @@ def write(opening, target, crosswalk_hash):
 
 def make(source_path, staging_name, target_name, day, port, crosswalk_path):
     raw = crosswalk_path.read_bytes()
+    if wrong := reconcile.reconcile(source_path, staging_name, port, crosswalk_path)["count"]["LOAD"]:
+        raise SystemExit(f"the staging database is not a correct load of this source: {wrong} differences, see reconcile.py")
     source = Source(source_path)
     try:
         with open_target(port, staging_name) as staging, open_target(port, target_name) as target:
@@ -471,7 +582,11 @@ def make(source_path, staging_name, target_name, day, port, crosswalk_path):
                 raise SystemExit("the staging database was not filled from this source with this crosswalk")
             opening = Opening(source, staging, day, json.loads(raw))
             opening.convert()
-            write(opening, target, hashlib.sha256(raw).hexdigest())
+            try:
+                write(opening, target, hashlib.sha256(raw).hexdigest())
+            except Exception as error:
+                error.add_note("nothing was written; messages so far: " + str(Counter(code for _, code, *_ in opening.issues)))
+                raise
     finally:
         source.close()
     return opening

@@ -2,6 +2,7 @@
 import contextlib
 import datetime as dt
 import functools
+import shutil
 import sys
 import unittest
 from decimal import Decimal
@@ -143,10 +144,19 @@ class Opening(unittest.TestCase):
             "ITEM_NOT_LOADED", "BALANCE_WITHOUT_DATE", "BALANCE_WITHOUT_PARTNER", "BALANCE_PARTNER_UNCLEAR", "BALANCE_ROW_REVERSED",
             "BALANCE_CLOSES_UNKNOWN_ROW", "BALANCE_LINKS_IN_A_CIRCLE", "BALANCE_ON_OTHER_SIDE", "BALANCE_IN_FOREIGN_CURRENCY",
             "OPENING_NEGATIVE_STOCK", "OPENING_VALUE_WITHOUT_QUANTITY", "OPENING_COST_UNUSABLE", "OPENING_WITHOUT_PRICE",
-            "OPENING_PRICE_PER_PIECE"}, {m.split()[1] for m in got["figures"]["messages"]})
+            "OPENING_PRICE_PER_PIECE", "ORDER_HAS_OTHER_DOCUMENTS", "ORDER_HAS_RETURN", "ORDER_FOLLOWED_BY_ORDER", "ORDER_PROCESSED_LATER",
+            "ADDRESS_OF_ANOTHER_PARTNER", "TEXT_MAY_BE_DAMAGED", "LINE_TAX_EMPTY", "BALANCE_WITHOUT_ACCOUNT", "PARTNER_ACCOUNT_NOT_LISTED",
+            "BALANCE_CLOSES_LATER_ROW", "BALANCE_FOREIGN_REST", "DOCUMENT_BOOKED_LATER", "DOCUMENTS_NOT_BOOKED",
+            "ITEM_WITHOUT_UNIT", "PROMOTION_FOR_OTHER_HOLDER"}, {m.split()[1] for m in got["figures"]["messages"]})
         with self.checker.open_target(PORT, DATABASE + "o_defects") as target:
             amounts = dict(target.execute("SELECT partner_id, SUM(amount) FROM open_item WHERE partner_id IN (12, 13, 15, 16) GROUP BY 1").fetchall())
             self.assertEqual(amounts, {12: 40, 13: 50, 15: -35, 16: 1170})  # 90 - 40 - 10; 80 - 30; overpaid; in euros
+            self.assertEqual(target.execute("SELECT amount, item_date, due_date FROM open_item WHERE partner_id = 18").fetchall(),
+                             [(150, dt.date(2026, 6, 10), dt.date(2026, 6, 20))])  # paid in part before the invoice
+            self.assertEqual(target.execute("SELECT l.item_id, l.quantity, COALESCE(o.delivered_quantity, 0) FROM document_line l JOIN order_terms t "
+                                            "USING (document_id) LEFT JOIN order_opening o ON o.document_line_id = l.id WHERE l.item_id IN (36, 37) "
+                                            "AND l.quantity IN (2, 4) ORDER BY 1").fetchall(),
+                             [(36, 2, 0), (37, 4, 2)])  # set aside is not delivered; 3 delivered and 1 returned
             self.assertEqual(target.execute("SELECT foreign_currency, foreign_amount FROM open_item WHERE partner_id = 16").fetchall(), [("EUR", 10)])
 
     def test_every_planted_fault_is_noticed(self):
@@ -213,6 +223,51 @@ class Opening(unittest.TestCase):
             self.assertEqual(target.execute("SELECT COUNT(*) FROM open_item WHERE partner_id = 8").fetchone(), (0,))  # paid on 20 June
             self.assertEqual(target.execute("SELECT COUNT(*) FROM document WHERE partner_id = 7").fetchone(), (1,))   # ordered on 16 June
             self.assertEqual(target.execute("SELECT COUNT(*) FROM stock_reservation").fetchone(), (5,))
+
+    def test_a_day_on_which_no_offer_is_valid_any_more(self):
+        for name in ("clean", "defects"):
+            self.database("o_2027")
+            self.make(name, dt.date(2027, 1, 1), "2027")
+            got = self.result(name, "2027")
+            self.assertEqual(got["count"]["LOAD"], 0, got["findings"][:5])
+            with self.checker.open_target(PORT, DATABASE + "o_2027") as target:
+                self.assertEqual(target.execute("SELECT COUNT(*) FROM price_rule").fetchone()[0], 0 if name == "clean" else mock.ANY)
+
+    def changed(self, name, sql):
+        """A copy of a sample in which one statement was run."""
+        from harness.bench import connect
+        self.source[name] = str(Path(self.folder.name, f"{name}.fdb"))
+        shutil.copyfile(self.source["clean"], self.source[name])
+        connection = connect(Path(self.source[name]))
+        connection.cursor().execute(sql)
+        connection.commit()
+        connection.close()
+
+    def test_a_staging_database_of_another_copy_is_refused(self):
+        self.changed("newer", "UPDATE ARTIKAL SET NAZIV = 'RENAMED' WHERE ID = 5")
+        self.database("o_newer")
+        with self.assertRaisesRegex(SystemExit, "not a correct load"):
+            self.make("newer", staging="clean")
+        got = self.checker.check(self.source["newer"], DATABASE + "s_clean", DATABASE + "o_clean", PORT, WALK)
+        self.assertFalse(got["correct"])
+
+    def test_what_the_staging_load_held_back_blocks_the_opening(self):
+        self.changed("held", "UPDATE ARTIKAL SET JEDINICA_MERE_ID = NULL WHERE ID = 58")
+        self.database("s_held")
+        self.migrate.migrate(self.source["held"], DATABASE + "s_held", PORT, WALK)
+        self.database("o_held")
+        self.make("held")
+        got = self.result("held")
+        self.assertTrue(got["correct"], got["findings"][:5])
+        self.assertFalse(got["nothing_blocked"])
+
+    def test_a_closed_ledger_is_not_taken_for_a_settled_one(self):
+        self.changed("closed", "UPDATE FIN_NALOG_DNEVNIK SET DUGUJE = 0, POTRAZUJE = 0")
+        self.database("o_closed")
+        self.make("closed", staging="clean")
+        got = self.checker.check(self.source["closed"], DATABASE + "s_clean", DATABASE + "o_closed", PORT, WALK)
+        self.assertEqual((got["correct"], got["nothing_blocked"]), (True, False), got["findings"][:5])
+        self.assertIn("BLOCK LEDGER_HAS_NOTHING_OPEN", got["figures"]["messages"])
 
     def test_a_wrong_staging_database_or_a_full_target_is_refused(self):
         self.database("o_refused")

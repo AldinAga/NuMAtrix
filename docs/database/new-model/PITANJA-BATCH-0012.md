@@ -46,6 +46,10 @@ Do odgovora program za prenos ne pogađa: dokument čije značenje ne zna zadrž
 | 14 | Dimenzije artikala: centimetri ili milimetri? | ACIS ne beleži jedinicu |
 | 15 | Vrednosti parametara 22, 79, 146, 171, 172 i 186 | Prodaja na komad, kurs, PDV kod promene cene, izbor cenovnika |
 | 21 | Koje vrste akcija i posebnih cena se koriste: za koga (kupac, grupa, svi, kontakt), na šta (artikal, grupa, dobavljač, proizvođač) i ima li popusta po količini ili iznosu? | Vlasnik je 26.12.2026. potvrdio da se koriste. Prenose se za kupca, grupu kupaca i sve, na artikal, grupu artikala ili sve artikle. Ostale program zadržava |
+| 32 | Koji rok plaćanja važi: broj dana sa dokumenta, datum plaćanja sa dokumenta ili datum sa stavke naloga? | Broj dana sa dokumenta |
+| 33 | Knjiže li se zatvaranja konta 31.12. pre nego što bi se uzelo početno stanje? | Početno stanje uzeti pre tih knjiženja, inače su svi saldi nula |
+| 34 | Da li su svi računi i prijemi proknjiženi pre dana početka? | Program ispisuje šta nije; proknjižiti pre početka |
+| 35 | Kod prodaje na komad ACIS umanjuje vrednost zalihe za punu cenu paketa po svakom komadu. Ispraviti vrednost pre početka? | Da, u ACIS-u, uz popis |
 | 30 | Kako se u ACIS-u označava da je porudžbina završena? | Proba uzima polje „obrađen". Ako se ne popunjava, stare porudžbine bi se pojavile kao otvorene |
 | 31 | Jesu li kupci u prodavnicama upisani kao partneri ili kao kontakti? | Kontakti još nisu u modelu, pa bi porudžbina ostala bez kupca |
 | 16 | Kada klijent preračunava trenutno stanje, i da li to neko pokreće ručno? | Objašnjava razlike između stanja i dokumenata |

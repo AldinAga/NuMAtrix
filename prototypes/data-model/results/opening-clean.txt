@@ -36,5 +36,8 @@
        1 left out: orders dated on or after the day
        1 left out: orders that ACIS marks as processed
      390 left out: prices that are no longer valid
+INFO   ACCOUNT_NOT_TAKEN_OVER: 3
+REVIEW DOCUMENTS_NOT_BOOKED: 4
 REVIEW OPENING_PRICE_PER_PIECE: 6
 REVIEW ORDER_PARTLY_DELIVERED: 1
+REVIEW TRANSFER_NOT_IN_BALANCE: 2

@@ -36,7 +36,7 @@
   "status": "TESTING",
   "evidence": [
     "2026-12-26: requested through the coordinator after the owner answered that the new system starts blank in 2027 and that special offers are used",
-    "2026-12-26: 36 tests with PostgreSQL 18.7, Firebird 3 and Firebird 5 passed before the review; output in prototypes/data-model/results/"
+    "2026-12-26: first review of commit 47d2978: independent-code-reviewer asked for changes and financial-reconciliation-specialist did not validate; the arithmetic agreed, but gaps in the data were not reported"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",

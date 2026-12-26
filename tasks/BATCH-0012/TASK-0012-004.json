@@ -9,8 +9,7 @@
   "inputs": [
     "TASK-0012-001",
     "TASK-0012-002",
-    "TASK-0012-003",
-    "TASK-0012-005"
+    "TASK-0012-003"
   ],
   "allowed_files": [
     "docs/adr/",
@@ -24,8 +23,7 @@
     "tasks/"
   ],
   "dependencies": [
-    "TASK-0012-003",
-    "TASK-0012-005"
+    "TASK-0012-003"
   ],
   "expected_output": "ADR-0022 to ADR-0024, registers, report",
   "acceptance_criteria": [
@@ -37,7 +35,7 @@
     "python tools/governance/validate.py"
   ],
   "risk": "LOW",
-  "status": "TESTING",
+  "status": "ACCEPTED",
   "evidence": [
     "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
     "2026-12-26: 25 tests with PostgreSQL 18.7, Firebird 3 and Firebird 5 pass on commit 35990e5; output in prototypes/data-model/results/",

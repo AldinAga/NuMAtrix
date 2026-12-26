@@ -10,7 +10,7 @@ The owner decided on 2026-12-26 that the new system starts blank in 2027 and tha
 ## Decision
 1. No old document is moved. For a chosen day the new database gets master data, prices that are still valid, one stock document for each site, open orders, and one open item for each unpaid amount or unused advance.
 2. The day is a parameter. ACIS documents dated before it count, later ones do not.
-3. Stock is added up from ACIS documents in a staging database that passed ADR-0023's reconciliation. The staging database is dropped.
+3. Stock is added up from ACIS documents in a staging database. The program repeats ADR-0023's reconciliation first and stops at a difference; what the staging load held back blocks the opening. The staging database is dropped.
 4. Balances come from the ledger, so their sum for each partner equals the ledger even where payments were never matched to invoices.
 5. What is unclear is held back or listed, never guessed. A separate program works out every row again from ACIS and compares.
 
