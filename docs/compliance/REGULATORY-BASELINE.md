@@ -10,7 +10,7 @@ Provjereno **23.12.2026.**, dopune u TASK-0014-001 **26.12.2026.** Ovo je tehni�
 - Prema medijima se obrazac POPDV ukida, a udruženje proizvođača softvera traži odlaganje od 12 mjeseci. Odluka o odlaganju nije pronađena. Sekundarno: [Biznis i Finansije, 17.12.2026.](https://bif.rs/2026/12/udruzenje-proizvodjaca-softvera-traze-odlaganje-novog-sistema-za-prijavu-pdv/)
 - ACIS popunjava POPDV oznake na nivou dokumenta (`OBRAZAC_POPDV_RED_KIR`, `OBRAZAC_POPDV_RED_KPR`), pa ga promjena direktno pogađa.
 
-**Radnja:** prema vlasniku, pisana potvrda Art Computera postoji (26.12.2026, `REPORTED`). Podržava ga najnovija verzija ACIS-a (naše čitanje odgovora „latest“). Proveriti da li je instalirana i šta šalje u SEF.
+**Radnja:** prema vlasniku, pisana potvrda Art Computera postoji (26.12.2026, `REPORTED`). Podržava ga najnovija verzija ACIS-a (naše čitanje odgovora „latest“). Prema vlasniku je instalirana. Potvrditi da li šalje zbirnu evidenciju i prethodni porez u SEF.
 
 ## SEF, elektronske fakture
 

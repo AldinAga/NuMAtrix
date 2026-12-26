@@ -13,7 +13,7 @@
 | U-05 | Verzija ACIS-a, spisak programa i servisa (glavni klijent, kasa, AcisSEF, DataSnap server, API) | Dio logike se izvršava tu | Snimci ekrana "O programu", spisak servisa |
 | U-06 | Gdje su SEF baza i baza otpremnica (SEO) | U MAIN bazi su svi SEF brojači 0, a treći SQL fajl je zapravo SUF baza | Spisak svih `.FDB` fajlova u ACIS direktoriju |
 | U-07 | Da li svaka godina ima svoju bazu i gdje su ranije godine | Putanja u eksportu sadrži `G_2026` | Isti spisak fajlova |
-| U-08 | Odgovoreno 26.12.2026: prema vlasniku, Art Computer je pisano potvrdio podršku za PDV režim od 1.1.2027 (`REPORTED`). Na pitanje o verziji vlasnik je odgovorio „latest“, što čitamo kao najnoviju verziju ACIS-a. Tekst potvrde nije viđen. Nije poznato da li je ta verzija instalirana i da li šalje zbirnu evidenciju i prethodni porez u SEF | Zakonski rok | Provera instalirane verzije i tekst potvrde uz [šest pitanja](docs/compliance/VAT-2027.md#pitanja-za-art-computer) |
+| U-08 | Odgovoreno 26.12.2026: prema vlasniku, Art Computer je pisano potvrdio podršku za PDV režim od 1.1.2027 (`REPORTED`). Na pitanje o verziji vlasnik je odgovorio „latest“, što čitamo kao najnoviju verziju ACIS-a. Tekst potvrde nije viđen. Prema vlasniku, ta verzija je instalirana (26.12.2026, `REPORTED`). Nije poznato da li šalje zbirnu evidenciju i prethodni porez u SEF | Zakonski rok | Tekst potvrde ili odgovor Art Computera na [šest pitanja](docs/compliance/VAT-2027.md#pitanja-za-art-computer) |
 | U-09 | Ugovor i licenca sa Art Computerom | Određuje šta je dozvoljeno analizirati | Kopija ugovora pravniku |
 
 ## P2
