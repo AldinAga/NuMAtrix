@@ -338,7 +338,7 @@
   {
     "id": "PRC-012",
     "title": "Quantity limits of an action",
-    "rules": ["BR-PRC-012"],
+    "rules": ["BR-PRC-012", "BR-PRC-059"],
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
       ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
@@ -379,7 +379,7 @@
   {
     "id": "PRC-013",
     "title": "Amount limits of an action",
-    "rules": ["BR-PRC-013"],
+    "rules": ["BR-PRC-013", "BR-PRC-059"],
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
       ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
@@ -407,15 +407,15 @@
     ],
     "steps": [
       ["doc", "d", {"type": 2}],
-      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "4"}],
-      ["line", "l1", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
-      ["line", "l2", "d", {"ARTIKAL_ID": 1, "IZLAZ": "25"}],
-      ["line", "l3", "d", {"ARTIKAL_ID": 1, "IZLAZ": "26"}],
-      ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "10", "l2.PROC_RAB1": "0", "l3.PROC_RAB1": "0"}, "initial"],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "4.1666"}],
+      ["line", "l1", "d", {"ARTIKAL_ID": 1, "IZLAZ": "4.1667"}],
+      ["line", "l2", "d", {"ARTIKAL_ID": 1, "IZLAZ": "20.8333"}],
+      ["line", "l3", "d", {"ARTIKAL_ID": 1, "IZLAZ": "20.8334"}],
+      ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "10", "l2.PROC_RAB1": "10", "l3.PROC_RAB1": "0"}, "initial"],
       ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "0", "l2.PROC_RAB1": "0", "l3.PROC_RAB1": "0"}, "final"]
     ],
     "parameters": {"260": 1},
-    "note": "The initial set writes the rebate but leaves the amounts and VAT without it."
+    "note": "Line amounts with VAT are 999.984, 1,000.008, 4,999.992 and 5,000.016 against limits of 1,000 and 5,000. The initial set writes the rebate but leaves the amounts and VAT without it."
   },
   {
     "id": "PRC-014",

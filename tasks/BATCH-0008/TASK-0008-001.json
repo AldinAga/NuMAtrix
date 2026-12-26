@@ -19,7 +19,8 @@
     "parity/scope.json",
     "parity/differences.json",
     "parity/README.md",
-    ".github/workflows/parity.yml"
+    ".github/workflows/parity.yml",
+    ".gitignore"
   ],
   "dependencies": [],
   "expected_output": "Command line tool with build, record, verify, compare, coverage and settings",
@@ -36,7 +37,9 @@
   "risk": "HIGH",
   "status": "REVIEW",
   "evidence": [
-    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope"
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: first review asked for changes (15 findings); fixed in 94bfe96",
+    "2026-12-26: second review asked for changes (3 blocking: script check, foreign files, dotted codes); fixed after 94bfe96"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",

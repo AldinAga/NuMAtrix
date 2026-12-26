@@ -13,13 +13,13 @@ Karakterizacioni testovi iz [ADR-0008](../docs/adr/0008-characterization-tests-d
 
 ## Šta je potrebno
 
-Python 3.11 ili noviji, `pip install fdb==2.0.4` i Firebird 3 (Debian/Ubuntu: `firebird3.0-server firebird3.0-utils`). Server ne treba da radi: alat otvara fajl direktno. Izvoz `MAIN` nije u repozitorijumu, jer je repozitorijum javan.
+Python 3.11 ili noviji, `pip install fdb==2.0.4` i Firebird 3 (Debian/Ubuntu: `firebird3.0-server firebird3.0-utils`). Server ne treba da radi: alat otvara fajl direktno. Slučajevi rade na privremenim kopijama; `record` iz same baze čita samo njeno poreklo. Izvoz `MAIN` nije u repozitorijumu, jer je repozitorijum javan.
 
 ## Rad
 
 ```bash
-# prazna baza iz izvoza, oko 20 sekundi
-python parity/parity.py build --ddl MAIN.sql --bench bench.fdb
+# prazna baza iz izvoza, oko 20 sekundi; izvoz držati van repozitorijuma
+python parity/parity.py build --ddl ../MAIN.sql --bench bench.fdb
 # dva snimanja različitim redosledom; oba moraju biti ista kao u repozitorijumu
 python parity/parity.py verify --bench bench.fdb
 # posle namerne izmene slučajeva
@@ -47,7 +47,9 @@ Prvo poređenje pokazuje da li se kod u firmi razlikuje od izvoza. Drugo pokazuj
 
 ## Poređenje sa novim sistemom
 
-Novi sistem izvrši iste slučajeve i upiše fajlove istog oblika. Umesto izmena (`changes`) sme da da celo stanje posle koraka: `"state": [{"table": "~KIR", "row": "~KIR#1", "set": {…}}]`. Poređenje traži ista stanja posle svakog koraka. Brojevi se porede kao brojevi, prazno i nula su isto, a razlika od jedne pare je razlika.
+Novi sistem izvrši iste slučajeve i upiše fajlove istog oblika. Umesto izmena (`changes`) sme da da celo stanje posle koraka: `"state": [{"table": "~KIR", "row": "~KIR#1", "set": {…}}]`. Poređenje traži ista stanja posle svakog koraka. Brojevi se porede kao brojevi, prazno i nula su isto, a razlika od jedne pare je razlika. U tekstualnim kolonama, navedenim u `defaults.json` pod `text`, oznake 3.1 i 3.10 su različite. U rezultatima procedura (`result`) vrsta kolone nije zapisana, pa se tamo porede kao brojevi.
+
+Folder novog sistema mora imati i `MANIFEST.json` sa otiscima slučajeva (`fingerprints`) koje je izvršio, prepisanim iz `recorded/MANIFEST.json`. Bez otiska, ili sa otiskom druge verzije slučaja, poređenje se odbija.
 
 Razlika je prihvaćena samo ako stoji u `differences.json`:
 
@@ -57,7 +59,7 @@ Razlika je prihvaćena samo ako stoji u `differences.json`:
 | `cases`, `table`, `row`, `column` | Tačno gde, bez džokera. Prazna `column` znači ceo red koji postoji samo na jednoj strani |
 | `set` | Nije obavezno: `final` ili `initial`, ako razlika važi samo za jedan skup |
 | `values` | Parovi [ACIS, novi sistem]. Druga vrednost u istoj koloni je nova razlika |
-| `approved_by`, `approved_on` | Vlasnik i datum |
+| `approved_by`, `approved_on` | Vlasnik i datum (GGGG-MM-DD) |
 | `accountant` | Obavezno za tabele iz `scope.json` pod `financial` |
 
 Unos sme da napravi samo vlasnikovo odobrenje.

@@ -1,6 +1,6 @@
 """Record what ACIS does with the reference documents and compare recordings.
 
-python parity/parity.py build --ddl MAIN.sql --bench bench.fdb
+python parity/parity.py build --ddl ../MAIN.sql --bench bench.fdb
 python parity/parity.py build --copy COPY.fdb --bench bench.fdb
 python parity/parity.py verify --bench bench.fdb
 See parity/README.md.
@@ -14,6 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import bench, compare, coverage, store  # noqa: E402
 
+# Only a bench built from this export may be recorded in the public repository.
+EXPORT = "ddl sha256 602ac48fb22355580e39db22a546d7d494c342e18fccebe32ebea4f559f1ce55"
 COVERAGE = store.HERE / "COVERAGE.md"
 
 
@@ -44,7 +46,7 @@ def record(args) -> int:
     if (args.only or args.settings) and args.out.resolve() == store.RECORDED:
         raise SystemExit("a part of the cases, or the company's settings, need another --out")
     engine, source = bench.describe(args.bench)
-    if args.settings or not source.startswith("ddl sha256 "):
+    if args.settings or source != EXPORT:
         refuse_repository(args.out)  # what the company's own copy shows stays outside the public repository
     store.check_folder(args.out)
     cases, fixture, recordings, failures, defaults = _record(args)
@@ -65,9 +67,11 @@ def verify(args) -> int:
         changed = [number for number in cases if recordings.get(number) != expected[number]]
         for number in changed:
             print(f"run {run}: {number} differs from the recording")
-        same_defaults = all(table in full and full[table] == columns for which in new_defaults
+        same_defaults = all(table in full and full[table] == columns for which in store.runner.SETS
                             for full in [compare.defaults_of(defaults, which)]
-                            for table, columns in compare.defaults_of(new_defaults, which).items())
+                            for table, columns in compare.defaults_of(new_defaults, which).items()) and all(
+                                defaults["text"].get(table) == columns
+                                for table, columns in new_defaults["text"].items())
         if not same_defaults:
             print(f"run {run}: column defaults differ from the recording")
         print(f"run {run}: {len(cases) - len(changed)} of {len(cases)} cases identical")
@@ -86,6 +90,9 @@ def compare_command(args) -> int:
         sides.append((recordings, defaults))
         manifests.append(manifest.get("fingerprints", {}))
     stale = sorted(n for n in set(manifests[0]) & set(manifests[1]) if manifests[0][n] != manifests[1][n])
+    unknown = sorted(n for n in set(sides[0][0]) & set(sides[1][0]) if any(n not in m for m in manifests))
+    if unknown:
+        raise compare.BadRecording(f"MANIFEST.json has no fingerprint for: {', '.join(unknown[:10])}")
     if stale:
         raise compare.BadRecording(f"recorded from different versions of the case: {', '.join(stale[:10])}")
     if args.only:
@@ -94,9 +101,10 @@ def compare_command(args) -> int:
         raise SystemExit(f"no recordings in {args.left}")
     found = compare.compare(*sides, None if args.everything else scope)
     explained, still_open, unused = compare.explain(found, register)
+    skipped = [] if args.everything else compare.skipped_tables(*sides, scope)
     if args.report:
-        args.report.write_text(json.dumps({"open": still_open, "explained": explained, "unused": unused},
-                                          ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        content = {"open": still_open, "explained": explained, "unused": unused, "outside_scope": skipped}
+        args.report.write_text(json.dumps(content, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for d in still_open[:args.show]:
         place = " ".join(str(p) for p in (d["table"], d["row"], d["column"]) if p)
         print(f"{d['case']} {d['set']} step {d['step']}: {place}: {d['left']} -> {d['right']}")
@@ -104,7 +112,7 @@ def compare_command(args) -> int:
         print(f"... and {len(still_open) - args.show} more")
     print(f"{len(still_open)} open differences in {len(Counter(d['case'] for d in still_open))} cases, "
           f"{len(explained)} explained, {len(sides[0][0])} cases compared")
-    if not args.everything and (skipped := compare.skipped_tables(*sides, scope)):
+    if skipped:
         print("tables outside scope.json also differ: " + ", ".join(skipped))
     if unused:
         print("register entries without a difference: " + ", ".join(unused))

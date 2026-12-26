@@ -2,10 +2,10 @@
 
 Pravi je `python parity/parity.py coverage`. Ne menjati ručno.
 
-- Slučajeva: 208, sa 641 vrednosti prepisanih iz kartica pravila ili izračunatih ručno.
-- Slučajeva bez takve vrednosti: 57. Oni samo snimaju ponašanje ili proveravaju da ACIS odbija unos.
+- Slučajeva: 209, sa 659 vrednosti prepisanih iz kartica pravila ili izračunatih ručno.
+- Slučajeva bez takve vrednosti: 56. Oni samo snimaju ponašanje ili proveravaju da ACIS odbija unos.
 - Tipovi dokumenata koje kod ACIS-a imenuje: 57 od 57.
-- Kartice pravila: 110 od 162.
+- Kartice pravila: 111 od 162.
 
 Pokriven tip znači da je dokument tog tipa unet i menjan na praznoj bazi. Ne znači da je tip u upotrebi u firmi, ni da su sve njegove opcije isprobane.
 
@@ -15,7 +15,7 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 
 | Tip | Baza računa | Slučajevi |
 |---|---|---|
-| 1 | da | TYP-001, TYP-032, LIN-019, LIN-020, LIN-021, LIN-022, LIN-023, LIN-024, LIN-029, PRC-023, PRD-001, PRD-002, PRD-004, PRD-005, PUR-001, PUR-002, PUR-003, PUR-004, PUR-005, PUR-006, PUR-007, PUR-008, RET-001, RET-002, RET-003, RET-004, RET-005, RET-006, RET-007, BOK-006, BOK-007, BOK-008, BOK-009, BOK-010, BOK-019, BOK-031, BOK-042, INV-001, INV-002, INV-003, INV-004, INV-005, INV-006, INV-007, INV-008, INV-009, INV-010, INV-011, INV-012 |
+| 1 | da | TYP-001, TYP-032, LIN-019, LIN-020, LIN-021, LIN-022, LIN-023, LIN-024, LIN-029, PRC-023, PRD-001, PRD-002, PRD-004, PRD-005, PUR-001, PUR-002, PUR-003, PUR-004, PUR-005, PUR-006, PUR-007, PUR-008, RET-001, RET-002, RET-003, RET-004, RET-005, RET-006, RET-007, BOK-006, BOK-007, BOK-008, BOK-009, BOK-010, BOK-019, BOK-031, BOK-042, BOK-049, INV-001, INV-002, INV-003, INV-004, INV-005, INV-006, INV-007, INV-008, INV-009, INV-010, INV-011, INV-012 |
 | 2 | da | TYP-002, LED-005, LED-007, LED-008, LED-009, LED-011, LED-012, LED-013, LIN-001, LIN-002, LIN-003, LIN-004, LIN-005, LIN-006, LIN-008, LIN-010, LIN-011, LIN-012, LIN-013, LIN-014, LIN-015, LIN-016, LIN-017, LIN-018, PRC-001, PRC-002, PRC-003, PRC-004, PRC-005, PRC-006, PRC-007, PRC-008, PRC-009, PRC-010, PRC-011, PRC-012, PRC-013, PRC-014, PRC-015, PRC-016, PRC-017, PRC-018, PRC-019, PRC-020, PRC-021, PRC-022, RET-001, RET-002, RET-005, RET-006, RET-007, BOK-001, BOK-002, BOK-003, BOK-004, BOK-005, BOK-019, BOK-020, BOK-028, BOK-029, BOK-030, BOK-032, BOK-033, BOK-034, BOK-035, BOK-036, BOK-037, BOK-038, BOK-039, BOK-040, BOK-041, BOK-043, BOK-044, BOK-048, INV-001, INV-002, INV-003, INV-004, INV-008, INV-009, INV-012 |
 | 3 | da | TYP-003, PUR-007, BOK-016, BOK-017 |
 | 4 | da | TYP-004, LIN-007, RET-001, RET-002, RET-003, RET-004, RET-005, RET-007, BOK-014, BOK-015, BOK-024, BOK-025 |
@@ -102,6 +102,7 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | [BR-PRC-056](../docs/business-rules/line-calculation/BR-PRC-056.md) | Osnovica rabata: vrednost bez ili sa PDV | LIN-016 |
 | [BR-PRC-057](../docs/business-rules/line-calculation/BR-PRC-057.md) | PDV na izlaznom redu | LIN-013, LIN-017 |
 | [BR-PRC-058](../docs/business-rules/line-calculation/BR-PRC-058.md) | Promena količine i razlika u ceni na izlazu | LIN-001 |
+| [BR-PRC-059](../docs/business-rules/line-calculation/BR-PRC-059.md) | Akcija po količini i po iznosu | PRC-012, PRC-013 |
 | [BR-PRC-060](../docs/business-rules/line-calculation/BR-PRC-060.md) | Strana valuta u redu | LIN-018, LIN-019 |
 | [BR-PRC-061](../docs/business-rules/line-calculation/BR-PRC-061.md) | Fakturna i neto cena na ulazu | LIN-020 |
 | [BR-PRC-062](../docs/business-rules/line-calculation/BR-PRC-062.md) | Rabat dobavljača | LIN-021 |
@@ -173,7 +174,7 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | [BR-TAX-006](../docs/business-rules/statutory-books/BR-TAX-006.md) | KIR: oporezivanje razlike u ceni | BOK-034, BOK-035 |
 | [BR-TAX-007](../docs/business-rules/statutory-books/BR-TAX-007.md) | Povraćaj kupca: KIR ili KPR | BOK-014, BOK-015 |
 | [BR-TAX-008](../docs/business-rules/statutory-books/BR-TAX-008.md) | KPR: domaći dobavljač u sistemu PDV | BOK-006, BOK-007 |
-| [BR-TAX-009](../docs/business-rules/statutory-books/BR-TAX-009.md) | KPR: dobavljač van sistema PDV | BOK-008 |
+| [BR-TAX-009](../docs/business-rules/statutory-books/BR-TAX-009.md) | KPR: dobavljač van sistema PDV | BOK-008, BOK-049 |
 | [BR-TAX-010](../docs/business-rules/statutory-books/BR-TAX-010.md) | KPR: poljoprivrednik | BOK-009 |
 | [BR-TAX-011](../docs/business-rules/statutory-books/BR-TAX-011.md) | KPR: strani dobavljač i uvoz | BOK-010 |
 | [BR-TAX-012](../docs/business-rules/statutory-books/BR-TAX-012.md) | KPR: avans, storniranje i elektronska dopuna | BOK-013 |
@@ -203,7 +204,6 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | [BR-FIN-109](../docs/business-rules/general-ledger/BR-FIN-109.md) | Kontni plan i pomoćne procedure |
 | [BR-FIN-110](../docs/business-rules/general-ledger/BR-FIN-110.md) | Bilansi, zaključni list i obrasci |
 | [BR-PRC-050](../docs/business-rules/line-calculation/BR-PRC-050.md) | Osnovna veza cene i vrednosti, bez i sa PDV |
-| [BR-PRC-059](../docs/business-rules/line-calculation/BR-PRC-059.md) | Akcija po količini i po iznosu |
 | [BR-PRC-066](../docs/business-rules/line-calculation/BR-PRC-066.md) | Prodajna cena pri izmeni ulaza |
 | [BR-PRC-075](../docs/business-rules/line-calculation/BR-PRC-075.md) | Popis u režimu promene nabavnih cena komisiona |
 | [BR-PAY-006](../docs/business-rules/payroll/BR-PAY-006.md) | Razlika u iznosu i u procentu |

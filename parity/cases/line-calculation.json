@@ -136,7 +136,7 @@
       ["check", {"l.PROD_VRED_BEZ_P": "750", "l.PROD_V_BEZRAB_BEZP": "0", "l.MARZA": "150"}, "final"],
       ["check", {"l.PROD_VRED_BEZ_P": "750", "l.PROD_V_BEZRAB_BEZP": "750", "l.MARZA": "0"}, "initial"]
     ],
-    "note": "The later price list applies to purchases only (BR-PRC-015), which gives 60 as the purchase side price and 100 as the sale side price. The final set takes the last invoice price as the purchase price, so that price is 60 here too."
+    "note": "The price list is dated after the document; it still applies to purchases (BR-PRC-015) but not to sales, which gives 60 as the purchase side price and 100 as the sale side price. The final set takes the last invoice price as the purchase price (BR-PRC-073, point 1), so that price is 60 here too."
   },
   {
     "id": "LIN-010",

@@ -20,9 +20,11 @@ USER = "SYSDBA"  # embedded access checks no password; nothing listens on the ne
 CHARSET = "WIN1250"
 COPY_MARKER = "NXR_ISOLATED_COPY"  # table created by tools/verification/isolated-copy
 BENCH_MARKER = "NXR_PARITY_BENCH"
-# isql commands that leave the new database, at the start of a statement
-LEAVES_DATABASE = re.compile(r"(?:^|[;^])\s*(CONNECT|SHELL|INPUT|IN|OUTPUT|OUT|EDIT|DROP\s+DATABASE|"
-                             r"CREATE\s+(?:DATABASE|SCHEMA))\b", re.I)
+TOKEN = re.compile(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'|\"[^\"]*\"|\w+|\S", re.S)
+# The only statements a script may hold: they create objects inside the one new database.
+ALLOWED = re.compile(r"SET (TERM|SQL DIALECT|NAMES|GENERATOR)|CREATE (DATABASE|TABLE|TRIGGER|GENERATOR|SEQUENCE|"
+                     r"VIEW|PROCEDURE|DOMAIN|EXCEPTION|(UNIQUE )?((ASC|DESC)(ENDING)? )?INDEX)|"
+                     r"ALTER (TABLE|PROCEDURE)|COMMIT")
 CREATE_DATABASE = re.compile(r"CREATE DATABASE '[^']*'(\s+USER '[^']*' PASSWORD '[^']*')?")
 
 
@@ -116,14 +118,47 @@ def build_from_ddl(ddl: Path, target: str | Path, isql_path: str = "isql-fb") ->
 
 
 def check_script(sql: str) -> None:
-    """Refuse a script that would reach anything besides the one new database."""
-    plain = re.sub(r"'(?:[^']|'')*'", "''", sql)
-    terminators = {t.strip() for t in re.findall(r"\bSET\s+TERM\s+(\S+)", plain, re.I)}
-    if terminators - {"^", ";"}:
-        raise Refused("the DDL uses an unexpected statement terminator")
-    found = [" ".join(match.upper().split()) for match in LEAVES_DATABASE.findall(plain)]
-    if found != ["CREATE DATABASE"] or re.search(r"\bON\s+EXTERNAL\b", plain, re.I):
-        raise Refused(f"the DDL reaches outside the new database: {found}")
+    """Refuse a script that could reach anything besides the one new database.
+
+    isql obeys abbreviated commands (INP, OUTP) and reads quotes its own way, so the check
+    names what is allowed instead of what is forbidden, and refuses unusual quoting.
+    """
+    created = 0
+    for words in statements(sql):
+        start = " ".join(words[:4])
+        if not (allowed := ALLOWED.match(start)) or not (start + " ").startswith(allowed[0] + " "):
+            raise Refused(f"the DDL holds a statement this harness does not run: {start}")
+        created += words[:2] == ["CREATE", "DATABASE"]
+        if "EXTERNAL" in words or "AUTONOMOUS" in words:
+            raise Refused(f"the DDL reaches outside the new database: {start}")
+    if created != 1:
+        raise Refused(f"the DDL creates {created} databases, expected one")
+
+
+def statements(sql: str):
+    """Yield the upper-case words of each statement, without comments and literals."""
+    terminator, words, previous = ";", [], None
+    for match in TOKEN.finditer(sql):
+        token = match.group()
+        if token.startswith(("--", "/*")):
+            continue
+        if token in ("'", '"') or token.startswith('"') and not re.fullmatch(r'"[\w $(),]*"', token):
+            raise Refused(f"the DDL has quoting that isql may read differently: {token[:40]!r}")
+        if token.startswith("'") and previous == ("Q", match.start()):
+            raise Refused("the DDL uses an alternative string literal")
+        if token == terminator:
+            if words[:2] == ["SET", "TERM"]:
+                if words[2:] not in (["^"], [";"]):
+                    raise Refused(f"unexpected statement terminator: {' '.join(words[2:])}")
+                terminator = words[2]
+            if words:
+                yield words
+            words = []
+        else:
+            words.append("''" if token.startswith("'") else token.upper())
+        previous = token.upper(), match.end()
+    if words:
+        raise Refused(f"the DDL ends inside a statement: {' '.join(words[:4])}")
 
 
 def build_from_copy(copy: str | Path, target: str | Path, gbak: str = "gbak") -> dict:

@@ -115,6 +115,19 @@ class Compare(unittest.TestCase):
         for a, b, expected in (("0012", "12", False), ("1e2", "100", False), ("1.50", "1.5", True), (-2, "-2.0", True)):
             self.assertEqual(runner.same(a, b), expected, (a, b))
 
+    def test_a_text_column_keeps_codes_apart_on_either_side(self):
+        left, right = (side(step(1, ("other~KIR", "k", "insert", {"KOD": code, "PDV": tax})))
+                       for code, tax in (("3.1", "5"), ("3.10", "5.0")))
+        self.assertEqual(self.differences(left, right), [])
+        for known in (left, right):
+            known[1]["text"] = {"~KIR": ["KOD"]}
+            self.assertEqual(self.differences(left, right), [(1, "other~KIR", "KOD", "3.1", "3.10")])
+            found = compare.compare(left, right, SCOPE)
+            entry = {**self.ENTRY, "table": "other~KIR", "column": "KOD", "values": [["3.10", "3.10"]]}
+            self.assertEqual(len(compare.explain(found, [entry])[1]), 1)
+            del known[1]["text"]
+        self.assertIn("OBRAZAC_POPDV_RED_KPR", DEFAULTS["text"]["~ZAGLAVLJE"])
+
     def test_a_row_or_step_given_twice_is_refused(self):
         row = {"table": "~KIR", "row": "k", "set": {}}
         for bad in (side({"step": 1, "state": [row, row]}), side(step(1), step(1)),
@@ -141,7 +154,8 @@ class Compare(unittest.TestCase):
 
     def test_register_refuses_unapproved_and_blanket_entries(self):
         for change in ({"approved_by": ""}, {"reason": ""}, {"values": []}, {"accountant": ""}, {"cases": "*"},
-                       {"row": ""}, {"table": "other~KIR", "accountant": ""}):
+                       {"row": ""}, {"cases": "X-001"}, {"values": ["56"]}, {"reason": " "},
+                       {"approved_by": " "}, {"approved_on": "x"}, {"accountant": " "}, {"set": "both"}, {"table": "other~KIR", "accountant": ""}):
             with self.assertRaises(compare.BadRegister, msg=change):
                 self.register({**self.ENTRY, **change})
         with self.assertRaises(compare.BadRegister):
@@ -157,25 +171,62 @@ class Limits(unittest.TestCase):
         bench.local_path("C:\\copies\\x.fdb")
 
     def test_a_script_that_leaves_its_database_is_refused(self):
-        good = "CREATE DATABASE 'x'; CREATE TABLE T (A INTEGER); INSERT INTO T VALUES ('; CONNECT ');"
+        good = "CREATE DATABASE 'x'; CREATE TABLE \"A (2)\" (A VARCHAR(20) DEFAULT '; CONNECT '); -- it's\n"
         bench.check_script(good)
-        for bad in ("COMMIT; CONNECT 'y';", "\nCREATE DATABASE 'y';", "SHELL ls;", "INPUT 'y';",
-                    "SET TERM ! ;", "SET TERM ^ ; COMMIT^ CONNECT 'y'^"):
+        for bad in ("COMMIT; CONNECT 'y';", "\nCREATE DATABASE 'y';", "SHELL ls;", "INPUT 'y';", "INP 'y';", "OUTP 'y';",
+                    "SET TERM ! ;", "SET TERMINATOR ! ;", "SET TERM ^ ; COMMIT^ CONNECT 'y'^", "CREATE SHADOW 1 'y';",
+                    "CREATE TABLE \"A'B\" (A INTEGER); CONNECT 'y'; CREATE TABLE \"C'D\" (A INTEGER);",
+                    "CREATE DOMAIN D AS CHAR(9) DEFAULT q'{it's}'; CONNECT 'y';", "CREATE TABLE E EXTERNAL FILE 'y' (A CHAR(1));",
+                    "ALTER DATABASE ADD FILE 'y';", "CREATE USER U PASSWORD 'p';", "CREATE GLOBAL MAPPING M USING ANY PLUGIN;",
+                    "EXECUTE BLOCK AS BEGIN END;", "BLOBDUMP 0:0 'y';", "COPY A B 'y';", "INSERT INTO T VALUES (1);", "COMMITS;",
+                    "CREATE PROCEDURE P AS BEGIN EXECUTE STATEMENT 'x' ON EXTERNAL 'y'; END;", "CREATE TABLE T (A INTEGER)",
+                    "COMMIT; CONNECT 'y"):
             with self.assertRaises(bench.Refused, msg=bad):
                 bench.check_script(good + bad)
 
     def test_output_never_replaces_a_foreign_folder(self):
         with tempfile.TemporaryDirectory() as folder:
-            store.check_folder(Path(folder))
-            store.check_folder(Path(folder, "new"))
-            Path(folder, "MANIFEST.json").write_text("{}")
-            store.check_folder(Path(folder))
-            Path(folder, "notes.txt").write_text("mine")
+            place = Path(folder, "out")
+            self.assertEqual(store.check_folder(place), [])
+            recorded = {"X-001": {"id": "X-001", "final": []}}, {}, {"X-001": {"theme": "t", "steps": []}}, {}, "e", "s"
+            store.write_recordings(place, *recorded)
+            store.write_recordings(place, *recorded)
+            self.assertEqual(len(store.check_folder(place)), 3)
+            foreign = place / "t" / "mine.json"
+            foreign.write_text("{}")
             with self.assertRaises(store.UnsafeFolder):
-                store.check_folder(Path(folder))
+                store.write_recordings(place, *recorded)
+            self.assertTrue(foreign.is_file())
+            foreign.unlink()
+            for manifest in ("{}", '{"name": "foreign"}', "[]", "not json"):
+                Path(place, "MANIFEST.json").write_text(manifest)
+                with self.assertRaises(store.UnsafeFolder, msg=manifest):
+                    store.check_folder(place)
         for ancestor in (store.HERE, store.HERE.parent):
             with self.assertRaises(store.UnsafeFolder):
                 store.check_folder(ancestor)
+
+    def test_a_folder_that_contradicts_itself_is_not_compared(self):
+        with tempfile.TemporaryDirectory() as folder:
+            place = Path(folder, "out")
+            for number, theme, text in (("X-001", "u", '{"id": "X-001"}'), ("X-002", "t", '{"id": "X-009"}')):
+                store.write_recordings(place, {"X-001": {"id": "X-001", "final": []}}, {},
+                                       {"X-001": {"theme": "t", "steps": []}}, {}, "e", "s")
+                extra = place / theme / f"{number}.json"
+                extra.parent.mkdir(exist_ok=True)
+                extra.write_text(text)
+                with self.assertRaises(store.BadRecording, msg=number):
+                    store.read_recordings(place)
+                extra.unlink()
+
+    def test_a_recording_without_a_fingerprint_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store.write_recordings(Path(folder), {"BOK-001": RECORDINGS["BOK-001"]}, DEFAULTS, CASES, FIXTURE, "e", "s")
+            command = ["compare", str(store.RECORDED), folder, "--only", "BOK-001"]
+            self.assertEqual(parity.main(command), 0)
+            path = Path(folder, "MANIFEST.json")
+            path.write_text(json.dumps({**json.loads(path.read_text()), "fingerprints": {}}))
+            self.assertEqual(parity.main(command), 2)
 
     def test_company_settings_stay_outside_the_repository(self):
         with self.assertRaises(SystemExit):

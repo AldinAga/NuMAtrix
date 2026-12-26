@@ -31,7 +31,9 @@
   "risk": "HIGH",
   "status": "REVIEW",
   "evidence": [
-    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope"
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: first validation recomputed 65 stock quantities and 382 average prices without a mismatch and asked for changes; fixed in 94bfe96",
+    "2026-12-26: second validation recomputed 275 of 275 changed check values and 1,702 recorded values; 4 differ from card BR-TAX-010 and are now stated in BOK-009"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",

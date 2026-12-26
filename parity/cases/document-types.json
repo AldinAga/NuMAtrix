@@ -394,6 +394,7 @@
       ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
       ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
       ["update", "l1", {"MARZA": "10"}],
+      ["check", {"l1.PROD_CENA_BEZ_P": "110", "l1.PROD_CENA_SA_P": "132", "l1.VRED_RAZLIKA_U_CENI": "120", "l1.OBRACUNATI_PDV1": "24"}],
       ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
       ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
       ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],

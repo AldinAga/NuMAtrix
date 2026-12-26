@@ -14,6 +14,7 @@ FIRST_CASE_ID = 100_000_001      # keys the harness gives to rows named by the c
 SETS = ("final", "initial")
 SECRET_COLUMN = re.compile(r"PASS|LOZINK|LOGIN|TOKEN|(^|_)API(_|$)|SERVER|MAIL|URL|USER|KORISNICKO|(^|_)PIN(_|$)")
 INTEGER_TYPES = (7, 8, 16)
+TEXT_TYPES = (14, 37, 261)
 CHANGED_TABLES = """
 SELECT TRIM(t.MON$TABLE_NAME), r.MON$RECORD_INSERTS + r.MON$RECORD_UPDATES + r.MON$RECORD_DELETES
   FROM MON$TRANSACTIONS x
@@ -81,6 +82,11 @@ class Structure:
         return {c: "<withheld>" if SECRET_COLUMN.search(c) and self.defaults[name, c] else
                 shown_default(self.defaults[name, c])
                 for c in self.columns[name] if self.defaults[name, c] is not None}
+
+    def text_columns(self, table: str, which: str) -> list[str]:
+        name = table.removeprefix("other")
+        name = self.twin(name, which)  # both sets have the same column types
+        return [c for c in self.columns[name] if self.types[name, c] in TEXT_TYPES]
 
     def unusable_defaults(self, table: str) -> list[str]:
         """Columns that must be NULL unless given.
@@ -253,7 +259,8 @@ class Run:
         return found
 
     def is_default(self, table, column, value) -> bool:
-        return same(self.shown_value(value), shown_default(self.structure.defaults[table, column]))
+        return same(self.shown_value(value), shown_default(self.structure.defaults[table, column]),
+                    self.structure.types[table, column] in TEXT_TYPES)
 
     # -- steps ----------------------------------------------------------------
     def insert(self, alias, table, values):
@@ -506,14 +513,17 @@ def shown_default(default):
 NUMBER = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
 
 
-def same(left, right) -> bool:
-    """Equal as numbers when both are plain numbers, as text otherwise; '0012' is a code."""
+def same(left, right, text: bool = False) -> bool:
+    """Equal as numbers when both are plain numbers, as text otherwise; '0012' is a code.
+
+    In a text column '3.1' and '3.10' are two codes, so nothing there is a number.
+    """
     if left is None or right is None:
         return left is right
     if "<clock>" in (left, right):
         return {left, right} <= {"<clock>", "<today>", "<now>"}
     texts = str(left), str(right)
-    if all(NUMBER.fullmatch(text) for text in texts):
+    if not text and all(NUMBER.fullmatch(text) for text in texts):
         return decimal.Decimal(texts[0]) == decimal.Decimal(texts[1])
     return texts[0] == texts[1]
 
