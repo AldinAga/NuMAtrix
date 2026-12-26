@@ -38,3 +38,12 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0002-013](BATCH-0002/TASK-0002-013.json) | Documents in use and stock comparison | inventory-warehouse-specialist | data-integrity-specialist | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-014](BATCH-0002/TASK-0002-014.json) | First 20 characterization examples | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-015](BATCH-0002/TASK-0002-015.json) | First benchmark round | performance-engineer | database-director |  | MEDIUM | BLOCKED |
+
+## BATCH-0010
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0010-001](BATCH-0010/TASK-0010-001.json) | Sign-in, permissions and audit trail | master-orchestrator | independent-code-reviewer | cybersecurity-specialist | HIGH | REVIEW |
+| [TASK-0010-002](BATCH-0010/TASK-0010-002.json) | Backup and recovery | master-orchestrator | independent-code-reviewer | backup-dr-specialist | HIGH | REVIEW |
+| [TASK-0010-003](BATCH-0010/TASK-0010-003.json) | Shop without the centre | master-orchestrator | independent-code-reviewer | esir-pfr-specialist | HIGH | REVIEW |
+| [TASK-0010-004](BATCH-0010/TASK-0010-004.json) | Resilience prototypes | master-orchestrator | independent-code-reviewer |  | MEDIUM | REVIEW |

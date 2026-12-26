@@ -1,0 +1,193 @@
+"""Who can change the audit trail, what a hash chain shows, and what the chain costs.
+
+    PGBIN=/path/to/postgresql18/bin python audit_check.py
+"""
+import hashlib
+import shutil
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+import psycopg
+
+import pg
+
+PORT = 54411
+SCHEMA = """
+CREATE ROLE erp_owner NOLOGIN; CREATE ROLE erp_app LOGIN; CREATE ROLE erp_sealer LOGIN;
+CREATE SCHEMA erp AUTHORIZATION erp_owner; SET ROLE erp_owner;
+CREATE TABLE erp.document(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, total numeric(18,2), posted boolean NOT NULL DEFAULT false);
+CREATE TABLE erp.audit(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, tx xid8 NOT NULL DEFAULT pg_current_xact_id(), at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  who text NOT NULL, action text NOT NULL, document bigint, old_value text, new_value text);
+CREATE TABLE erp.seal(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, from_tx xid8, to_tx xid8, rows_count bigint, digest text NOT NULL);
+CREATE TABLE erp.chain_head(one int PRIMARY KEY, digest text); INSERT INTO erp.chain_head VALUES (1, '');
+CREATE FUNCTION erp.keep_posted() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN IF OLD.posted THEN RAISE EXCEPTION 'posted document cannot be changed'; END IF; RETURN COALESCE(NEW, OLD); END $$;
+CREATE TRIGGER keep_posted BEFORE UPDATE OR DELETE ON erp.document FOR EACH ROW EXECUTE FUNCTION erp.keep_posted();
+GRANT USAGE ON SCHEMA erp TO erp_app, erp_sealer;
+GRANT SELECT, INSERT, UPDATE, DELETE ON erp.document TO erp_app;
+GRANT INSERT ON erp.audit TO erp_app;
+GRANT SELECT, UPDATE ON erp.chain_head TO erp_app;
+GRANT SELECT ON erp.audit TO erp_sealer; GRANT SELECT, INSERT ON erp.seal TO erp_sealer;
+"""
+ROW = "id || '|' || tx || '|' || at || '|' || who || '|' || action || '|' || coalesce(document::text,'') || '|' || coalesce(old_value,'~') || '|' || coalesce(new_value,'~')"
+
+
+def add(con, who, action, document, old, new):
+    con.execute("INSERT INTO erp.audit(who, action, document, old_value, new_value) VALUES (%s,%s,%s,%s,%s)",
+                (who, action, document, old, new))
+
+
+def digest_of(con, start, end, previous):
+    """Rows of the transactions start <= tx < end, in a fixed order."""
+    h, n = hashlib.sha256(previous.encode()), 0
+    for (text,) in con.execute(f"SELECT {ROW} FROM erp.audit WHERE tx >= %s::xid8 AND tx < %s::xid8 ORDER BY tx, id", (start, end)):
+        h.update(text.encode() + b"\n")
+        n += 1
+    return h.hexdigest(), n
+
+
+def seal(con, careful=True):
+    """Careful: stop before the oldest transaction that is still open. Careless: take everything visible."""
+    start, previous = con.execute("SELECT to_tx::text, digest FROM erp.seal ORDER BY id DESC LIMIT 1").fetchone() or ("0", "")
+    edge = "pg_snapshot_xmin" if careful else "pg_snapshot_xmax"
+    end = con.execute(f"SELECT {edge}(pg_current_snapshot())::text").fetchone()[0]
+    digest, n = digest_of(con, start, end, previous)
+    if n:
+        con.execute("INSERT INTO erp.seal(from_tx, to_tx, rows_count, digest) VALUES (%s::xid8,%s::xid8,%s,%s)", (start, end, n, digest))
+    return con.execute("SELECT id, digest FROM erp.seal ORDER BY id DESC LIMIT 1").fetchone()
+
+
+def verify(con, outside):
+    """`outside` = seals kept in another place, as {seal id: digest}."""
+    problems, previous, seen = [], "", {}
+    for number, first, last, rows, digest in con.execute("SELECT id, from_tx::text, to_tx::text, rows_count, digest FROM erp.seal ORDER BY id").fetchall():
+        seen[number] = digest
+        if digest_of(con, first, last, previous) != (digest, rows):
+            problems.append(f"seal {number} does not match its rows")
+        previous = digest
+    problems += [f"seal {n} differs from the copy kept outside" for n, d in outside.items() if seen.get(n) != d]
+    return problems
+
+
+def attempt(con, sql):
+    try:
+        con.execute(sql)
+        return "ALLOWED"
+    except psycopg.Error as error:
+        return "refused: " + str(error).splitlines()[0]
+
+
+def rewrite_seals(con):
+    rows = con.execute("SELECT id, from_tx::text, to_tx::text FROM erp.seal ORDER BY id").fetchall()
+    previous = ""
+    for number, first, last in rows:
+        previous, n = digest_of(con, first, last, previous)
+        con.execute("UPDATE erp.seal SET digest=%s, rows_count=%s WHERE id=%s", (previous, n, number))
+
+
+def throughput(mode, workers=8, seconds=4):
+    """Each transaction saves a document and one audit row; 'chain' also links the row to the previous one."""
+    counts = [0] * workers
+    end = time.monotonic() + seconds
+
+    def work(i):
+        con = pg.connect(PORT, "erp_app")
+        while time.monotonic() < end:
+            with con.transaction():
+                doc = con.execute("INSERT INTO erp.document(total) VALUES (1) RETURNING id").fetchone()[0]
+                if mode == "chain":
+                    head = con.execute("SELECT digest FROM erp.chain_head WHERE one=1 FOR UPDATE").fetchone()[0]
+                if mode != "none":
+                    add(con, "u", "create", doc, None, "1.00")
+                if mode == "chain":
+                    con.execute("UPDATE erp.chain_head SET digest=%s", (hashlib.sha256(f"{head}{doc}".encode()).hexdigest(),))
+                con.execute("SELECT pg_sleep(0.005)")  # the rest of a posting: stock, ledger, checks
+            counts[i] += 1
+        con.close()
+    threads = [threading.Thread(target=work, args=(i,)) for i in range(workers)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    return sum(counts) / seconds
+
+
+def main():
+    base = Path(tempfile.mkdtemp(prefix="audit"))
+    shutil.chown(base, pg.SYSTEM_USER)
+    data = base / "db"
+    try:
+        pg.init(data)
+        pg.start(data, PORT)
+        admin = pg.connect(PORT)
+        print(admin.execute("SELECT version()").fetchone()[0].split(" on ")[0])
+        admin.execute(SCHEMA)
+        admin.execute("RESET ROLE")
+        app, sealer = pg.connect(PORT, "erp_app"), pg.connect(PORT, "erp_sealer")
+
+        print("\nA. The account of the application")
+        app.execute("INSERT INTO erp.document(total) VALUES (100), (200)")
+        app.execute("UPDATE erp.document SET posted = true WHERE id = 1")
+        for i in range(6):
+            add(app, "ana", "change", 1, str(i), str(i + 1))
+        for label, sql in {
+            "change an audit row": "UPDATE erp.audit SET who='x'", "delete an audit row": "DELETE FROM erp.audit",
+            "empty the audit table": "TRUNCATE erp.audit", "read the audit table": "SELECT * FROM erp.audit",
+            "change a posted document": "UPDATE erp.document SET total=1 WHERE id=1",
+            "delete a posted document": "DELETE FROM erp.document WHERE id=1",
+            "switch off the protection": "ALTER TABLE erp.document DISABLE TRIGGER keep_posted",
+            "change a draft": "UPDATE erp.document SET total=1 WHERE id=2",
+        }.items():
+            print(f"  {label}: {attempt(app, sql)}")
+
+        print("\nB. The database administrator, who can switch everything off")
+        outside = dict([seal(sealer)])
+        for i in range(4):
+            add(app, "ana", "change", 1, str(i), str(i + 1))
+        outside.update([seal(sealer)])
+        print("  untouched:", verify(admin, outside) or "no problem found")
+
+        def tamper(label, *steps):
+            admin.execute("CREATE TABLE erp.a2 AS TABLE erp.audit; CREATE TABLE erp.s2 AS TABLE erp.seal")
+            for step in steps:
+                step() if callable(step) else admin.execute(step)
+            print(f"  {label}: seals only in the database: {verify(admin, {}) or 'NOT NOTICED'}; "
+                  f"with a copy outside: {verify(admin, outside) or 'NOT NOTICED'}")
+            admin.execute("DELETE FROM erp.audit; DELETE FROM erp.seal;"
+                          "INSERT INTO erp.audit OVERRIDING SYSTEM VALUE TABLE erp.a2; INSERT INTO erp.seal OVERRIDING SYSTEM VALUE TABLE erp.s2;"
+                          "DROP TABLE erp.a2; DROP TABLE erp.s2")
+        tamper("one row changed", "UPDATE erp.audit SET who='someone' WHERE id=3")
+        tamper("one row deleted", "DELETE FROM erp.audit WHERE id=3")
+        tamper("last block and its seal deleted", "DELETE FROM erp.audit WHERE id>6", "DELETE FROM erp.seal WHERE id=2")
+        tamper("row changed and all seals recalculated", "UPDATE erp.audit SET who='someone' WHERE id=3", lambda: rewrite_seals(admin))
+        add(app, "ana", "change", 1, "8", "9")
+        tamper("newest row, not sealed yet, deleted", "DELETE FROM erp.audit WHERE id=(SELECT max(id) FROM erp.audit)")
+
+        print("\nC. A row that is written early and committed late (a trap for the sealer)")
+        for careful in (False, True):
+            slow = pg.connect(PORT, "erp_app")
+            slow.autocommit = False
+            add(slow, "slow", "change", 1, "a", "b")
+            add(app, "fast", "change", 1, "c", "d")
+            copy = dict([seal(sealer, careful)])
+            slow.commit()
+            slow.close()
+            copy.update([seal(sealer, careful)])
+            sealed = admin.execute("SELECT sum(rows_count) FROM erp.seal").fetchone()[0]
+            total = admin.execute("SELECT count(*) FROM erp.audit").fetchone()[0]
+            print(f"  {'careful' if careful else 'careless'} sealer: {verify(admin, copy) or 'no problem found'}; {sealed} of {total} rows sealed")
+            if not careful:
+                admin.execute("DELETE FROM erp.seal")
+
+        print("\nD. Postings per second, 8 at once, each holding its transaction about 5 ms longer")
+        for mode, label in (("none", "no audit"), ("row", "audit row in the same transaction"), ("chain", "audit row linked to the previous one")):
+            runs = [throughput(mode) for _ in range(3)]
+            print(f"  {label}: {sorted(runs)[1]:.0f} (runs: {', '.join(f'{r:.0f}' for r in runs)})")
+    finally:
+        pg.stop(data)
+        shutil.rmtree(base, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

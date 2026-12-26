@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0010-003",
+  "title": "Shop without the centre",
+  "batch": "BATCH-0010",
+  "parent": "BATCH-0010",
+  "agent": "master-orchestrator",
+  "objective": "Propose what a shop can do without a link and how it is reconciled.",
+  "business_context": "A failed link must not stop retail sales (R-10).",
+  "inputs": [
+    "docs/integrations/fiscalization/ (PR 7)",
+    "UNKNOWN-DATA.md U-12 to U-14, U-18"
+  ],
+  "allowed_files": [
+    "docs/architecture/STORE-OFFLINE.md",
+    "docs/adr/0020-store-node-and-single-writer.md",
+    "docs/architecture/PITANJA-BATCH-0010.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Design document, proposed ADR and questions",
+  "acceptance_criteria": [
+    "Consistent with the fiscal specification in PR 7",
+    "No rule needs a merge of two changes of the same fact",
+    "Open decisions are left to the owner"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "esir-pfr-specialist",
+  "known_limitations": []
+}

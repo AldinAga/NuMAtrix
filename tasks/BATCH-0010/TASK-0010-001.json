@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0010-001",
+  "title": "Sign-in, permissions and audit trail",
+  "batch": "BATCH-0010",
+  "parent": "BATCH-0010",
+  "agent": "master-orchestrator",
+  "objective": "Propose how people sign in, what they may do and how changes are recorded.",
+  "business_context": "Money, prices and payroll need named responsibility; posted changes may not disappear.",
+  "inputs": [
+    "SECURITY.md",
+    "UNKNOWN-DATA.md U-17"
+  ],
+  "allowed_files": [
+    "docs/architecture/IDENTITY-ACCESS-AUDIT.md",
+    "docs/adr/0017-identity-and-access.md",
+    "docs/adr/0018-audit-trail.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Design document and two proposed ADRs",
+  "acceptance_criteria": [
+    "Options are compared and one is recommended",
+    "Company facts that are not known are marked and asked, not assumed",
+    "Legal statements name their source"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "cybersecurity-specialist",
+  "known_limitations": []
+}

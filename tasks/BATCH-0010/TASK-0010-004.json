@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0010-004",
+  "title": "Resilience prototypes",
+  "batch": "BATCH-0010",
+  "parent": "BATCH-0010",
+  "agent": "master-orchestrator",
+  "objective": "Test the risky assumptions of the three designs with throwaway code.",
+  "business_context": "A wrong assumption here loses sales or evidence.",
+  "inputs": [
+    "docs/architecture/"
+  ],
+  "allowed_files": [
+    "prototypes/resilience/"
+  ],
+  "dependencies": [],
+  "expected_output": "Four small checks with recorded output",
+  "acceptance_criteria": [
+    "Loopback and invented data only",
+    "The tests fail when a rule is removed",
+    "Limits are stated"
+  ],
+  "required_tests": [
+    "python -m unittest test_store_sync (in prototypes/resilience)",
+    "python pin_cost.py",
+    "python audit_check.py",
+    "python loss_window.py"
+  ],
+  "risk": "MEDIUM",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

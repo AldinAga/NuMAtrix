@@ -1,0 +1,17 @@
+test_advance_cannot_be_used_in_two_shops (test_store_sync.Cases.test_advance_cannot_be_used_in_two_shops) ... ok
+test_dropping_on_receipt_loses_events_when_the_centre_is_restored (test_store_sync.Cases.test_dropping_on_receipt_loses_events_when_the_centre_is_restored) ... ok
+test_offline_sales_arrive_once_after_lost_reply (test_store_sync.Cases.test_offline_sales_arrive_once_after_lost_reply) ... ok
+test_old_copy_that_sold_offline_is_noticed_not_merged (test_store_sync.Cases.test_old_copy_that_sold_offline_is_noticed_not_merged) ... ok
+test_outbox_after_restore (test_store_sync.Cases.test_outbox_after_restore) ... ok
+test_random_sequences (test_store_sync.Cases.test_random_sequences) ... ok
+test_random_sequences_notice_a_missing_rule (test_store_sync.Cases.test_random_sequences_notice_a_missing_rule) ... ok
+test_restored_centre_is_refilled_by_the_shops (test_store_sync.Cases.test_restored_centre_is_refilled_by_the_shops) ... ok
+test_right_moves_to_another_shop_only_through_the_centre (test_store_sync.Cases.test_right_moves_to_another_shop_only_through_the_centre) ... ok
+test_right_used_in_new_shop_then_centre_restored_to_before_the_move (test_store_sync.Cases.test_right_used_in_new_shop_then_centre_restored_to_before_the_move) ... ok
+test_shop_restored_from_old_copy_is_blocked_and_never_reuses_a_number (test_store_sync.Cases.test_shop_restored_from_old_copy_is_blocked_and_never_reuses_a_number) ... ok
+test_without_a_holder_the_advance_is_used_twice (test_store_sync.Cases.test_without_a_holder_the_advance_is_used_twice) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 4.421s
+
+OK

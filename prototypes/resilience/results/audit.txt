@@ -1,0 +1,28 @@
+PostgreSQL 18.7
+
+A. The account of the application
+  change an audit row: refused: permission denied for table audit
+  delete an audit row: refused: permission denied for table audit
+  empty the audit table: refused: permission denied for table audit
+  read the audit table: refused: permission denied for table audit
+  change a posted document: refused: posted document cannot be changed
+  delete a posted document: refused: posted document cannot be changed
+  switch off the protection: refused: must be owner of table document
+  change a draft: ALLOWED
+
+B. The database administrator, who can switch everything off
+  untouched: no problem found
+  one row changed: seals only in the database: ['seal 1 does not match its rows']; with a copy outside: ['seal 1 does not match its rows']
+  one row deleted: seals only in the database: ['seal 1 does not match its rows']; with a copy outside: ['seal 1 does not match its rows']
+  last block and its seal deleted: seals only in the database: NOT NOTICED; with a copy outside: ['seal 2 differs from the copy kept outside']
+  row changed and all seals recalculated: seals only in the database: NOT NOTICED; with a copy outside: ['seal 1 differs from the copy kept outside', 'seal 2 differs from the copy kept outside']
+  newest row, not sealed yet, deleted: seals only in the database: NOT NOTICED; with a copy outside: NOT NOTICED
+
+C. A row that is written early and committed late (a trap for the sealer)
+  careless sealer: ['seal 3 does not match its rows']; 12 of 13 rows sealed
+  careful sealer: no problem found; 15 of 15 rows sealed
+
+D. Postings per second, 8 at once, each holding its transaction about 5 ms longer
+  no audit: 1211 (runs: 1212, 1211, 1199)
+  audit row in the same transaction: 1099 (runs: 1099, 1102, 1053)
+  audit row linked to the previous one: 152 (runs: 153, 150, 152)
