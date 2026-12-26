@@ -143,10 +143,14 @@ CREATE TABLE site_price_list (
     price_list_id  BIGINT NOT NULL REFERENCES price_list (id)
 );
 
+-- What a partner pays at a site: another list, or another price of the same list. Without a row the
+-- first price of the site's own list applies.
 CREATE TABLE partner_price_list (
-    partner_id     BIGINT NOT NULL PRIMARY KEY REFERENCES partner (id),
+    partner_id     BIGINT NOT NULL REFERENCES partner (id),
+    site_id        BIGINT NOT NULL REFERENCES site (id),
     price_list_id  BIGINT NOT NULL REFERENCES price_list (id),
-    tier           SMALLINT NOT NULL CHECK (tier BETWEEN 1 AND 9)
+    tier           SMALLINT NOT NULL CHECK (tier BETWEEN 1 AND 9),
+    PRIMARY KEY (partner_id, site_id)
 );
 
 -- The valid price is the newest valid_from that is not after the day. Entries are added, not edited.
@@ -251,7 +255,7 @@ CREATE TABLE document_line (
 CREATE TABLE document_line_discount (
     document_line_id BIGINT NOT NULL REFERENCES document_line (id),
     step_no        SMALLINT NOT NULL CHECK (step_no BETWEEN 1 AND 9),
-    percent        NUMERIC(9,4) NOT NULL,
+    percent        NUMERIC(18,4) NOT NULL,
     amount         NUMERIC(18,4) NOT NULL,
     PRIMARY KEY (document_line_id, step_no)
 );

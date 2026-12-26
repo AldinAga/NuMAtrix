@@ -96,8 +96,8 @@ class Company:
 
     # -- price lists ---------------------------------------------------------------------------
     def price_list(self, number, site, date, factor, items=range(1, 61), foreign=0, **more):
-        self.insert("~CENOVNIK", ID=number, BROJ_CENOVNIKA=number, DATUM=date, OBJEKAT_ID=site, STRANA_VALUTA=foreign,
-                    NACIN_PLACANJA_ID=0, **{"NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0, **more})
+        self.insert("~CENOVNIK", ID=number, DATUM=date, OBJEKAT_ID=site, STRANA_VALUTA=foreign,
+                    NACIN_PLACANJA_ID=0, **{"BROJ_CENOVNIKA": number, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0, **more})
         for item in items:
             rate = Decimal("1.1") if item % 9 == 0 else Decimal("1.2")
             net = (Decimal(50 + item * 7) * Decimal(factor)).quantize(Decimal("0.01"))
@@ -332,6 +332,10 @@ def unusual(company, attempt, on, raw_line, header):
         "RANK_ONE": lambda: run.execute("UPDATE POSLOVNI_PARTNER SET CENOVNIK_ID = 4, RANG_CENE_U_CENOVNIKU = 1 WHERE ID = 8"),
         "RANK_TEN": lambda: run.execute("UPDATE POSLOVNI_PARTNER SET CENOVNIK_ID = 4, RANG_CENE_U_CENOVNIKU = 10 WHERE ID = 9"),
         "PARTNER_LIST_LOSES_THE_DAY": lambda: company.price_list(24, 1, "2025-12-01", "0.9", [3, 4]),
+        "NUMBER_AGAINST_ID": lambda: company.price_list(26, 2, "2026-04-01", "1.4", [8, 9], BROJ_CENOVNIKA=1),
+        "MARK_OF_LIST_EMPTY": lambda: company.price_list(27, 2, "2026-05-15", "1.7", [10], NE_KORISTITI_SE_U_DOKUMENTU=None),
+        "ITEM_TWICE_IN_A_LIST": lambda: company.price_list(28, 3, "2026-03-01", "1.2", [14, 14]),
+        "RANK_WITHOUT_LIST": lambda: run.execute("UPDATE POSLOVNI_PARTNER SET RANG_CENE_U_CENOVNIKU = 3 WHERE ID = 10"),
         "PRICE_IN_FUTURE": lambda: company.price_list(25, 1, "2099-01-01", "3", [8]),
         "ORDER": order,
         "NO_LINES": lambda: company.document(2, 1, day, [], POSLOVNI_PARTNER_ID=3),
@@ -347,6 +351,20 @@ def unusual(company, attempt, on, raw_line, header):
         "QUANTITY_NULL": lambda: raw_line(buy(49), ARTIKAL_ID=49, ULAZ=None, IZLAZ=1, NAB_CENA_BEZ_P=100),
         "CORRECTION_NULL": lambda: raw_line(company.document(10, 1, day, [], VRSTA_DOKUMENTA_ID=CORRECTION),
                                             ARTIKAL_ID=49, ULAZ=None, IZLAZ=None, NAB_VRED_BEZ_P=70, NAB_VRED_SA_P=70),
+        "PURCHASE_TAX_EMPTY": lambda: raw_line(buy(48), ARTIKAL_ID=48, ULAZ=1, TARIFA_ID=1, TARIFA_ULAZ_ID=0,
+                                               FAK_V_BEZRAB_BEZP=100, FAK_V_BEZRAB_SAP=100, PLACENI_PDV_ZBIRNO=None),
+        "VAT_OF_ANOTHER_RATE": lambda: raw_line(buy(48), ARTIKAL_ID=48, ULAZ=1, TARIFA_ID=1, TARIFA_ULAZ_ID=1,
+                                                FAK_V_BEZRAB_BEZP=100, PLACENI_PDV_ZBIRNO=10, FAK_V_BEZRAB_SAP=110),
+        "RATE_ON_BASE_CURRENCY": lambda: on(buy(47), header, KURS="117.2"),
+        "LINK_TO_HELD": lambda: on(buy(47), header, ZAGLAVLJE_ID=run.cursor.execute(
+            f"SELECT MIN(ID) FROM {header} WHERE VALUTA_ID = 2 AND KURS = 0").fetchone()[0]),
+        "REVERSED": lambda: on(buy(47), header, STORNO=1),
+        "NAME_BLANK": lambda: run.execute("UPDATE ARTIKAL SET NAZIV = '' WHERE ID = 53"),
+        "FLAG_UNUSUAL": lambda: run.execute("UPDATE POSLOVNI_PARTNER SET U_PDVU = -1 WHERE ID = 17"),
+        "SQUARE_METRES": lambda: run.execute("UPDATE ARTIKAL SET NAZIV_PRODUZENI = _UTF8 x'506C6FC48D6120322C35206DC2B220D096' "
+                                             "WHERE ID = 52"),
+        "BYTE_OUTSIDE_THE_SET": lambda: run.execute("UPDATE ARTIKAL SET NAZIV = _WIN1250 x'4F8152' WHERE ID = 51"),
+        "ZERO_BYTE": lambda: run.execute("UPDATE ARTIKAL SET NAZIV = _WIN1250 x'4F0052' WHERE ID = 50"),
         "NOTE_DAMAGED": lambda: buy(48, NAPOMENA="Ku?a na uglu"),
         "LONG_TEXT": lambda: run.execute("UPDATE OBJEKAT SET TEKST_ZA_STAMPU_ZAGLAVLJA = 'INVENTED' WHERE ID = 1"),
     }.items():

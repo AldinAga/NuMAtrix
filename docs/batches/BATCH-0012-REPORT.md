@@ -28,11 +28,12 @@ Predložena je baza za artikle, cene, objekte, partnere, stanje robe i dokumente
 
 | Provera | Rezultat |
 |---|---|
-| Ispravni podaci, oba skupa knjiženja | 303 dokumenta i 853 stavke u svakom; 0 razlika; količina ista kao u ACIS-u na sva 243 mesta (artikal i objekat) |
-| Podaci sa greškama i neobičnim redovima | Loši redovi su zadržani ili prijavljeni, nijedan ne prekida prenos, a ostatak se i dalje slaže. Tri vrste greške ACIS nije ni dozvolio da se unesu |
-| Namerno pokvarena nova baza | Otkrivena je svaka od 51 pripremljene izmene, i izmena vrednosti u svakoj koloni nove baze koja nosi prenete podatke |
-| Veći obim | 90.900 dokumenata i 255.900 stavki: prenos 49 sekundi, poređenje 85 sekundi, po jedno merenje na računaru u oblaku |
-| Kolone | Svih 988 kolona iz 18 tabela ima upisanu odredbu; 129 se prenosi, 9 odlučuje o postupku, a za 202 značenje nije poznato |
+| Ispravni podaci, oba skupa knjiženja | 303 dokumenta i 853 stavke u svakom; 0 razlika; stanje ACIS-a ponovo izračunato iz dokumenata na sva 243 mesta (artikal i objekat). Novo stanje je isto na 240, a na 3 je ACIS istu rezervisanu robu brojao u dva objekta |
+| Podaci sa greškama i neobičnim redovima | Loši redovi su zadržani ili prijavljeni, nijedan od pripremljenih slučajeva ne prekida prenos, a ostatak se i dalje slaže. Tri vrste greške ACIS nije ni dozvolio da se unesu |
+| Namerno pokvarena nova baza | Otkrivena je svaka od 51 pripremljene izmene, i izmena vrednosti u svakoj koloni nove baze koja nosi prenete podatke, kao i svaka izbrisana, promenjena ili lažna poruka programa |
+| Prodajna cena | Ista kao u ACIS proceduri za 20 kupaca, 3 objekta, 60 artikala i 3 datuma. Poznato odstupanje: kada kupčev cenovnik nema cenu, ACIS uzima trenutnu, a model cenu objekta na dan dokumenta |
+| Veći obim | 90.900 dokumenata i 255.900 stavki: prenos 53 sekunde, poređenje 106 sekundi, po jedno merenje na računaru u oblaku |
+| Kolone | Svih 988 kolona iz 18 tabela ima upisanu odredbu; 129 se prenosi, 11 odlučuje o postupku, a za 201 značenje nije poznato |
 | Nezavisna provera | PREGLED |
 
 Izlaz programa: [results](../../prototypes/data-model/results/).
@@ -47,6 +48,7 @@ Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima n
 4. Podrazumevana valuta je 0 u konačnom, a 1 u početnom skupu, pa valuta 1 možda znači da je niko nije izabrao.
 5. Ako objekat ima poseban objekat za rezervacije, a za artikal ništa nije rezervisano, ACIS u polja za rezervisano i raspoloživo upisuje prazno umesto nule. Izveštaj koji sabira ta polja može da preskoči takve artikle.
 6. ACIS u stanje upisuje cenu iz najnovijeg cenovnika i kada on tek treba da počne da važi.
+7. Ako objekat ima dva cenovnika sa istim datumom, prodaja uzima onaj sa većim brojem, a tabela stanja onaj koji je kasnije unet. Cena na ekranu stanja tada može da se razlikuje od cene u prodaji.
 
 ## Šta nije dokazano
 
@@ -56,6 +58,7 @@ Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima n
 - Obračun nabavne cene u novom sistemu, knjiženje, plaćanja, fiskalni računi i kupci iz maloprodaje nisu obuhvaćeni.
 - Koji iznosi važe kod popisa, smer kursa i PDV na prenosnicama potvrđuje računovođa (pitanja 17 do 19).
 - Svi dokumenti se prenose kao proknjiženi, jer ih ACIS tako računa u stanje. Promet se zato ne sme čitati iz nove baze dok se ne objasne ACIS oznake (pitanje 7).
+- Ako firma vodi posebne cenovnike po načinu plaćanja ili po adresi kupca (pitanje 15), model mora da se dopuni. Program takve cenovnike po načinu plaćanja zadržava, a cenovnike po adresi ne čita.
 - Lista prihvaćenih razlika i plan konačnog prelaska nisu napravljeni.
 - Zaštita proknjiženih dokumenata postoji samo za PostgreSQL.
 - Testovi sa bazama ne rade na GitHubu, jer traže ACIS izvoz koji nije u repozitorijumu.

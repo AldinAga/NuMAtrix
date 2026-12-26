@@ -22,7 +22,7 @@
   "expected_output": "SQL files and a page with the reasons",
   "acceptance_criteria": [
     "The core and import files load unchanged on PostgreSQL 18 and Firebird 5",
-    "Movements cannot disagree with their document and line",
+    "A movement cannot have another site than its document or another item than its line",
     "Open meanings are marked, not decided"
   ],
   "required_tests": [

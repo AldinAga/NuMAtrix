@@ -3,8 +3,8 @@
  "count": {
   "LOAD": 0,
   "ACIS": 10,
-  "HELD": 306,
-  "REVIEW": 36
+  "HELD": 313,
+  "REVIEW": 56
  },
  "blocked": 63,
  "loaded_correctly": true,
@@ -77,34 +77,41 @@
     "held": 2
    },
    "CENOVNIK": {
-    "source": 12,
-    "loaded": 10,
-    "held": 2
+    "source": 15,
+    "loaded": 12,
+    "held": 3
    },
    "CENOVNIK_DNEVNIK": {
-    "source": 320,
-    "loaded": 311,
-    "held": 9
+    "source": 325,
+    "loaded": 312,
+    "held": 13
    },
    "ZAGLAVLJE": {
-    "source": 333,
-    "loaded": 304,
+    "source": 338,
+    "loaded": 309,
     "held": 29
    },
    "DNEVNIK": {
-    "source": 887,
-    "loaded": 791,
+    "source": 894,
+    "loaded": 798,
     "held": 96
    }
   },
   "stock": {
    "places": 250,
    "quantity_equal_in_acis_table": 245,
+   "quantity_equal_in_acis_table_and_new_balance": 171,
+   "set_aside_and_counted_twice_by_acis": {
+    "site 5, item 21": "2",
+    "site 5, item 22": "3",
+    "site 5, item 23": "1",
+    "site 8, item 12": "-4"
+   },
    "average_cost_equal": 243
   },
   "totals": {
    "groups": 135,
-   "gross": "1586727.0070",
+   "gross": "1589337.0070",
    "held": {
     "lines": "95",
     "net": "425804.50",
@@ -117,7 +124,8 @@
   },
   "documents_by_mark": {
    "kind 875, PROKNJIZEN 0, STORNO 0": 2,
-   "kind 90001, PROKNJIZEN 0, STORNO 0": 61,
+   "kind 90001, PROKNJIZEN 0, STORNO 0": 65,
+   "kind 90001, PROKNJIZEN 0, STORNO 1": 1,
    "kind 90002, PROKNJIZEN 0, STORNO 0": 114,
    "kind 90003, PROKNJIZEN 0, STORNO 0": 8,
    "kind 90004, PROKNJIZEN 0, STORNO 0": 19,
@@ -130,12 +138,12 @@
    "kind 95555, PROKNJIZEN 0, STORNO 0": 1
   },
   "lines_where_net_plus_vat_is_off_by_rounding": 0,
-  "fields_compared": 23210,
+  "fields_compared": 23474,
   "prices": {
-   "entries": 1017,
+   "entries": 1020,
    "places": 177,
    "stock_rows_equal": 248,
-   "partners_with_a_list": 1
+   "partner_rows": 4
   },
   "issues": {
    "BLOCK BARCODE_REPEATED": 1,
@@ -156,27 +164,36 @@
    "FIX CODE_REPEATED": 6,
    "INFO LINES_IN_ANOTHER_TABLE": 1,
    "INFO PIECES_DO_NOT_DIVIDE": 4,
-   "INFO PRICE_NOT_LOADED": 2,
-   "INFO PRICE_REPLACED_SAME_DAY": 3,
+   "INFO PRICE_NOT_LOADED": 3,
+   "INFO PRICE_REPLACED_SAME_DAY": 1,
+   "INFO VAT_DIFFERS_FROM_RATE": 10,
    "REVIEW ACIS_SKIPS_NULL_COUNTER_SITE": 1,
    "REVIEW CORRECTION_NOT_COUNTED": 1,
    "REVIEW COST_SIGN_DIFFERS": 1,
    "REVIEW COUNTER_SITE_UNUSABLE": 2,
+   "REVIEW DOCUMENT_MARKED_REVERSED": 1,
    "REVIEW DOCUMENT_NUMBER_REPEATED": 1,
    "REVIEW DOCUMENT_WITHOUT_LINES": 1,
-   "REVIEW EXCHANGE_RATE_IGNORED": 1,
+   "REVIEW EXCHANGE_RATE_IGNORED": 2,
    "REVIEW FARMER_COMPENSATION": 1,
+   "REVIEW FLAG_UNUSUAL": 1,
    "REVIEW FOREIGN_CURRENCY": 1,
    "REVIEW GROUP_PARENT_BROKEN": 1,
    "REVIEW LINES_IN_ANOTHER_TABLE": 1,
+   "REVIEW LINE_AMOUNT_EMPTY": 1,
+   "REVIEW LINE_TAX_EMPTY": 3,
+   "REVIEW LINK_TO_MISSING_DOCUMENT": 1,
+   "REVIEW NAME_BLANK": 1,
    "REVIEW NET_PLUS_VAT_IS_NOT_GROSS": 11,
    "REVIEW PARTNER_FLAG_UNKNOWN": 1,
    "REVIEW PARTNER_PRICE_RANK_UNCLEAR": 2,
    "REVIEW PAYMENT_TERMS_UNUSUAL": 2,
    "REVIEW PIECES_DO_NOT_DIVIDE": 1,
-   "REVIEW PRICE_LIST_NOT_FOR_USE": 1,
+   "REVIEW PRICE_LIST_NOT_FOR_USE": 2,
+   "REVIEW PRICE_REPLACED_SAME_DAY": 5,
    "REVIEW QUANTITY_EMPTY": 1,
-   "REVIEW TEXT_MAY_BE_DAMAGED": 3
+   "REVIEW TEXT_MAY_BE_DAMAGED": 5,
+   "REVIEW VAT_DIFFERS_FROM_RATE": 1
   },
   "columns_with_data_not_carried": {
    "TARIFA.SIFRA": 4,
@@ -201,14 +218,13 @@
    "POSLOVNI_PARTNER.KONTAKT_ID": 1,
    "VRSTA_DOKUMENTA.MODUL_ID": 1,
    "VRSTA_DOKUMENTA.LIMIT_ZA_PRIKAZ_DOK": 1,
-   "CENOVNIK.BROJ_CENOVNIKA": 12,
    "ZAGLAVLJE.DATUM_OTPREMNICE": 1,
    "ZAGLAVLJE.DATUM_PLACANJA": 1,
    "ZAGLAVLJE.INTERNI_DOK": 2,
    "ZAGLAVLJE.DATUM_ISPORUKE": 1,
-   "ZAGLAVLJE.VREME_ISPORUKE": 333,
+   "ZAGLAVLJE.VREME_ISPORUKE": 337,
    "ZAGLAVLJE.DATUM_KONTROLE": 1,
-   "ZAGLAVLJE.VREME_KONTROLE": 333,
+   "ZAGLAVLJE.VREME_KONTROLE": 337,
    "ZAGLAVLJE.DATUM_UGOVORA": 1,
    "ZAGLAVLJE.DATUM_NARUDZBENICE": 1,
    "ZAGLAVLJE.DATUM_OKVIRNOG_SPORAZUMA": 1,
@@ -280,6 +296,12 @@
   {
    "check": "R1",
    "class": "HELD",
+   "what": "CENOVNIK 27",
+   "detail": "PRICE_LIST_NOT_FOR_USE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
    "what": "CENOVNIK_DNEVNIK 100000201",
    "detail": "PRICE_NOT_LOADED"
   },
@@ -330,6 +352,30 @@
    "class": "HELD",
    "what": "CENOVNIK_DNEVNIK 100001646",
    "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001664",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001665",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001666",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001668",
+   "detail": "PRICE_REPLACED_SAME_DAY"
   },
   {
    "check": "R1",
@@ -490,19 +536,19 @@
   {
    "check": "R1",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001665",
+   "what": "ZAGLAVLJE 100001670",
    "detail": "LINES_IN_ANOTHER_TABLE"
   },
   {
    "check": "R1",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001667",
+   "what": "ZAGLAVLJE 100001672",
    "detail": "EXCHANGE_RATE_MISSING"
   },
   {
    "check": "R1",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001677",
+   "what": "ZAGLAVLJE 100001682",
    "detail": "LINE_TAX_UNKNOWN"
   },
   {
@@ -1066,19 +1112,19 @@
   {
    "check": "R1",
    "class": "HELD",
-   "what": "DNEVNIK 100001668",
+   "what": "DNEVNIK 100001673",
    "detail": "EXCHANGE_RATE_MISSING"
   },
   {
    "check": "R1",
    "class": "HELD",
-   "what": "DNEVNIK 100001678",
+   "what": "DNEVNIK 100001683",
    "detail": "LINE_TAX_UNKNOWN"
   },
   {
    "check": "R1",
    "class": "HELD",
-   "what": "DNEVNIK 100001679",
+   "what": "DNEVNIK 100001684",
    "detail": "LINE_TAX_UNKNOWN"
   },
   {
@@ -1557,6 +1603,12 @@
   },
   {
    "check": "R2",
+   "class": "HELD",
+   "what": "site 6, item 25",
+   "detail": "held documents reserve 1"
+  },
+  {
+   "check": "R2",
    "class": "ACIS",
    "what": "site 6, item 25",
    "detail": "no stock row, documents give 0"
@@ -1720,6 +1772,12 @@
   {
    "check": "R6",
    "class": "HELD",
+   "what": "site 2, item 10",
+   "detail": "the newest price is on a list that was held back"
+  },
+  {
+   "check": "R6",
+   "class": "HELD",
    "what": "site 2, item 58",
    "detail": "the newest price is on a list that was held back"
   },
@@ -1744,6 +1802,18 @@
   {
    "check": "R6",
    "class": "REVIEW",
+   "what": "site 2, item 8",
+   "detail": "two lists of the newest day: the ACIS stock table shows one and a sale takes the other"
+  },
+  {
+   "check": "R6",
+   "class": "REVIEW",
+   "what": "site 2, item 9",
+   "detail": "two lists of the newest day: the ACIS stock table shows one and a sale takes the other"
+  },
+  {
+   "check": "R6",
+   "class": "REVIEW",
    "what": "site 1, item 8",
    "detail": "ACIS already shows the price that is valid from 2099-01-01; the new system will not"
   },
@@ -1762,7 +1832,7 @@
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "DNEVNIK 100001690",
+   "what": "DNEVNIK 100001695",
    "detail": "CORRECTION_NOT_COUNTED empty quantity, not counted by ACIS either"
   },
   {
@@ -1798,6 +1868,12 @@
   {
    "check": "R8",
    "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001706",
+   "detail": "DOCUMENT_MARKED_REVERSED loaded, ACIS still counts it in stock"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
    "what": "ZAGLAVLJE 100001626",
    "detail": "DOCUMENT_NUMBER_REPEATED number 1, site 1"
   },
@@ -1810,7 +1886,7 @@
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001666",
+   "what": "ZAGLAVLJE 100001671",
    "detail": "DOCUMENT_WITHOUT_LINES "
   },
   {
@@ -1822,25 +1898,37 @@
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001671",
-   "detail": "EXCHANGE_RATE_IGNORED -1 loaded as 1"
+   "what": "ZAGLAVLJE 100001676",
+   "detail": "EXCHANGE_RATE_IGNORED -1 on a document in RSD loaded as 1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001702",
+   "detail": "EXCHANGE_RATE_IGNORED 117.2 on a document in RSD loaded as 1"
   },
   {
    "check": "R8",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001667",
+   "what": "ZAGLAVLJE 100001672",
    "detail": "EXCHANGE_RATE_MISSING EUR, rate 0"
   },
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "DNEVNIK 100001685",
+   "what": "DNEVNIK 100001690",
    "detail": "FARMER_COMPENSATION 80 is inside the VAT amount"
   },
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001669",
+   "what": "POSLOVNI_PARTNER 17",
+   "detail": "FLAG_UNUSUAL U_PDVU -1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001674",
    "detail": "FOREIGN_CURRENCY EUR, rate 117.2 as in ACIS, direction not known"
   },
   {
@@ -2127,6 +2215,12 @@
   },
   {
    "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001698",
+   "detail": "LINE_AMOUNT_EMPTY PLACENI_PDV_ZBIRNO loaded as 0"
+  },
+  {
+   "check": "R8",
    "class": "HELD",
    "what": "ZAGLAVLJE 100001623",
    "detail": "LINE_IN_AND_OUT 2 in, 1 out"
@@ -2139,15 +2233,45 @@
   },
   {
    "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001690",
+   "detail": "LINE_TAX_EMPTY 1000 80 1080"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001695",
+   "detail": "LINE_TAX_EMPTY 70 0 70"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001698",
+   "detail": "LINE_TAX_EMPTY 100 0 100"
+  },
+  {
+   "check": "R8",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001677",
+   "what": "ZAGLAVLJE 100001682",
    "detail": "LINE_TAX_UNKNOWN 4"
   },
   {
    "check": "R8",
    "class": "HELD",
-   "what": "DNEVNIK 100001679",
+   "what": "DNEVNIK 100001684",
    "detail": "LINE_TAX_UNKNOWN 4"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001704",
+   "detail": "LINK_TO_MISSING_DOCUMENT 100001672"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL 53",
+   "detail": "NAME_BLANK NAZIV"
   },
   {
    "check": "R8",
@@ -2236,13 +2360,13 @@
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001673",
+   "what": "ZAGLAVLJE 100001678",
    "detail": "PAYMENT_TERMS_UNUSUAL 4000 days, no due date loaded"
   },
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001675",
+   "what": "ZAGLAVLJE 100001680",
    "detail": "PAYMENT_TERMS_UNUSUAL -5 days, no due date loaded"
   },
   {
@@ -2261,6 +2385,12 @@
    "check": "R8",
    "class": "REVIEW",
    "what": "CENOVNIK 22",
+   "detail": "PRICE_LIST_NOT_FOR_USE "
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK 27",
    "detail": "PRICE_LIST_NOT_FOR_USE "
   },
   {
@@ -2290,7 +2420,37 @@
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "DNEVNIK 100001688",
+   "what": "CENOVNIK_DNEVNIK 100001510",
+   "detail": "PRICE_REPLACED_SAME_DAY list 20, line 100001640 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001511",
+   "detail": "PRICE_REPLACED_SAME_DAY list 20, line 100001641 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001512",
+   "detail": "PRICE_REPLACED_SAME_DAY list 20, line 100001642 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001664",
+   "detail": "PRICE_REPLACED_SAME_DAY list 6, line 100001577 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001665",
+   "detail": "PRICE_REPLACED_SAME_DAY list 6, line 100001578 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001693",
    "detail": "QUANTITY_EMPTY ACIS leaves the line out of its cost sum"
   },
   {
@@ -2326,8 +2486,26 @@
   {
    "check": "R8",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001691",
+   "what": "ARTIKAL 50",
+   "detail": "TEXT_MAY_BE_DAMAGED NAZIV: OR"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL 51",
+   "detail": "TEXT_MAY_BE_DAMAGED NAZIV: O�R"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001708",
    "detail": "TEXT_MAY_BE_DAMAGED NAPOMENA: Ku?a na uglu"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001701",
+   "detail": "VAT_DIFFERS_FROM_RATE net 100, VAT 10, rate 20"
   }
  ]
 }

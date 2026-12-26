@@ -2,6 +2,6 @@
 Sample: sample.py --copies 300 (documents repeated with new keys, ACIS stock table not recalculated).
 
 Loaded: 90,900 documents, 255,900 lines, 254,100 movements, 33,900 discounts, 900 reservations.
-migrate.py    49 s, one run. A profiled run spent about two thirds of its time in the Python Firebird driver.
-reconcile.py  85 s, one run; 6,276,946 fields compared, LOAD 0, ACIS 270 (expected: the stock table was left as it was).
+migrate.py    53 s, one run. A profiled run spent about two thirds of its time in the Python Firebird driver.
+reconcile.py  106 s, one run; 6,987,344 fields compared, LOAD 0, ACIS 893 (expected: the stock table was left as it was).
 Target database 186 MB.

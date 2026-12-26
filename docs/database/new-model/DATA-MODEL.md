@@ -17,7 +17,7 @@ erDiagram
     price_list ||--o{ price_list_entry : "price from a date"
     item ||--o{ price_list_entry : priced
     site ||--o| site_price_list : uses
-    partner ||--o| partner_price_list : uses
+    partner ||--o{ partner_price_list : "pays, by site"
     document_kind ||--o{ document : "decides the effect"
     site ||--o{ document : issues
     partner |o--o{ document : "buyer or supplier"
@@ -54,9 +54,9 @@ Tested on PostgreSQL 18.7, and the portable ones also on Firebird 5.0.4:
 - A document is reversed at most once, and not by itself.
 - A new posted document must have a number from a series of its own site and kind. A migrated one need not.
 - An address belongs to the partner on the document; the other site of a transfer is not the same site.
-- PostgreSQL only, for now: a posted document with its lines and discounts, movements and reservations cannot be changed, deleted or truncated.
+- PostgreSQL only, for now: a posted document with its lines and discounts, movements and reservations cannot be added to, changed, deleted or truncated. Posting therefore writes lines and movements first and sets the status last, in one transaction. The document is locked while a line is written, so another user cannot post it in between; tested with two sessions.
 
-Not kept by the database, so the application must: balance equals the sum of movements, net plus VAT equals gross, no stock below zero where a site forbids it, a movement agrees with its line in quantity, direction and date, a line does not both move and reserve, stock moves only when the document is posted. The owner of the database can switch the protection off; who may do that belongs to the security design.
+Not kept by the database, so the application must: balance equals the sum of movements, net plus VAT equals gross, no stock below zero where a site forbids it, a movement agrees with its line in quantity, direction and date, a line does not both move and reserve, stock moves only when the document is posted. Links between documents, the kept ACIS marks, tax rates and prices can be changed at any time; whether old prices and rates should be closed is a later decision. The owner of the database can switch the protection off; who may do that belongs to the security design.
 
 ## Independent of the database engine
 

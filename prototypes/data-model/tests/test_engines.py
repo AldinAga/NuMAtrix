@@ -5,8 +5,10 @@
 NXR_BENCH is made by `parity/parity.py build`; the PostgreSQL server is a throwaway one on 127.0.0.1
 with the user `admin`. Without both variables these tests are skipped.
 """
+import contextlib
 import functools
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -103,6 +105,9 @@ CLOSED = [
     "UPDATE document_line SET net_amount = 2 * net_amount", "DELETE FROM document_line_discount",
     "INSERT INTO document_line_discount SELECT MIN(id), 9, 1, 1 FROM document_line",
     "UPDATE document_line SET document_id = document_id + 1", "TRUNCATE document CASCADE",
+    "INSERT INTO stock_movement (document_id, document_line_id, site_id, item_id, movement_date, kind, quantity, cost_amount, "
+    "retail_amount) SELECT l.document_id, l.id, d.site_id, l.item_id, d.document_date, 'QUANTITY', 1, 0, 0 FROM document_line l "
+    "JOIN document d ON d.id = l.document_id LEFT JOIN stock_movement m ON m.document_line_id = l.id WHERE m.id IS NULL LIMIT 1",
 ]
 WRONG = [
     "INSERT INTO stock_movement (document_id, document_line_id, site_id, item_id, movement_date, kind, quantity, cost_amount, "
@@ -190,7 +195,8 @@ class Engines(unittest.TestCase):
             "TEXT_MAY_BE_DAMAGED", "BARCODE_REPEATED", "EXCHANGE_RATE_MISSING", "FOREIGN_CURRENCY", "EXCHANGE_RATE_IGNORED",
             "FARMER_COMPENSATION", "GROUP_PARENT_BROKEN", "LINES_IN_ANOTHER_TABLE", "LINE_TAX_UNKNOWN", "PAYMENT_TERMS_UNUSUAL",
             "PARTNER_PRICE_RANK_UNCLEAR", "RESERVATION_FOR_UNKNOWN_SITE", "QUANTITY_EMPTY", "CORRECTION_NOT_COUNTED",
-            "DOCUMENT_WITHOUT_LINES", "PIECES_DO_NOT_DIVIDE"}, seen)
+            "DOCUMENT_WITHOUT_LINES", "PIECES_DO_NOT_DIVIDE", "LINE_TAX_EMPTY", "LINE_AMOUNT_EMPTY", "VAT_DIFFERS_FROM_RATE",
+            "LINK_TO_MISSING_DOCUMENT", "DOCUMENT_MARKED_REVERSED", "NAME_BLANK", "FLAG_UNUSUAL"}, seen)
         stock = {f["what"]: f["detail"] for f in got["findings"] if f["class"] == "ACIS" and f["check"] == "R2"}
         self.assertIn("2 stock rows", stock["site 2, item 44"])     # the row that was entered twice
         self.assertIn("site 3, item 45", stock)                     # the row changed by hand
@@ -205,6 +211,10 @@ class Engines(unittest.TestCase):
             self.assertEqual(one("SELECT id, parent_id FROM item_group WHERE id > 2 ORDER BY id"), [(3, None), (4, 3), (5, 3)])
             self.assertEqual(one("SELECT COUNT(*) FROM price_list_entry e JOIN price_list l ON l.id = e.price_list_id "
                                  "WHERE l.code = 'PARTNER-4'"), [(90,)])  # a list that lost the day for the site
+            self.assertEqual(one("SELECT id, name FROM item WHERE id IN (50, 51, 53) ORDER BY id"),
+                             [(50, "OR"), (51, "O\ufffdR"), (53, "ACIS-53")])
+            self.assertEqual(one("SELECT l.code, p.tier FROM partner_price_list p JOIN price_list l ON l.id = p.price_list_id "
+                                 "WHERE partner_id = 10 ORDER BY 1"), [("SITE-1", 3), ("SITE-2", 3), ("SITE-3", 3)])
             self.assertEqual(one("SELECT tax_category_id FROM document_line WHERE item_id = 48 AND tax_category_id = 2"), [(2,)])
         self.assertIn("OBJEKAT.TEKST_ZA_STAMPU_ZAGLAVLJA", got["figures"]["columns_with_data_not_carried"])
 
@@ -238,7 +248,7 @@ class Engines(unittest.TestCase):
             for sql in CLOSED + WRONG:
                 with self.subTest(sql[:70]):
                     if sql in WRONG:  # the keys and checks have to refuse it without help from the triggers
-                        target.execute("ALTER TABLE document DISABLE TRIGGER USER")
+                        target.execute("ALTER TABLE document DISABLE TRIGGER USER; ALTER TABLE stock_movement DISABLE TRIGGER USER")
                     with self.assertRaises(self.psycopg.IntegrityError):
                         target.execute(sql)
                 target.rollback()
@@ -285,6 +295,131 @@ class Engines(unittest.TestCase):
                     got = self.reconcile.Reconciliation(source, target, WALK.read_bytes()).run()
                     self.assertFalse(got["loaded_correctly"])
                 target.rollback()
+
+    def test_a_sale_finds_the_same_price_as_in_acis(self):
+        """Every partner, site and item on three days, against the procedure with which ACIS prices a sale.
+
+        One difference is known: where a partner's own list has no price, ACIS reads the copy of the current
+        price in its stock table and the model reads the list of the site. The test shows that it is the only one."""
+        import fdb
+        lookup = """
+            WITH chosen AS (SELECT s.site_id, COALESCE(p.price_list_id, s.price_list_id) AS list, COALESCE(p.tier, 1) AS tier,
+                                   s.price_list_id AS site_list
+                            FROM site_price_list s LEFT JOIN partner_price_list p ON p.site_id = s.site_id AND p.partner_id = %(partner)s
+                            WHERE s.site_id = %(site)s)
+            SELECT DISTINCT ON (e.item_id, e.price_list_id = c.list AND e.tier = c.tier) e.item_id,
+                   e.price_net, e.price_gross, e.currency_code, e.price_list_id = c.list AND e.tier = c.tier
+            FROM price_list_entry e JOIN chosen c ON (e.price_list_id, e.tier) IN ((c.list, c.tier), (c.site_list, 1))
+            WHERE e.valid_from <= %(day)s
+            ORDER BY e.item_id, e.price_list_id = c.list AND e.tier = c.tier, e.valid_from DESC"""
+        for name in ("clean", "defects"):
+            acis = fdb.connect(database=self.source[name], user="SYSDBA", charset="UTF8")
+            self.addCleanup(acis.close)
+            cursor, compared, copies = acis.cursor(), 0, 0
+            cursor.execute("SELECT ID FROM POSLOVNI_PARTNER WHERE CENOVNIK_ID > 0")
+            with_a_list = {r[0] for r in cursor.fetchall()}
+            cursor.execute("SELECT OBJEKAT_ID, ARTIKAL_ID, PROD_CENA_BEZ_P, PROD_CENA_SA_P FROM TRENUTNO_STANJE ORDER BY ID DESC")
+            copy = {r[:2]: r[2:] for r in cursor.fetchall()}
+            with self.reconcile.open_target(PORT, DATABASE + name) as target:
+                items = [r[0] for r in target.execute("SELECT id FROM item WHERE id <= 60 ORDER BY id")]
+                unclear = {r[0] for r in target.execute("SELECT source_id FROM import_issue WHERE code = 'PARTNER_PRICE_RANK_UNCLEAR'")}
+                for partner, site, day in ((p, s, d) for p in range(1, 21) for s in (1, 2, 3)
+                                           for d in ("2026-02-01", "2026-04-15", "2026-06-26")):
+                    if partner in unclear:
+                        continue
+                    found = {}
+                    listed = target.execute("SELECT 1 FROM partner_price_list WHERE partner_id = %s AND site_id = %s",
+                                            (partner, site)).fetchone()
+                    for item, net, gross, currency, chosen in target.execute(
+                            lookup, {"partner": partner, "site": site, "day": day}):
+                        if net or gross:
+                            found[item] = net, gross, currency, chosen  # the chosen list comes after the list of the site
+                    cursor.execute("UPDATE ZAGLAVLJE SET OBJEKAT_ID = ?, POSLOVNI_PARTNER_ID = ?, DATUM_DOKUMENTA = ?, KURS = 1, "
+                                   "ADRESA_PP_ID = 0 WHERE ID = (SELECT MAX(ID) FROM ZAGLAVLJE WHERE VRSTA_DOKUMENTA_ID = 90002)",
+                                   (site, partner, day))
+                    cursor.execute("SELECT MAX(ID) FROM ZAGLAVLJE WHERE VRSTA_DOKUMENTA_ID = 90002")
+                    document = cursor.fetchone()[0]
+                    for item in items:
+                        price = item in found and found[item][3] and (listed or partner not in with_a_list)
+                        if not price and (site, item) not in copy:
+                            continue
+                        cursor.execute("EXECUTE PROCEDURE P_IZRAC_CENU_ZA_IZLAZ(?, 0, 0, ?, 1, 0, 0)", (document, item))
+                        with self.subTest(name, partner=partner, site=site, day=day, item=item):
+                            self.assertEqual(cursor.fetchone()[:2], found[item][:2] if price else copy[site, item])
+                        compared, copies = compared + bool(price), copies + (not price)
+                    acis.rollback()
+            self.assertGreater(compared, 5_000)
+            self.assertGreater(copies, 100)
+
+    def test_every_message_is_checked(self):
+        """A message that is lost, invented or given another weight is a fault of the load."""
+        source = self.open_source("defects")
+        with self.reconcile.open_target(PORT, DATABASE + "defects") as target:
+            codes = target.execute("SELECT code, MIN(source_table), MIN(severity) FROM import_issue GROUP BY 1 ORDER BY 1").fetchall()
+            self.assertGreater(len(codes), 40)
+            for code, table, severity in codes:
+                first = f"id = (SELECT MIN(id) FROM import_issue WHERE code = '{code}')"
+                for what, sql in {
+                    "lost": f"DELETE FROM import_issue WHERE {first}",
+                    "another weight": "UPDATE import_issue SET severity = CASE severity WHEN 'INFO' THEN 'REVIEW' ELSE 'INFO' END "
+                                      f"WHERE {first}",
+                    "invented": "INSERT INTO import_issue (severity, code, source_table, source_id, detail) "
+                                f"SELECT '{severity}', '{code}', source_table, MIN(source_id), 'x' FROM import_map m WHERE "
+                                f"source_table = '{table}' AND NOT EXISTS (SELECT 1 FROM import_issue i WHERE i.code = '{code}' "
+                                "AND i.source_id = m.source_id) GROUP BY source_table",
+                }.items():
+                    with self.subTest(f"{code} {what}"):
+                        self.assertEqual(target.execute(sql).rowcount, 1)
+                        got = self.reconcile.Reconciliation(source, target, WALK.read_bytes()).run()
+                        self.assertFalse(got["loaded_correctly"])
+                    target.rollback()
+
+    def test_a_line_cannot_slip_into_a_document_that_is_being_posted(self):
+        self.new_database("posting")
+        self.load("posting", "clean")
+        line = ("INSERT INTO document_line SELECT {0}, 5, {0}, item_id, direction, quantity, list_price_net, list_price_gross, net_amount, "
+                "vat_amount, gross_amount, tax_category_id, unit_cost, cost_amount, retail_price_gross, retail_amount, note "
+                "FROM document_line WHERE id > 100 ORDER BY id LIMIT 1")
+        with self.reconcile.open_target(PORT, DATABASE + "posting") as first, \
+                self.reconcile.open_target(PORT, DATABASE + "posting") as second:
+            first.execute(SERIES.replace("(1, 2,", "(1, 1,") + "INSERT INTO document (id, document_kind_id, site_id, status, origin, "
+                          "display_number, document_date, currency_code, series_id, series_number) VALUES (5, 90002, 1, 'DRAFT', "
+                          "'NATIVE', 'X', '2026-06-01', 'RSD', 1, 1)")
+            first.execute(line.format(5))
+            first.commit()
+            # the line comes first: posting has to wait for it
+            second.execute(line.format(6))
+            first.execute("SET LOCAL lock_timeout = '300ms'")
+            with self.assertRaises(self.psycopg.errors.LockNotAvailable):
+                first.execute("UPDATE document SET status = 'POSTED' WHERE id = 5")
+            first.rollback()
+            second.rollback()
+            # posting comes first: the line has to wait, and is then refused
+            first.execute("UPDATE document SET status = 'POSTED' WHERE id = 5")
+            second.execute("SET LOCAL lock_timeout = '300ms'")
+            with self.assertRaises(self.psycopg.errors.LockNotAvailable):
+                second.execute(line.format(6))
+            second.rollback()
+            first.commit()
+            with self.assertRaises(self.psycopg.IntegrityError):
+                second.execute(line.format(6))
+            second.rollback()
+
+    def test_price_lists_by_payment_method_are_held_back(self):
+        import fdb
+        path = str(Path(self.folder.name, "method.fdb"))
+        shutil.copyfile(self.source["clean"], path)
+        self.source["method"] = path
+        with contextlib.closing(fdb.connect(database=path, user="SYSDBA", charset="UTF8")) as acis:
+            acis.cursor().execute("UPDATE OR INSERT INTO PARAMETAR (ID, VREDNOST) VALUES (171, 1) MATCHING (ID)")
+            acis.commit()
+        self.new_database("method")
+        self.load("method")
+        got = self.result("method")
+        self.assertEqual(got["count"]["LOAD"], 0, got["findings"][:5])
+        self.assertFalse(got["nothing_held_back"])
+        with self.reconcile.open_target(PORT, DATABASE + "method") as target:
+            self.assertEqual(target.execute("SELECT COUNT(*) FROM price_list_entry").fetchone(), (0,))
 
     def test_a_lost_reference_needs_its_own_message(self):
         source = self.open_source("defects")

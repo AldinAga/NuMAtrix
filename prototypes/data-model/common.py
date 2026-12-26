@@ -31,11 +31,13 @@ class Source:
         if not has_table(connection, SAMPLE_MARKER):
             connection.close()
             raise Refused(f"{path} does not hold the invented sample; real data needs the owner's approval")
-        connection.rollback()
+        connection.close()
+        connection = fdb.connect(database=str(Path(path).resolve()), user="SYSDBA", charset="UTF8")
         view = fdb.TPB()
         view.access_mode, view.isolation_level = fdb.isc_tpb_read, fdb.isc_tpb_concurrency
         connection.begin(tpb=view)
         self.connection = connection
+        self.charsets = {}
         self.set = self.rows(f"SELECT POSTING_SET FROM {SAMPLE_MARKER}")[0]["POSTING_SET"]
 
     def name(self, table):
@@ -47,8 +49,23 @@ class Source:
         names = [d[0] for d in cursor.description]
         return [dict(zip(names, row)) for row in cursor.fetchall()]
 
-    def table(self, table, columns="*"):
-        return self.rows(f"SELECT {columns} FROM {self.name(table)} ORDER BY ID")
+    def texts(self, table):
+        """Text columns of a table: name -> (length in bytes, character set)."""
+        if table not in self.charsets:
+            self.charsets[table] = {r["N"].strip(): (r["L"], r["C"].strip()) for r in self.rows(
+                "SELECT R.RDB$FIELD_NAME AS N, F.RDB$FIELD_LENGTH AS L, C.RDB$CHARACTER_SET_NAME AS C FROM RDB$RELATION_FIELDS R "
+                "JOIN RDB$FIELDS F ON F.RDB$FIELD_NAME = R.RDB$FIELD_SOURCE JOIN RDB$CHARACTER_SETS C "
+                "ON C.RDB$CHARACTER_SET_ID = F.RDB$CHARACTER_SET_ID WHERE R.RDB$RELATION_NAME = ? "
+                "AND F.RDB$FIELD_TYPE IN (14, 37)", (self.name(table),))}
+        return self.charsets[table]
+
+    def table(self, table, columns):
+        """Texts are read as bytes: one byte that its character set does not know would stop the whole query."""
+        texts, names = self.texts(table), columns.split(", ")
+        shown = [f"CAST({c} AS VARCHAR({texts[c][0]}) CHARACTER SET OCTETS) AS {c}" if c in texts else c for c in names]
+        rows = self.rows(f"SELECT {', '.join(shown)} FROM {self.name(table)} ORDER BY ID")
+        code = {c: "utf-8" if texts[c][1] == "UTF8" else "cp1250" for c in names if c in texts}
+        return [{c: v.decode(code[c], "replace") if c in code and v is not None else v for c, v in row.items()} for row in rows]
 
     def close(self):
         self.connection.rollback()

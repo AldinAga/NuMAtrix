@@ -7,19 +7,24 @@ BEGIN
         USING ERRCODE = 'integrity_constraint_violation';
 END $$;
 
--- Lines and discounts of a posted document cannot be added, changed or removed.
+-- Lines, discounts, movements and reservations of a posted document cannot be added, changed or removed, so
+-- posting writes them first and sets the status last. The document is locked, because another session may
+-- be posting it at the same moment.
 CREATE FUNCTION refuse_posted_line() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     touched BIGINT[] := '{}';
+    closed BOOLEAN;
 BEGIN
-    IF TG_TABLE_NAME = 'document_line' THEN
+    IF TG_TABLE_NAME <> 'document_line_discount' THEN
         IF TG_OP <> 'INSERT' THEN touched := touched || OLD.document_id; END IF;
         IF TG_OP <> 'DELETE' THEN touched := touched || NEW.document_id; END IF;
     ELSE
         IF TG_OP <> 'INSERT' THEN touched := touched || (SELECT document_id FROM document_line WHERE id = OLD.document_line_id); END IF;
         IF TG_OP <> 'DELETE' THEN touched := touched || (SELECT document_id FROM document_line WHERE id = NEW.document_line_id); END IF;
     END IF;
-    IF EXISTS (SELECT 1 FROM document WHERE id = ANY (touched) AND status = 'POSTED') THEN
+    SELECT bool_or(d.status = 'POSTED') INTO closed
+      FROM (SELECT status FROM document WHERE id = ANY (touched) ORDER BY id FOR SHARE) d;
+    IF closed THEN
         RAISE EXCEPTION '% on % of a posted document is refused', TG_OP, TG_TABLE_NAME
             USING ERRCODE = 'integrity_constraint_violation';
     END IF;
@@ -36,6 +41,10 @@ CREATE TRIGGER stock_movement_append_only BEFORE UPDATE OR DELETE ON stock_movem
     FOR EACH ROW EXECUTE FUNCTION refuse_change();
 CREATE TRIGGER stock_reservation_append_only BEFORE UPDATE OR DELETE ON stock_reservation
     FOR EACH ROW EXECUTE FUNCTION refuse_change();
+CREATE TRIGGER stock_movement_posted_is_closed BEFORE INSERT ON stock_movement
+    FOR EACH ROW EXECUTE FUNCTION refuse_posted_line();
+CREATE TRIGGER stock_reservation_posted_is_closed BEFORE INSERT ON stock_reservation
+    FOR EACH ROW EXECUTE FUNCTION refuse_posted_line();
 CREATE TRIGGER document_no_truncate BEFORE TRUNCATE ON document
     FOR EACH STATEMENT EXECUTE FUNCTION refuse_change();
 CREATE TRIGGER document_line_no_truncate BEFORE TRUNCATE ON document_line

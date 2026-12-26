@@ -22,9 +22,11 @@ BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0023](../../adr/0023-migration-
 | R5 | Every mapped field of every loaded row, and what each line did to stock |
 | R6 | Every price with its date and currency, for sites and partners. The newest one also against the ACIS stock table |
 | R7 | The new database against itself: balance, line numbers, dates |
-| R8 | What the loader could not decide, whether it said so for every line that needs it, and columns with data that are not carried over |
+| R8 | Messages of the loader: the program works out again which rows need one and with what weight, and reports a message that is missing or not true. Also columns with data that are not carried over |
 
-Sums alone are not enough: two lines that exchange a cent of VAT, a wrong partner or a date moved by a day leave every sum equal. R5 finds them. One test changes a value in every column of the new database, one at a time, and requires a `LOAD` finding for each.
+Sums alone are not enough: two lines that exchange a cent of VAT, a wrong partner or a date moved by a day leave every sum equal. R5 finds them. One test changes a value in every column of the new database, one at a time, and requires a `LOAD` finding for each. Another takes away one message of every kind, changes its weight, and adds a false one.
+
+Prices are also tested against ACIS itself: for 20 partners, 3 sites, 60 items and 3 dates the test calls the ACIS procedure that prices a sale and compares the result with the new model.
 
 R2 does the ACIS division inside Firebird, because Firebird cuts and PostgreSQL rounds.
 
@@ -43,6 +45,9 @@ A nightly full load is simpler and safer than copying changes: copying by highes
 
 ## Limits
 
+- Amounts of a held document whose kind is unknown are not known either, because the kind decides which columns count. Such a document is listed with its number of lines, without a sum.
+- Quantities near the limit of the column (18 digits) can overflow when they are added up. The run then stops; it does not give a wrong sum.
+- A place where goods are set aside for another site differs by that quantity: ACIS counts them on both sites. The figures name these places.
 - The check of average cost skips items with a negative average, for which ACIS writes the last purchase price instead, and items with neither stock nor receipts.
 - ACIS's stock table is written by the client program at moments we do not know. In the sample it was recalculated after each document, which real data may not show.
 - Documents are counted by the ACIS mark for booked and reversed. All of them are loaded as posted, so turnover must not be read from the new database before the accountant explains the marks (question 7).

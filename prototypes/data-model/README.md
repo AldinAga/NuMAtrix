@@ -35,4 +35,4 @@ python reconcile.py sample.fdb nxr_bench_sample --report result.json   # exit co
 python -m unittest discover -s prototypes/data-model/tests
 ```
 
-Without engines only `test_static.py` runs. `NXR_BENCH` (the bench) and `NXR_PG_PORT` turn on `test_engines.py`, which also needs `pg_dump` in `PGBIN`. `NXR_FB5` (an unpacked Firebird 5) turns on `test_firebird.py`. GitHub runs only the static checks, because the bench needs the MAIN export. The engine tests take about 90 seconds; separate runs of single tests can share the server, but each needs its own copy of the bench.
+Without engines only `test_static.py` runs. `NXR_BENCH` (the bench) and `NXR_PG_PORT` turn on `test_engines.py`, which also needs `pg_dump` in `PGBIN`. `NXR_FB5` (an unpacked Firebird 5) turns on `test_firebird.py`. GitHub runs only the static checks, because the bench needs the MAIN export. The engine tests take about three minutes; separate runs of single tests can share the server, but each needs its own copy of the bench.

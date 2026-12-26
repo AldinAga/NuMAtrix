@@ -100,6 +100,12 @@
   "stock": {
    "places": 243,
    "quantity_equal_in_acis_table": 243,
+   "quantity_equal_in_acis_table_and_new_balance": 240,
+   "set_aside_and_counted_twice_by_acis": {
+    "site 5, item 21": "2",
+    "site 5, item 22": "3",
+    "site 5, item 23": "1"
+   },
    "average_cost_equal": 239
   },
   "totals": {
@@ -133,10 +139,11 @@
    "entries": 1020,
    "places": 180,
    "stock_rows_equal": 243,
-   "partners_with_a_list": 1
+   "partner_rows": 1
   },
   "issues": {
    "INFO PIECES_DO_NOT_DIVIDE": 8,
+   "INFO VAT_DIFFERS_FROM_RATE": 14,
    "REVIEW NET_PLUS_VAT_IS_NOT_GROSS": 10
   },
   "columns_with_data_not_carried": {
@@ -161,7 +168,6 @@
    "POSLOVNI_PARTNER.KONTAKT_ID": 1,
    "VRSTA_DOKUMENTA.MODUL_ID": 1,
    "VRSTA_DOKUMENTA.LIMIT_ZA_PRIKAZ_DOK": 1,
-   "CENOVNIK.BROJ_CENOVNIKA": 6,
    "ZAGLAVLJE.DATUM_OTPREMNICE": 1,
    "ZAGLAVLJE.DATUM_PLACANJA": 1,
    "ZAGLAVLJE.TRANSPORT_ID": 1,

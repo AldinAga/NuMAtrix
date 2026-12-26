@@ -12,7 +12,7 @@ Exit code 0: nothing in LOAD and nothing held back as BLOCK. 1: something is.
 import argparse
 import hashlib
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -37,6 +37,7 @@ SELECT D.ID, D.ZAGLAVLJE_ID, Z.OBJEKAT_ID AS SITE, D.ARTIKAL_ID AS ITEM, Z.INT_O
        (COALESCE(D.ULAZ, 0) - COALESCE(D.IZLAZ, 0)) * COALESCE(D.NAB_CENA_BEZ_P, 0) AS COST,
        COALESCE((D.ULAZ - D.IZLAZ) * D.NAB_CENA_BEZ_P, 0) AS ACIS_COST,
        COALESCE(D.ULAZ, 0) * COALESCE(D.NAB_CENA_BEZ_P, 0) AS COST_IN,
+       CASE WHEN C.OBJEKAT_ID_01_ZA_REZERVACIJE = Z.OBJEKAT_ID THEN CP.N ELSE P.N END AS PIECES,
        CASE WHEN Z.VRSTA_DOKUMENTA_ID = 875 AND D.ULAZ = 0 AND D.IZLAZ = 0
             THEN COALESCE(D.NAB_VRED_BEZ_P, 0) ELSE 0 END AS CORRECTION
   FROM {{line}} D JOIN {{header}} Z ON Z.ID = D.ZAGLAVLJE_ID LEFT JOIN OBJEKAT O ON O.ID = Z.OBJEKAT_ID
@@ -51,10 +52,6 @@ SIDES = {"FAK": ("D.FAK_CENA_BEZ_P", "D.FAK_CENA_SA_P", "D.FAK_V_BEZRAB_BEZP", "
 # A reference may be lost only if the loader said so, with the code that belongs to that column.
 LOST = {"INT_OBJEKAT_ID": "COUNTER_SITE_UNUSABLE", "ADRESA_PP_ID": "ADDRESS_OF_ANOTHER_PARTNER",
         "NACIN_PLACANJA_ID": "PAYMENT_METHOD_UNKNOWN", "ARTIKAL_GRUPA_NAD_ID": "GROUP_PARENT_BROKEN"}
-# Messages that are not simply BLOCK for a held row and REVIEW for a loaded one.
-SEVERITY = {"BARCODE_RETIRED": {"INFO"}, "PACKAGING_EMPTY": {"INFO"}, "PRICE_REPLACED_SAME_DAY": {"INFO"},
-            "PRICE_NOT_LOADED": {"INFO", "BLOCK"}, "PRICE_LIST_NOT_FOR_USE": {"REVIEW"}, "CODE_REPEATED": {"FIX"},
-            "CODE_BLANK": {"FIX"}, "LINES_IN_ANOTHER_TABLE": {"INFO", "REVIEW", "BLOCK"}, "PIECES_DO_NOT_DIVIDE": {"INFO", "REVIEW"}}
 NATIVE = ("series_id", "series_number", "origin_node", "origin_number", "reverses_document_id")  # empty after migration
 AMOUNT_NAMES = ("list_price_net", "list_price_gross", "net_amount", "vat_amount", "gross_amount")
 
@@ -64,7 +61,15 @@ def two(value):
 
 
 def clean(value):
-    return value.strip() or None if isinstance(value, str) else value
+    return value.replace("\0", "").strip() or None if isinstance(value, str) else value
+
+
+def damaged(value):
+    """A question mark that touches a letter, or a sign that stands for an unknown byte."""
+    if not value:
+        return False
+    beside = any(c == "?" and (value[i - 1:i].isalnum() or value[i + 1:i + 2].isalnum()) for i, c in enumerate(value))
+    return beside or "\ufffd" in value or "\0" in value
 
 
 class Reconciliation:
@@ -78,6 +83,7 @@ class Reconciliation:
             self.mapped[table][number] = (where, target_id)
         for table, number, code in self.new("SELECT * FROM import_quarantine"):
             self.held[table][number] = code
+        self.expected, self.checked = Counter(), set()  # messages that the loader had to leave
         self.notes = {(table, number, code) for table, number, code in
                       self.new("SELECT source_table, source_id, code FROM import_issue")}
 
@@ -133,13 +139,16 @@ class Reconciliation:
     def outside(self):
         """Rows held back without blocking anything: is the stated reason true?"""
         header, barcode = self.source.name("ZAGLAVLJE"), "ARTIKAL_BARKOD"
-        lines = {r["Z"] for r in self.acis("SELECT DISTINCT ZAGLAVLJE_ID AS Z FROM {line}")}
+        lines = self.with_lines = {r["Z"] for r in self.acis("SELECT DISTINCT ZAGLAVLJE_ID AS Z FROM {line}")}
         other = {r["ID"] for r in self.acis("SELECT Z.ID FROM {header} Z JOIN VRSTA_DOKUMENTA V ON V.ID = Z.VRSTA_DOKUMENTA_ID "
                                             "WHERE V.TABELA_VRSTA_ID IS DISTINCT FROM 3")}
         quiet = {(t, i) for t, i in self.new("SELECT source_table, source_id FROM import_issue WHERE severity = 'INFO'")}
         retired = {r["ID"] for r in self.source.table(barcode, "ID, BARKOD, NE_KORISTI_SE")
                    if r["NE_KORISTI_SE"] == 1 or clean(r["BARKOD"]) is None}
-        for name, fine in ((header, other - lines), (barcode, retired)):
+        lists = self.source.name("CENOVNIK")
+        unused = {r["ID"] for r in self.acis("SELECT ID FROM {prices} WHERE NE_KORISTITI_SE_U_DOKUMENTU IS DISTINCT FROM 0")}
+        quiet |= {(lists, n) for n, code in self.held[lists].items() if code == "PRICE_LIST_NOT_FOR_USE"}
+        for name, fine in ((header, other - lines), (barcode, retired), (lists, unused)):
             for number in sorted(n for n in self.held[name] if (name, n) in quiet and n not in fine):
                 self.find("R1", "LOAD", f"{name} {number}", f"{self.held[name][number]} is not true")
         for number in sorted(other & set(self.mapped[header])):
@@ -150,7 +159,7 @@ class Reconciliation:
         """rule: what ACIS counts at a place. want: what the new balance has to hold."""
         out = self.held[self.source.name("ZAGLAVLJE")]
         rule, want, held = (defaultdict(lambda: defaultdict(Decimal)) for _ in range(3))
-        skipped, aside, aside_held = defaultdict(Decimal), defaultdict(Decimal), defaultdict(Decimal)
+        skipped, aside, aside_held, set_aside = (defaultdict(Decimal) for _ in range(4))
         lines = defaultdict(int)
         for r in self.acis(ACIS_LINES):
             place, away = (r["SITE"], r["ITEM"]), r["ZAGLAVLJE_ID"] in out
@@ -169,6 +178,8 @@ class Reconciliation:
                         held[place][name] += value
             elif r["COUNTER"] is None and not away:
                 skipped[place] += r["QUANTITY"]
+            if r["ASIDE"] is not None and counted and not away:
+                set_aside[place] += r["QUANTITY"]
             if not away and r["ASIDE"] is None and (counted or r["COUNTER"] is None):
                 want[place]["quantity"] += r["QUANTITY"]
                 want[place]["cost"] += r["COST"] + r["CORRECTION"]
@@ -180,7 +191,8 @@ class Reconciliation:
         for r in self.acis("SELECT ID, OBJEKAT_ID, ARTIKAL_ID, KOLICINA, UKUPAN_ULAZ, UKUPAN_IZLAZ, PROSECNA_NAB_CENA_BEZ_P, "
                            "REZERVISANO, RASPOLOZIVO FROM {stock} ORDER BY ID"):
             table[r["OBJEKAT_ID"], r["ARTIKAL_ID"]].append(r)
-        exact = values = 0
+        exact = values = equal = 0
+        twice = {}
         for place in sorted({*rule, *want, *new, *table, *aside, *reserved, *skipped}, key=str):
             site_item = f"site {place[0]}, item {place[1]}"
             documents, (quantity, cost) = rule[place], new.get(place, (ZERO, ZERO))
@@ -190,6 +202,8 @@ class Reconciliation:
                 self.find("R3", "LOAD", site_item, f"value {cost}, off by {off}")
             if reserved.get(place, ZERO) != aside[place] - aside_held[place]:
                 self.find("R2", "LOAD", site_item, f"reserved {reserved.get(place)}, documents give {aside[place]}")
+            if aside_held[place]:
+                self.find("R2", "HELD", site_item, f"held documents reserve {aside_held[place]}")
             if held[place]["quantity"] or held[place]["cost"] or held[place]["correction"]:
                 self.find("R2", "HELD", site_item, f"held documents carry {held[place]['quantity']}, "
                                                    f"value {held[place]['cost'] + held[place]['correction']}")
@@ -211,8 +225,13 @@ class Reconciliation:
                     self.find("R2", "ACIS", site_item, f"{column} {row[column]}, documents give {value}")
                     same = same and column != "KOLICINA"
             exact += same
+            equal += row["KOLICINA"] == quantity
+            if row["KOLICINA"] != quantity and same and set_aside[place]:
+                twice[site_item] = str(set_aside[place])
             values += self.average(site_item, row, documents)
         self.figures["stock"] = {"places": len(set(rule) | set(new)), "quantity_equal_in_acis_table": exact,
+                                 "quantity_equal_in_acis_table_and_new_balance": equal,
+                                 "set_aside_and_counted_twice_by_acis": twice,
                                  "average_cost_equal": values}  # the rest has no average that ACIS keeps
 
     def average(self, site_item, row, rule):
@@ -333,15 +352,18 @@ class Reconciliation:
         for r in self.acis("SELECT ID, ZAGLAVLJE_ID AS Z FROM {line} ORDER BY ID"):
             last[r["Z"]] += 1
             place[r["ID"]] = last[r["Z"]]
-        count = rounding = 0
+        count = self.rounding = 0
         for number, entry in self.crosswalk["document_kinds"].items():
             wanted = ", ".join(f"{sql} AS A{i}" for i, sql in enumerate(SIDES[entry["amounts"]]))
+            # one empty column makes the sum empty
+            empty = f"IIF({' + '.join(SIDES[entry['amounts']][2:]).replace(' - ', ' + ')} IS NULL, 1, 0)"
             bought = entry["amounts"] in ("FAK", "COST")  # ACIS has a tariff of its own for input VAT
-            tariff = "COALESCE(NULLIF(D.TARIFA_ULAZ_ID, 0), NULLIF(D.TARIFA_ID, 0))" if bought else "NULLIF(D.TARIFA_ID, 0)"
+            tariff = "NULLIF(D.TARIFA_ULAZ_ID, 0)" if bought else "NULLIF(D.TARIFA_ID, 0)"
             for r in self.acis(f"SELECT D.ID, D.ULAZ, D.IZLAZ, D.KOLICINA, Z.DATUM_DOKUMENTA AS DAY_, D.PROD_CENA_SA_P AS RP, "
                                f"{wanted}, {rebates}, {tariff} AS TAX, "
-                               f"D.PLACENI_PDV_POLJOP AS FARMER FROM {{line}} D JOIN {{header}} Z ON Z.ID = D.ZAGLAVLJE_ID "
-                               f"WHERE Z.VRSTA_DOKUMENTA_ID = {int(number)}"):
+                               f"D.PLACENI_PDV_POLJOP AS FARMER, D.NAB_CENA_BEZ_P AS UC, D.NAB_VRED_BEZ_P AS CV, "
+                               f"Z.VRSTA_DOKUMENTA_ID AS K, {empty} AS EMPTY, T.STOPA1 + T.STOPA2 + T.STOPA3 AS RATE FROM {{line}} D JOIN {{header}} Z ON Z.ID = D.ZAGLAVLJE_ID "
+                               f"LEFT JOIN TARIFA T ON T.ID = {tariff} WHERE Z.VRSTA_DOKUMENTA_ID = {int(number)}"):
                 mine = new.get(r["ID"])
                 if mine is None:
                     continue  # R1 says why
@@ -354,20 +376,42 @@ class Reconciliation:
                     count += 1
                     if mine[name] != value:
                         self.find("R5", "LOAD", f"DNEVNIK {r['ID']}", f"{name}: ACIS {value}, new {mine[name]}")
-                gap = expected["net_amount"] + expected["vat_amount"] - expected["gross_amount"]
-                rounding += 0 < abs(gap) <= Decimal("0.05")
-                for code, true in (("NET_PLUS_VAT_IS_NOT_GROSS", abs(gap) > Decimal("0.05")),
-                                   ("FARMER_COMPENSATION", bought and (r["FARMER"] or 0) != 0),
-                                   ("QUANTITY_EMPTY", (r["ULAZ"] is None) != (r["IZLAZ"] is None))):
-                    if true != ((self.source.name("DNEVNIK"), r["ID"], code) in self.notes):
-                        self.find("R8", "LOAD", f"DNEVNIK {r['ID']}", f"{code} is {'not said' if true else 'said, but not true'}")
+                self.line_messages(r, rule[r["ID"]], expected, bought, entry)
                 steps = {i: (r[f"PROC_RAB{i}"] or ZERO, r[f"VRED_RAB{i}"] or ZERO) for i in range(1, 6)}
                 if {i: v for i, v in steps.items() if any(v)} != discounts[r["ID"]]:
                     self.find("R5", "LOAD", f"DNEVNIK {r['ID']}", "discounts differ")
                 self.effect(r, rule[r["ID"]], moved.get(r["ID"]), kept.get(r["ID"]),
                             r["A4"] if entry["flow"] == "REVALUE" else ZERO)
-        self.figures["lines_where_net_plus_vat_is_off_by_rounding"] = rounding
+        self.figures["lines_where_net_plus_vat_is_off_by_rounding"] = self.rounding
         return count
+
+    def line_messages(self, r, rule, expected, bought, entry):
+        """What had to be said about this line, worked out again from ACIS."""
+        net, vat, gross = (expected[n] for n in ("net_amount", "vat_amount", "gross_amount"))
+        gap, value, quantity = abs(net + vat - gross), r["CV"] or ZERO, expected["quantity"]
+        self.rounding += 0 < gap <= Decimal("0.05")
+        moved = rule["QUANTITY"] if rule["ASIDE"] is None else rule["ASIDE"]
+        off = r["TAX"] and gap <= Decimal("0.05") and abs(net * (r["RATE"] or ZERO) / 100 - vat) > Decimal("0.05")
+        cut_short = rule["PIECES"] and r["IZLAZ"] and moved * rule["PIECES"] != -r["IZLAZ"]
+        self.must_say("DNEVNIK", r["ID"], {
+            "NET_PLUS_VAT_IS_NOT_GROSS": gap > Decimal("0.05"),
+            "VAT_DIFFERS_FROM_RATE": off and ("REVIEW" if vat else "INFO"),
+            "LINE_TAX_EMPTY": not r["TAX"] and gap <= Decimal("0.05") and any((net, vat, gross)),
+            "LINE_AMOUNT_EMPTY": r["EMPTY"] == 1,
+            "FARMER_COMPENSATION": bought and (r["FARMER"] or 0) != 0,
+            "QUANTITY_EMPTY": (r["ULAZ"] is None) != (r["IZLAZ"] is None),
+            "COST_SIGN_DIFFERS": bool(r["ULAZ"] or r["IZLAZ"]) and quantity * (r["UC"] or ZERO) * value < 0,
+            "PIECES_DO_NOT_DIVIDE": cut_short and ("INFO" if moved else "REVIEW"),
+            "CORRECTION_NOT_COUNTED": r["K"] == 875 and value != 0 and not (r["ULAZ"] or r["IZLAZ"])
+            and (r["ULAZ"] is None or r["IZLAZ"] is None) and rule["ASIDE"] is None
+            and not (rule["COUNTER"] and rule["COUNTER"] == rule["RESERVED_AT"])})
+
+    def must_say(self, table, number, truths):
+        """code -> False, or True (REVIEW), or the severity. Compared with the loader's messages by issues()."""
+        for code, severity in truths.items():
+            self.checked.add((self.source.name(table), code))
+            if severity:
+                self.expected[self.source.name(table), number, code, "REVIEW" if severity is True else severity] += 1
 
     def effect(self, r, rule, moved, kept, price_change):
         """Movement or reservation of one line. Shop prices are per piece, so value uses the entered quantity."""
@@ -394,32 +438,48 @@ class Reconciliation:
         new = {r["id"]: r for r in self.new_rows("document")}
         links = {(r["from_document_id"], r["to_document_id"], r["kind"]) for r in self.new_rows("document_link")}
         valuta, wanted = self.crosswalk["valuta"], set()
-        rows = self.acis("SELECT ID, PREFIKS, BROJ_DOKUMENTA, SUFIKS, VALUTA_ID, KURS, ZAGLAVLJE_ID, DATUM_DOKUMENTA, "
-                         "ROK_PLACANJA, VRSTA_DOKUMENTA_ID AS K FROM {header}")
-        base, header = self.crosswalk["company"]["base_currency"], self.source.name("ZAGLAVLJE")
+        rows = self.source.table("ZAGLAVLJE", "ID, PREFIKS, BROJ_DOKUMENTA, SUFIKS, VALUTA_ID, KURS, ZAGLAVLJE_ID, "
+                                 "DATUM_DOKUMENTA, ROK_PLACANJA, VRSTA_DOKUMENTA_ID, OBJEKAT_ID, INT_OBJEKAT_ID, "
+                                 "ADRESA_PP_ID, POSLOVNI_PARTNER_ID, NACIN_PLACANJA_ID, STORNO")
+        reserved_at = {r["ID"]: r["R"] for r in self.acis("SELECT ID, OBJEKAT_ID_01_ZA_REZERVACIJE AS R FROM OBJEKAT")}
+        addresses = {r["ID"]: r["PP_ID"] for r in self.source.table("PP_OBJEKAT", "ID, PP_ID")}
+        numbers = Counter()
+        base = self.crosswalk["company"]["base_currency"]
         for r in rows:
             mine = new.get(r["ID"])
             if mine is None:
                 continue
             shown = "".join(str(r[c]).strip() for c in ("PREFIKS", "BROJ_DOKUMENTA", "SUFIKS") if r[c] is not None)
             days = r["ROK_PLACANJA"] or 0
-            if (header, r["ID"], "PAYMENT_TERMS_UNUSUAL") in self.notes and not 0 < days < 3660:
-                days = 0
+            unusual = days < 0 or days >= 3660
             due = mine["due_date"] and (mine["due_date"] - r["DATUM_DOKUMENTA"]).days
             currency = valuta[str(r["VALUTA_ID"] or 0)]
-            if currency != base and (header, r["ID"], "FOREIGN_CURRENCY") not in self.notes:
-                self.find("R8", "LOAD", f"ZAGLAVLJE {r['ID']}", "FOREIGN_CURRENCY is not said")
+            same = r["VRSTA_DOKUMENTA_ID"], r["OBJEKAT_ID"], r["DATUM_DOKUMENTA"].year, shown
+            numbers[same] += 1
+            counter, address, payment, parent = (r[c] or 0 for c in (
+                "INT_OBJEKAT_ID", "ADRESA_PP_ID", "NACIN_PLACANJA_ID", "ZAGLAVLJE_ID"))
+            self.must_say("ZAGLAVLJE", r["ID"], {
+                "PAYMENT_TERMS_UNUSUAL": unusual, "FOREIGN_CURRENCY": currency != base,
+                "EXCHANGE_RATE_IGNORED": currency == base and (r["KURS"] or 0) not in (0, 1),
+                "DOCUMENT_NUMBER_REPEATED": numbers[same] == 2, "DOCUMENT_MARKED_REVERSED": r["STORNO"] == 1,
+                "DOCUMENT_WITHOUT_LINES": r["ID"] not in self.with_lines,
+                "LINK_TO_MISSING_DOCUMENT": parent and (parent == r["ID"] or parent not in new),
+                "ACIS_SKIPS_NULL_COUNTER_SITE": r["INT_OBJEKAT_ID"] is None and (reserved_at[r["OBJEKAT_ID"]] or 0) != 0,
+                "COUNTER_SITE_UNUSABLE": counter and (counter == r["OBJEKAT_ID"] or counter not in self.mapped["OBJEKAT"]),
+                "ADDRESS_OF_ANOTHER_PARTNER": address and (address not in self.mapped["PP_OBJEKAT"]
+                                                           or addresses[address] != (r["POSLOVNI_PARTNER_ID"] or 0)),
+                "PAYMENT_METHOD_UNKNOWN": payment and payment not in self.mapped["NACIN_PLACANJA"]})
             for name, value, expected in (
                     ("number", mine["display_number"], shown or f"ACIS-{r['ID']}"),
                     ("currency", mine["currency_code"], currency),
-                    ("rate", mine["exchange_rate"], r["KURS"] if (r["KURS"] or 0) > 0 else 1 if currency == base else None),
+                    ("rate", mine["exchange_rate"], 1 if currency == base else r["KURS"]),
                     ("status", mine["status"], "POSTED"), ("origin", mine["origin"], "MIGRATED"),
-                    ("days to pay", due, days or None),
+                    ("days to pay", due, None if unusual else days or None),
                     *((name, mine[name], None) for name in NATIVE)):
                 if value != expected:
                     self.find("R5", "LOAD", f"ZAGLAVLJE {r['ID']}", f"{name}: expected {expected}, new {value}")
             if r["ZAGLAVLJE_ID"] in new and r["ZAGLAVLJE_ID"] != r["ID"]:
-                flow = self.crosswalk["document_kinds"][str(r["K"])]["flow"]
+                flow = self.crosswalk["document_kinds"][str(r["VRSTA_DOKUMENTA_ID"])]["flow"]
                 wanted.add((r["ID"], r["ZAGLAVLJE_ID"], "TRANSFER" if flow == "INTERNAL" else "DERIVED"))
         for pair in sorted(links ^ wanted):
             self.find("R5", "LOAD", f"document {pair[0]}", f"link {pair[2]} to {pair[1]} is {'extra' if pair in links else 'missing'}")
@@ -507,6 +567,7 @@ class Reconciliation:
             if number not in new:
                 continue
             mine = new[number]["code"]
+            self.must_say(table, number, {"CODE_BLANK": not code and "FIX", "CODE_REPEATED": code and used[code] > 1 and "FIX"})
             if code and used[code] == 1:
                 if mine != code:
                     self.find("R5", "LOAD", f"{table} {number}", f"code: expected {code!r}, new {mine!r}")
@@ -523,43 +584,62 @@ class Reconciliation:
         columns = [f"CENOVNIK_CENA{t}_{s}" for t in ("", "_2", "_3") for s in ("BEZ_P", "SA_P")]
         foreign, base = self.crosswalk["foreign_price_list_currency"], self.crosswalk["company"]["base_currency"]
         header, line = (self.source.name(t) for t in ("CENOVNIK", "CENOVNIK_DNEVNIK"))
-        rule, by_list = {}, {}  # (site, item) -> its prices by date; (list, item) -> its prices
-        newest, newest_loaded, blocked = {}, {}, set()
+        rule, by_list = {}, {}  # (list, item, tier, date) -> price, for sites and for lists that partners use
+        copied, newest, newest_loaded, blocked = {}, {}, {}, set()  # copied: the price that ACIS keeps in its stock table
+        day, self.price_severity = defaultdict(list), {}
+        lists = {r["ID"]: r for r in self.source.table("CENOVNIK", "ID, OBJEKAT_ID")}
         for r in self.acis(f"SELECT C.OBJEKAT_ID, C.DATUM, C.STRANA_VALUTA AS F, P.ID AS LINE, P.CENOVNIK_ID, P.ARTIKAL_ID, "
                            f"{', '.join('P.' + c.removeprefix('CENOVNIK_') for c in columns)} FROM {{prices}} C "
                            "JOIN {price_lines} P ON P.CENOVNIK_ID = C.ID WHERE C.DATUM IS NOT NULL "
-                           "ORDER BY C.DATUM, C.ID, P.ID DESC"):  # ACIS: the latest date, then the highest list
+                           # a sale takes the latest date, then the highest number of the list (BR-PRC-008)
+                           "ORDER BY C.DATUM, C.BROJ_CENOVNIKA NULLS FIRST, C.ID, P.ID DESC"):
             place = r["OBJEKAT_ID"], r["ARTIKAL_ID"]
             price = {t + 1: (r[columns[2 * t].removeprefix("CENOVNIK_")] or ZERO,
                              r[columns[2 * t + 1].removeprefix("CENOVNIK_")] or ZERO, foreign if r["F"] == 1 else base)
                      for t in range(3)}
+            # the copy goes by the key of the list instead of its number
+            order = r["DATUM"], r["CENOVNIK_ID"], -r["LINE"]
+            if place not in copied or order > copied[place][1]:
+                copied[place] = price, order
             newest[place] = price, r["DATUM"]
-            if r["CENOVNIK_ID"] in self.held[header] or \
-                    self.held[line].get(r["LINE"], "PRICE_REPLACED_SAME_DAY") != "PRICE_REPLACED_SAME_DAY":
+            reason = self.held[line].get(r["LINE"], "PRICE_REPLACED_SAME_DAY")
+            if r["CENOVNIK_ID"] in self.held[header] or reason != "PRICE_REPLACED_SAME_DAY":
                 blocked.add(place)
+                self.price_severity[line, r["LINE"]] = "INFO" if r["CENOVNIK_ID"] in self.held[header] else "BLOCK"
                 continue
             newest_loaded[place] = price
+            day[(*place, r["DATUM"])].append((r["LINE"], price))
             for tier, value in price.items():
                 rule[f"SITE-{place[0]}", place[1], tier, r["DATUM"]] = value
                 by_list[f"PARTNER-{r['CENOVNIK_ID']}", place[1], tier, r["DATUM"]] = value  # the lowest line ID, read last
-        # who uses which list, and with which price; BR-PRC-008: rank 1 and ranks above 3 read no list price
+        for number, code in self.held[line].items():
+            if code == "PRICE_NOT_LOADED":
+                self.price_severity.setdefault((line, number), "INFO")  # its list has no date and is held
+        if self.mapped[header] and self.source.rows("SELECT ID FROM PARAMETAR WHERE ID IN (171, 172) AND VREDNOST = 1"):
+            self.find("R6", "LOAD", "price lists", "ACIS chooses them by payment method, which the model cannot hold")
+        loaded_sites = {r["OBJEKAT_ID"] for r in lists.values() if r["ID"] in self.mapped[header]}
+        # who pays what where; rank 1 and ranks above 3 read no list price
         users = set()
         for r in self.source.table("POSLOVNI_PARTNER", "ID, CENOVNIK_ID, RANG_CENE_U_CENOVNIKU"):
-            rank = r["RANG_CENE_U_CENOVNIKU"] or 0
-            if r["CENOVNIK_ID"] and rank != 1 and rank <= 3 and r["CENOVNIK_ID"] in self.mapped[header]:
-                users.add((r["ID"], f"PARTNER-{r['CENOVNIK_ID']}", rank if rank > 0 else 1))
-            elif r["CENOVNIK_ID"]:
-                notes = {(self.source.name("POSLOVNI_PARTNER"), r["ID"], c) for c in
-                         ("PARTNER_PRICE_RANK_UNCLEAR", "PARTNER_PRICE_LIST_NOT_LOADED")}
-                if not notes & self.notes:
-                    self.find("R6", "LOAD", f"partner {r['ID']}", "price list is not assigned and nobody said so")
+            rank, listed = r["RANG_CENE_U_CENOVNIKU"] or 0, r["CENOVNIK_ID"] or 0
+            clear = rank <= 0 or rank in (2, 3)
+            loaded = listed in self.mapped[header]
+            self.must_say("POSLOVNI_PARTNER", r["ID"], {
+                "PARTNER_PRICE_RANK_UNCLEAR": not clear, "PARTNER_PRICE_LIST_NOT_LOADED": clear and listed and not loaded})
+            if clear and loaded:
+                users.add((r["ID"], lists[listed]["OBJEKAT_ID"], f"PARTNER-{listed}", max(rank, 0) or 1))
+            elif clear and not listed and rank > 0:
+                users |= {(r["ID"], site, f"SITE-{site}", rank) for site in loaded_sites}
+        used = {code for _, _, code, _ in users}
+        for rows in day.values():  # the last one wins; a different price that loses needs a person
+            for number, price in rows[:-1]:
+                self.price_severity[line, number] = "INFO" if price == rows[-1][1] else "REVIEW"
         self.same_set("partner_price_list", {tuple(r) for r in self.new(
-            "SELECT p.partner_id, l.code, p.tier FROM partner_price_list p JOIN price_list l ON l.id = p.price_list_id")}, users)
-        loaded_sites = {r["OBJEKAT_ID"] for r in self.source.table("CENOVNIK", "ID, OBJEKAT_ID") if r["ID"] in self.mapped[header]}
+            "SELECT p.partner_id, p.site_id, l.code, p.tier FROM partner_price_list p JOIN price_list l ON l.id = p.price_list_id")}, users)
         self.same_set("site_price_list", {tuple(r) for r in self.new(
             "SELECT s.site_id, l.code FROM site_price_list s JOIN price_list l ON l.id = s.price_list_id")},
             {(s, f"SITE-{s}") for s in loaded_sites})
-        clients = {f"SITE-{s}" for s in loaded_sites} | {code for _, code, _ in users}
+        clients = {f"SITE-{s}" for s in loaded_sites} | used
         self.same_set("price_list", {tuple(r) for r in self.new("SELECT code, name FROM price_list")},
                       {(c, c.replace("SITE-", "Site ").replace("PARTNER-", "Partner price list ")) for c in clients})
         wanted = rule | {k: v for k, v in by_list.items() if k[0] in clients}
@@ -573,6 +653,10 @@ class Reconciliation:
         for place in sorted(blocked, key=str):
             if newest[place][0] != newest_loaded.get(place):
                 self.find("R6", "HELD", f"site {place[0]}, item {place[1]}", "the newest price is on a list that was held back")
+        for place, (price, _) in sorted(copied.items(), key=str):
+            if price != newest[place][0]:
+                self.find("R6", "REVIEW", f"site {place[0]}, item {place[1]}",
+                          "two lists of the newest day: the ACIS stock table shows one and a sale takes the other")
         today = self.source.rows("SELECT CURRENT_DATE AS D FROM RDB$DATABASE")[0]["D"]
         for place, (_, date) in sorted(newest.items(), key=str):
             if date > today:
@@ -588,13 +672,13 @@ class Reconciliation:
             seen.add(place)
             old = {t + 1: (r[columns[2 * t]] or ZERO, r[columns[2 * t + 1]] or ZERO, foreign if r["F"] == 1 else base)
                    for t in range(3)}
-            if old == newest.get(place, nothing)[0]:
+            if old == copied.get(place, nothing)[0]:
                 same += 1
             else:
                 self.find("R6", "ACIS", f"site {place[0]}, item {place[1]}",
-                          f"stock table {old}, price lists {newest.get(place, nothing)[0]}".replace("Decimal", ""))
+                          f"stock table {old}, price lists {copied.get(place, nothing)[0]}".replace("Decimal", ""))
         self.figures["prices"] = {"entries": len(new), "places": len(newest_loaded), "stock_rows_equal": same,
-                                  "partners_with_a_list": len(users)}
+                                  "partner_rows": len(users)}
 
     # -- R7: the new database agrees with itself ---------------------------------------------------
     def inside(self):
@@ -617,15 +701,69 @@ class Reconciliation:
 
     # -- R8: what the loader itself could not decide -----------------------------------------------
     def issues(self):
+        said = Counter()
         for severity, code, table, number, detail in self.new(
                 "SELECT severity, code, source_table, source_id, detail FROM import_issue ORDER BY code, source_id"):
-            fine = SEVERITY.get(code, {"BLOCK" if number in self.held[table] else "REVIEW"})
-            if severity not in fine:
+            if (table, code) in self.checked and number not in self.held[table]:
+                said[table, number, code, severity] += 1
+            elif self.held[table].get(number) != code and code not in ("CODE_BLANK", "CODE_REPEATED"):
+                self.find("R8", "LOAD", f"{table} {number}", f"{code} is said, but the row is not held back for it")
+            elif severity != self.held_severity(table, number, code):
                 self.find("R8", "LOAD", f"{table} {number}", f"{code} is marked {severity}")
             if severity in ("BLOCK", "REVIEW"):
                 self.find("R8", "HELD" if severity == "BLOCK" else "REVIEW", f"{table} {number}", f"{code} {detail}")
+        for table, number, code, severity in sorted((said - self.expected) + (self.expected - said), key=str):
+            true = self.expected[table, number, code, severity]
+            self.find("R8", "LOAD", f"{table} {number}", f"{severity} {code} " + ("is not said" if true else "is said, but not true"))
         self.figures["issues"] = {f"{s} {c}": n for s, c, n in self.new(
             "SELECT severity, code, COUNT(*) FROM import_issue GROUP BY 1, 2 ORDER BY 1, 2")}
+
+    def held_severity(self, table, number, code):
+        """BLOCK, unless the row could not be used in ACIS either."""
+        if code in ("CODE_REPEATED", "CODE_BLANK"):
+            return "FIX"
+        if code in ("BARCODE_RETIRED", "PACKAGING_EMPTY"):
+            return "INFO"
+        if code == "PRICE_LIST_NOT_FOR_USE" or code == "LINES_IN_ANOTHER_TABLE" and table == "VRSTA_DOKUMENTA":
+            return "REVIEW"
+        if code == "LINES_IN_ANOTHER_TABLE":
+            return "BLOCK" if number in self.with_lines else "INFO"
+        return self.price_severity.get((table, number), "BLOCK")
+
+    def marks(self):
+        """Messages about names, texts and marks of loaded rows."""
+        for table in MASTER_TABLES + SET_TABLES:
+            rules = [r for r in mapping("mapped") if r["source_table"] == table and (
+                r["rule"] in ("text", "flag", "not_flag") or r["source_column"] == "SIFRA")]
+            loaded = self.mapped[self.source.name(table)]
+            for row in self.source.table(table, ", ".join(["ID", *(r["source_column"] for r in rules)])) if rules else ():
+                if row["ID"] not in loaded:
+                    continue
+                for r in rules:
+                    value = row[r["source_column"]]
+                    if "flag" in r["rule"]:
+                        self.must_say(table, row["ID"], {"FLAG_UNUSUAL": value not in (None, 0, 1)})
+                    else:
+                        self.must_say(table, row["ID"], {
+                            "TEXT_MAY_BE_DAMAGED": damaged(value),
+                            "NAME_BLANK": r["target"].endswith(".name") and clean(value) is None})
+                if table == "POSLOVNI_PARTNER":
+                    for column in ("U_PDVU", "STRANI"):
+                        self.must_say(table, row["ID"], {"PARTNER_FLAG_UNKNOWN": row[column] is None})
+        parents = {r["ID"]: r["ARTIKAL_GRUPA_NAD_ID"] or 0 for r in self.source.table("ARTIKAL_GRUPA", "ID, ARTIKAL_GRUPA_NAD_ID")}
+        for r in self.new_rows("item_group"):
+            if r["id"] not in parents:  # R1 reports it
+                continue
+            up, seen = parents[r["id"]], set()
+            while up in parents and up not in seen:
+                seen.add(up)
+                up = parents[up]
+            # a circle may be opened at any of its groups, but only there
+            broken = parents[r["id"]] and (parents[r["id"]] not in parents or r["id"] in seen and r["parent_id"] is None)
+            self.must_say("ARTIKAL_GRUPA", r["id"], {"GROUP_PARENT_BROKEN": broken})
+        taxed = {r["item_id"] for r in self.new_rows("item_tax")}
+        for number in self.mapped["ARTIKAL"]:
+            self.must_say("ARTIKAL", number, {"ITEM_WITHOUT_TAX": number not in taxed})
 
     def unmapped(self):
         """Columns that hold data but are not carried over, so nobody finds out after the switch."""
@@ -642,7 +780,9 @@ class Reconciliation:
             columns = [c for c in columns if c not in large]
             for start in range(0, len(columns), 60):
                 part = columns[start:start + 60]
-                row = self.acis("SELECT " + ", ".join(f"COUNT(DISTINCT {c}) AS N{i}, MAX({c}) AS V{i}"
+                row = self.acis("SELECT " + ", ".join(f"COUNT(DISTINCT {c}) AS N{i}, "
+                                                      + (f"MAX(CHAR_LENGTH(TRIM({c}))) AS V{i}" if c in self.source.texts(table)
+                                                         else f"MAX({c}) AS V{i}")
                                                       for i, c in enumerate(part)) + f" FROM {self.source.name(table)}")[0]
                 used.update({f"{table}.{c}": row[f"N{i}"] for i, c in enumerate(part)
                              if row[f"N{i}"] > 1 or row[f"N{i}"] == 1 and clean(row[f"V{i}"]) not in (None, 0)})
@@ -655,7 +795,7 @@ class Reconciliation:
 
     def run(self):
         for check in (self.rows, self.stock, self.totals, self.fields, self.masters, self.prices,
-                      self.inside, self.issues, self.unmapped):
+                      self.inside, self.marks, self.issues, self.unmapped):
             check()
         count = {c: sum(f["class"] == c for f in self.findings) for c in CLASSES}
         blocked = self.new("SELECT COUNT(*) FROM import_issue WHERE severity = 'BLOCK'")[0][0]

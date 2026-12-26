@@ -437,7 +437,7 @@ POSLOVNI_PARTNER,LINIJA_ID,later,,,Delivery and routes
 POSLOVNI_PARTNER,LINIJA_2_ID,later,,,Delivery and routes
 POSLOVNI_PARTNER,LINIJA_3_ID,later,,,Delivery and routes
 POSLOVNI_PARTNER,VANBILANSNO_ZADUZITI,later,,,Accounting and statutory books
-POSLOVNI_PARTNER,CENOVNIK_ID,mapped,partner_price_list.price_list_id,custom,The price list this partner uses
+POSLOVNI_PARTNER,CENOVNIK_ID,mapped,partner_price_list.price_list_id,custom,"The list this partner uses, only at the site of the list"
 POSLOVNI_PARTNER,FAKTURE_PO_OBJEKTU,open,,,Meaning or use in the firm is not known
 POSLOVNI_PARTNER,NE_PLACA_PDV,later,,,VAT and electronic documents
 POSLOVNI_PARTNER,ZAKON_ID,open,,,Meaning or use in the firm is not known
@@ -635,8 +635,8 @@ VRSTA_DOKUMENTA,U_ZAGLAVLJU_DOK_NEOPHODNA_EEPP,later,,,Accounting and statutory 
 VRSTA_DOKUMENTA,U_ZAGLAVLJU_DOK_NEOPHODAN_POPDV,later,,,Accounting and statutory books
 VRSTA_DOKUMENTA,POTREBNI_PODACI_O_REZERVACIJAMA,open,,,Meaning or use in the firm is not known
 CENOVNIK,ID,mapped,import_map.source_id,custom,Lists of one site become one list with dates
-CENOVNIK,BROJ_CENOVNIKA,open,,,Meaning or use in the firm is not known
-CENOVNIK,DATUM,mapped,price_list_entry.valid_from,custom,"On the same day the higher ID wins, as in ACIS"
+CENOVNIK,BROJ_CENOVNIKA,read,,custom,"On the same day the list with the higher number wins, as when ACIS prices a sale"
+CENOVNIK,DATUM,mapped,price_list_entry.valid_from,custom,The start of validity
 CENOVNIK,OBJEKAT_ID,mapped,site_price_list.site_id,custom,One list for each site
 CENOVNIK,STRANA_VALUTA,mapped,price_list_entry.currency_code,custom,ACIS does not say which currency; crosswalk
 CENOVNIK,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
@@ -648,7 +648,7 @@ CENOVNIK,PROKNJIZEN,later,,,Accounting and statutory books
 CENOVNIK,NE_KORISTITI_SE_U_DOKUMENTU,read,,custom,Held back for review
 CENOVNIK,NAPOMENA,open,,,Meaning or use in the firm is not known
 CENOVNIK,ZA_ARTIKAL_POD,read,,custom,Prices of sub-items are not in the core
-CENOVNIK,NACIN_PLACANJA_ID,later,,,Payments and advances
+CENOVNIK,NACIN_PLACANJA_ID,read,,custom,"With parameter 171 or 172 on, ACIS keeps lists for each payment method; all lists are then held back"
 CENOVNIK,KURS,later,,,"Import, foreign currency and landed cost"
 CENOVNIK_DNEVNIK,ID,mapped,import_map.source_id,custom,"Key is list, item, tier and date"
 CENOVNIK_DNEVNIK,CENOVNIK_ID,mapped,price_list_entry.price_list_id,custom,Through import_map
@@ -691,7 +691,7 @@ ZAGLAVLJE,ZAKLJUCAN,mapped,import_document_flags.locked,same,
 ZAGLAVLJE,DATUM_PLACANJA,later,,,Payments and advances
 ZAGLAVLJE,NALOG_ID,later,,,Accounting and statutory books
 ZAGLAVLJE,OTVOREN,open,,,Meaning or use in the firm is not known
-ZAGLAVLJE,KURS,mapped,document.exchange_rate,custom,0 becomes 1 for the company currency; a foreign document without it is held back. Direction is open (question 18)
+ZAGLAVLJE,KURS,mapped,document.exchange_rate,custom,"Only for a foreign document, which is held back without it. Direction is open (question 18)"
 ZAGLAVLJE,POKLON,open,,,Meaning or use in the firm is not known
 ZAGLAVLJE,TRANSPORT_ID,later,,,Delivery and routes
 ZAGLAVLJE,MEHANIZACIJA_ID,later,,,Delivery and routes
@@ -891,7 +891,7 @@ DNEVNIK,FAKT_CENA_EURO_SA_PDV,later,,,VAT and electronic documents
 DNEVNIK,PROC_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
 DNEVNIK,IZNOS_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
 DNEVNIK,MARZA_NA_FAK_CENU,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
-DNEVNIK,TARIFA_ULAZ_ID,mapped,document_line.tax_category_id,custom,Purchase and stock count side; TARIFA_ID when it is empty
+DNEVNIK,TARIFA_ULAZ_ID,mapped,document_line.tax_category_id,custom,Purchase and stock count side; empty stays empty and is listed
 DNEVNIK,FAKT_VRED_EURO_BEZ_PDV,later,,,VAT and electronic documents
 DNEVNIK,FAKT_VRED_EURO_SA_PDV,later,,,VAT and electronic documents
 DNEVNIK,FAK_C_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
