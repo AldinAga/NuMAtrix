@@ -22,7 +22,16 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
     /// <param name="clock">Read again for every delivery: sending may take long, and a lease counted from the start of the tick would already be over.</param>
     public void Tick(Func<DateTimeOffset> clock, Action<string>? problem = null)
     {
-        CreateDue(clock(), problem);
+        try
+        {
+            CreateDue(clock(), problem);
+        }
+        catch (Exception e) when (problem is not null && e is not OutOfMemoryException)
+        {
+            // Without the list nobody may get anything, so nothing is sent either.
+            problem($"The list of recipients or the outbox cannot be read: {e.Message}");
+            return;
+        }
         SendDue(clock);
     }
 
@@ -64,9 +73,12 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
     private void Create(ReportRecipient row, int listVersion, DateOnly day, Run? provisional, DateTimeOffset due, DateTimeOffset now, bool tooOld)
     {
         var address = Address(row);
-        if (address is null || (tooOld && provisional is null))
+        // The final version waits until the user has an address again.
+        if (address is null && provisional is not null)
+            return;
+        if (tooOld && provisional is null)
         {
-            store.Add(new(0, row.Id, day, (provisional?.Version ?? 0) + 1, due, now, false, true, row.Name, address is null ? NoAddress : Standstill, listVersion), [], [], "");
+            Skip(Standstill);
             return;
         }
         var all = source.Read(day);
@@ -76,6 +88,11 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
         var closed = shops.All(s => s.Closed);
         if (!closed && (provisional is not null || now < due.AddMinutes(mail.WaitMinutes)))
             return;
+        if (address is null)
+        {
+            Skip(NoAddress);
+            return;
+        }
 
         var notice = provisional is not null ? "KONAČNO: važi umesto ranijeg privremenog izveštaja."
             : now - due > (closed ? Late : Late + TimeSpan.FromMinutes(mail.WaitMinutes)) ? $"Izveštaj kasni: trebalo je da bude poslat {Written.Moment(due, mail.Zone)}." : "";
@@ -86,6 +103,8 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
         var state = closed ? provisional is null ? "" : " (konačno)" : " (PRIVREMENO)";
         var subject = $"{Subject(row, shops)}, {Written.Date(day)}{state}";
         store.Add(new(0, row.Id, day, (provisional?.Version ?? 0) + 1, due, now, !closed, false, subject, Body(reports), listVersion), files, [address], mail.Sender.Split('@')[1]);
+
+        void Skip(string reason) => store.Add(new(0, row.Id, day, 1, due, now, false, true, row.Name, reason, listVersion), [], [], "");
     }
 
     private static string Subject(ReportRecipient row, IReadOnlyList<ShopDay> shops)
@@ -167,6 +186,8 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
     {
         var problems = new List<string>();
         var (list, today) = (history(), Today(now));
+        if (list.Current.SavedAt > now.AddMinutes(5))
+            problems.Add($"Spisak primalaca je sačuvan sa vremenom u budućnosti ({Written.Moment(list.Current.SavedAt, mail.Zone)}), pa izmene do tada ne važe. Proverite sat servera.");
         foreach (var row in list.Current.Rows.Where(r => r.Active))
         {
             void Add(DateOnly day, string text) => problems.Add($"{row.Name}, {Written.Date(day)}: {text}");
@@ -176,18 +197,18 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
             var runs = store.Runs(row.Id);
             foreach (var run in runs.Where(r => r.Skipped && r.Body == Standstill))
                 Add(run.Day, $"nije poslato, {Standstill}");
+            if (runs.Where(r => r.Skipped && r.Body == NoAddress).Select(r => r.Day).ToList() is { Count: > 0 } missed)
+                problems.Add($"{row.Name}: nije poslato jer {NoAddress}, broj dana: {missed.Count} (prvi {Written.Date(missed.Min())}, poslednji {Written.Date(missed.Max())})");
             var deliveries = runs.SelectMany(r => store.Deliveries(r.Id).Select(d => (Run: r, Delivery: d))).ToList();
             foreach (var (run, failed) in deliveries.Where(d => d.Delivery.State is DeliveryState.Failed or DeliveryState.Cancelled))
             {
                 if (deliveries.Any(d => d.Run.Day == run.Day && d.Run.Version > run.Version && d.Delivery.State == DeliveryState.Sent))
                     continue;
-                if (failed.State == DeliveryState.Cancelled)
-                {
-                    Add(run.Day, $"nije poslato na {failed.Recipient}, jer su podešavanja promenjena dok je poruka čekala");
-                    continue;
-                }
-                var unknown = store.Attempts(failed.Id)[^1].Result == "unknown";
-                Add(run.Day, $"{(unknown ? "možda " : "")}nije isporučeno za {failed.Recipient}: {failed.Error}");
+                // One attempt with an unknown end is enough: the message may have arrived then.
+                var maybe = store.Attempts(failed.Id).Any(a => a.Result == "unknown") ? "možda " : "";
+                Add(run.Day, failed.State == DeliveryState.Cancelled
+                    ? $"{maybe}nije isporučeno za {failed.Recipient}: podešavanja su promenjena dok je poruka čekala, pa se više ne šalje"
+                    : $"{maybe}nije isporučeno za {failed.Recipient}: {failed.Error}");
             }
             foreach (var run in runs.GroupBy(r => r.Day).Select(g => g.MaxBy(r => r.Version)!).Where(r => r.Provisional && now - r.Due > TimeSpan.FromDays(1)))
                 Add(run.Day, "dan ni posle 24 sata nije zaključen, poslat je samo privremeni izveštaj");

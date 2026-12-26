@@ -74,7 +74,6 @@ public class RecipientTests
     [Theory]
     [InlineData("removed")]
     [InlineData("off")]
-    [InlineData("address")]
     [InlineData("reports")]
     [InlineData("shops")]
     public void A_waiting_message_is_withdrawn_when_the_recipient_may_no_longer_get_it(string change)
@@ -87,7 +86,6 @@ public class RecipientTests
         {
             "removed" => [bench.Rows[1]],
             "off" => [a with { Active = false }, bench.Rows[1]],
-            "address" => [a with { Email = "c@numatrix.test" }, bench.Rows[1]],
             "reports" => [a with { Reports = [ReportRecipients.Summary] }, bench.Rows[1]],
             _ => [a with { Shops = ["prodavnica-1"] }, bench.Rows[1]],
         });
@@ -125,10 +123,12 @@ public class RecipientTests
         bench.Dispatcher().Tick(At(22, 21));
         bench.Dispatcher().Tick(At(23, 20, 30));
         Assert.Contains(bench.Dispatcher().Problems(At(23, 21)), p => p.Contains("korisnik blokiran"));
+        Assert.Contains(bench.Dispatcher().Problems(At(23, 21)), p => p.Contains("nije isporučeno za druga@"));
         // The days of the block are not sent later.
         bench.Users["u-1"] = ("druga@numatrix.test", true);
         bench.Dispatcher().Tick(At(24, 12));
         Assert.Single(Sent(bench));
+        Assert.Contains(bench.Dispatcher().Problems(At(24, 12)), p => p.Contains("broj dana: 1 (prvi 23.12.2026."));
         bench.Dispatcher().Tick(At(24, 20, 30));
         Assert.Equal(2, Sent(bench).Length);
     }
@@ -137,7 +137,7 @@ public class RecipientTests
     public void A_real_address_in_the_list_is_never_written_to()
     {
         using var bench = new Bench();
-        bench.Save(At(21, 9), Row("a") with { Email = "person@example.com" }, Row("b"));
+        bench.Save(At(21, 9), Row("c") with { Email = "person@example.com" }, Row("b"));
         bench.Dispatcher().Tick(At(21, 20, 30));
         Assert.StartsWith("b@", Assert.Single(Sent(bench)));
         Assert.DoesNotContain(bench.Store.Deliveries(), d => d.Recipient.Contains("example.com"));
@@ -165,7 +165,82 @@ public class RecipientTests
         blind.SendDue(At(21, 20, 30));
         Assert.Empty(bench.Mailbox.Messages);
         Assert.All(bench.Store.Deliveries(), d => Assert.Equal(DeliveryState.Pending, d.State));
+        var problems = new List<string>();
+        blind.Tick(At(21, 20, 31), problems.Add);
+        Assert.Contains("no list", Assert.Single(problems));
         bench.Dispatcher().Tick(At(21, 20, 31));
         Assert.Equal(2, bench.Mailbox.Messages.Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // the provisional report is still waiting for another try when the address disappears
+    public void A_user_who_is_blocked_for_a_while_still_gets_the_final_version(bool waiting)
+    {
+        using var bench = new Bench();
+        bench.Users["u-1"] = ("prva@numatrix.test", true);
+        bench.Save(At(21, 9), Row("c") with { UserId = "u-1", Email = null });
+        bench.Source.LeaveOpen("prodavnica-2", new(2026, 12, 21));
+        if (waiting)
+            Busy(bench, At(21, 21, 30));
+        else
+            bench.Dispatcher().Tick(At(21, 21, 30));
+        bench.Users["u-1"] = ("prva@numatrix.test", false);
+        bench.Dispatcher().Tick(At(21, 21, 40));
+        bench.Source.Close("prodavnica-2", new(2026, 12, 21));
+        bench.Dispatcher().Tick(At(21, 21, 50));
+        Assert.DoesNotContain(Sent(bench), m => m.EndsWith("(konačno)"));
+        bench.Users["u-1"] = ("prva@numatrix.test", true);
+        bench.Dispatcher().Tick(At(21, 22));
+        Assert.EndsWith("(konačno)", Sent(bench).Last());
+        Assert.Equal(waiting ? 1 : 2, Sent(bench).Length);
+        Assert.Empty(bench.Dispatcher().Problems(At(21, 22)));
+    }
+
+    [Fact]
+    public void A_block_that_ends_before_the_shop_closes_loses_nothing()
+    {
+        using var bench = new Bench();
+        bench.Users["u-1"] = ("prva@numatrix.test", false);
+        bench.Save(At(21, 9), Row("c") with { UserId = "u-1", Email = null });
+        bench.Source.LeaveOpen("prodavnica-2", new(2026, 12, 21));
+        bench.Dispatcher().Tick(At(21, 20, 30));
+        bench.Users["u-1"] = ("prva@numatrix.test", true);
+        bench.Source.Close("prodavnica-2", new(2026, 12, 21));
+        bench.Dispatcher().Tick(At(21, 21));
+        Assert.Single(Sent(bench));
+    }
+
+    [Fact]
+    public void A_withdrawn_message_that_may_have_arrived_is_worded_so()
+    {
+        using var bench = new Bench();
+        bench.Mailbox.Behavior = _ => Fault.BreakBeforeAnswer;
+        bench.Dispatcher().Tick(At(21, 20, 30));
+        bench.Mailbox.Behavior = _ => Fault.None;
+        bench.Change(At(21, 20, 31), r => r with { Shops = ["prodavnica-1"] });
+        bench.Dispatcher().Tick(At(21, 20, 40));
+        var problems = bench.Dispatcher().Problems(At(21, 20, 40));
+        Assert.Equal(2, problems.Count);
+        Assert.All(problems, p => Assert.Contains("možda nije isporučeno", p));
+    }
+
+    [Fact]
+    public void Moving_the_time_after_a_standstill_does_not_hide_that_the_reports_are_late()
+    {
+        using var bench = new Bench();
+        bench.Change(At(24, 12), r => r with { Time = new(20, 0) });
+        bench.Dispatcher().Tick(At(24, 12, 5));
+        Assert.Equal(6, bench.Mailbox.Messages.Count);
+        Assert.All(bench.Mailbox.Messages, m => Assert.Contains("Izveštaj kasni", m.TextBody));
+        Assert.Equal(At(21, 20, 30), bench.Store.Runs("a")[0].Due);
+    }
+
+    [Fact]
+    public void A_list_saved_with_a_wrong_clock_is_reported()
+    {
+        using var bench = new Bench();
+        bench.Save(new DateTimeOffset(2027, 12, 21, 9, 0, 0, TimeSpan.Zero), [.. bench.Rows, Row("c")]);
+        Assert.Contains("vremenom u budućnosti", bench.Dispatcher().Problems(At(21, 12))[0]);
     }
 }

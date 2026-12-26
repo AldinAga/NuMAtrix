@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 namespace NexORIS.Core;
 
 /// <summary>One line of the settings "who gets the daily reports": a user of the system or a typed address, with the reports, shops and time.</summary>
-/// <param name="Id">Stays the same while the line is edited and is never used again after the line is removed. See <see cref="NewId"/>.</param>
+/// <param name="Id">Belongs to one person: another user or address needs a new line, so that nobody gets reports from before they were on the list. Never used again after the line is removed. See <see cref="NewId"/>.</param>
 /// <param name="UserId">Either this or <paramref name="Email"/>. The address of a user is read when a report is sent, so a blocked user gets nothing.</param>
 /// <param name="Reports">Names from <see cref="ReportRecipients.Reports"/>.</param>
 /// <param name="Shops">Identifiers of shops; empty means every shop, also one that is opened later.</param>
@@ -49,7 +49,7 @@ public sealed record RecipientList(int Version, DateTimeOffset SavedAt, string S
 public sealed record RecipientProblem(string Row, string Field, string Code, bool Warning = false);
 
 public sealed class RecipientListRefusedException(IReadOnlyList<RecipientProblem> problems)
-    : Exception(string.Join("; ", problems.Select(p => $"{p.Row}.{p.Field}: {p.Code}")))
+    : Exception(string.Join("; ", problems.Select(p => $"{p.Field}: {p.Code}")))
 {
     public IReadOnlyList<RecipientProblem> Problems { get; } = problems;
 }
@@ -68,7 +68,8 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
 
     /// <summary>
     /// When the report on a business day became due under the current list, or null when it is not owed.
-    /// A line never brings reports that were due before it was saved or while it was switched off, but a change of the time does not lose the report of the same day.
+    /// A line never brings reports that were due before it was saved or while it was switched off, and one that is switched on again starts with the next report.
+    /// A change of the time does not lose a report that is still owed, and does not hide that it is late.
     /// </summary>
     public DateTimeOffset? Owed(string id, DateOnly day, TimeZoneInfo zone)
     {
@@ -84,7 +85,7 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
             if (due >= version.SavedAt)
                 owed = (due, due);
             else if (owed is { } before && before.Due != due)
-                owed = (due, version.SavedAt);
+                owed = (due, before.Since < version.SavedAt ? before.Since : version.SavedAt);
         }
         return owed?.Since;
     }
@@ -94,9 +95,9 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
 /// The list of recipients in the database of the company. It is always saved whole, every save stays as a version with its author,
 /// and only a person with <see cref="Manage"/> may save. Changes work from the next report that falls due.
 /// </summary>
-/// <param name="shops">Identifiers of the shops that may be chosen.</param>
-/// <param name="user">Address and state of a user, or null when there is no such user.</param>
-public sealed partial class ReportRecipients(TenantDatabases databases, Func<IReadOnlyCollection<string>> shops, Func<string, (string Email, bool Active)?> user)
+/// <param name="shops">Identifiers of the shops of a company that may be chosen.</param>
+/// <param name="user">Address and state of a user of a company, or null when that company has no such user.</param>
+public sealed partial class ReportRecipients(TenantDatabases databases, Func<TenantId, IReadOnlyCollection<string>> shops, Func<TenantId, string, (string Email, bool Active)?> user)
 {
     public const string Manage = "reports.recipients.manage";
     /// <summary>For the program that sends. The list holds private addresses, so reading it is not free either.</summary>
@@ -114,14 +115,17 @@ public sealed partial class ReportRecipients(TenantDatabases databases, Func<IRe
     }
 
     /// <summary>Everything that is wrong or worth a warning, for display while the person is typing. Saving checks the same again.</summary>
-    public IReadOnlyList<RecipientProblem> Check(IReadOnlyList<ReportRecipient> rows) => [.. Problems(rows)];
+    public IReadOnlyList<RecipientProblem> Check(TenantSession session, IReadOnlyList<ReportRecipient> rows)
+    {
+        session.Demand(Manage);
+        return [.. Problems(rows, shops(session.Tenant), id => user(session.Tenant, id))];
+    }
 
     /// <param name="loaded">The version that the person was looking at.</param>
     /// <returns>The new version, or the current one when nothing was changed.</returns>
     public RecipientList Save(TenantSession session, int loaded, IReadOnlyList<ReportRecipient> rows, DateTimeOffset now)
     {
-        session.Demand(Manage);
-        if (Check(rows).Where(p => !p.Warning).ToList() is { Count: > 0 } errors)
+        if (Check(session, rows).Where(p => !p.Warning).ToList() is { Count: > 0 } errors)
             throw new RecipientListRefusedException(errors);
         using var db = Open(session);
         using var transaction = db.BeginTransaction(deferred: false);
@@ -130,8 +134,10 @@ public sealed partial class ReportRecipients(TenantDatabases databases, Func<IRe
         if (current.Version != loaded)
             throw new RecipientListChangedException(current.Version);
         var used = versions.SelectMany(v => v.Rows).Select(r => r.Id).ToHashSet();
-        if (rows.Where(r => used.Contains(r.Id) && current.Row(r.Id) is null).Select(r => new RecipientProblem(r.Id, "id", "removed")).ToList() is { Count: > 0 } removed)
-            throw new RecipientListRefusedException(removed);
+        var refused = rows.Where(r => used.Contains(r.Id)).Select(r => current.Row(r.Id) is not { } before ? new RecipientProblem(r.Id, "id", "removed")
+            : before.UserId != r.UserId || !string.Equals(before.Email, r.Email, StringComparison.OrdinalIgnoreCase) ? new(r.Id, r.UserId is null ? "email" : "userId", "personChanged") : null).OfType<RecipientProblem>().ToList();
+        if (refused.Count > 0)
+            throw new RecipientListRefusedException(refused);
         var json = JsonSerializer.Serialize(rows, Json);
         if (json == JsonSerializer.Serialize(current.Rows, Json))
             return current;
@@ -149,9 +155,8 @@ public sealed partial class ReportRecipients(TenantDatabases databases, Func<IRe
         return new(loaded + 1, at, session.UserId, rows);
     }
 
-    private IEnumerable<RecipientProblem> Problems(IReadOnlyList<ReportRecipient> rows)
+    private static IEnumerable<RecipientProblem> Problems(IReadOnlyList<ReportRecipient> rows, IReadOnlyCollection<string> known, Func<string, (string Email, bool Active)?> user)
     {
-        var known = shops();
         foreach (var id in rows.GroupBy(r => r.Id).Where(g => g.Count() > 1).Select(g => g.Key))
             yield return new(id, "id", "duplicate");
         foreach (var row in rows)
@@ -190,11 +195,11 @@ public sealed partial class ReportRecipients(TenantDatabases databases, Func<IRe
                 yield return new(row.Id, "days", "invalid");
         }
         for (var i = 1; i < rows.Count; i++)
-            if (rows.Take(i).Any(other => Overlap(other, rows[i])))
+            if (rows.Take(i).Any(other => Overlap(other, rows[i], user)))
                 yield return new(rows[i].Id, "reports", "sentTwice", Warning: true);
     }
 
-    private bool Overlap(ReportRecipient a, ReportRecipient b) => a.Active && b.Active
+    private static bool Overlap(ReportRecipient a, ReportRecipient b, Func<string, (string Email, bool Active)?> user) => a.Active && b.Active
         && a.Address(user) is { } address && string.Equals(address, b.Address(user), StringComparison.OrdinalIgnoreCase)
         && a.Reports.Intersect(b.Reports).Any() && a.Days.Intersect(b.Days).Any()
         && (a.Shops.Count == 0 || b.Shops.Count == 0 || a.Shops.Intersect(b.Shops).Any());

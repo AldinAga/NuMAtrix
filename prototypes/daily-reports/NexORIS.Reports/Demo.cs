@@ -24,7 +24,7 @@ public static class Demo
         (string, bool)? User(string id) => users.TryGetValue(id, out var user) ? user : null;
         var tenant = new TenantId("demo");
         TenantDatabases.Create(company, tenant);
-        var recipients = new ReportRecipients(new TenantDatabases(new Dictionary<TenantId, string> { [tenant] = company }), () => DemoSource.ShopIds, User);
+        var recipients = new ReportRecipients(new TenantDatabases(new Dictionary<TenantId, string> { [tenant] = company }), _ => DemoSource.ShopIds, (_, id) => User(id));
         var administrator = new TenantSession(tenant, "u-superadmin", new HashSet<string> { ReportRecipients.Manage });
         var job = new TenantSession(tenant, "job:daily-reports", new HashSet<string> { ReportRecipients.Read });
         var (source, store) = (new DemoSource(), new Store(database));

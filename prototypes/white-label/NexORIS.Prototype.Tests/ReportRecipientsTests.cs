@@ -15,10 +15,11 @@ public sealed class ReportRecipientsTests : IDisposable
     {
         foreach (var tenant in new[] { A, B })
             TenantDatabases.Create(File(tenant), tenant);
-        _recipients = new(new TenantDatabases(new[] { A, B }.ToDictionary(t => t, File)), () => ["P1", "P2"], id => id switch
+        _recipients = new(new TenantDatabases(new[] { A, B }.ToDictionary(t => t, File)), t => t == A ? ["P1", "P2"] : ["B1"], (t, id) => (t.Value, id) switch
         {
-            "u-direktor" => ("direktor@firma.test", true),
-            "u-blocked" => ("bivsi@firma.test", false),
+            ("company-a", "u-direktor") => ("direktor@firma.test", true),
+            ("company-a", "u-blocked") => ("bivsi@firma.test", false),
+            ("company-b", "u-b") => ("b@druga.test", true),
             _ => null,
         });
     }
@@ -57,8 +58,23 @@ public sealed class ReportRecipientsTests : IDisposable
     {
         Assert.Throws<UnauthorizedAccessException>(() => _recipients.Save(Session(ReportRecipients.Read), 0, [Row()], Now));
         Assert.Throws<UnauthorizedAccessException>(() => _recipients.History(Session("reports.view")));
+        Assert.Throws<UnauthorizedAccessException>(() => _recipients.Check(Session(ReportRecipients.Read), [Row()]));
         _recipients.Save(Administrator, 0, [Row()], Now);
-        Assert.Empty(_recipients.History(Session(ReportRecipients.Manage, B)).Current.Rows);
+        var other = Session(ReportRecipients.Manage, B);
+        Assert.Empty(_recipients.History(other).Current.Rows);
+        // Users and shops of one company are unknown in the other.
+        Assert.Equal([new("r1", "userId", "unknown"), new("r1", "shops", "unknown")], _recipients.Check(other, [Row() with { Shops = ["P1"] }]));
+        Assert.Empty(_recipients.Check(other, [Row() with { UserId = "u-b", Shops = ["B1"] }]));
+    }
+
+    [Fact]
+    public void Another_person_needs_a_new_line()
+    {
+        _recipients.Save(Administrator, 0, [Row()], Now);
+        var other = Row() with { UserId = null, Email = "nova@firma.test" };
+        Assert.Equal([new("r1", "email", "personChanged")], Assert.Throws<RecipientListRefusedException>(() => _recipients.Save(Administrator, 1, [other], Now)).Problems);
+        _recipients.Save(Administrator, 1, [other with { Id = "r2" }], Now);
+        Assert.Equal(3, _recipients.Save(Administrator, 2, [other with { Id = "r2", Email = "Nova@firma.test" }], Now).Version);
     }
 
     [Fact]
@@ -81,7 +97,7 @@ public sealed class ReportRecipientsTests : IDisposable
         _recipients.Save(Administrator, 0, [Row()], Now);
         _recipients.Save(Administrator, 1, [], Now);
         Assert.Equal([new("r1", "id", "removed")], Assert.Throws<RecipientListRefusedException>(() => _recipients.Save(Administrator, 2, [Row()], Now)).Problems);
-        Assert.Empty(_recipients.Check([Row(ReportRecipient.NewId())]));
+        Assert.Empty(_recipients.Check(Administrator, [Row(ReportRecipient.NewId())]));
     }
 
     public static TheoryData<ReportRecipient, string, string> Wrong => new()
@@ -106,7 +122,7 @@ public sealed class ReportRecipientsTests : IDisposable
     [Theory, MemberData(nameof(Wrong))]
     public void A_wrong_line_is_named_with_its_field_and_not_saved(ReportRecipient row, string field, string code)
     {
-        Assert.Equal([new(row.Id, field, code)], _recipients.Check([row]));
+        Assert.Equal([new(row.Id, field, code)], _recipients.Check(Administrator, [row]));
         Assert.Throws<RecipientListRefusedException>(() => _recipients.Save(Administrator, 0, [row], Now));
         Assert.Equal(0, _recipients.History(Administrator).Current.Version);
     }
@@ -123,9 +139,9 @@ public sealed class ReportRecipientsTests : IDisposable
             Row("r4") with { UserId = null, Email = "Direktor@firma.test", Reports = ["summary", "takings"], Shops = ["P1"], Days = [DayOfWeek.Monday] },
             Row("r5") with { Reports = ["takings"], Shops = ["P2"] },
         ];
-        Assert.Equal([new("r1", "userId", "noAddress", true), new("r2", "reports", "buyersToTypedAddress", true), new("r4", "reports", "sentTwice", true)], _recipients.Check(rows));
+        Assert.Equal([new("r1", "userId", "noAddress", true), new("r2", "reports", "buyersToTypedAddress", true), new("r4", "reports", "sentTwice", true)], _recipients.Check(Administrator, rows));
         Assert.Equal(1, _recipients.Save(Administrator, 0, rows, Now).Version);
-        Assert.Equal([new("r1", "id", "duplicate")], _recipients.Check([Row(), Row() with { Reports = ["takings"] }]));
+        Assert.Equal([new("r1", "id", "duplicate")], _recipients.Check(Administrator, [Row(), Row() with { Reports = ["takings"] }]));
     }
 
     [Theory]
@@ -143,6 +159,21 @@ public sealed class ReportRecipientsTests : IDisposable
         var history = _recipients.History(Administrator);
         Assert.Equal(DateTimeOffset.Parse("2026-12-27T06:00:00Z"), history.Owed("r1", new(2026, 12, 26), Belgrade));
         Assert.Null(history.Owed("r1", new(2026, 12, 27), Belgrade));
+    }
+
+    [Fact]
+    public void Moving_the_time_keeps_the_original_moment_of_a_report_that_is_already_late()
+    {
+        _recipients.Save(Administrator, 0, [Row()], Now);
+        // Wednesday noon: Monday's report was due at 20:30 and has not gone out. Another line is saved as well.
+        _recipients.Save(Administrator, 1, [Row() with { Time = new(20, 0) }, Row("r2")], Now.AddDays(2));
+        var history = _recipients.History(Administrator);
+        Assert.Equal(new DateTimeOffset(2026, 12, 21, 20, 30, 0, TimeSpan.FromHours(1)), history.Owed("r1", new(2026, 12, 21), Belgrade));
+        Assert.Null(history.Owed("r2", new(2026, 12, 21), Belgrade));
+
+        // On the day itself: from 20:30 to 08:00, which has passed, so it is due at the moment of the change.
+        _recipients.Save(Administrator, 2, [Row() with { Time = new(8, 0) }], Now.AddDays(5));
+        Assert.Equal(Now.AddDays(5), _recipients.History(Administrator).Owed("r1", new(2026, 12, 26), Belgrade));
     }
 
     [Fact]

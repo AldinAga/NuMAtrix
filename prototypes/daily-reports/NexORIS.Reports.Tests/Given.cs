@@ -55,7 +55,7 @@ public sealed class Bench : IDisposable
         Mail = new("Europe/Belgrade", "izvestaji@numatrix.test", "127.0.0.1", Mailbox.Port, 7, 60);
         var file = Path.Combine(folder, "company.db");
         TenantDatabases.Create(file, Company);
-        Recipients = new(new TenantDatabases(new Dictionary<TenantId, string> { [Company] = file }), () => DemoSource.ShopIds, User);
+        Recipients = new(new TenantDatabases(new Dictionary<TenantId, string> { [Company] = file }), _ => DemoSource.ShopIds, (_, id) => User(id));
         Save(At(21, 8), Row("a"), Row("b"));
     }
 
