@@ -51,7 +51,7 @@ Graphics cards were not considered and may be faster. A slower hash (165 ms) mov
 
 ### Without the centre
 
-The node keeps check values only for users of its shop. New sales are possible up to the limit in [STORE-OFFLINE.md](STORE-OFFLINE.md), proposed 72 hours. Owed work may be finished later, and the owner can extend the time. **A user blocked at the centre can continue in a shop without a link for as long as the shop is without it.** The manager can block a user locally at once, and after the 72 hours finishing work needs a manager.
+The node keeps check values only for users of its shop. New sales are possible up to the limit in [STORE-OFFLINE.md](STORE-OFFLINE.md), 24 hours. Owed work may be finished later, and the owner can extend the time. **A user blocked at the centre can continue in a shop without a link for as long as the shop is without it.** The manager can block a user locally at once, and after the 24 hours finishing work needs a manager.
 
 **The spare computer has its own key and its own check values**, prepared while it is connected: the check values of the failed node are useless on it. A user gets them at the first sign-in after the spare was set up or the password was changed. Without this nobody could sign in on the spare; the takeover rehearsal must check it. Changed passwords and blocked users reach the spare too, and at a takeover it shows how old its list of users is.
 
@@ -149,7 +149,7 @@ Posted documents are never changed or deleted, only cancelled by a new document.
 
 ### Events from a shop without a link
 
-Events of 72 hours, or more if extended, lie on a computer in the shop. The number and hash in the journal show damage and gaps, but **a person with administrator rights on that computer can rewrite the journal and recalculate it** before the upload. Independent evidence is the second copy in the shop, if another person controls it, and above all the receipt numbers of the fiscal card, which must match without gaps. Therefore the node sends its last hash to the centre with every contact, and events without a receipt, such as a cancelled draft, a cash difference or a manager's approval, are marked as "made without a link" for later review.
+Events of 24 hours, or more if extended, lie on a computer in the shop. The number and hash in the journal show damage and gaps, but **a person with administrator rights on that computer can rewrite the journal and recalculate it** before the upload. Independent evidence is the second copy in the shop, if another person controls it, and above all the receipt numbers of the fiscal card, which must match without gaps. Therefore the node sends its last hash to the centre with every contact, and events without a receipt, such as a cancelled draft, a cash difference or a manager's approval, are marked as "made without a link" for later review.
 
 ### Keeping and reading
 

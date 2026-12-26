@@ -8,7 +8,7 @@ Ovo su predlozi za novi sistem i mali probni programi. Produkcijski server i pod
 
 | Tema | Predlog | Šta čeka |
 |---|---|---|
-| Radnja bez veze, [ADR-0020](../adr/0020-store-node-and-single-writer.md) | Mali lokalni računar u svakoj radnji vodi prodaju stalno, sa vezom i bez nje. Bez centrale se prodaje najviše 72 sata. Uz to rezervna internet veza | Šta radnja mora da može i koliko dugo |
+| Radnja bez veze, [ADR-0020](../adr/0020-store-node-and-single-writer.md) | Mali lokalni računar u svakoj radnji vodi prodaju stalno, sa vezom i bez nje. Bez centrale se prodaje do 24 sata, duže samo kada vlasnik produži (odluka vlasnika, 26.12.2026). Uz to rezervna internet veza | Šta radnja mora da može; ko produžava rok kada vlasnik nije dostupan |
 | Backup i oporavak, [ADR-0019](../adr/0019-backup-and-recovery.md) | Drugi server i mašina za kopije na drugoj lokaciji, dnevna kopija koju niko ne može da promeni, prebacivanje odlučuje čovek, nedeljna automatska proba vraćanja | Prihvatljiv gubitak i zastoj, druga lokacija |
 | Prijava i ovlašćenja, [ADR-0017](../adr/0017-identity-and-access.md) | Lični nalozi u samom ERP-u; ovlašćenje je radnja, objekat i iznos; dve osobe za rizične korake; PIN samo na registrovanoj kasi | Stvarna radna mesta i granice |
 | Trag o izmenama, [ADR-0018](../adr/0018-audit-trail.md) | Svaka izmena ostavlja trag u istom koraku. Otisci traga čuvaju se i van baze, kod druge osobe | Ko prima dnevni otisak, rokovi čuvanja |
@@ -39,7 +39,7 @@ Zakon o računovodstvu (član 28) za isprave koje se čuvaju elektronski traži 
 
 - Ništa nije probano na računarima firme, sa stvarnom vezom, nestankom struje, L-PFR-om ili stvarnom količinom podataka.
 - Dva istovremeno uključena računara iste radnje nisu probana, ni istovremeni gubitak dve radnje i centrale.
-- Uloge su tipične, nisu preuzete iz firme. Rokovi (72 sata, 5 minuta, 90 dana) su predlozi.
+- Uloge su tipične, nisu preuzete iz firme. Rokovi od 5 minuta i 90 dana su predlozi.
 - PostgreSQL i centralni server su preporuka iz BATCH-0004, još neodobrena.
 
 ## Predložene izmene zajedničkih dokumenata
@@ -49,7 +49,7 @@ Nisu unete, da se izbegnu sukobi sa otvorenim pull requestovima.
 | Dokument | Izmena |
 |---|---|
 | `DECISIONS.md` | Redovi za ADR-0017 do ADR-0020, status Proposed, sa kolonom „Šta čeka" iz tabele predloga |
-| `UNKNOWN-DATA.md` | Nova pitanja P2: Windows domen; TPM i šifrovan disk; UPS; stvarne uloge, granice i radnje sa jednom osobom; druga lokacija i drugi server. U-14 i U-16: dodati predlog i vezu ka pitanjima |
+| `UNKNOWN-DATA.md` | Nova pitanja P2: Windows domen; TPM i šifrovan disk; UPS; stvarne uloge, granice i radnje sa jednom osobom; druga lokacija i drugi server. U-14: upisati odluku o 24 sata, spisak poslova ostaje otvoren. U-16: dodati predlog i vezu ka pitanjima |
 | `RISK-REGISTER.md` | R-10: mera je ADR-0020. Novi rizici: vraćena baza deluje ispravno, a nije; ponovno slanje u SEF posle vraćanja; dva aktivna servera ili dva aktivna računara u radnji |
 | `ARCHITECTURE.md` | Na crtežu dodati računar radnje; moduli Identity i Audit vode ka novim dokumentima |
 | `SECURITY.md` | Zahtevi za novi sistem: veza ka IDENTITY-ACCESS-AUDIT.md. Predlog da se nalazi o sadašnjem sistemu ubuduće vode privatno |
@@ -58,4 +58,4 @@ Nisu unete, da se izbegnu sukobi sa otvorenim pull requestovima.
 
 ## Sledeći korak
 
-Odgovori vlasnika na pitanja 1, 2, 4 i 5. Zatim proba na jednom računaru kakav se koristi u radnji: izvučen kabl, nestanak struje i preuzimanje rezervnog računara, uz probni L-PFR dobavljača.
+Odgovori vlasnika na pitanja 1, 4 i 5. Zatim proba na jednom računaru kakav se koristi u radnji: izvučen kabl, nestanak struje i preuzimanje rezervnog računara, uz probni L-PFR dobavljača.
