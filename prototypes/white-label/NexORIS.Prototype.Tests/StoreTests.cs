@@ -5,7 +5,7 @@ namespace NexORIS.Prototype.Tests;
 /// <summary>The screens show what this store says, so quantities and amounts are checked here, without a window.</summary>
 public class StoreTests
 {
-    private readonly Store _store = DemoCompany.Create();
+    private readonly Store _store = DemoCompany.Create(Repo.Permissions);
 
     private Item Item(string code) => _store.Items.Single(i => i.Code == code);
     private Location Place(string code) => _store.Locations.Single(l => l.Code == code);
@@ -41,8 +41,8 @@ public class StoreTests
     public void Sale_takes_goods_from_the_shop_and_returns_change()
     {
         var (item, before) = (Item("300303"), _store.Stock(Item("300303"), _store.Shop));
-        var receipt = _store.Sell([new(item, 1, 10), new(Item("900001"), 1)], Cash(22_000));
-        Assert.Equal((21_320m, 680m), (receipt.Total, receipt.Change));
+        var receipt = _store.Sell([new(item, 1), new(Item("900001"), 1)], Cash(24_000));
+        Assert.Equal((23_300m, 700m), (receipt.Total, receipt.Change));
         Assert.Equal(before.OnHand - 1, _store.Stock(item, _store.Shop).OnHand);
         Assert.Equal((receipt.Number, -1m), (_store.Ledger(item, _store.Shop)[^1].Movement.Document, _store.Ledger(item, _store.Shop)[^1].Movement.Quantity));
         Assert.Empty(_store.Ledger(Item("900001"), null));
@@ -77,12 +77,13 @@ public class StoreTests
     {
         var (item, warehouse) = (Item("300302"), Place("MAG"));
         var before = _store.Stock(item, warehouse);
-        var order = _store.PlaceOrder("Kupac", "", "", 3, [new(new(item, 4), "", warehouse)], new(_store.Today, PaymentMethod.Cash, 10_000));
-        Assert.Equal((OrderState.Ready, 25_800m), (order.State, order.Remaining));
+        var order = _store.PlaceOrder("Kupac", "", "", 3, [new(new(item, 4), "", warehouse)], new(_store.Today, PaymentMethod.Cash, 11_000));
+        Assert.Equal((OrderState.Ready, 24_800m), (order.State, order.Remaining));
         Assert.Equal((before.OnHand, before.Available - 4), (_store.Stock(item, warehouse).OnHand, _store.Stock(item, warehouse).Available));
-        _store.Deliver(order);
-        Assert.Equal(new Stock(before.OnHand - 4, before.Reserved), _store.Stock(item, warehouse));
         Assert.Equal("state", Refusal(() => _store.Deliver(order)));
+        _store.Dispatch(order);
+        Assert.Equal(new Stock(before.OnHand - 4, before.Reserved), _store.Stock(item, warehouse));
+        Assert.Equal("state", Refusal(() => _store.Dispatch(order)));
     }
 
     [Fact]
@@ -90,13 +91,13 @@ public class StoreTests
     {
         var item = Item("100102");
         var before = _store.Stock(item);
-        var order = _store.PlaceOrder("Kupac", "", "", 21, [new(new(item, 1), "Štof siva 05", null), new(new(Item("900001"), 1), "", null)]);
+        var order = _store.PlaceOrder("Kupac", "", "", 21, [new(new(item, 1), "Štof siva 05", null), new(new(Item("900001"), 1), "", null)], new(_store.Today, PaymentMethod.Cash, 21_000));
         Assert.Equal((OrderState.InProgress, before), (order.State, _store.Stock(item)));
-        Assert.Equal("state", Refusal(() => _store.Deliver(order)));
+        Assert.Equal("state", Refusal(() => _store.Dispatch(order)));
         _store.Complete(order);
         Assert.Equal(new Stock(before.OnHand + 1, before.Reserved + 1), _store.Stock(item));
         Assert.Equal(MovementKind.Production, _store.Ledger(item, Place("MAG"))[^1].Movement.Kind);
-        _store.Deliver(order);
+        _store.Dispatch(order);
         Assert.Equal(before, _store.Stock(item));
     }
 
@@ -150,14 +151,14 @@ public class StoreTests
     public void Sold_reservation_endangers_the_order()
     {
         var (item, shop) = (Item("400401"), _store.Shop);
-        var order = _store.PlaceOrder("K", "", "", 7, [new(new(item, 1), "", shop)]);
+        var order = _store.PlaceOrder("K", "", "", 7, [new(new(item, 1), "", shop)], new(_store.Today, PaymentMethod.Cash, 10_000));
         Assert.False(_store.Endangered(order));
         Assert.Empty(_store.Missing(order));
         var all = _store.Stock(item, shop).OnHand;
         _store.Sell([new(item, all)], Cash(item.Price * all));
         Assert.True(_store.Endangered(order));
         Assert.Equal([item], _store.Missing(order));
-        _store.Deliver(order);
+        _store.Dispatch(order);
         Assert.Equal(-1, _store.Stock(item, shop).OnHand);
         Assert.False(_store.Endangered(order));
     }

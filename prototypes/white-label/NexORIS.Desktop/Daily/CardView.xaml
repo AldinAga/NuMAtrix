@@ -20,6 +20,10 @@
             <TextBlock Text="{Binding Facts}" Style="{StaticResource Muted}" Margin="0,2,0,12" />
             <TextBlock Text="{Binding DataContext[card.price], ElementName=Heading}" Style="{StaticResource Small}" />
             <TextBlock Text="{Binding Price}" Style="{StaticResource Figure}" Margin="0,0,0,10" />
+            <DockPanel Visibility="{Binding CostVisibility}" Margin="0,0,4,10">
+              <TextBlock DockPanel.Dock="Right" x:Name="Cost" Text="{Binding Cost}" Style="{StaticResource Strong}" />
+              <TextBlock Text="{Binding DataContext[card.cost], ElementName=Heading}" Style="{StaticResource Muted}" />
+            </DockPanel>
             <StackPanel Visibility="{Binding GoodsVisibility}">
               <DataGrid ItemsSource="{Binding PlaceRows}" Margin="-12,0,-8,0" AutomationProperties.Name="{Binding DataContext[nav.stock], ElementName=Heading}">
                 <DataGrid.Columns>
@@ -46,7 +50,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
-            <Button Content="{Binding DataContext[stock.sell], ElementName=Heading}" Click="Sell" Margin="0,16,0,0" />
+            <Button Content="{Binding DataContext[stock.sell], ElementName=Heading}" Click="Sell" Visibility="{Binding SellVisibility}" Margin="0,16,0,0" />
           </StackPanel>
         </ScrollViewer>
       </Border>

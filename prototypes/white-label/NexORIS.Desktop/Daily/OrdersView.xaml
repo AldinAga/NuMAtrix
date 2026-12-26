@@ -42,11 +42,16 @@
         <Border Grid.Column="2" Style="{StaticResource Card}" Visibility="{Binding DetailVisibility}">
           <DockPanel>
             <StackPanel DockPanel.Dock="Bottom">
+              <DockPanel Visibility="{Binding OwedVisibility}" Margin="0,12,0,0">
+                <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="Warning" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Text="{Binding Owed}" TextWrapping="Wrap" />
+              </DockPanel>
               <DockPanel Visibility="{Binding ProblemVisibility}" Margin="0,12,0,0">
                 <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Problem.Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
                 <TextBlock Text="{Binding Problem.Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
               </DockPanel>
               <Button Content="{Binding DataContext[ord.complete], ElementName=Heading}" Visibility="{Binding CompleteVisibility}" Click="Complete" Style="{StaticResource Primary}" Margin="0,12,0,0" />
+              <Button Content="{Binding DataContext[ord.dispatch], ElementName=Heading}" Visibility="{Binding DispatchVisibility}" Click="Dispatch" Style="{StaticResource Primary}" Margin="0,12,0,0" />
               <Button Content="{Binding DataContext[ord.deliver], ElementName=Heading}" Visibility="{Binding DeliverVisibility}" Click="Deliver" Style="{StaticResource Primary}" Margin="0,12,0,0" />
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -99,7 +104,7 @@
                 <TextBlock Text="{Binding DataContext[ord.nopay], ElementName=Heading}" Visibility="{Binding NoPaymentsVisibility}" Style="{StaticResource Muted}" Margin="0,6,0,0" />
                 <DockPanel Margin="0,8,0,0">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding Remaining}" Style="{StaticResource Figure}" FontSize="20" />
-                  <TextBlock Text="{Binding DataContext[ord.remaining], ElementName=Heading}" Style="{StaticResource Strong}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding RemainingName}" TextWrapping="Wrap" Style="{StaticResource Strong}" VerticalAlignment="Center" />
                 </DockPanel>
                 <StackPanel Visibility="{Binding PayVisibility}" Margin="0,14,0,0">
                   <TextBlock Text="{Binding DataContext[ord.pay], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,0,0,8" />

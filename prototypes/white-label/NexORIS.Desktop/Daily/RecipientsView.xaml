@@ -1,0 +1,100 @@
+<UserControl x:Class="NexORIS.Desktop.Daily.RecipientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Box"><CheckBox Content="{Binding Name}" IsChecked="{Binding On}" Margin="0,0,20,8" AutomationProperties.Name="{Binding Spoken}" /></DataTemplate>
+  </UserControl.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+      <Button DockPanel.Dock="Right" Content="{Binding [rcp.add]}" Click="Add" VerticalAlignment="Center" Margin="14,0,0,0" />
+      <StackPanel>
+        <TextBlock x:Name="Heading" Text="{Binding [nav.recipients]}" Style="{StaticResource Title}" />
+        <TextBlock Text="{Binding [rcp.sub]}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+      </StackPanel>
+    </DockPanel>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,14,0,0" DataContext="{Binding Daily.Recipients}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{Binding DataContext[rcp.save], ElementName=Heading}" Click="Save" IsEnabled="{Binding Unsaved}" Style="{StaticResource Primary}" MinWidth="110" />
+        <Button DockPanel.Dock="Right" Content="{Binding DataContext[rcp.undo], ElementName=Heading}" Click="Undo" IsEnabled="{Binding Unsaved}" Style="{StaticResource Quiet}" Margin="10,0" />
+        <TextBlock Text="{Binding Saved}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <Grid DataContext="{Binding Daily.Recipients}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="286" /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}">
+        <Grid>
+          <TextBlock Text="{Binding DataContext[rcp.none], ElementName=Heading}" Visibility="{Binding NothingVisibility}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+          <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding DataContext[nav.recipients], ElementName=Heading}">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="0,2">
+                  <TextBlock Text="{Binding Title}" Style="{StaticResource Strong}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap" />
+                  <ContentControl Style="{StaticResource Badge}" Tag="{Binding StateKind}" Content="{Binding State}" Visibility="{Binding StateVisibility}" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource Card}" Visibility="{Binding EditorVisibility}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel DataContext="{Binding Selected}" Margin="0,0,12,0">
+            <DockPanel>
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Active.On}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Active.Spoken}" />
+              <TextBlock x:Name="Chosen" Text="{Binding Title}" FontSize="20" FontWeight="{DynamicResource MediumWeight}" TextWrapping="Wrap" />
+            </DockPanel>
+            <TextBlock Text="{Binding DataContext[rcp.whom], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,16,0,8" />
+            <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" AutomationProperties.Name="{Binding DataContext[rcp.whom], ElementName=Heading}" />
+            <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding Users}" SelectedItem="{Binding User}" Visibility="{Binding UserVisibility}" Margin="0,8,0,0" AutomationProperties.Name="{Binding DataContext[rcp.user], ElementName=Heading}" />
+            <StackPanel Visibility="{Binding TypedVisibility}">
+              <TextBlock Text="{Binding DataContext[rcp.name], ElementName=Heading}" Style="{StaticResource Label}" />
+              <TextBox x:Name="NameField" Text="{Binding NameText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[rcp.name], ElementName=Heading}" />
+              <TextBlock Text="{Binding DataContext[rcp.email], ElementName=Heading}" Style="{StaticResource Label}" />
+              <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[rcp.email], ElementName=Heading}" />
+            </StackPanel>
+            <DockPanel DataContext="{Binding Whom}" Margin="0,8,0,0">
+                <DockPanel.Style><Style TargetType="DockPanel"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+                <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+              </DockPanel>
+            <TextBlock Text="{Binding DataContext[rcp.what], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,20,0,8" />
+            <ItemsControl ItemsSource="{Binding Reports}" Focusable="False" ItemTemplate="{StaticResource Box}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+            <DockPanel DataContext="{Binding What}" Margin="0,8,0,0">
+                <DockPanel.Style><Style TargetType="DockPanel"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+                <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+              </DockPanel>
+            <TextBlock Text="{Binding DataContext[rcp.where], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,16,0,8" />
+            <CheckBox Content="{Binding EveryShop.Name}" IsChecked="{Binding EveryShop.On}" Margin="0,0,0,8" AutomationProperties.Name="{Binding EveryShop.Spoken}" />
+            <StackPanel Visibility="{Binding ShopsVisibility}"><ItemsControl ItemsSource="{Binding Shops}" Focusable="False" ItemTemplate="{StaticResource Box}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl></StackPanel>
+            <DockPanel DataContext="{Binding Where}" Margin="0,8,0,0">
+                <DockPanel.Style><Style TargetType="DockPanel"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+                <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+              </DockPanel>
+            <TextBlock Text="{Binding DataContext[rcp.when], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,16,0,8" />
+            <ItemsControl ItemsSource="{Binding Days}" Focusable="False" ItemTemplate="{StaticResource Box}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+            <DockPanel Margin="0,4,0,0">
+              <TextBlock Text="{Binding DataContext[rcp.time], ElementName=Heading}" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <TextBox Width="80" HorizontalAlignment="Left" Text="{Binding Time, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right" AutomationProperties.Name="{Binding DataContext[rcp.time], ElementName=Heading}" />
+            </DockPanel>
+            <CheckBox Content="{Binding PreviousDay.Name}" IsChecked="{Binding PreviousDay.On}" Margin="0,10,0,0" AutomationProperties.Name="{Binding PreviousDay.Spoken}" />
+            <DockPanel DataContext="{Binding When}" Margin="0,8,0,0">
+                <DockPanel.Style><Style TargetType="DockPanel"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+                <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+              </DockPanel>
+            <Button Content="{Binding DataContext[rcp.remove], ElementName=Heading}" Click="Remove" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="-8,20,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

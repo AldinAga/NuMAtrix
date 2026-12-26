@@ -1,4 +1,5 @@
 using System.Globalization;
+using NexORIS.Core;
 
 namespace NexORIS.Demo;
 
@@ -10,7 +11,8 @@ public sealed class Store
 {
     private readonly List<Movement> _movements = [];
     private readonly List<Order> _orders = [];
-    private int _receipt = 830, _order = 411;
+    private readonly List<DiscountRequest> _requests = [];
+    private int _receipt = 830, _order = 411, _request = 26;
 
     public DateOnly Today { get; internal set; }
     public IReadOnlyList<Location> Locations { get; init; } = [];
@@ -21,7 +23,21 @@ public sealed class Store
     public required Location Shop { get; init; }
     /// <summary>Goods made or bought for an order arrive here.</summary>
     public required Location Warehouse { get; init; }
-    public required string Seller { get; init; }
+    /// <summary>Percent of the order that must be paid before its goods leave. A rule of the company, so it belongs to its data.</summary>
+    public required decimal PaidBeforeDelivery { get; init; }
+    /// <summary>Percent that somebody with the permission may give without asking. Rules of the company, like the next one.</summary>
+    public required decimal DiscountLimit { get; init; }
+    /// <summary>Lowest step first.</summary>
+    public IReadOnlyList<QuantityDiscount> QuantityDiscounts { get; init; } = [];
+    public IReadOnlyList<Location> Shops { get; init; } = [];
+    public required AccessBook Access { get; init; }
+    /// <summary>Id of the person who works now. Every action below asks what this person may do.</summary>
+    public required string UserId { get; set; }
+    public UserAccount User => Access[UserId];
+    public string Seller => User.Name;
+    public bool May(string permission) => Access.May(UserId, permission);
+    /// <summary>Newest first.</summary>
+    public IReadOnlyList<DiscountRequest> Requests => [.. _requests.AsEnumerable().Reverse()];
     /// <summary>Newest first.</summary>
     public IReadOnlyList<Order> Orders => [.. _orders.AsEnumerable().Reverse()];
 
@@ -44,7 +60,7 @@ public sealed class Store
     public Stock Stock(Item item) => Locations.Select(l => Stock(item, l)).Aggregate(new Stock(0, 0), (a, b) => new(a.OnHand + b.OnHand, a.Reserved + b.Reserved));
 
     public IEnumerable<(Order Order, OrderLine Line)> Reservations(Item item) =>
-        from order in _orders where order.State != OrderState.Delivered from line in order.Lines where line.Line.Item == item && line.Source is not null select (order, line);
+        from order in _orders where order.Kept from line in order.Lines where line.Line.Item == item && line.Source is not null select (order, line);
 
     /// <summary>Oldest first. A transfer inside the company cancels itself out when no location is chosen.</summary>
     public IReadOnlyList<LedgerRow> Ledger(Item item, Location? location)
@@ -58,7 +74,7 @@ public sealed class Store
         [.. lines.Where(l => !l.Item.Service).GroupBy(l => l.Item).Where(g => g.Sum(l => l.Quantity) > Stock(g.Key, Shop).Available).Select(g => g.Key)];
 
     /// <summary>A sale took goods that were kept, so somebody who has a reservation there will not get them.</summary>
-    public bool Endangered(Order order) => order.State != OrderState.Delivered && Together(order.Lines).Any(g => Stock(g.Item, g.Source).Available < 0);
+    public bool Endangered(Order order) => order.Kept && Together(order.Lines).Any(g => Stock(g.Item, g.Source).Available < 0);
 
     /// <summary>Goods of the order that are not in the place that kept them; to deliver now would make the stock negative.</summary>
     public IReadOnlyList<Item> Missing(Order order) => [.. Together(order.Lines).Where(g => g.Quantity > Stock(g.Item, g.Source).OnHand).Select(g => g.Item)];
@@ -69,7 +85,10 @@ public sealed class Store
     /// <summary>The customer pays and takes the goods from this shop.</summary>
     public Receipt Sell(IReadOnlyList<Line> lines, IReadOnlyDictionary<PaymentMethod, decimal> payments)
     {
+        Demand("sale.create");
         Check(lines);
+        var approval = Approval(lines);
+        lines = Priced(lines);
         var (total, paid) = (lines.Sum(l => l.Total), payments.Values.Sum());
         if (paid < total)
             throw new RefusedException("unpaid");
@@ -77,13 +96,17 @@ public sealed class Store
             throw new RefusedException("change"); // Only cash can be given back.
         var number = $"MP-{++_receipt:0000}/{Today:yy}";
         TakeOut(lines.Select(l => (l, Shop)), number);
+        Use(approval);
         return new(number, total, paid - total);
     }
 
     /// <param name="days">Delivery time in days.</param>
-    public Order PlaceOrder(string customer, string contact, string address, int days, IReadOnlyList<OrderLine> lines, Payment? advance = null, string? seller = null)
+    public Order PlaceOrder(string customer, string contact, string address, int days, IReadOnlyList<OrderLine> lines, Payment? advance = null, string? seller = null, Settlement settlement = Settlement.AtDelivery)
     {
+        Demand("order.manage");
         Check([.. lines.Select(l => l.Line)]);
+        var approval = Approval([.. lines.Select(l => l.Line)]);
+        lines = [.. lines.Zip(Priced([.. lines.Select(l => l.Line)]), (l, priced) => l with { Line = priced })];
         if (string.IsNullOrWhiteSpace(customer))
             throw new RefusedException("customer");
         if (days is < 0 or > 365)
@@ -93,17 +116,19 @@ public sealed class Store
         // Two lines can ask for the same goods, so they are added up first.
         if (Together(lines).FirstOrDefault(g => g.Quantity > Stock(g.Item, g.Source).Available) is { Item: not null } missing)
             throw new RefusedException("reserve", $"{missing.Item.Name}, {missing.Source.Code}");
-        var order = new Order($"NK-{++_order:0000}/{Today:yy}", Today, Today.AddDays(days), customer.Trim(), contact.Trim(), address.Trim(), seller ?? Seller, lines)
+        var order = new Order($"NK-{++_order:0000}/{Today:yy}", Today, Today.AddDays(days), customer.Trim(), contact.Trim(), address.Trim(), seller ?? Seller, lines, settlement)
         {
             State = lines.All(l => l.Source is not null || l.Line.Item.Service) ? OrderState.Ready : OrderState.InProgress,
             Payments = advance is null ? [] : [advance],
         };
         _orders.Add(order);
+        Use(approval);
         return order;
     }
 
     public void Pay(Order order, PaymentMethod method, decimal amount)
     {
+        Demand("order.manage");
         if (amount <= 0 || amount > order.Remaining)
             throw new RefusedException("payment");
         order.Payments = [.. order.Payments, new(Today, method, amount)];
@@ -112,6 +137,7 @@ public sealed class Store
     /// <summary>What was made or bought for the order enters the warehouse and is reserved there.</summary>
     public void Complete(Order order)
     {
+        Demand("order.manage");
         if (order.State != OrderState.InProgress)
             throw new RefusedException("state");
         foreach (var line in order.Lines.Where(l => l.Source is null && !l.Line.Item.Service))
@@ -120,13 +146,104 @@ public sealed class Store
         order.State = OrderState.Ready;
     }
 
-    public void Deliver(Order order)
+    /// <summary>What the customer still has to pay before the goods may leave; zero when enough is paid.</summary>
+    public decimal MissingForDelivery(Order order) => Math.Max(0, Math.Round(order.Total * PaidBeforeDelivery / 100, 2, MidpointRounding.ToPositiveInfinity) - order.Paid);
+
+    /// <summary>The goods leave us, when enough is paid.</summary>
+    public void Dispatch(Order order)
     {
+        Demand("order.deliver");
         if (order.State != OrderState.Ready)
             throw new RefusedException("state");
+        if (MissingForDelivery(order) is > 0 and var missing)
+            throw new RefusedException("advance", Numbers.Money(missing));
         TakeOut(order.Lines.Where(l => l.Source is not null).Select(l => (l.Line, l.Source!)), order.Number);
+        order.State = OrderState.OnTheWay;
+    }
+
+    /// <summary>What has to be paid while the goods are handed over; zero when the contract agrees another way of paying.</summary>
+    public static decimal DueAtDelivery(Order order) => order.Settlement == Settlement.AtDelivery ? order.Remaining : 0;
+
+    /// <summary>The customer has the goods.</summary>
+    public void Deliver(Order order)
+    {
+        Demand("order.deliver");
+        if (order.State != OrderState.OnTheWay)
+            throw new RefusedException("state");
+        if (DueAtDelivery(order) is > 0 and var due)
+            throw new RefusedException("rest", Numbers.Money(due));
         order.State = OrderState.Delivered;
         order.Delivered = Today;
+    }
+
+    /// <summary>Percent on all goods, by their value before any discount.</summary>
+    public decimal QuantityPercent(IEnumerable<Line> lines)
+    {
+        var value = lines.Where(l => !l.Item.Service).Sum(l => (l with { Discount = 0 }).Total);
+        return QuantityDiscounts.LastOrDefault(d => value > d.Above)?.Percent ?? 0;
+    }
+
+    /// <summary>Discounts do not add up: each line keeps the higher one.</summary>
+    public IReadOnlyList<Line> Priced(IReadOnlyList<Line> lines)
+    {
+        var percent = QuantityPercent(lines);
+        return [.. lines.Select(l => l.Item.Service ? l : l with { Discount = Math.Max(l.Discount, percent) })];
+    }
+
+    /// <summary>What this person may give without asking.</summary>
+    public decimal OwnDiscount => May("discount.approve") ? 100 : May("discount.give") ? DiscountLimit : 0;
+
+    /// <summary>The discount needs an answer from somebody else. One that everybody gets for the quantity does not.</summary>
+    public bool NeedsApproval(IReadOnlyList<Line> lines)
+    {
+        var (own, percent) = (OwnDiscount, QuantityPercent(lines));
+        return lines.Any(l => l.Discount > Math.Max(own, l.Item.Service ? 0 : percent));
+    }
+
+    /// <summary>The newest request of this person for exactly these discounts that was not used yet.</summary>
+    public DiscountRequest? Request(IEnumerable<Line> lines)
+    {
+        var wanted = Discounted(lines);
+        return Requests.FirstOrDefault(r => r.By == UserId && r.State != RequestState.Used && r.Lines.SequenceEqual(wanted));
+    }
+
+    public DiscountRequest AskForDiscount(IReadOnlyList<Line> lines)
+    {
+        Check(lines);
+        if (!NeedsApproval(lines) || Request(lines) is { State: RequestState.Waiting or RequestState.Approved })
+            throw new RefusedException("state");
+        var request = new DiscountRequest($"UP-{++_request:0000}/{Today:yy}", Today, UserId, Discounted(lines));
+        _requests.Add(request);
+        return request;
+    }
+
+    public void Answer(DiscountRequest request, bool approve)
+    {
+        Demand("discount.approve");
+        if (request.By == UserId)
+            throw new RefusedException("own");
+        if (request.State != RequestState.Waiting)
+            throw new RefusedException("state");
+        (request.State, request.DecidedBy) = (approve ? RequestState.Approved : RequestState.Refused, UserId);
+    }
+
+    private static IReadOnlyList<Line> Discounted(IEnumerable<Line> lines) => [.. lines.Where(l => l.Discount > 0).OrderBy(l => l.Item.Code, StringComparer.Ordinal).ThenBy(l => l.Quantity).ThenBy(l => l.Discount)];
+
+    /// <summary>Null when none is needed.</summary>
+    private DiscountRequest? Approval(IReadOnlyList<Line> lines) => !NeedsApproval(lines) ? null
+        : Request(lines) is { State: RequestState.Approved } request ? request : throw new RefusedException("discount");
+
+    private static void Use(DiscountRequest? approval)
+    {
+        if (approval is not null)
+            approval.State = RequestState.Used;
+    }
+
+    /// <summary>A hidden button is not protection, so the rule stands here too.</summary>
+    private void Demand(string permission)
+    {
+        if (!May(permission))
+            throw new RefusedException("permission");
     }
 
     internal void Move(Item item, Location location, MovementKind kind, string document, decimal quantity) => _movements.Add(new(Today, item, location, kind, document, quantity));

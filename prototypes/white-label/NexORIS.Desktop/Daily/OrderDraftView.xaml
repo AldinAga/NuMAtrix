@@ -69,6 +69,7 @@
             </DockPanel>
             <TextBlock Text="{Binding DataContext[sale.total], ElementName=Heading}" Style="{StaticResource Muted}" Margin="0,18,0,0" />
             <TextBlock Text="{Binding Total}" Style="{StaticResource Figure}" />
+            <TextBlock Text="{Binding Quantitative}" Visibility="{Binding QuantitativeVisibility}" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <TextBlock Text="{Binding DataContext[draft.advance], ElementName=Heading}" Style="{StaticResource Label}" />
             <TextBox x:Name="Advance" Text="{Binding Advance, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right" AutomationProperties.Name="{Binding DataContext[draft.advance], ElementName=Heading}" />
             <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" Margin="0,8,0,4" AutomationProperties.Name="{Binding DataContext[pay.how], ElementName=Heading}" />
@@ -76,6 +77,10 @@
               <TextBlock DockPanel.Dock="Right" Text="{Binding Remaining}" Style="{StaticResource Strong}" FontSize="16" />
               <TextBlock Text="{Binding DataContext[ord.remaining], ElementName=Heading}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
             </DockPanel>
+            <TextBlock Text="{Binding DataContext[draft.settlement], ElementName=Heading}" Style="{StaticResource Label}" />
+            <ListBox x:Name="Settlements" Style="{StaticResource Chips}" ItemsSource="{Binding Settlements}" SelectedItem="{Binding Settlement}" AutomationProperties.Name="{Binding DataContext[draft.settlement], ElementName=Heading}" />
+            <TextBlock Text="{Binding Least}" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <d:DiscountGateView DataContext="{Binding Gate}" Margin="0,12,0,0" />
             <DockPanel Visibility="{Binding ProblemVisibility}" Margin="0,12,0,0">
               <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Problem.Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
               <TextBlock Text="{Binding Problem.Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />

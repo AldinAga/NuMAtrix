@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NexORIS.Branding;
 using NexORIS.Core;
+using NexORIS.Demo;
 using NexORIS.Desktop.Daily;
 using NexORIS.Desktop.Theme;
 
@@ -78,7 +79,8 @@ public sealed class Shell : INotifyPropertyChanged
         _data = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexORIS.Prototype");
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
-        Daily = new(key => this[key], Notify, opened => Page = opened);
+        Daily = new(DemoCompany.Create(PermissionCatalog.Load(Path.Combine(Home, "config/defaults/permissions.json"))), key => this[key], Notify, opened => Page = opened);
+        OpenAs(page);
         Documents = new SampleDocuments(key => this[key]).All();
         DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) } };
         Document = Documents[0];
@@ -127,9 +129,41 @@ public sealed class Shell : INotifyPropertyChanged
         get => _page;
         set
         {
+            if (!Allows(value))
+            {
+                Notify("Warning", this["e.permission"]);
+                return;
+            }
             _page = value;
             Refresh();
         }
+    }
+
+    /// <summary>What a person must be allowed to see the page; the other pages are open to everybody.</summary>
+    private static readonly Dictionary<string, string> Needs = new()
+    {
+        ["sale"] = "sale.create", ["orders"] = "order.manage", ["requests"] = "discount.approve", ["users"] = AccessBook.Manage, ["recipients"] = ReportRecipients.Manage,
+    };
+
+    public bool Allows(string page) => !Needs.TryGetValue(page, out var permission) || Daily.Store.May(permission);
+
+    public string UserName => Daily.Store.User.Name;
+    public string UserButton => $"{this["user.now"]}: {UserName}";
+    public string DeskOf(UserAccount user) => user.Title == user.Name.Replace(" (demo)", "") ? user.Name : $"{user.Name}, {user.Title}";
+
+    /// <summary>Only the demo changes the person without a password.</summary>
+    public void SignIn(string user)
+    {
+        Daily.SignIn(user);
+        Page = Allows(_page) ? _page : new[] { "sale", "requests", "users", "recipients" }.FirstOrDefault(Allows) ?? "stock";
+    }
+
+    /// <summary>Opens the page as the first person who may see it.</summary>
+    public void OpenAs(string page)
+    {
+        if (!Allows(page))
+            Daily.SignIn(Daily.Store.Access.Users.First(u => Daily.Store.Access.May(u.Id, Needs[page])).Id);
+        Page = page;
     }
 
     // What the active profile gives to the window

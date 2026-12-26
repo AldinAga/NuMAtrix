@@ -79,7 +79,14 @@ public sealed class OrdersModel(DailyWork daily) : Model
     public string Remaining => Numbers.Money(_selected?.Remaining ?? 0);
     public Visibility PayVisibility => ShowWhen(_selected?.Remaining > 0);
     public Visibility CompleteVisibility => ShowWhen(_selected?.State == OrderState.InProgress);
-    public Visibility DeliverVisibility => ShowWhen(_selected?.State == OrderState.Ready);
+    public Visibility DispatchVisibility => ShowWhen(_selected?.State == OrderState.Ready);
+    public Visibility DeliverVisibility => ShowWhen(_selected?.State == OrderState.OnTheWay);
+    /// <summary>Said before anybody presses the button, because the driver should not wait for it.</summary>
+    public string Owed => _selected is { Kept: true } kept && daily.Store.MissingForDelivery(kept) is > 0 and var missing
+            ? daily.Format("ord.advance", Numbers.Quantity(daily.Store.PaidBeforeDelivery), Numbers.Money(missing))
+        : _selected is { State: OrderState.OnTheWay } sent && Store.DueAtDelivery(sent) is > 0 and var due ? daily.Format("ord.collect", Numbers.Money(due)) : "";
+    public Visibility OwedVisibility => ShowWhen(Owed.Length > 0);
+    public string RemainingName => _selected is null or { Settlement: Settlement.AtDelivery } ? daily["ord.remaining"] : $"{daily["ord.remaining"]} · {daily["set." + _selected.Settlement]}";
     public Notice? Problem { get; private set; }
     public Visibility ProblemVisibility => ShowWhen(Problem is not null);
 
@@ -122,13 +129,18 @@ public sealed class OrdersModel(DailyWork daily) : Model
         daily.Notify("Success", daily.Format("ord.completed", order.Number, daily.Store.Warehouse.Name));
     });
 
+    public void Dispatch() => Do(order =>
+    {
+        // Without the advance there is nothing to decide, so the store refuses before anybody is asked.
+        var missing = daily.Store.MissingForDelivery(order) > 0 ? [] : daily.Store.Missing(order);
+        if (missing.Count > 0 && !daily.Ask(new(daily["ord.missing"], daily.Format("ord.missing.t", string.Join(", ", missing.Select(i => i.Name))), daily["ord.dispatch"], daily["cancel"])))
+            return;
+        daily.Store.Dispatch(order);
+        daily.Notify("Success", daily.Format("ord.dispatched", order.Number));
+    });
+
     public void Deliver() => Do(order =>
     {
-        if (order.Remaining > 0 && !daily.Ask(new(daily["ord.unpaid"], daily.Format("ord.unpaid.t", Numbers.Money(order.Remaining)), daily["ord.deliver"], daily["cancel"])))
-            return;
-        var missing = daily.Store.Missing(order);
-        if (missing.Count > 0 && !daily.Ask(new(daily["ord.missing"], daily.Format("ord.missing.t", string.Join(", ", missing.Select(i => i.Name))), daily["ord.deliver"], daily["cancel"])))
-            return;
         daily.Store.Deliver(order);
         daily.Notify("Success", daily.Format("ord.delivered", order.Number));
     });
@@ -198,14 +210,14 @@ public sealed class OrdersModel(DailyWork daily) : Model
         if (daily.Store.Endangered(o))
             return new(o, o.Number, o.Customer, Numbers.Date(o.Due), Numbers.Money(o.Total), "Danger", daily["os.Endangered"]);
         // A late order still says whether it can be delivered at once.
-        var (kind, status) = o.Late(daily.Store.Today) ? ("Warning", "os.Late" + o.State) : (o.State == OrderState.InProgress ? "Neutral" : "Success", "os." + o.State);
+        var (kind, status) = o.Late(daily.Store.Today) ? ("Warning", "os.Late" + o.State) : (o.State is OrderState.InProgress or OrderState.OnTheWay ? "Neutral" : "Success", "os." + o.State);
         return new(o, o.Number, o.Customer, Numbers.Date(o.Due), Numbers.Money(o.Total), kind, daily[status]);
     }
 
     private string Where(OrderLine line)
     {
         var place = line.Line.Item.Service ? daily["src.service"]
-            : _selected!.State == OrderState.Delivered ? daily.Format("src.taken", line.Source!.Name)
+            : !_selected!.Kept ? daily.Format("src.taken", line.Source!.Name)
             : line.Source is { } source ? daily.Format(daily.Store.Stock(line.Line.Item, source).Available < 0 ? "src.endangered" : "src.reserved", source.Name)
             : daily[line.Line.Item.Produced ? "src.made" : "src.bought"];
         return line.Line.Discount > 0 ? $"{place} · {daily["line.discount"]} {Numbers.Quantity(line.Line.Discount)}%" : place;
@@ -234,7 +246,9 @@ public sealed class DraftLine : Model
     public Visibility GoodsVisibility => ShowWhen(!Item.Service);
     public string Note { get; set; } = "";
     public Line? Line => Numbers.Parse(Quantity, 0) is { } quantity and > 0 ? new(Item, quantity, _discount) : null;
-    public string Amount => Line is { } line ? Numbers.Money(line.Total) : "";
+    public string Amount => Line is { } line ? Numbers.Money((line with { Discount = Math.Max(line.Discount, Quantitative) }).Total) : "";
+    /// <summary>Percent for the quantity of the whole order.</summary>
+    internal decimal Quantitative { get; set; }
     public Visibility WrongVisibility => ShowWhen(Line is null);
 
     public string Quantity
@@ -296,13 +310,18 @@ public sealed class OrderDraft : Model
     {
         (_daily, _saved, Methods) = (daily, saved, daily.PaymentMethods);
         Method = Methods[0];
+        Settlements = [.. Enum.GetValues<Settlement>().Select(v => new Choice<Settlement>(v, daily["set." + v]))];
+        Settlement = Settlements[0];
         Search = new(daily, Add);
+        Gate = new(daily, () => Readable);
         foreach (var line in lines)
             Lines.Add(new(daily, line, Edited));
+        Edited();
         _start = Content;
     }
 
     public ItemSearch Search { get; }
+    public DiscountGate Gate { get; }
     public ObservableCollection<DraftLine> Lines { get; } = [];
     public string Customer { get; set => Set(ref field, value); } = "";
     public string Contact { get; set => Set(ref field, value); } = "";
@@ -317,15 +336,22 @@ public sealed class OrderDraft : Model
     public Visibility ProblemVisibility => ShowWhen(Problem is not null);
     public Visibility EmptyVisibility => ShowWhen(Lines.Count == 0);
     /// <summary>Something was typed that closing would lose.</summary>
-    public bool Touched => Content != _start || Lines.Any(l => l.Chosen);
+    public bool Touched => Content != _start || Settlement != Settlements[0] || Lines.Any(l => l.Chosen);
     private string Content => string.Join('\n', new[] { Customer, Contact, Address, Days, Advance }.Concat(Lines.SelectMany(l => new[] { l.Item.Code, l.Quantity, l.Note })).Select(t => t.Trim()));
 
-    private decimal Sum => Lines.Sum(l => l.Line?.Total ?? 0);
+    private IReadOnlyList<Line> Readable => [.. Lines.Select(l => l.Line).OfType<Line>()];
+    private decimal Sum => _daily.Store.Priced(Readable).Sum(l => l.Total);
+    public string Quantitative => _daily.Quantitative(Readable);
+    public Visibility QuantitativeVisibility => ShowWhen(Quantitative.Length > 0);
+    public IReadOnlyList<Choice<Settlement>> Settlements { get; }
+    public Choice<Settlement>? Settlement { get; set => field = value ?? field; }
     private decimal? Paid => Advance.Trim().Length == 0 ? 0 : Numbers.Parse(Advance, 2);
     private int? Time => Numbers.Parse(Days, 0) is { } days and <= 365 ? (int)days : null;
     public string Due => Time is { } days ? _daily.Format("draft.due", Numbers.Date(_daily.Store.Today.AddDays(days))) : _daily["draft.nodue"];
     public string Total => Numbers.Money(Sum);
     public string Remaining => Numbers.Money(Math.Max(0, Sum - (Paid ?? 0)));
+
+    public string Least => _daily.Format("draft.least", Numbers.Quantity(_daily.Store.PaidBeforeDelivery), Numbers.Money(Math.Round(Sum * _daily.Store.PaidBeforeDelivery / 100, 2, MidpointRounding.ToPositiveInfinity)));
 
     public void Remove(DraftLine line)
     {
@@ -342,7 +368,7 @@ public sealed class OrderDraft : Model
             var store = _daily.Store;
             var advance = Paid ?? throw new RefusedException("payment");
             _saved(store.PlaceOrder(Customer, Contact, Address, Time ?? throw new RefusedException("days"), [.. Lines.Select(l => new OrderLine(l.Line!, l.Note.Trim(), l.Source?.Value))],
-                advance == 0 ? null : new(store.Today, Method!.Value, advance)));
+                advance == 0 ? null : new(store.Today, Method!.Value, advance), settlement: Settlement!.Value));
         }
         catch (RefusedException e)
         {
@@ -373,8 +399,13 @@ public sealed class OrderDraft : Model
     private void Edited()
     {
         (Problem, ProblemCode) = (null, "");
+        var percent = _daily.Store.QuantityPercent(Readable);
         foreach (var line in Lines)
+        {
+            line.Quantitative = line.Item.Service ? 0 : percent;
             line.Changed();
+        }
+        Gate.Changed();
         Changed();
     }
 }

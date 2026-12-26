@@ -15,7 +15,7 @@
         </DockPanel>
         <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,14,0,0">
           <Button Content="{Binding DataContext[stock.card], ElementName=Heading}" Click="OpenCard" Style="{StaticResource Primary}" IsEnabled="{Binding HasSelection}" Margin="0,0,10,0" />
-          <Button Content="{Binding DataContext[stock.sell], ElementName=Heading}" Click="Sell" IsEnabled="{Binding HasSelection}" />
+          <Button Content="{Binding DataContext[stock.sell], ElementName=Heading}" Click="Sell" Visibility="{Binding SellVisibility}" IsEnabled="{Binding HasSelection}" />
         </DockPanel>
         <Grid>
           <DataGrid x:Name="Table" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" SelectionUnit="FullRow" MouseDoubleClick="OpenRow" PreviewKeyDown="TableKey" AutomationProperties.Name="{Binding DataContext[nav.stock], ElementName=Heading}">
