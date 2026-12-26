@@ -1,0 +1,29 @@
+{
+ "id": "LED-011",
+ "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "KURS", "row": "KURS[1]", "op": "insert", "set": {"ID": 1, "DATUM": "2025-05-08", "KUPOVNI": "116.8", "PRODAJNI": "117.6", "SREDNJI": "117.2"}},
+    {"table": "KURS", "row": "KURS[2]", "op": "insert", "set": {"ID": 2, "DATUM": "2025-05-12", "KUPOVNI": "117", "PRODAJNI": "118", "SREDNJI": "117.5"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d0", "op": "insert", "set": {"ID": "d0", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "110", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d1", "op": "insert", "set": {"ID": "d1", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 2, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "114.3", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d2", "op": "insert", "set": {"ID": "d2", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 3, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d3", "op": "insert", "set": {"ID": "d3", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 4, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d0", "op": "update", "set": {"KURS": "117.2"}},
+    {"table": "~ZAGLAVLJE", "row": "d3", "op": "update", "set": {"KURS": "117.2"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d2", "op": "update", "set": {"KURS": "117.2"}}]}],
+ "initial": "same as final"
+}

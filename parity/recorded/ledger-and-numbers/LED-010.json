@@ -1,0 +1,29 @@
+{
+ "id": "LED-010",
+ "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "KURS", "row": "KURS[1]", "op": "insert", "set": {"ID": 1, "DATUM": "2025-05-08", "KUPOVNI": "116.8", "PRODAJNI": "117.6", "SREDNJI": "117.2"}},
+    {"table": "KURS", "row": "KURS[2]", "op": "insert", "set": {"ID": 2, "DATUM": "2025-05-12", "KUPOVNI": "117", "PRODAJNI": "118", "SREDNJI": "117.5"}}]},
+  {"step": 1,
+   "result": [
+    {"OUT_KURS": "116.8"}],
+   "changes": []},
+  {"step": 3,
+   "result": [
+    {"OUT_KURS": "117.6"}],
+   "changes": []},
+  {"step": 5,
+   "result": [
+    {"OUT_KURS": "117.2"}],
+   "changes": []},
+  {"step": 7,
+   "result": [
+    {"OUT_KURS": "117.5"}],
+   "changes": []},
+  {"step": 9,
+   "result": [
+    {}],
+   "changes": []}],
+ "initial": "same as final"
+}

@@ -1,0 +1,608 @@
+[
+  {
+    "id": "PRC-001",
+    "title": "Price from stock when nothing else applies",
+    "rules": ["BR-PRC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "200", "l.PROD_CENA_SA_P": "240", "l.PROC_RAB1": "0"}]
+    ]
+  },
+  {
+    "id": "PRC-002",
+    "title": "Price list beats the stock price",
+    "rules": ["BR-PRC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "100", "l.PROD_CENA_SA_P": "120"}]
+    ]
+  },
+  {
+    "id": "PRC-003",
+    "title": "Action price beats the price list",
+    "rules": ["BR-PRC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "CENA_BEZ_P": "90"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "90", "l.PROD_CENA_SA_P": "108", "l.PROC_RAB1": "0"}]
+    ]
+  },
+  {
+    "id": "PRC-004",
+    "title": "Action rebate on a price list price",
+    "rules": ["BR-PRC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "5"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "100", "l.PROD_CENA_SA_P": "120", "l.PROC_RAB1": "5"}]
+    ]
+  },
+  {
+    "id": "PRC-005",
+    "title": "Price list with a zero net price is skipped",
+    "rules": ["BR-PRC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "0", "CENA_SA_P": "120"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "200", "l.PROD_CENA_SA_P": "240"}]
+    ]
+  },
+  {
+    "id": "PRC-006",
+    "title": "Partner action and company action: the partner's rebate holds",
+    "rules": ["BR-PRC-002"],
+    "parameters": {"170": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "10"}],
+      ["only", "final", ["insert", "a2", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 2, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 0, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 3}]],
+      ["only", "initial", ["insert", "a2", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 2, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 0, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 3}]],
+      ["insert", "a2d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a2", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "7"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROC_RAB1": "10"}]
+    ]
+  },
+  {
+    "id": "PRC-007",
+    "title": "Two partner actions fill the gaps of each other",
+    "rules": ["BR-PRC-005"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-03-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-03-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "5"}],
+      ["only", "final", ["insert", "a2", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 2, "DATUM": "2025-02-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a2", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 2, "DATUM": "2025-02-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a2d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a2", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "CENA_BEZ_P": "90"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "90", "l.PROD_CENA_SA_P": "108", "l.PROC_RAB1": "5"}]
+    ]
+  },
+  {
+    "id": "PRC-008",
+    "title": "Company action with several rebates",
+    "rules": ["BR-PRC-006"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 0, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 3}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 0, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 3}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "1", "RABAT_2": "2", "RABAT_3": "3", "RABAT_4": "4", "RABAT_5": "6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROC_RAB1": "1", "l.PROC_RAB2": "2", "l.PROC_RAB3": "3", "l.PROC_RAB4": "4", "l.PROC_RAB5": "6"}, "initial"]
+    ]
+  },
+  {
+    "id": "PRC-009",
+    "title": "Partner action with several rebates",
+    "rules": ["BR-PRC-006"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "1", "RABAT_2": "2", "RABAT_3": "3", "RABAT_4": "4", "RABAT_5": "6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROC_RAB1": "1", "l.PROC_RAB2": "2", "l.PROC_RAB3": "3", "l.PROC_RAB4": "4", "l.PROC_RAB5": "5"}, "initial"]
+    ]
+  },
+  {
+    "id": "PRC-010",
+    "title": "Last day of an action is included, the day after is not",
+    "rules": ["BR-PRC-004"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-06-15", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "5"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROC_RAB1": "5"}],
+      ["doc", "e", {"type": 2, "DATUM_DOKUMENTA": "2025-06-16"}],
+      ["line", "m", "e", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"m.PROC_RAB1": "0"}]
+    ]
+  },
+  {
+    "id": "PRC-011",
+    "title": "Action for another payment method is ignored, the matching one wins",
+    "rules": ["BR-PRC-003"],
+    "parameters": {"122": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE", "PRIORITET": 2, "USLOV_VREDNOST_ID": 0, "TABELA_ZA_USLOV": ""}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 2, "NAZIV": "PAYMENT 3", "PRIORITET": 1, "USLOV_VREDNOST_ID": 3, "TABELA_ZA_USLOV": "NACIN_PLACANJA"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 2, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 2, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "12"}],
+      ["only", "final", ["insert", "a2", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 2, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a2", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 2, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a2d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a2", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "5"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "NACIN_PLACANJA_ID": 3}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROC_RAB1": "12"}],
+      ["doc", "e", {"type": 2, "NACIN_PLACANJA_ID": 2}],
+      ["line", "m", "e", {"ARTIKAL_ID": 1, "IZLAZ": "5"}]
+    ]
+  },
+  {
+    "id": "PRC-012",
+    "title": "Quantity limits of an action",
+    "rules": ["BR-PRC-012", "BR-PRC-059"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": "5", "DO_KOLICINE": "9", "OD_IZNOSA": 0, "DO_IZNOSA": 0, "RABAT": "10"}],
+      ["update", "site1", {"POSTOJE_AKCIJE_IZL_PO_KOLICINI": 1}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "4"}],
+      ["line", "l1", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["line", "l2", "d", {"ARTIKAL_ID": 1, "IZLAZ": "9"}],
+      ["line", "l3", "d", {"ARTIKAL_ID": 1, "IZLAZ": "9.5"}],
+      ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "10", "l2.PROC_RAB1": "10", "l3.PROC_RAB1": "0"}, "initial"],
+      ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "0", "l2.PROC_RAB1": "0", "l3.PROC_RAB1": "0"}, "final"]
+    ],
+    "parameters": {"259": 1},
+    "note": "In the final set the limits have no effect with the same settings (suspicion D-05)."
+  },
+  {
+    "id": "PRC-013",
+    "title": "Amount limits of an action",
+    "rules": ["BR-PRC-013", "BR-PRC-059"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "208.3333", "PROD_CENA_SA_P": "250", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": "1000", "DO_IZNOSA": "5000", "RABAT": "10"}],
+      ["update", "site1", {"POSTOJE_AKCIJE_IZL_PO_KOLICINI": 1}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "3.9999"}],
+      ["line", "l1", "d", {"ARTIKAL_ID": 1, "IZLAZ": "4"}],
+      ["line", "l2", "d", {"ARTIKAL_ID": 1, "IZLAZ": "20"}],
+      ["line", "l3", "d", {"ARTIKAL_ID": 1, "IZLAZ": "20.0001"}],
+      ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "10", "l2.PROC_RAB1": "10", "l3.PROC_RAB1": "0"}, "initial"],
+      ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "0", "l2.PROC_RAB1": "0", "l3.PROC_RAB1": "0"}, "final"]
+    ],
+    "parameters": {"260": 1},
+    "note": "Line amounts with VAT are 999.975, 1,000, 5,000 and 5,000.025 against limits of 1,000 and 5,000. The initial set writes the rebate but leaves the amounts and VAT without it. In the final set ACIS writes no rebate (suspicion D-05); card BR-PRC-013 gives 10 for the lines of 1,000 and 5,000. The zeros checked there are ACIS behaviour."
+  },
+  {
+    "id": "PRC-014",
+    "title": "Newest valid price list, future price list and another site",
+    "rules": ["BR-PRC-008"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}],
+      ["insert", "p2", "~CENOVNIK", {"BROJ_CENOVNIKA": 2, "DATUM": "2025-06-15", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p2d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p2", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "110", "CENA_SA_P": "132"}],
+      ["insert", "p3", "~CENOVNIK", {"BROJ_CENOVNIKA": 3, "DATUM": "2025-07-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p3d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p3", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "130", "CENA_SA_P": "156"}],
+      ["insert", "p4", "~CENOVNIK", {"BROJ_CENOVNIKA": 4, "DATUM": "2025-06-01", "OBJEKAT_ID": 2, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p4d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p4", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "77", "CENA_SA_P": "92.4"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "110"}]
+    ]
+  },
+  {
+    "id": "PRC-015",
+    "title": "Partner price rank 0",
+    "rules": ["BR-PRC-008"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120", "CENA_2_BEZ_P": "90", "CENA_2_SA_P": "108", "CENA_3_BEZ_P": "80", "CENA_3_SA_P": "96"}],
+      ["insert", "buyer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 1, "STRANI": 0}]
+    ],
+    "steps": [
+      ["update", "buyer", {"RANG_CENE_U_CENOVNIKU": 0}],
+      ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 5}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "100"}]
+    ]
+  },
+  {
+    "id": "PRC-016",
+    "title": "Partner price rank 1",
+    "rules": ["BR-PRC-008"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120", "CENA_2_BEZ_P": "90", "CENA_2_SA_P": "108", "CENA_3_BEZ_P": "80", "CENA_3_SA_P": "96"}],
+      ["insert", "buyer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 1, "STRANI": 0}]
+    ],
+    "steps": [
+      ["update", "buyer", {"RANG_CENE_U_CENOVNIKU": 1}],
+      ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 5}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "200"}]
+    ]
+  },
+  {
+    "id": "PRC-017",
+    "title": "Partner price rank 2",
+    "rules": ["BR-PRC-008"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120", "CENA_2_BEZ_P": "90", "CENA_2_SA_P": "108", "CENA_3_BEZ_P": "80", "CENA_3_SA_P": "96"}],
+      ["insert", "buyer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 1, "STRANI": 0}]
+    ],
+    "steps": [
+      ["update", "buyer", {"RANG_CENE_U_CENOVNIKU": 2}],
+      ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 5}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "90"}]
+    ]
+  },
+  {
+    "id": "PRC-018",
+    "title": "Partner price rank 3",
+    "rules": ["BR-PRC-008"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120", "CENA_2_BEZ_P": "90", "CENA_2_SA_P": "108", "CENA_3_BEZ_P": "80", "CENA_3_SA_P": "96"}],
+      ["insert", "buyer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 1, "STRANI": 0}]
+    ],
+    "steps": [
+      ["update", "buyer", {"RANG_CENE_U_CENOVNIKU": 3}],
+      ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 5}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "80"}]
+    ]
+  },
+  {
+    "id": "PRC-019",
+    "title": "Price list per payment method",
+    "rules": ["BR-PRC-009"],
+    "parameters": {"171": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 3, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}],
+      ["insert", "p2", "~CENOVNIK", {"BROJ_CENOVNIKA": 2, "DATUM": "2025-02-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 2, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p2d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p2", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "70", "CENA_SA_P": "84"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "NACIN_PLACANJA_ID": 3}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "100"}]
+    ]
+  },
+  {
+    "id": "PRC-020",
+    "title": "Price list in a foreign currency, rate 117.2",
+    "rules": ["BR-PRC-010"],
+    "parameters": {"79": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 1, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "KURS": "117.2"}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "11720", "l.PROD_CENA_SA_P": "14064"}]
+    ]
+  },
+  {
+    "id": "PRC-021",
+    "title": "Price list in a foreign currency, reciprocal rate",
+    "rules": ["BR-PRC-010"],
+    "parameters": {"79": 0},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 1, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "KURS": "0.0085324"}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "11720.0319", "l.PROD_CENA_SA_P": "14064.0383"}]
+    ]
+  },
+  {
+    "id": "PRC-022",
+    "title": "Action price entered without the other side",
+    "rules": ["BR-PRC-011"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 1, "NAZIV": "SCOPE 1", "PRIORITET": 1}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 2, "NAZIV": "SCOPE 2", "PRIORITET": 2}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 3, "NAZIV": "SCOPE 3", "PRIORITET": 3}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 4, "NAZIV": "SCOPE 4", "PRIORITET": 4}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 5, "NAZIV": "SCOPE 5", "PRIORITET": 5}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 6, "NAZIV": "SCOPE 6", "PRIORITET": 6}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 7, "NAZIV": "SCOPE 7", "PRIORITET": 7}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 8, "NAZIV": "SCOPE 8", "PRIORITET": 8}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 9, "NAZIV": "SCOPE 9", "PRIORITET": 9}],
+      ["insert", null, "VRSTA_AKCIJE", {"ID": 10, "NAZIV": "SCOPE 10", "PRIORITET": 10}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 1, "NAZIV": "HOLDER 1"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 2, "NAZIV": "HOLDER 2"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 3, "NAZIV": "HOLDER 3"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 4, "NAZIV": "HOLDER 4"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 5, "NAZIV": "HOLDER 5"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 6, "NAZIV": "HOLDER 6"}],
+      ["insert", null, "NOSIOC_AKCIJE", {"ID": 7, "NAZIV": "HOLDER 7"}],
+      ["insert", null, "AKCIJA_USLOV", {"ID": 1, "NAZIV": "NONE"}],
+      ["only", "final", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE": 1}]],
+      ["only", "initial", ["insert", "a1", "~AKCIJA_IZLAZ", {"BROJ_AKCIJE": 1, "DATUM": "2025-01-01", "VRSTA_AKCIJE_ID": 1, "OBJEKAT_ID": 1, "NOSIOC_ID": 1, "AKCIJA_USLOV_ID": 1, "STRANA_VALUTA": 0, "NOSIOC_AKCIJE_ID": 1}]],
+      ["insert", "a1d", "~AKCIJA_IZLAZ_DNEVNIK", {"AKCIJA_ID": "@a1", "ID_ARTIKAL_PROIZ_DOB_GRUPA": 1, "POCETAK_AKCIJE": "2025-01-01", "KRAJ_AKCIJE": "2025-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", "OD_KOLICINE": 0, "DO_KOLICINE": 0, "OD_IZNOSA": 0, "DO_IZNOSA": 0, "CENA_SA_P": "99.99"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "83.325", "l.PROD_CENA_SA_P": "99.99"}]
+    ]
+  },
+  {
+    "id": "PRC-023",
+    "title": "Purchase takes a price list of the future",
+    "rules": ["BR-PRC-015"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-07-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "100", "CENA_SA_P": "120"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "100"}]
+    ]
+  }
+]

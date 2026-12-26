@@ -1,0 +1,47 @@
+{
+ "id": "LIN-010",
+ "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "PARAMETAR", "row": "parameter565", "op": "insert", "set": {"ID": 565, "VREDNOST": 4}},
+    {"table": "PARAMETAR", "row": "parameter566", "op": "insert", "set": {"ID": 566, "VREDNOST": 4}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "3", "FAK_CENA_BEZ_P": "58", "FAK_CENA_SA_P": "69.6", "FAK_VRED_BEZ_P": "174", "FAK_VRED_SA_P": "208.8", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "72", "NAB_VRED_BEZ_P": "180", "NAB_VRED_SA_P": "216", "PROD_CENA_BEZ_P": "27.7778", "PROD_CENA_SA_P": "33.3333", "PROD_VRED_BEZ_P": "83.3333", "PROD_VRED_SA_P": "100", "TARIFA_ID": 1, "PLACENI_PDV1": "36", "PLACENI_PDV_ZBIRNO": "36", "OBRACUNATI_PDV1": "16.6667", "OBRACUNATI_PDV_ZBIRNO": "16.6667", "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "-96.6667", "FAK_C_BEZRAB_BEZP": "58", "FAK_C_BEZRAB_SAP": "69.6", "PROD_C_BEZRAB_BEZP": "27.7778", "PROD_C_BEZRAB_SAP": "33.3334", "PROD_V_BEZRAB_BEZP": "83.3334", "PROD_V_BEZRAB_SAP": "100.0002", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"IZLAZ": "7", "FAK_VRED_BEZ_P": "406", "FAK_VRED_SA_P": "487.2", "NAB_VRED_BEZ_P": "420", "NAB_VRED_SA_P": "504", "PROD_VRED_BEZ_P": "194.4446", "PROD_VRED_SA_P": "233.3331", "PLACENI_PDV1": "84", "PLACENI_PDV_ZBIRNO": "84", "OBRACUNATI_PDV1": "38.8889", "OBRACUNATI_PDV_ZBIRNO": "38.8889", "VRED_RAZLIKA_U_CENI": "-225.5554", "PROD_V_BEZRAB_BEZP": "194.4446", "PROD_V_BEZRAB_SAP": "233.3338"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"PROD_CENA_BEZ_P": "85.7143", "PROD_CENA_SA_P": "102.8571", "PROD_VRED_BEZ_P": "600", "PROD_VRED_SA_P": "720", "OBRACUNATI_PDV1": "120", "OBRACUNATI_PDV_ZBIRNO": "120", "VRED_RAZLIKA_U_CENI": "180", "PROD_C_BEZRAB_BEZP": "85.7143", "PROD_C_BEZRAB_SAP": "102.8572", "PROD_V_BEZRAB_BEZP": "600.0001", "PROD_V_BEZRAB_SAP": "720.0004"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"PROD_CENA_BEZ_P": "83.3333", "PROD_CENA_SA_P": "100", "PROD_VRED_BEZ_P": "583.3331", "PROD_VRED_SA_P": "700", "OBRACUNATI_PDV1": "116.6666", "OBRACUNATI_PDV_ZBIRNO": "116.6666", "VRED_RAZLIKA_U_CENI": "163.3331", "PROD_C_BEZRAB_BEZP": "83.3333", "PROD_C_BEZRAB_SAP": "100", "PROD_V_BEZRAB_BEZP": "583.3331", "PROD_V_BEZRAB_SAP": "700"}}]}],
+ "initial": [
+  {"step": 0,
+   "changes": [
+    {"table": "PARAMETAR", "row": "parameter565", "op": "insert", "set": {"ID": 565, "VREDNOST": 4}},
+    {"table": "PARAMETAR", "row": "parameter566", "op": "insert", "set": {"ID": 566, "VREDNOST": 4}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "3", "FAK_CENA_BEZ_P": "58", "FAK_CENA_SA_P": "69.6", "FAK_VRED_BEZ_P": "174", "FAK_VRED_SA_P": "208.8", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "72", "NAB_VRED_BEZ_P": "180", "NAB_VRED_SA_P": "216", "PROD_CENA_BEZ_P": "27.7778", "PROD_CENA_SA_P": "33.3333", "PROD_VRED_BEZ_P": "83.3333", "PROD_VRED_SA_P": "100", "TARIFA_ID": 1, "PLACENI_PDV1": "36", "PLACENI_PDV_ZBIRNO": "36", "OBRACUNATI_PDV1": "16.6667", "OBRACUNATI_PDV_ZBIRNO": "16.6667", "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "-96.6667", "FAK_C_BEZRAB_BEZP": "58", "FAK_C_BEZRAB_SAP": "69.6", "PROD_C_BEZRAB_BEZP": "27.7778", "PROD_C_BEZRAB_SAP": "33.3333", "PROD_V_BEZRAB_BEZP": "83.3333", "PROD_V_BEZRAB_SAP": "100", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"IZLAZ": "7", "FAK_VRED_BEZ_P": "406", "FAK_VRED_SA_P": "487.2", "NAB_VRED_BEZ_P": "420", "NAB_VRED_SA_P": "504", "PROD_VRED_BEZ_P": "194.4446", "PROD_VRED_SA_P": "233.3331", "PLACENI_PDV1": "84", "PLACENI_PDV_ZBIRNO": "84", "OBRACUNATI_PDV1": "38.8889", "OBRACUNATI_PDV_ZBIRNO": "38.8889", "VRED_RAZLIKA_U_CENI": "-225.5554", "PROD_C_BEZRAB_SAP": "33.3334", "PROD_V_BEZRAB_BEZP": "194.4446", "PROD_V_BEZRAB_SAP": "233.3338"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"PROD_CENA_BEZ_P": "85.7143", "PROD_CENA_SA_P": "102.8571", "PROD_VRED_BEZ_P": "600", "PROD_VRED_SA_P": "720", "OBRACUNATI_PDV1": "120", "OBRACUNATI_PDV_ZBIRNO": "120", "VRED_RAZLIKA_U_CENI": "180", "PROD_C_BEZRAB_BEZP": "85.7143", "PROD_C_BEZRAB_SAP": "102.8571", "PROD_V_BEZRAB_BEZP": "600", "PROD_V_BEZRAB_SAP": "720"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"PROD_CENA_BEZ_P": "83.3333", "PROD_CENA_SA_P": "100", "PROD_VRED_BEZ_P": "583.3331", "PROD_VRED_SA_P": "700", "OBRACUNATI_PDV1": "116.6666", "OBRACUNATI_PDV_ZBIRNO": "116.6666", "VRED_RAZLIKA_U_CENI": "163.3331", "PROD_C_BEZRAB_BEZP": "83.3333", "PROD_C_BEZRAB_SAP": "100", "PROD_V_BEZRAB_BEZP": "583.3331", "PROD_V_BEZRAB_SAP": "700"}}]}]
+}

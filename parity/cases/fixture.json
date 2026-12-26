@@ -1,0 +1,36 @@
+{
+  "about": "Invented master data shared by all cases. Articles 1 to 6 are taxed at 20 %, article 7 at 10 %, article 8 at 0 %; article 10 is a service at 20 %. Partner 1 is a domestic VAT payer, 2 domestic outside VAT, 3 foreign, 4 a farmer.",
+  "document_defaults": {
+    "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1,
+    "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15",
+    "NACIN_PLACANJA_ID": 1, "KURS": 0, "INTERNI_DOK": 0, "STORNO": 0, "IZ_PROSLE_GODINE": 0
+  },
+  "kind_defaults": {"ZA_KOND_GRUPISI_ART_PO_NABCENI": 0, "MODUL_ID": 1},
+  "line_tables": {
+    "~DNEVNIK": {"TABELA_VRSTA_ID": 3, "types": [1, 2, 3, 4, 5, 6, 10, 11, 15, 23, 24, 27, 28, 36, 37, 48, 49, 55, 56, 57, 58, 62, 63]},
+    "~DNEVNIK_PRIV": {"TABELA_VRSTA_ID": 4, "types": [7, 8, 9, 12, 20, 31, 33, 34, 35, 43, 47, 60, 64, 65, 77, 78]},
+    "~DNEVNIK_PLAN": {"TABELA_VRSTA_ID": 5, "types": [13, 14]},
+    "~DNEVNIK_PONUDA": {"TABELA_VRSTA_ID": 13, "types": [29, 30]},
+    "~DNEVNIK_FIN": {"TABELA_VRSTA_ID": 15, "types": [25, 26, 40, 70]},
+    "~DNEVNIK_UPOTREBA": {"TABELA_VRSTA_ID": null, "types": [16, 17, 18, 19]},
+    "~DNEVNIK_UPOTREBA_PRIV": {"TABELA_VRSTA_ID": null, "types": [45]}
+  },
+  "steps": [
+    ["insert", null, "OSNOVNI_PODACI", {"ID": 1, "FIRMA_JE_U_PDVU": 1, "GODINA_RADA": 2025}],
+    ["insert", null, "TARIFA", {"ID": 1, "SIFRA": "20", "STOPA1": "20", "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 1, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+    ["insert", null, "TARIFA", {"ID": 2, "SIFRA": "10", "STOPA1": "10", "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 2, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+    ["insert", null, "TARIFA", {"ID": 3, "SIFRA": "0", "STOPA1": 0, "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 0, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+    ["insert", null, "VRSTA_OBJEKTA", {"ID": 1, "NAZIV": "KIND OF SITE 1"}],
+    ["insert", null, "VRSTA_OBJEKTA", {"ID": 2, "NAZIV": "KIND OF SITE 2"}],
+    ["insert", "site1", "OBJEKAT", {"ID": 1, "NAZIV": "SITE 1", "VRSTA_OBJEKTA_ID": 2, "PROD_CENA_SAP_JE_PODRAZUMEVANA": 1}],
+    ["insert", "site2", "OBJEKAT", {"ID": 2, "NAZIV": "SITE 2", "VRSTA_OBJEKTA_ID": 2, "PROD_CENA_SAP_JE_PODRAZUMEVANA": 1}],
+    ["insert", null, "POSLOVNI_PARTNER", {"ID": 1, "NAZIV": "PARTNER 1", "NE_PLACA_PDV": 0, "U_PDVU": 1, "STRANI": 0, "POLJOPRIVREDNIK": 0}],
+    ["insert", null, "POSLOVNI_PARTNER", {"ID": 2, "NAZIV": "PARTNER 2", "NE_PLACA_PDV": 0, "U_PDVU": 0, "STRANI": 0, "POLJOPRIVREDNIK": 0}],
+    ["insert", null, "POSLOVNI_PARTNER", {"ID": 3, "NAZIV": "PARTNER 3", "NE_PLACA_PDV": 0, "U_PDVU": 0, "STRANI": 1, "POLJOPRIVREDNIK": 0}],
+    ["insert", null, "POSLOVNI_PARTNER", {"ID": 4, "NAZIV": "PARTNER 4", "NE_PLACA_PDV": 0, "U_PDVU": 0, "STRANI": 0, "POLJOPRIVREDNIK": 1}],
+    ["insert", null, "ARTIKAL_VRSTA", {"ID": 1, "NAZIV": "GOODS"}],
+    ["insert", null, "ARTIKAL_VRSTA", {"ID": 9, "NAZIV": "SERVICE"}],
+    ["article", 1, 1], ["article", 2, 1], ["article", 3, 1], ["article", 4, 1],
+    ["article", 5, 1], ["article", 6, 1], ["article", 7, 2], ["article", 8, 3], ["article", 10, 1, 9]
+  ]
+}

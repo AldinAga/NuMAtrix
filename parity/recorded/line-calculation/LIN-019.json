@@ -1,0 +1,16 @@
+{
+ "id": "LIN-019",
+ "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "PARAMETAR", "row": "parameter79", "op": "insert", "set": {"ID": 79, "VREDNOST": 1}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90001]", "op": "insert", "set": {"ID": 90001, "NAZIV": "KIND 90001", "TIP_DOKUMENTA": 1, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90001, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "117.2", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "80", "FAK_CENA_SA_P": "96", "FAK_VRED_BEZ_P": "800", "FAK_VRED_SA_P": "960", "NAB_CENA_BEZ_P": "80", "NAB_CENA_SA_P": "96", "NAB_VRED_BEZ_P": "800", "NAB_VRED_SA_P": "960", "MARZA": "25", "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROD_VRED_BEZ_P": "1000", "PROD_VRED_SA_P": "1200", "TARIFA_ID": 1, "PLACENI_PDV1": "160", "PLACENI_PDV_ZBIRNO": "160", "OBRACUNATI_PDV1": "200", "OBRACUNATI_PDV_ZBIRNO": "200", "CENA_FORMIRANA": "Cena Iz Dokumenta", "FAKT_CENA_EURO_BEZ_PDV": "0.6826", "VRED_RAZLIKA_U_CENI": "200", "FAK_C_BEZRAB_BEZP": "80", "FAK_C_BEZRAB_SAP": "96", "FAK_V_BEZRAB_BEZP": "800", "FAK_V_BEZRAB_SAP": "960", "PROD_C_BEZRAB_BEZP": "100", "PROD_C_BEZRAB_SAP": "120", "FAKT_CENA_EURO_SA_PDV": "0.8191", "MARZA_NA_FAK_CENU": "25", "TARIFA_ULAZ_ID": 1, "FAKT_VRED_EURO_BEZ_PDV": "6.8259", "FAKT_VRED_EURO_SA_PDV": "8.1911", "FAK_C_EURO_BEZRAB_BEZP": "0.6826", "FAK_V_EURO_BEZRAB_BEZP": "6.8259", "FAK_C_EURO_BEZRAB_SAP": "0.8191", "FAK_V_EURO_BEZRAB_SAP": "8.1911"}}]}],
+ "initial": "same as final"
+}

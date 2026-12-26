@@ -1,0 +1,24 @@
+{
+ "id": "PAY-001",
+ "initial": [
+  {"step": 0,
+   "changes": [
+    {"table": "RADNIK", "row": "w", "op": "insert", "set": {"ID": "w", "IME": "WORKER", "PREZIME": "ONE"}},
+    {"table": "~RADNIK_ZARADA_OSNOVNO", "row": "k", "op": "insert", "set": {"ID": "k", "RADNIK_ID": "w", "UGOVORENA_MESECNA_ZARADA": "160000", "OD_DATUMA": "2025-01-01", "DO_DATUMA": "2025-12-31", "ZARADA_VRSTA_ID": 1}},
+    {"table": "other~ZARADA_OBRACUN_SETUP", "row": "other~ZARADA_OBRACUN_SETUP[1]", "op": "insert", "set": {"ID": 1, "PROCENAT": "100"}},
+    {"table": "other~ZARADA_OBRACUN_SETUP", "row": "other~ZARADA_OBRACUN_SETUP[2]", "op": "insert", "set": {"ID": 2, "PROCENAT": "65", "RACUNA_SE_PROCENAT": 1}},
+    {"table": "ZARADA_VRSTA", "row": "ZARADA_VRSTA[1]", "op": "insert", "set": {"ID": 1, "NAZIV": "WAGE", "ZARADA_OBRACUN_SETUP_ID": 1}},
+    {"table": "ZARADA_VRSTA", "row": "ZARADA_VRSTA[90]", "op": "insert", "set": {"ID": 90, "NAZIV": "AT 65", "ZARADA_OBRACUN_SETUP_ID": 2}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "insert", "set": {"ID": "p", "RADNIK_ID": "w", "ZARADA_VRSTA_ID": 1, "IZNOS_UKUPNO": "120000", "SATI_UKUPNO": "120", "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": "160"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "q", "op": "insert", "set": {"ID": "q", "RADNIK_ID": "w", "ZARADA_VRSTA_ID": 90, "IZNOS_UKUPNO": "104000", "SATI_UKUPNO": "160", "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": "160"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"IZNOS_UKUPNO": "80000", "SATI_UKUPNO": "80"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"SATI_UKUPNO": "0"}}]}]
+}

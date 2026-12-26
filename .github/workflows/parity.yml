@@ -1,0 +1,23 @@
+name: parity
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  parity:
+    # ubuntu-24.04 has plain Firebird 3; the image behind ubuntu-latest may mix in version 4 tools
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y firebird3.0-server firebird3.0-utils
+      - run: sudo systemctl stop firebird3.0 || true  # the tests open their own file directly
+      - run: pip install fdb==2.0.4
+      - run: python -m unittest discover -s parity/tests
+        env:
+          PARITY_NEEDS_FIREBIRD: "1"
+          FIREBIRD_LOCK: ${{ runner.temp }}

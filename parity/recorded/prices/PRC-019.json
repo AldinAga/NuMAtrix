@@ -1,0 +1,35 @@
+{
+ "id": "PRC-019",
+ "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "~CENOVNIK", "row": "p1", "op": "insert", "set": {"ID": "p1", "BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "NACIN_PLACANJA_ID": 3}},
+    {"table": "~CENOVNIK", "row": "p2", "op": "insert", "set": {"ID": "p2", "BROJ_CENOVNIKA": 2, "DATUM": "2025-02-01", "OBJEKAT_ID": 1, "NACIN_PLACANJA_ID": 2}},
+    {"table": "~CENOVNIK_DNEVNIK", "row": "p1d", "op": "insert", "set": {"ID": "p1d", "CENOVNIK_ID": "p1", "ARTIKAL_ID": 1, "CENA_SA_P": "120", "CENA_BEZ_P": "100"}},
+    {"table": "~CENOVNIK_DNEVNIK", "row": "p2d", "op": "insert", "set": {"ID": "p2d", "CENOVNIK_ID": "p2", "ARTIKAL_ID": 1, "CENA_SA_P": "84", "CENA_BEZ_P": "70"}},
+    {"table": "PARAMETAR", "row": "parameter171", "op": "insert", "set": {"ID": 171, "VREDNOST": 1}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 3, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "5", "FAK_CENA_BEZ_P": "58", "FAK_CENA_SA_P": "69.6", "FAK_VRED_BEZ_P": "290", "FAK_VRED_SA_P": "348", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "72", "NAB_VRED_BEZ_P": "300", "NAB_VRED_SA_P": "360", "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROD_VRED_BEZ_P": "500", "PROD_VRED_SA_P": "600", "TARIFA_ID": 1, "PLACENI_PDV1": "60", "PLACENI_PDV_ZBIRNO": "60", "OBRACUNATI_PDV1": "100", "OBRACUNATI_PDV_ZBIRNO": "100", "CENA_FORMIRANA": "Po Cenovniku 1", "VRED_RAZLIKA_U_CENI": "200", "FAK_C_BEZRAB_BEZP": "58", "FAK_C_BEZRAB_SAP": "69.6", "PROD_C_BEZRAB_BEZP": "100", "PROD_C_BEZRAB_SAP": "120", "PROD_V_BEZRAB_BEZP": "500", "PROD_V_BEZRAB_SAP": "600", "TARIFA_ULAZ_ID": 1}}]}],
+ "initial": [
+  {"step": 0,
+   "changes": [
+    {"table": "PARAMETAR", "row": "parameter171", "op": "insert", "set": {"ID": 171, "VREDNOST": 1}},
+    {"table": "~CENOVNIK", "row": "p1", "op": "insert", "set": {"ID": "p1", "BROJ_CENOVNIKA": 1, "DATUM": "2025-01-01", "OBJEKAT_ID": 1, "NACIN_PLACANJA_ID": 3}},
+    {"table": "~CENOVNIK", "row": "p2", "op": "insert", "set": {"ID": "p2", "BROJ_CENOVNIKA": 2, "DATUM": "2025-02-01", "OBJEKAT_ID": 1, "NACIN_PLACANJA_ID": 2}},
+    {"table": "~CENOVNIK_DNEVNIK", "row": "p1d", "op": "insert", "set": {"ID": "p1d", "CENOVNIK_ID": "p1", "ARTIKAL_ID": 1, "CENA_SA_P": "120", "CENA_BEZ_P": "100"}},
+    {"table": "~CENOVNIK_DNEVNIK", "row": "p2d", "op": "insert", "set": {"ID": "p2d", "CENOVNIK_ID": "p2", "ARTIKAL_ID": 1, "CENA_SA_P": "84", "CENA_BEZ_P": "70"}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 3, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "5", "FAK_CENA_BEZ_P": "58", "FAK_CENA_SA_P": "69.6", "FAK_VRED_BEZ_P": "290", "FAK_VRED_SA_P": "348", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "72", "NAB_VRED_BEZ_P": "300", "NAB_VRED_SA_P": "360", "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROD_VRED_BEZ_P": "500", "PROD_VRED_SA_P": "600", "TARIFA_ID": 1, "PLACENI_PDV1": "60", "PLACENI_PDV_ZBIRNO": "60", "OBRACUNATI_PDV1": "100", "OBRACUNATI_PDV_ZBIRNO": "100", "CENA_FORMIRANA": "Po Cenovniku 1", "VRED_RAZLIKA_U_CENI": "200", "FAK_C_BEZRAB_BEZP": "58", "FAK_C_BEZRAB_SAP": "69.6", "PROD_C_BEZRAB_BEZP": "100", "PROD_C_BEZRAB_SAP": "120", "PROD_V_BEZRAB_BEZP": "500", "PROD_V_BEZRAB_SAP": "600", "TARIFA_ULAZ_ID": 1}}]}]
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "PUR-001",
+    "title": "Freight invoice does not reach the lines by itself",
+    "rules": ["BR-DOC-100"],
+    "steps": [
+      ["doc", "r", {"type": 1}],
+      ["line", "r1", "r", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["line", "r2", "r", {"ARTIKAL_ID": 2, "ULAZ": "5", "FAK_CENA_BEZ_P": "600"}],
+      ["insert", "c1", "~ZAGLAVLJE_TROSAK", {"ZAGLAVLJE_ID": "@r", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOK_PP": "2025-06-15", "PDV_SE_MOZE_ODBITI": 1}],
+      ["update", "c1", {"RACUN_BEZ_PDV_DOBUPDV": "400"}],
+      ["check", {"c1.RACUN_SA_PDV_DOBUPDV": "480", "c1.PDV_ODBITI": "80"}],
+      ["insert", "s1", "~ZAGLAVLJE_TROSAK_PODELA", {"ZAGLAVLJE_TROSAK_ID": "@c1", "ZAGLAVLJE_ID": "@r", "ROBNI_DOKUMENT_ID": "@r"}],
+      ["update", "s1", {"PROCENAT": "100"}],
+      ["stock", 1],
+      ["stock", 2],
+      ["check", {"r1.NAB_VRED_BEZ_P": "1000", "r2.NAB_VRED_BEZ_P": "3000", "~TRENUTNO_STANJE[ARTIKAL_ID=1].PROSECNA_NAB_CENA_BEZ_P": "100"}]
+    ]
+  },
+  {
+    "id": "PUR-002",
+    "title": "Freight entered on the lines by value",
+    "rules": ["BR-DOC-101"],
+    "steps": [
+      ["doc", "r", {"type": 1}],
+      ["line", "r1", "r", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["line", "r2", "r", {"ARTIKAL_ID": 2, "ULAZ": "5", "FAK_CENA_BEZ_P": "600"}],
+      ["update", "r1", {"VRED_ZAVISNIH_TROSKOVA": "100"}],
+      ["update", "r2", {"VRED_ZAVISNIH_TROSKOVA": "300"}],
+      ["stock", 1],
+      ["stock", 2],
+      ["check", {"r1.NAB_VRED_BEZ_P": "1100", "r2.NAB_VRED_BEZ_P": "3300", "~TRENUTNO_STANJE[ARTIKAL_ID=1].PROSECNA_NAB_CENA_BEZ_P": "110", "~TRENUTNO_STANJE[ARTIKAL_ID=2].PROSECNA_NAB_CENA_BEZ_P": "660"}]
+    ]
+  },
+  {
+    "id": "PUR-003",
+    "title": "Freight entered on the lines by quantity",
+    "rules": ["BR-DOC-101"],
+    "steps": [
+      ["doc", "r", {"type": 1}],
+      ["line", "r1", "r", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["line", "r2", "r", {"ARTIKAL_ID": 2, "ULAZ": "5", "FAK_CENA_BEZ_P": "600"}],
+      ["update", "r1", {"VRED_ZAVISNIH_TROSKOVA": "266.6667"}],
+      ["update", "r2", {"VRED_ZAVISNIH_TROSKOVA": "133.3333"}],
+      ["stock", 1],
+      ["stock", 2],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1].PROSECNA_NAB_CENA_BEZ_P": "126.667", "~TRENUTNO_STANJE[ARTIKAL_ID=2].PROSECNA_NAB_CENA_BEZ_P": "626.666"}]
+    ]
+  },
+  {
+    "id": "PUR-004",
+    "title": "Cost invoice corrected after entry",
+    "rules": ["BR-DOC-102"],
+    "steps": [
+      ["doc", "r", {"type": 1}],
+      ["insert", "c1", "~ZAGLAVLJE_TROSAK", {"ZAGLAVLJE_ID": "@r", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOK_PP": "2025-06-15", "PDV_SE_MOZE_ODBITI": 1}],
+      ["update", "c1", {"RACUN_BEZ_PDV_DOBUPDV": "400"}],
+      ["update", "c1", {"RACUN_BEZ_PDV_DOBUPDV": "500"}],
+      ["check", {"c1.RACUN_SA_PDV_DOBUPDV": "480", "c1.PDV_ODBITI": "-20", "c1.OSNOVICA_OPSTA_STOPA": "-100"}],
+      ["insert", "c2", "~ZAGLAVLJE_TROSAK", {"ZAGLAVLJE_ID": "@r", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOK_PP": "2025-06-15", "PDV_SE_MOZE_ODBITI": 1}],
+      ["update", "c2", {"RACUN_SA_PDV_DOBUPDV": "100"}],
+      ["check", {"c2.RACUN_BEZ_PDV_DOBUPDV": "83.33", "c2.PDV_ODBITI": "16.67"}]
+    ]
+  },
+  {
+    "id": "PUR-005",
+    "title": "Cost split in three parts of 33.33 %",
+    "rules": ["BR-DOC-103"],
+    "steps": [
+      ["doc", "r", {"type": 1}],
+      ["insert", "c1", "~ZAGLAVLJE_TROSAK", {"ZAGLAVLJE_ID": "@r", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOK_PP": "2025-06-15", "PDV_SE_MOZE_ODBITI": 1}],
+      ["update", "c1", {"RACUN_BEZ_PDV_DOBUPDV": "1000"}],
+      ["insert", "s1", "~ZAGLAVLJE_TROSAK_PODELA", {"ZAGLAVLJE_TROSAK_ID": "@c1"}],
+      ["update", "s1", {"PROCENAT": "33.33"}],
+      ["insert", "s2", "~ZAGLAVLJE_TROSAK_PODELA", {"ZAGLAVLJE_TROSAK_ID": "@c1"}],
+      ["update", "s2", {"PROCENAT": "33.33"}],
+      ["insert", "s3", "~ZAGLAVLJE_TROSAK_PODELA", {"ZAGLAVLJE_TROSAK_ID": "@c1"}],
+      ["update", "s3", {"PROCENAT": "33.33"}],
+      ["check", {"s1.IZNOS_BEZ_PDV": "333.30", "s1.IZNOS_SA_PDV": "399.96"}]
+    ]
+  },
+  {
+    "id": "PUR-006",
+    "title": "Partly received order still counts in full or not at all",
+    "rules": ["BR-DOC-105"],
+    "kinds": {"17": {"TIP_DOKUMENTA": 1}},
+    "steps": [
+      ["doc", "o", {"type": 7}],
+      ["line", "ol", "o", {"ARTIKAL_ID": 1, "ULAZ": "100"}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1].NARUCENO_ULAZ": "100"}],
+      ["doc", "r", {"VRSTA_DOKUMENTA_ID": 17, "ZAGLAVLJE_ID": "@o"}],
+      ["line", "rl", "r", {"ARTIKAL_ID": 1, "ULAZ": "40"}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1].NARUCENO_ULAZ": "100"}, "final"],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1].NARUCENO_ULAZ": "0"}, "initial"]
+    ]
+  },
+  {
+    "id": "PUR-007",
+    "title": "Return to the supplier after a receipt with costs",
+    "rules": ["BR-DOC-107"],
+    "steps": [
+      ["doc", "r", {"type": 1}],
+      ["line", "r1", "r", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100", "VRED_ZAVISNIH_TROSKOVA": "100"}],
+      ["stock", 1],
+      ["doc", "b", {"type": 3, "ZAGLAVLJE_ID": "@r"}],
+      ["line", "b1", "b", {"ARTIKAL_ID": 1, "ULAZ": "4", "FAK_CENA_BEZ_P": "100"}],
+      ["stock", 1],
+      ["check", {"b1.NAB_VRED_BEZ_P": "-400", "~TRENUTNO_STANJE[ARTIKAL_ID=1].KOLICINA": "6", "~TRENUTNO_STANJE[ARTIKAL_ID=1].PROSECNA_NAB_CENA_BEZ_P": "116.6667"}],
+      ["update", "b1", {"VRED_ZAVISNIH_TROSKOVA": "-40"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1].PROSECNA_NAB_CENA_BEZ_P": "110"}]
+    ]
+  },
+  {
+    "id": "PUR-008",
+    "title": "Import in EUR with customs and freight",
+    "rules": ["BR-DOC-108"],
+    "parameters": {"79": 1},
+    "setup": [
+      ["insert", null, "CARINSKA_STOPA", {"ID": 1, "SIFRA": "C1", "OD_DATUMA": "2025-01-01", "DO_DATUMA": "2025-06-30", "STOPA1": "10", "STOPA2": 0, "STOPA3": 0}],
+      ["insert", null, "ARTIKAL_CARINSKA_STOPA", {"ARTIKAL_ID": 1, "CARINSKA_STOPA_ID": 1, "OD_DATUMA": "2025-01-01", "DO_DATUMA": "2999-12-31"}]
+    ],
+    "steps": [
+      ["doc", "r", {"type": 1, "POSLOVNI_PARTNER_ID": 3, "KURS": "117.2", "VALUTA_ID": 2}],
+      ["line", "r1", "r", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAKT_CENA_EURO_BEZ_PDV": "50"}],
+      ["update", "r1", {"VRED_ZAVISNIH_TROSKOVA": "1000"}],
+      ["stock", 1],
+      ["check", {"r1.FAK_VRED_BEZ_P": "58600", "r1.CARINSKI_TROSAK": "5860", "r1.NAB_VRED_BEZ_P": "65460", "~TRENUTNO_STANJE[ARTIKAL_ID=1].PROSECNA_NAB_CENA_BEZ_P": "6546"}],
+      ["update", "r", {"KURS": "118"}],
+      ["update", "r1", {"FAKT_CENA_EURO_BEZ_PDV": "51"}],
+      ["update", "r1", {"FAKT_CENA_EURO_BEZ_PDV": "50"}],
+      ["check", {"r1.FAK_CENA_BEZ_P": "5900"}],
+      ["update", "r", {"DATUM_DOKUMENTA": "2025-08-01"}],
+      ["update", "r1", {"ULAZ": "20"}],
+      ["check", {"r1.CARINSKI_TROSAK": "0"}]
+    ]
+  }
+]

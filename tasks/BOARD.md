@@ -49,3 +49,10 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0006-004](BATCH-0006/TASK-0006-004.json) | Customer claims and service | claims-warranty-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0006-005](BATCH-0006/TASK-0006-005.json) | Production: bills of material, work orders and product cost | inventory-warehouse-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0006-006](BATCH-0006/TASK-0006-006.json) | Payroll | payroll-hr-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+
+## BATCH-0008
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0008-001](BATCH-0008/TASK-0008-001.json) | Characterization test harness | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0008-002](BATCH-0008/TASK-0008-002.json) | Reference document set | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
