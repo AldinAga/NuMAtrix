@@ -24,7 +24,7 @@
 | U-11 | Kako su raspoređeni CentOS 7, VirtualBox, Windows Server 2012 i R640; CPU, RAM, diskovi, RAID | Administrator |
 | U-12 | Lokacije, broj radnih stanica, broj istovremenih korisnika, VPN propusnost i kašnjenje | Administrator, mjerenje |
 | U-13 | Rade li poslovnice direktno na centralnoj bazi ili sa lokalnom kopijom; koristi li se sinhronizacija | Administrator, tabela `SINHRONIZACIJA_*` |
-| U-14 | Šta poslovnica mora moći raditi bez veze i koliko dugo. Predlog: [ADR-0020](docs/adr/0020-store-node-and-single-writer.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
+| U-14 | Šta poslovnica mora moći raditi bez veze. Trajanje je odlučio vlasnik 26.12.2026: nove prodaje do 24 sata, duže samo kada vlasnik produži. Otvoreno: spisak poslova. Predlog: [ADR-0020](docs/adr/0020-store-node-and-single-writer.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
 | U-15 | Backup: učestalost, lokacija, zadnji uspješno isproban restore | Administrator |
 | U-16 | Prihvatljiv gubitak podataka (RPO) i prekid rada (RTO). Predlog: [ADR-0019](docs/adr/0019-backup-and-recovery.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
 | U-17 | Windows verzije na radnim stanicama | Administrator |
