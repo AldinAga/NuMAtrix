@@ -50,12 +50,13 @@ erDiagram
 Tested on PostgreSQL 18.7, and the portable ones also on Firebird 5.0.4:
 
 - A movement has the site of its document and the item of its line.
-- One line makes at most one movement or one reservation.
-- A new posted document must have a number from a series. A migrated one need not.
+- One line makes at most one movement and at most one reservation.
+- A document is reversed at most once, and not by itself.
+- A new posted document must have a number from a series of its own site and kind. A migrated one need not.
 - An address belongs to the partner on the document; the other site of a transfer is not the same site.
-- PostgreSQL only, for now: movements cannot be changed, deleted or truncated.
+- PostgreSQL only, for now: a posted document with its lines and discounts, movements and reservations cannot be changed, deleted or truncated.
 
-Not kept by the database, so the application must: balance equals the sum of movements, net plus VAT equals gross, no stock below zero where a site forbids it.
+Not kept by the database, so the application must: balance equals the sum of movements, net plus VAT equals gross, no stock below zero where a site forbids it, a movement agrees with its line in quantity, direction and date, a line does not both move and reserve, stock moves only when the document is posted. The owner of the database can switch the protection off; who may do that belongs to the security design.
 
 ## Independent of the database engine
 
@@ -72,7 +73,7 @@ The prototype loader and the reconciliation write to PostgreSQL only.
 
 ## Deliberately left for later
 
-Ledger and VAT books, payments and advances, fiscal receipts, SEF, retail customers (personal data, R-15), promotions, landed cost, foreign currency amounts on lines, warehouse places, serial numbers, item variants, production, accounting periods, draft editing, audit trail (ADR-0018). The mapping lists which ACIS columns wait for them.
+Ledger and VAT books, payments and advances, fiscal receipts, SEF, retail customers (personal data, R-15), promotions, landed cost, foreign currency amounts on lines and the direction of the exchange rate, warehouse places, serial numbers, item variants, production, accounting periods, draft editing, audit trail (ADR-0018). The mapping lists which ACIS columns wait for them.
 
 ## Weak points
 

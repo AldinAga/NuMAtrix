@@ -192,7 +192,8 @@ class Company:
     def correction(self):
         alias = self.document(10, 1, "2026-06-21", [], VRSTA_DOKUMENTA_ID=CORRECTION)
         self.run.insert("fix", "~DNEVNIK", {"ZAGLAVLJE_ID": "@" + alias, "ARTIKAL_ID": 5, "ULAZ": 0, "IZLAZ": 0})
-        self.run.update("fix", {"ISKLJUCI_SVE_TRIGERE": 1, "NAB_VRED_BEZ_P": 50, "NAB_VRED_SA_P": 60})
+        self.run.update("fix", {"ISKLJUCI_SVE_TRIGERE": 1, "NAB_VRED_BEZ_P": 50, "PLACENI_PDV_ZBIRNO": 10,
+                               "NAB_VRED_SA_P": 60})
         self.count(1, 5)
 
     def pin_dates(self):
@@ -262,12 +263,94 @@ def defects(company) -> list[str]:
     attempt("PRICE_NOT_FOR_USE", lambda: company.price_list(22, 3, "2026-05-01", "2", [6], NE_KORISTITI_SE_U_DOKUMENTU=1))
     attempt("PRICE_FOR_SUBITEM", lambda: company.price_list(23, 3, "2026-05-02", "2", [7], ZA_ARTIKAL_POD=1))
     attempt("PARTNER_FLAG_NULL", lambda: run.execute("UPDATE POSLOVNI_PARTNER SET U_PDVU = NULL WHERE ID = 18"))
+    unusual(company, attempt, on, raw_line, header)
     company.spread_prices()
     for item in (13, 30, 31, 34, 35, 40, 41, 42, 43):
         company.count(1, item)
         company.count(2, item)
+    for site, item in ((1, 26), (2, 26), (5, 26), (5, 27), (5, 28), (3, 12), (2, 11), (1, 46), (1, 47), (1, 48), (1, 49)):
+        company.count(site, item)
     run.execute(f"SELECT COUNT(*) FROM {line}")
     return refused
+
+
+def unusual(company, attempt, on, raw_line, header):
+    """Rows that ACIS accepts and that a real copy may hold. None of them may stop the load."""
+    run, day = company.run, "2026-06-26"
+
+    def buy(item, site=1, **more):
+        return company.document(1, site, day, [{"ARTIKAL_ID": item, "ULAZ": 4, "FAK_CENA_BEZ_P": 100}],
+                                POSLOVNI_PARTNER_ID=1, **more)
+
+    def set_aside(item, site, counter, document_type=5, **line):
+        return company.document(document_type, site, day, [{"ARTIKAL_ID": item, "NAB_CENA_BEZ_P": 100, **line}],
+                                INTERNI_DOK=1, INT_OBJEKAT_ID=counter)
+
+    def site(number, site_kind, **more):
+        company.insert("OBJEKAT", ID=number, NAZIV=f"SITE {number}", VRSTA_OBJEKTA_ID=site_kind,
+                       PROD_CENA_SAP_JE_PODRAZUMEVANA=1, DOZVOLJENO_NEGATIVNO_STANJE=0, **more)
+
+    def unknown_site():
+        company.insert("VRSTA_OBJEKTA", ID=7, NAZIV="NEW KIND OF SITE")
+        site(6, 7, OBJEKAT_ID_01_ZA_REZERVACIJE=5)
+        set_aside(25, 5, 6, ULAZ=1)
+
+    def pieces_aside():  # a shop that sells by the piece and has its own place for reservations
+        site(8, 2)
+        run.execute("UPDATE OBJEKAT SET OBJEKAT_ID_01_ZA_REZERVACIJE = 8 WHERE ID = 3")
+        set_aside(12, 8, 3, ULAZ=2)
+        set_aside(12, 8, 3, document_type=6, IZLAZ=6)
+
+    def groups_in_a_circle():
+        for number, parent in ((3, None), (4, 3), (5, 3)):
+            company.insert("ARTIKAL_GRUPA", ID=number, NAZIV=f"GROUP {number}", ARTIKAL_GRUPA_NAD_ID=parent)
+        run.execute("UPDATE ARTIKAL_GRUPA SET ARTIKAL_GRUPA_NAD_ID = 4 WHERE ID = 3")
+
+    def order():
+        company.insert("VRSTA_DOKUMENTA", ID=95001, NAZIV="ORDER", TIP_DOKUMENTA=30, TABELA_VRSTA_ID=1, MODUL_ID=1)
+        company.document(1, 1, day, [], VRSTA_DOKUMENTA_ID=95001, POSLOVNI_PARTNER_ID=1)
+
+    def unknown_tax():
+        company.insert("TARIFA", ID=4, SIFRA=8, STOPA1=8, STOPA2=0, STOPA3=0, VRSTA_TARIFE=2, POLJOPRIVREDNA_STOPA=0,
+                       OD_DATUMA="2010-01-01", DO_DATUMA="2999-12-31")
+        raw_line(buy(46), ARTIKAL_ID=46, ULAZ=1, TARIFA_ID=4, TARIFA_ULAZ_ID=4)
+
+    long_code = "X" * 50
+    for name, action in {
+        "RESERVES_FOR_UNKNOWN_SITE": unknown_site,
+        "RESERVATION_PLACE_WITHOUT_COUNTER": lambda: set_aside(27, 5, 0, ULAZ=4),
+        "RESERVATION_PLACE_FOR_ANOTHER_SITE": lambda: set_aside(26, 5, 2, ULAZ=4),
+        "RESERVATION_PLACE_DANGLING": lambda: on(set_aside(28, 5, 0, ULAZ=4), header, INT_OBJEKAT_ID=777),
+        "RESERVED_PIECES": pieces_aside,
+        "PIECE_TOO_SMALL": lambda: raw_line(company.document(2, 2, day, [], POSLOVNI_PARTNER_ID=3), ARTIKAL_ID=11,
+                                            IZLAZ="0.0005", NAB_CENA_BEZ_P=1000, PROD_CENA_SA_P=2000),
+        "UNIT_REPEATED": lambda: company.insert("JEDINICA_MERE", ID=3, OZNAKA="KOM", OPIS="?TAP"),
+        "BARCODE_WITH_BLANK": lambda: company.insert("ARTIKAL_BARKOD", ARTIKAL_ID=2, BARKOD=" 8600000000001",
+                                                     NE_KORISTI_SE=0, PODRAZUMVENA_VREDNOST=0),
+        "LONG_CODE_REPEATED": lambda: run.execute("UPDATE ARTIKAL SET SIFRA = ? WHERE ID IN (54, 55)", [long_code]),
+        "GROUPS_IN_A_CIRCLE": groups_in_a_circle,
+        "RANK_ONE": lambda: run.execute("UPDATE POSLOVNI_PARTNER SET CENOVNIK_ID = 4, RANG_CENE_U_CENOVNIKU = 1 WHERE ID = 8"),
+        "RANK_TEN": lambda: run.execute("UPDATE POSLOVNI_PARTNER SET CENOVNIK_ID = 4, RANG_CENE_U_CENOVNIKU = 10 WHERE ID = 9"),
+        "PARTNER_LIST_LOSES_THE_DAY": lambda: company.price_list(24, 1, "2025-12-01", "0.9", [3, 4]),
+        "PRICE_IN_FUTURE": lambda: company.price_list(25, 1, "2099-01-01", "3", [8]),
+        "ORDER": order,
+        "NO_LINES": lambda: company.document(2, 1, day, [], POSLOVNI_PARTNER_ID=3),
+        "RATE_MISSING": lambda: on(buy(46), header, VALUTA_ID=2),
+        "RATE_GIVEN": lambda: on(buy(47), header, VALUTA_ID=2, KURS="117.2"),
+        "RATE_NEGATIVE": lambda: on(buy(47), header, KURS=-1),
+        "TERMS_TOO_LONG": lambda: buy(48, ROK_PLACANJA=4000),
+        "TERMS_NEGATIVE": lambda: buy(48, ROK_PLACANJA=-5),
+        "TAX_UNKNOWN": unknown_tax,
+        "TAX_OF_PURCHASE": lambda: raw_line(buy(48), ARTIKAL_ID=48, ULAZ=1, TARIFA_ID=1, TARIFA_ULAZ_ID=2),
+        "FARMER": lambda: raw_line(buy(48), ARTIKAL_ID=48, ULAZ=1, FAK_V_BEZRAB_BEZP=1000, PLACENI_PDV_ZBIRNO=80,
+                                   PLACENI_PDV_POLJOP=80, FAK_V_BEZRAB_SAP=1080),
+        "QUANTITY_NULL": lambda: raw_line(buy(49), ARTIKAL_ID=49, ULAZ=None, IZLAZ=1, NAB_CENA_BEZ_P=100),
+        "CORRECTION_NULL": lambda: raw_line(company.document(10, 1, day, [], VRSTA_DOKUMENTA_ID=CORRECTION),
+                                            ARTIKAL_ID=49, ULAZ=None, IZLAZ=None, NAB_VRED_BEZ_P=70, NAB_VRED_SA_P=70),
+        "NOTE_DAMAGED": lambda: buy(48, NAPOMENA="Ku?a na uglu"),
+        "LONG_TEXT": lambda: run.execute("UPDATE OBJEKAT SET TEKST_ZA_STAMPU_ZAGLAVLJA = 'INVENTED' WHERE ID = 1"),
+    }.items():
+        attempt(name, action)
 
 
 def multiply(connection, structure, which, copies):

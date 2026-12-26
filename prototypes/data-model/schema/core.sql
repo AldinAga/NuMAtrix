@@ -181,7 +181,8 @@ CREATE TABLE document_series (
     series_year    SMALLINT NOT NULL,
     prefix         VARCHAR(20) DEFAULT '' NOT NULL,
     last_number    BIGINT DEFAULT 0 NOT NULL CHECK (last_number >= 0),
-    UNIQUE (site_id, document_kind_id, series_year, prefix)
+    UNIQUE (site_id, document_kind_id, series_year, prefix),
+    UNIQUE (id, site_id, document_kind_id)
 );
 
 CREATE TABLE document (
@@ -194,7 +195,7 @@ CREATE TABLE document (
     status         VARCHAR(10) NOT NULL CHECK (status IN ('DRAFT', 'POSTED', 'CANCELLED')),
     origin         VARCHAR(8) NOT NULL CHECK (origin IN ('NATIVE', 'MIGRATED')),
     display_number VARCHAR(60) NOT NULL,
-    series_id      BIGINT REFERENCES document_series (id),
+    series_id      BIGINT,
     series_number  BIGINT,
     origin_node    VARCHAR(40),
     origin_number  BIGINT,
@@ -207,12 +208,14 @@ CREATE TABLE document (
     payment_method_id BIGINT REFERENCES payment_method (id),
     currency_code  CHAR(3) NOT NULL REFERENCES currency (code),
     exchange_rate  NUMERIC(18,8) DEFAULT 1 NOT NULL CHECK (exchange_rate > 0),
-    reverses_document_id BIGINT REFERENCES document (id),
+    reverses_document_id BIGINT UNIQUE REFERENCES document (id),
     note           VARCHAR(500),
     UNIQUE (id, site_id),
     UNIQUE (series_id, series_number),
     UNIQUE (origin_node, origin_number),
+    FOREIGN KEY (series_id, site_id, document_kind_id) REFERENCES document_series (id, site_id, document_kind_id),
     FOREIGN KEY (partner_address_id, partner_id) REFERENCES partner_address (id, partner_id),
+    CHECK (reverses_document_id IS NULL OR reverses_document_id <> id),
     CHECK (partner_address_id IS NULL OR partner_id IS NOT NULL),
     CHECK (counter_site_id IS NULL OR counter_site_id <> site_id),
     CHECK ((series_id IS NULL) = (series_number IS NULL)),

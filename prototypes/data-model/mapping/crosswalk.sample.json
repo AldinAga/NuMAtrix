@@ -3,7 +3,7 @@
   "company": {"name": "INVENTED COMPANY", "base_currency": "RSD"},
   "currencies": {"RSD": "Serbian dinar", "EUR": "Euro"},
   "foreign_price_list_currency": "EUR",
-  "valuta": {"0": "RSD", "1": "RSD"},
+  "valuta": {"0": "RSD", "1": "RSD", "2": "EUR"},
   "site_kinds": {"1": "RETAIL", "2": "WAREHOUSE", "3": "PRODUCTION"},
   "item_kinds": {"1": "GOODS", "2": "MATERIAL", "9": "SERVICE"},
   "tax": {
@@ -18,9 +18,9 @@
     "90004": {"code": "SALE_RETURN", "name": "Customer return", "flow": "SALE", "amounts": "PROD"},
     "90005": {"code": "TRANSFER_IN", "name": "Internal receipt", "flow": "INTERNAL", "amounts": "FAK"},
     "90006": {"code": "TRANSFER_OUT", "name": "Internal issue", "flow": "INTERNAL", "amounts": "PROD"},
-    "90010": {"code": "STOCKTAKE", "name": "Stock count difference", "flow": "STOCKTAKE", "amounts": "FAK_LIST"},
+    "90010": {"code": "STOCKTAKE", "name": "Stock count difference", "flow": "STOCKTAKE", "amounts": "COST"},
     "90011": {"code": "WRITE_OFF", "name": "Write-off", "flow": "INTERNAL", "amounts": "PROD"},
     "90015": {"code": "PRICE_CHANGE", "name": "Retail price change", "flow": "REVALUE", "amounts": "PROD_CHANGE"},
-    "875": {"code": "VALUE_CORRECTION", "name": "Value correction without quantity", "flow": "STOCKTAKE", "amounts": "FAK_LIST"}
+    "875": {"code": "VALUE_CORRECTION", "name": "Value correction without quantity", "flow": "STOCKTAKE", "amounts": "COST"}
   }
 }

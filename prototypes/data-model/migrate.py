@@ -17,10 +17,11 @@ from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from common import HERE, MASTER_TABLES, SET_TABLES, Source, mapping, open_target
 
 FOUR = Decimal("0.0001")
+LINE_TABLE = 3  # DNEVNIK, the only line table that ACIS counts in stock
 LOSSY = re.compile(r"\ufffd|\?\w|\w\?\w")  # a letter that an old character set could not hold
 AMOUNTS = {  # which ACIS columns are the document's own amounts: list prices, then net, VAT, gross
     "FAK": ("FAK_CENA_BEZ_P", "FAK_CENA_SA_P", "FAK_V_BEZRAB_BEZP", "PLACENI_PDV_ZBIRNO", "FAK_V_BEZRAB_SAP"),
-    "FAK_LIST": ("FAK_CENA_BEZ_P", "FAK_CENA_SA_P", "FAK_VRED_BEZ_P", "PLACENI_PDV_ZBIRNO", "FAK_VRED_SA_P"),
+    "COST": ("NAB_CENA_BEZ_P", "NAB_CENA_SA_P", "NAB_VRED_BEZ_P", "PLACENI_PDV_ZBIRNO", "NAB_VRED_SA_P"),
     "PROD": ("PROD_CENA_BEZ_P", "PROD_CENA_SA_P", "PROD_V_BEZRAB_BEZP", "OBRACUNATI_PDV_ZBIRNO", "PROD_V_BEZRAB_SAP"),
 }
 
@@ -39,6 +40,24 @@ def key(value):
     return value or None
 
 
+def unique_codes(rows, column, limit):
+    """Code for each row ID. A blank or repeated one gets ~ and the ACIS key, within the length of the field."""
+    codes = {row["ID"]: text(row[column]) for row in rows}
+    used = Counter(codes.values())
+    taken = {code for code, n in used.items() if n == 1}
+    result = {}
+    for number_, code in codes.items():
+        if code is None or used[code] > 1:
+            tail = f"~{number_}"
+            code = (code or "ACIS")[:limit - len(tail)] + tail
+            while code in taken:
+                tail += "~"
+                code = code[:limit - len(tail)] + tail
+            taken.add(code)
+        result[number_] = code
+    return result
+
+
 class Loader:
     def __init__(self, source, crosswalk):
         self.source, self.crosswalk = source, crosswalk
@@ -46,7 +65,7 @@ class Loader:
         self.map, self.held = {}, {}      # (source table, id) -> target, or the reason it was held back
         self.issues = []
         columns = defaultdict(list)  # only what the mapping lists: using another column is an error here
-        for r in mapping("mapped"):
+        for r in mapping("mapped", "read"):
             columns[r["source_table"]].append(r["source_column"])
         self.data = {t: source.table(t, ", ".join(columns[t])) for t in (*MASTER_TABLES, *SET_TABLES)}
 
@@ -65,9 +84,22 @@ class Loader:
     def known(self, table, row_id):
         return (table, row_id) in self.map
 
-    def readable(self, table, row, column):
-        if row[column] and LOSSY.search(row[column]):
-            self.issue("REVIEW", "TEXT_MAY_BE_DAMAGED", table, row["ID"], f"{column}: {row[column]}")
+    def readable(self):
+        """Every text that was loaded, whatever table it is in."""
+        for r in mapping("mapped"):
+            if r["rule"] == "text" or (r["source_table"], r["source_column"]) == ("ARTIKAL", "SIFRA"):
+                table, column = r["source_table"], r["source_column"]
+                for row in self.data[table]:
+                    if row[column] and LOSSY.search(row[column]) and self.known(table, row["ID"]):
+                        self.issue("REVIEW", "TEXT_MAY_BE_DAMAGED", table, row["ID"], f"{column}: {row[column]}")
+
+    def recode(self, table, column, limit):
+        codes = unique_codes(self.data[table], column, limit)
+        for row in self.data[table]:
+            old, new = text(row[column]), codes[row["ID"]]
+            if old != new:
+                self.issue("FIX", "CODE_REPEATED" if old else "CODE_BLANK", table, row["ID"], f"{old or ''} became {new}")
+        return codes
 
     # -- master data ---------------------------------------------------------------------------
     def masters(self):
@@ -75,10 +107,10 @@ class Loader:
         for code, name in walk["currencies"].items():
             self.out["currency"].append({"code": code, "name": name})
         self.out["company"].append({"id": 1, **walk["company"]})
+        codes = self.recode("JEDINICA_MERE", "OZNAKA", 10)
         for row in self.data["JEDINICA_MERE"]:
-            code = text(row["OZNAKA"])
-            self.put("JEDINICA_MERE", row["ID"], "unit", id=row["ID"], code=code or f"ACIS-{row['ID']}",
-                     name=text(row["OPIS"]) or code or f"ACIS-{row['ID']}")
+            self.put("JEDINICA_MERE", row["ID"], "unit", id=row["ID"], code=codes[row["ID"]],
+                     name=text(row["OPIS"]) or f"ACIS-{row['ID']}")
         for row in self.data["TARIFA"]:
             tax = walk["tax"].get(str(row["ID"]))
             total = sum(number(row[c]) for c in ("STOPA1", "STOPA2", "STOPA3"))
@@ -102,6 +134,9 @@ class Loader:
         self.items()
         self.partners()
         for row in self.data["VRSTA_DOKUMENTA"]:
+            if row["TABELA_VRSTA_ID"] != LINE_TABLE:
+                self.hold("VRSTA_DOKUMENTA", row["ID"], "LINES_IN_ANOTHER_TABLE", text(row["NAZIV"]) or "", "REVIEW")
+                continue
             entry = walk["document_kinds"].get(str(row["ID"]))
             if not entry:
                 self.hold("VRSTA_DOKUMENTA", row["ID"], "DOCUMENT_KIND_NOT_IN_CROSSWALK", text(row["NAZIV"]) or "")
@@ -111,15 +146,21 @@ class Loader:
                      name=entry["name"], flow=entry["flow"], stock_effect=effect)
 
     def groups(self):
-        ids = {row["ID"] for row in self.data["ARTIKAL_GRUPA"]}
+        parents = {row["ID"]: key(row["ARTIKAL_GRUPA_NAD_ID"]) for row in self.data["ARTIKAL_GRUPA"]}
         waiting = list(self.data["ARTIKAL_GRUPA"])
         while waiting:  # parents first
-            ready = [r for r in waiting if not key(r["ARTIKAL_GRUPA_NAD_ID"]) or r["ARTIKAL_GRUPA_NAD_ID"] not in ids
-                     or self.known("ARTIKAL_GRUPA", r["ARTIKAL_GRUPA_NAD_ID"])]
+            ready = [r for r in waiting if parents[r["ID"]] not in parents
+                     or self.known("ARTIKAL_GRUPA", parents[r["ID"]])]
             broken = not ready
-            for row in ready or waiting:
-                parent = key(row["ARTIKAL_GRUPA_NAD_ID"])
-                if broken or parent and parent not in ids:
+            if broken:  # only a circle is left, perhaps with groups under it: open the circle at one place
+                node, seen = waiting[0]["ID"], set()
+                while node not in seen:
+                    seen.add(node)
+                    node = parents[node]
+                ready = [r for r in waiting if r["ID"] == node]
+            for row in ready:
+                parent = parents[row["ID"]]
+                if broken or parent and parent not in parents:
                     self.issue("REVIEW", "GROUP_PARENT_BROKEN", "ARTIKAL_GRUPA", row["ID"], str(parent))
                     parent = None
                 self.put("ARTIKAL_GRUPA", row["ID"], "item_group", id=row["ID"], parent_id=parent,
@@ -127,10 +168,10 @@ class Loader:
             waiting = [r for r in waiting if not self.known("ARTIKAL_GRUPA", r["ID"])]
 
     def items(self):
-        used = Counter(text(row["SIFRA"]) for row in self.data["ARTIKAL"])
-        taken = {code for code, n in used.items() if n == 1}
+        codes = self.recode("ARTIKAL", "SIFRA", 50)
         for row in self.data["ARTIKAL"]:
-            number_, code = row["ID"], text(row["SIFRA"])
+            number_ = row["ID"]
+            code = codes[number_]
             if not self.known("JEDINICA_MERE", row["JEDINICA_MERE_ID"]):
                 self.hold("ARTIKAL", number_, "ITEM_WITHOUT_UNIT")
                 continue
@@ -138,15 +179,6 @@ class Loader:
             if not item_kind:
                 self.hold("ARTIKAL", number_, "ITEM_KIND_NOT_IN_CROSSWALK", str(row["ARTIKAL_VRSTA_ID"]))
                 continue
-            if code is None or used[code] > 1:
-                old, code = code, f"{code or 'ACIS'}~{number_}"
-                while code in taken:
-                    code += "~"
-                taken.add(code)
-                self.issue("FIX", "ITEM_CODE_REPEATED" if old else "ITEM_CODE_BLANK", "ARTIKAL", number_,
-                           f"{old or ''} became {code}")
-            for column in ("NAZIV", "NAZIV_PRODUZENI"):
-                self.readable("ARTIKAL", row, column)
             group = key(row["ARTIKAL_GRUPA_ID"])
             self.put("ARTIKAL", number_, "item", id=number_, code=code, name=text(row["NAZIV"]) or code,
                      description=text(row["NAZIV_PRODUZENI"]), kind=item_kind, unit_id=row["JEDINICA_MERE_ID"],
@@ -160,10 +192,14 @@ class Loader:
                 return True
             self.hold(table, row["ID"], "ITEM_NOT_LOADED", str(row["ARTIKAL_ID"]))
 
+        barcodes = set()
         for row in self.data["ARTIKAL_BARKOD"]:
             if text(row["BARKOD"]) is None or row["NE_KORISTI_SE"] == 1:
                 self.hold("ARTIKAL_BARKOD", row["ID"], "BARCODE_RETIRED", severity="INFO")
+            elif text(row["BARKOD"]) in barcodes:
+                self.hold("ARTIKAL_BARKOD", row["ID"], "BARCODE_REPEATED", text(row["BARKOD"]))
             elif owner("ARTIKAL_BARKOD", row):
+                barcodes.add(text(row["BARKOD"]))
                 self.put("ARTIKAL_BARKOD", row["ID"], "item_barcode", barcode=text(row["BARKOD"]),
                          item_id=row["ARTIKAL_ID"], is_primary=row["PODRAZUMVENA_VREDNOST"] == 1)
         dates = set()
@@ -212,7 +248,6 @@ class Loader:
             for column in ("U_PDVU", "STRANI"):
                 if row[column] is None:
                     self.issue("REVIEW", "PARTNER_FLAG_UNKNOWN", "POSLOVNI_PARTNER", row["ID"], f"{column} taken as no")
-            self.readable("POSLOVNI_PARTNER", row, "NAZIV")
             self.put("POSLOVNI_PARTNER", row["ID"], "partner", id=row["ID"], code=str(row["ID"]),
                      name=text(row["NAZIV"]) or f"ACIS-{row['ID']}", tax_number=text(row["PIB"]),
                      registration_number=text(row["MATICNI_BROJ"]), is_vat_registered=row["U_PDVU"] == 1,
@@ -228,7 +263,16 @@ class Loader:
     # -- prices --------------------------------------------------------------------------------
     def prices(self):
         lists = {row["ID"]: row for row in self.data["CENOVNIK"]}
-        owners = [p for p in self.data["POSLOVNI_PARTNER"] if key(p["CENOVNIK_ID"])]
+        owners, tiers = [], {}
+        for partner in self.data["POSLOVNI_PARTNER"]:
+            if key(partner["CENOVNIK_ID"]):
+                rank = partner["RANG_CENE_U_CENOVNIKU"] or 0
+                if rank == 1 or rank > 3:  # ACIS then reads no list price at all (BR-PRC-008)
+                    self.issue("REVIEW", "PARTNER_PRICE_RANK_UNCLEAR", "POSLOVNI_PARTNER", partner["ID"],
+                               f"rank {rank}, price list {partner['CENOVNIK_ID']} not assigned")
+                    continue
+                owners.append(partner)
+                tiers[partner["ID"]] = max(rank, 1)
         own = sorted({p["CENOVNIK_ID"] for p in owners})
         good = {}
         for number_, row in lists.items():
@@ -256,28 +300,31 @@ class Loader:
             if partner["CENOVNIK_ID"] not in good:
                 self.issue("REVIEW", "PARTNER_PRICE_LIST_NOT_LOADED", "POSLOVNI_PARTNER", partner["ID"])
                 continue
-            self.out["partner_price_list"].append({"partner_id": partner["ID"], "tier": partner["RANG_CENE_U_CENOVNIKU"] or 1,
+            self.out["partner_price_list"].append({"partner_id": partner["ID"], "tier": tiers[partner["ID"]],
                                                    "price_list_id": targets["OWN", partner["CENOVNIK_ID"]]})
-        newest = {}
+        newest, own_rows, usable = {}, {}, []
         for row in self.data["CENOVNIK_DNEVNIK"]:
             header = good.get(row["CENOVNIK_ID"])
             if not header or key(row["ARTIKAL_POD_ID"]) or not self.known("ARTIKAL", row["ARTIKAL_ID"]):
                 self.hold("CENOVNIK_DNEVNIK", row["ID"], "PRICE_NOT_LOADED", f"list {row['CENOVNIK_ID']}",
                           "INFO" if not header else "BLOCK")
                 continue
+            usable.append(row)
             place = header["OBJEKAT_ID"], row["ARTIKAL_ID"], header["DATUM"]
-            old = newest.get(place)
-            if old:  # ACIS takes the list with the highest ID on the same day
-                loser, row = sorted((old, row), key=lambda r: (r["CENOVNIK_ID"], -r["ID"]))
-                self.hold("CENOVNIK_DNEVNIK", loser["ID"], "PRICE_REPLACED_SAME_DAY", severity="INFO")
-            newest[place] = row
+            # ACIS takes the list with the highest ID on the same day; rows come in the order of their ID
+            if place not in newest or row["CENOVNIK_ID"] > newest[place]["CENOVNIK_ID"]:
+                newest[place] = row
+            if ("OWN", row["CENOVNIK_ID"]) in targets:
+                own_rows.setdefault((row["CENOVNIK_ID"], row["ARTIKAL_ID"]), row)
         for (site, _, _), row in newest.items():
-            self.price(row, good[row["CENOVNIK_ID"]], targets["SITE", site], True)
-        for row in self.data["CENOVNIK_DNEVNIK"]:
-            if ("OWN", row["CENOVNIK_ID"]) in targets and ("CENOVNIK_DNEVNIK", row["ID"]) not in self.held:
-                self.price(row, good[row["CENOVNIK_ID"]], targets["OWN", row["CENOVNIK_ID"]], False)
+            self.price(row, good[row["CENOVNIK_ID"]], targets["SITE", site])
+        for (number_, _), row in own_rows.items():
+            self.price(row, good[number_], targets["OWN", number_])
+        for row in usable:
+            if not self.known("CENOVNIK_DNEVNIK", row["ID"]):
+                self.hold("CENOVNIK_DNEVNIK", row["ID"], "PRICE_REPLACED_SAME_DAY", severity="INFO")
 
-    def price(self, row, header, target, first):
+    def price(self, row, header, target):
         currency = self.crosswalk["foreign_price_list_currency"] if header["STRANA_VALUTA"] == 1 \
             else self.crosswalk["company"]["base_currency"]
         for tier, column in ((1, "CENA"), (2, "CENA_2"), (3, "CENA_3")):
@@ -285,22 +332,20 @@ class Loader:
                 "price_list_id": target, "item_id": row["ARTIKAL_ID"], "tier": tier, "valid_from": header["DATUM"],
                 "currency_code": currency, "price_net": number(row[column + "_BEZ_P"]),
                 "price_gross": number(row[column + "_SA_P"])})
-        if first:
-            self.map["CENOVNIK_DNEVNIK", row["ID"]] = ("price_list_entry", target)
+        self.map.setdefault(("CENOVNIK_DNEVNIK", row["ID"]), ("price_list_entry", target))
 
     # -- documents and stock ---------------------------------------------------------------------
     def documents(self):
         lines = defaultdict(list)
         for row in self.data["DNEVNIK"]:
             lines[row["ZAGLAVLJE_ID"]].append(row)
-        reserved_at = {row["ID"]: key(row["OBJEKAT_ID_01_ZA_REZERVACIJE"]) for row in self.data["OBJEKAT"]}
-        self.reserving = {v for v in reserved_at.values() if v}
-        self.reserved_at = reserved_at
+        self.reserved_at = {row["ID"]: key(row["OBJEKAT_ID_01_ZA_REZERVACIJE"]) for row in self.data["OBJEKAT"]}
         self.by_piece = {}
         if self.source.rows("SELECT ID FROM PARAMETAR WHERE ID = 22 AND VREDNOST = 1"):
             # ACIS keeps the number of pieces in an integer, so 6.5 counts as 7
-            pieces = {r["ARTIKAL_ID"]: int(number(r["U_JEDINICI_MERE"]).quantize(Decimal(1), ROUND_HALF_UP))
-                      for r in self.data["ARTIKAL_PAKOVANJA"]}
+            pieces = {}
+            for r in self.data["ARTIKAL_PAKOVANJA"]:
+                pieces.setdefault(r["ARTIKAL_ID"], int(number(r["U_JEDINICI_MERE"]).quantize(Decimal(1), ROUND_HALF_UP)))
             self.by_piece = {(s["ID"], item): n for s in self.data["OBJEKAT"] if s["VRSTA_OBJEKTA_ID"] == 1
                              for item, n in pieces.items() if n > 1}
         numbers, loaded = Counter(), []
@@ -309,13 +354,17 @@ class Loader:
             reason = self.why_not(row, mine)
             if reason:
                 code, table, row_id, detail = reason
-                self.hold("ZAGLAVLJE", row["ID"], code, detail)
+                # an order without core lines is outside the core; with them it would change stock
+                self.hold("ZAGLAVLJE", row["ID"], code, detail,
+                          "INFO" if code == "LINES_IN_ANOTHER_TABLE" and not mine else "BLOCK")
                 for line in mine:
                     self.held["DNEVNIK", line["ID"]] = code
                 if table == "DNEVNIK":
                     self.issue("BLOCK", code, "DNEVNIK", row_id, detail)
                 continue
             self.document(row, numbers)
+            if not mine:
+                self.issue("REVIEW", "DOCUMENT_WITHOUT_LINES", "ZAGLAVLJE", row["ID"])
             for position, line in enumerate(mine, 1):
                 self.line(row, line, position)
             loaded.append(row)
@@ -327,17 +376,24 @@ class Loader:
 
     def why_not(self, row, lines):
         """The first reason why a document cannot be loaded. A document is loaded whole or not at all."""
+        if self.held.get(("VRSTA_DOKUMENTA", row["VRSTA_DOKUMENTA_ID"])) == "LINES_IN_ANOTHER_TABLE":
+            return "LINES_IN_ANOTHER_TABLE", "ZAGLAVLJE", row["ID"], f"kind {row['VRSTA_DOKUMENTA_ID']}"
         for table, column, code in (("VRSTA_DOKUMENTA", "VRSTA_DOKUMENTA_ID", "DOCUMENT_KIND_NOT_IN_CROSSWALK"),
                                     ("OBJEKAT", "OBJEKAT_ID", "DOCUMENT_WITHOUT_SITE")):
             if not self.known(table, row[column]):
                 return code, "ZAGLAVLJE", row["ID"], f"{column} {row[column]}"
         if row["DATUM_DOKUMENTA"] is None:
             return "DOCUMENT_WITHOUT_DATE", "ZAGLAVLJE", row["ID"], ""
-        for column in ("POSLOVNI_PARTNER_ID",):
-            if key(row[column]) and not self.known("POSLOVNI_PARTNER", row[column]):
-                return "PARTNER_NOT_LOADED", "ZAGLAVLJE", row["ID"], str(row[column])
-        if str(row["VALUTA_ID"] or 0) not in self.crosswalk["valuta"]:
+        partner, counter = key(row["POSLOVNI_PARTNER_ID"]), key(row["INT_OBJEKAT_ID"])
+        if partner and not self.known("POSLOVNI_PARTNER", partner):
+            return "PARTNER_NOT_LOADED", "ZAGLAVLJE", row["ID"], str(partner)
+        if counter and self.reserved_at.get(counter) == row["OBJEKAT_ID"] and not self.known("OBJEKAT", counter):
+            return "RESERVATION_FOR_UNKNOWN_SITE", "ZAGLAVLJE", row["ID"], str(counter)
+        currency = self.crosswalk["valuta"].get(str(row["VALUTA_ID"] or 0))
+        if not currency:
             return "CURRENCY_NOT_IN_CROSSWALK", "ZAGLAVLJE", row["ID"], str(row["VALUTA_ID"])
+        if currency != self.crosswalk["company"]["base_currency"] and number(row["KURS"]) <= 0:
+            return "EXCHANGE_RATE_MISSING", "ZAGLAVLJE", row["ID"], f"{currency}, rate {row['KURS']}"
         for line in lines:
             if not self.known("ARTIKAL", line["ARTIKAL_ID"]):
                 return "ITEM_NOT_LOADED", "DNEVNIK", line["ID"], f"item {line['ARTIKAL_ID']}"
@@ -345,15 +401,25 @@ class Loader:
                 return "LINE_IN_AND_OUT", "DNEVNIK", line["ID"], f"{line['ULAZ']} in, {line['IZLAZ']} out"
             if key(line["ARTIKAL_POD_ID"]):
                 return "LINE_WITH_SUBITEM", "DNEVNIK", line["ID"], str(line["ARTIKAL_POD_ID"])
+            tax = self.tax(row, line)
+            if tax and not self.known("TARIFA", tax):
+                return "LINE_TAX_UNKNOWN", "DNEVNIK", line["ID"], str(tax)
         return None
+
+    def tax(self, header, row):
+        """ACIS calculates input VAT from the purchase tariff, which may differ from the sales tariff."""
+        side = self.crosswalk["document_kinds"][str(header["VRSTA_DOKUMENTA_ID"])]["amounts"]
+        return side in ("FAK", "COST") and key(row["TARIFA_ULAZ_ID"]) or key(row["TARIFA_ID"])
 
     def document(self, row, numbers):
         me = row["ID"]
         base = self.crosswalk["company"]["base_currency"]
         currency = self.crosswalk["valuta"][str(row["VALUTA_ID"] or 0)]
         rate = number(row["KURS"])
-        if currency != base and rate <= 0:
-            self.issue("REVIEW", "EXCHANGE_RATE_MISSING", "ZAGLAVLJE", me, "loaded as 1")
+        if currency != base:
+            self.issue("REVIEW", "FOREIGN_CURRENCY", "ZAGLAVLJE", me, f"{currency}, rate {rate} as in ACIS, direction not known")
+        elif rate < 0:
+            self.issue("REVIEW", "EXCHANGE_RATE_IGNORED", "ZAGLAVLJE", me, f"{rate} loaded as 1")
         counter = key(row["INT_OBJEKAT_ID"])
         if counter and (counter == row["OBJEKAT_ID"] or not self.known("OBJEKAT", counter)):
             self.issue("REVIEW", "COUNTER_SITE_UNUSABLE", "ZAGLAVLJE", me, str(counter))
@@ -374,13 +440,15 @@ class Loader:
             self.issue("REVIEW", "DOCUMENT_NUMBER_REPEATED", "ZAGLAVLJE", me, f"number {shown}, site {place[1]}")
         if row["STORNO"] == 1:
             self.issue("REVIEW", "DOCUMENT_MARKED_REVERSED", "ZAGLAVLJE", me, "loaded, ACIS still counts it in stock")
-        terms = row["ROK_PLACANJA"]
+        terms = row["ROK_PLACANJA"] or 0
+        if terms and not 0 < terms < 3660:
+            self.issue("REVIEW", "PAYMENT_TERMS_UNUSUAL", "ZAGLAVLJE", me, f"{terms} days, no due date loaded")
         self.put("ZAGLAVLJE", me, "document", id=me, document_kind_id=row["VRSTA_DOKUMENTA_ID"],
                  site_id=row["OBJEKAT_ID"], counter_site_id=counter, partner_id=key(row["POSLOVNI_PARTNER_ID"]),
                  partner_address_id=address, status="POSTED", origin="MIGRATED", display_number=shown or f"ACIS-{me}",
                  document_date=row["DATUM_DOKUMENTA"], supply_date=row["DATUM_PROMETA"],
                  posting_date=row["DATUM_KNJIZENJA"],
-                 due_date=row["DATUM_DOKUMENTA"] + dt.timedelta(days=terms) if terms and 0 < terms < 3660 else None,
+                 due_date=row["DATUM_DOKUMENTA"] + dt.timedelta(days=terms) if 0 < terms < 3660 else None,
                  external_number=text(row["BROJ_DOKUMENTA_PP"]), external_date=row["DATUM_DOK_PP"],
                  payment_method_id=payment, currency_code=currency, exchange_rate=rate if rate > 0 else Decimal(1),
                  note=text(row["NAPOMENA"]))
@@ -405,10 +473,10 @@ class Loader:
             prices, amounts = values[:2], values[2:]
         if abs(amounts[0] + amounts[1] - amounts[2]) > Decimal("0.05"):
             self.issue("REVIEW", "NET_PLUS_VAT_IS_NOT_GROSS", "DNEVNIK", me, " ".join(map(str, amounts)))
-        tax = key(row["TARIFA_ID"])
-        if tax and not self.known("TARIFA", tax):
-            self.issue("REVIEW", "LINE_TAX_UNKNOWN", "DNEVNIK", me, str(tax))
-            tax = None
+        if entry["amounts"] in ("FAK", "COST") and number(row["PLACENI_PDV_POLJOP"]):
+            self.issue("REVIEW", "FARMER_COMPENSATION", "DNEVNIK", me, f"{row['PLACENI_PDV_POLJOP']} is inside the VAT amount")
+        if (row["ULAZ"] is None) != (row["IZLAZ"] is None):
+            self.issue("REVIEW", "QUANTITY_EMPTY", "DNEVNIK", me, "ACIS leaves the line out of its cost sum")
         cost = number(row["NAB_CENA_BEZ_P"])
         quantity = into or out or number(row["KOLICINA"])
         cost_amount = number(row["NAB_VRED_BEZ_P"])
@@ -416,7 +484,7 @@ class Loader:
             self.issue("REVIEW", "COST_SIGN_DIFFERS", "DNEVNIK", me, f"{quantity} x {cost}, value {cost_amount}")
         self.put("DNEVNIK", me, "document_line", id=me, document_id=header["ID"], line_no=position, item_id=item,
                  direction=direction, quantity=quantity, list_price_net=prices[0], list_price_gross=prices[1],
-                 net_amount=amounts[0], vat_amount=amounts[1], gross_amount=amounts[2], tax_category_id=tax,
+                 net_amount=amounts[0], vat_amount=amounts[1], gross_amount=amounts[2], tax_category_id=self.tax(header, row),
                  unit_cost=cost, cost_amount=cost_amount, retail_price_gross=number(row["PROD_CENA_SA_P"]),
                  retail_amount=number(row["PROD_VRED_SA_P"]), note=text(row["NAPOMENA"]))
         for step in range(1, 6):
@@ -427,29 +495,32 @@ class Loader:
         self.move(header, row, site, item, into, out, entry, amounts)
 
     def move(self, header, row, site, item, into, out, entry, amounts):
+        """ACIS's stock rule. A document reserves for its other site only if that site names this one for reservations."""
         me, sign = row["ID"], into - out
         counter = key(header["INT_OBJEKAT_ID"])
+        reserves = counter and self.reserved_at.get(counter) == site
         moved = sign
-        pieces = self.by_piece.get((site, item))
+        pieces = self.by_piece.get((counter if reserves else site, item))
         if pieces and out:  # the shop sells pieces, stock is in units; ACIS cuts at four decimals
             moved = -(out / pieces).quantize(FOUR, ROUND_DOWN)
             if moved * pieces != -out:
-                self.issue("INFO", "PIECES_DO_NOT_DIVIDE", "DNEVNIK", me, f"{out} / {pieces}")
+                self.issue("INFO" if moved else "REVIEW", "PIECES_DO_NOT_DIVIDE", "DNEVNIK", me, f"{out} / {pieces}")
         place = {"document_id": header["ID"], "document_line_id": me, "item_id": item}
-        if site in self.reserving:
-            if sign and counter:
+        if reserves:
+            if moved:
                 self.out["stock_reservation"].append({**place, "site_id": counter, "quantity": moved})
-            elif sign:
-                self.issue("REVIEW", "RESERVATION_WITHOUT_SITE", "DNEVNIK", me)
             return
         if counter and counter == self.reserved_at.get(site):
             return  # setting goods aside does not move them
         cost = number(row["NAB_CENA_BEZ_P"])
         values = None
         if sign:  # pieces are priced per piece, so the value uses the quantity as entered
-            values = "QUANTITY", moved, sign * cost, sign * number(row["PROD_CENA_SA_P"])
+            values = "QUANTITY" if moved else "VALUE", moved, sign * cost, sign * number(row["PROD_CENA_SA_P"])
         elif header["VRSTA_DOKUMENTA_ID"] == 875 and number(row["NAB_VRED_BEZ_P"]):
-            values = "VALUE", Decimal(0), number(row["NAB_VRED_BEZ_P"]), Decimal(0)
+            if row["ULAZ"] is None or row["IZLAZ"] is None:
+                self.issue("REVIEW", "CORRECTION_NOT_COUNTED", "DNEVNIK", me, "empty quantity, not counted by ACIS either")
+            else:
+                values = "VALUE", Decimal(0), number(row["NAB_VRED_BEZ_P"]), Decimal(0)
         elif entry["flow"] == "REVALUE" and amounts[2]:
             values = "RETAIL", Decimal(0), Decimal(0), amounts[2]
         if values:
@@ -475,6 +546,7 @@ class Loader:
         self.address_owner = {row["ID"]: row["PP_ID"] for row in self.data["PP_OBJEKAT"]}
         self.prices()
         self.documents()
+        self.readable()
 
 
 ORDER = ("currency", "unit", "tax_category", "tax_rate", "payment_method", "company", "site", "item_group", "item",
@@ -498,7 +570,7 @@ def write(loader, target, crosswalk_hash):
     cursor.execute("SELECT COUNT(*) FROM pg_class WHERE relnamespace = 'public'::regnamespace")
     if cursor.fetchone()[0]:
         raise SystemExit("the target database is not empty")
-    for name in ("core", "import", "postgres"):
+    for name in ("core", "import"):
         cursor.execute((HERE / "schema" / f"{name}.sql").read_text())
     for table in ORDER:
         rows = loader.out[table]
@@ -519,6 +591,7 @@ def write(loader, target, crosswalk_hash):
                        "AND attname = 'id'", (table, table))
         if (found := cursor.fetchone()) and found[0]:
             cursor.execute(f"SELECT setval(%s, (SELECT COALESCE(MAX(id), 0) + 1 FROM {table}), false)", found)
+    cursor.execute((HERE / "schema" / "postgres.sql").read_text())  # last: it closes posted documents
     target.commit()
 
 
@@ -528,8 +601,12 @@ def migrate(source_path, database, port, crosswalk_path):
     try:
         loader = Loader(source, json.loads(raw))
         loader.convert()
-        with open_target(port, database) as target:
-            write(loader, target, hashlib.sha256(raw).hexdigest())
+        try:
+            with open_target(port, database) as target:
+                write(loader, target, hashlib.sha256(raw).hexdigest())
+        except Exception as error:  # the lists would be lost with the transaction
+            error.add_note("nothing was loaded; found so far: " + str(Counter(code for _, code, *_ in loader.issues)))
+            raise
     finally:
         source.close()
     return Counter((severity, code) for severity, code, *_ in loader.issues), \

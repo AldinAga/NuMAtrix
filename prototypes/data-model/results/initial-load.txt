@@ -27,4 +27,4 @@
        3 stock_reservation
       58 document_link
 INFO   PIECES_DO_NOT_DIVIDE: 8
-REVIEW NET_PLUS_VAT_IS_NOT_GROSS: 12
+REVIEW NET_PLUS_VAT_IS_NOT_GROSS: 10

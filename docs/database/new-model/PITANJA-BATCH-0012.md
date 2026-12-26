@@ -23,6 +23,10 @@ Do odgovora program za prenos ne pogađa: dokument čije značenje ne zna zadrž
 | 8 | Dokument se posle knjiženja ispravlja novim dokumentom, a ne izmenom starog. Prihvatljivo? | Da |
 | 9 | PDV kod promene cene: u probi je ACIS za razliku od 20,00 sa PDV-om upisao PDV 4,00 umesto 3,33. To važi za jedno od podešavanja (parametar 146). Kako je u firmi? | Proveriti na kopiji |
 | 10 | Ko prihvata razliku između ACIS-a i nove baze, i postoji li dozvoljeno odstupanje? | Vi, pismeno, bez odstupanja za količine i iznose |
+| 17 | Koji su iznosi merodavni kod popisa? ACIS PDV računa od nabavne vrednosti, a pored nje drži i fakturnu | Nabavna vrednost, jer se samo ona slaže sa PDV-om |
+| 18 | Kod uvoza: da li je kurs upisan kao broj dinara za jedan evro ili obrnuto? | Proveriti na nekoliko uvoznih dokumenata na kopiji |
+| 19 | Prenos robe između objekata u ACIS-u nosi PDV, i to različit na dve strane. Treba li nam u izveštajima? | Ne prikazivati ga kao PDV za plaćanje |
+| 20 | Kupuje li se od poljoprivrednika? | Ako da, PDV nadoknadu voditi odvojeno od PDV-a |
 
 ## Administrator
 
@@ -32,7 +36,7 @@ Do odgovora program za prenos ne pogađa: dokument čije značenje ne zna zadrž
 | 12 | Spisak vrsta dokumenata, objekata, artikala, tarifa, valuta i načina plaćanja, sa brojem upotreba | Svaka vrsta mora da dobije značenje pre prenosa |
 | 13 | Koja je valuta u deviznim cenovnicima, i šta je valuta broj 1? | ACIS beleži samo „strana valuta" |
 | 14 | Dimenzije artikala: centimetri ili milimetri? | ACIS ne beleži jedinicu |
-| 15 | Vrednosti parametara 22, 146, 171, 172 i 186 | Prodaja na komad, PDV kod promene cene, izbor cenovnika |
+| 15 | Vrednosti parametara 22, 79, 146, 171, 172 i 186 | Prodaja na komad, kurs, PDV kod promene cene, izbor cenovnika |
 | 16 | Kada klijent preračunava trenutno stanje, i da li to neko pokreće ručno? | Objašnjava razlike između stanja i dokumenata |
 
 Odgovori na 12, 14 i 15 mogu delom da se pročitaju iz izolovane kopije baze, čim stigne (U-01).

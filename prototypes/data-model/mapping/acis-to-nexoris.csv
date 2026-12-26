@@ -1,6 +1,6 @@
 source_table,source_column,disposition,target,rule,note
 JEDINICA_MERE,ID,mapped,unit.id,same,
-JEDINICA_MERE,OZNAKA,mapped,unit.code,text,
+JEDINICA_MERE,OZNAKA,mapped,unit.code,custom,A repeated or blank code gets ~ and the ACIS key
 JEDINICA_MERE,OPIS,mapped,unit.name,text,
 JEDINICA_MERE,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
 JEDINICA_MERE,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
@@ -9,7 +9,7 @@ JEDINICA_MERE,OSNOVNA_ZAKONSKA_JMERE_ID,later,,,"Warehouse, packaging and serial
 JEDINICA_MERE,MEDJUNARODNA_OZN_JEDINICE_MERE,later,,,VAT and electronic documents
 TARIFA,ID,mapped,tax_category.id,same,
 TARIFA,SIFRA,open,,,Meaning or use in the firm is not known
-TARIFA,OD_DATUMA,mapped,tax_rate.valid_from,custom,"From the crosswalk, not from this column"
+TARIFA,OD_DATUMA,open,,,The start date of a rate comes from the crosswalk
 TARIFA,DO_DATUMA,open,,,Meaning or use in the firm is not known
 TARIFA,STOPA1,mapped,tax_rate.percent,custom,Sum of the three rates; must equal the crosswalk
 TARIFA,STOPA2,mapped,tax_rate.percent,custom,Sum of the three rates; must equal the crosswalk
@@ -41,7 +41,7 @@ NACIN_PLACANJA,MEDJUNAROD_OZN_NACINA_PLACANJA,later,,,VAT and electronic documen
 OBJEKAT,ID,mapped,site.id,same,
 OBJEKAT,NAZIV,mapped,site.name,text,
 OBJEKAT,VRSTA_OBJEKTA_ID,mapped,site.kind,custom,Crosswalk; also decides whether a shop sells by the piece
-OBJEKAT,MESTO_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+OBJEKAT,MESTO_ID,later,,,Town of the address (ACIS key to MESTO); with addresses and contacts
 OBJEKAT,ULICA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
 OBJEKAT,BROJ_ULICE,later,,,"Addresses, contacts and people (personal data, R-15)"
 OBJEKAT,BROJ_OBJEKTA,open,,,Meaning or use in the firm is not known
@@ -179,7 +179,7 @@ OBJEKAT,DP_PO_VRSTIART_IZRAC_U_KONKNJ,later,,,Till and fiscal receipts
 OBJEKAT,OBJEKAT_ID_01_VEZANI_ZA_ZALIHE,open,,,Meaning or use in the firm is not known
 OBJEKAT,OBJEKAT_ID_02_VEZANI_ZA_ZALIHE,open,,,Meaning or use in the firm is not known
 OBJEKAT,OBJEKAT_ID_03_VEZANI_ZA_ZALIHE,open,,,Meaning or use in the firm is not known
-OBJEKAT,OBJEKAT_ID_01_ZA_REZERVACIJE,mapped,stock_reservation,custom,Documents of the reservation site become reservations
+OBJEKAT,OBJEKAT_ID_01_ZA_REZERVACIJE,read,,custom,Decides which documents become reservations and which make no movement
 OBJEKAT,OBJEKAT_ID_02_ZA_REZERVACIJE,open,,,Meaning or use in the firm is not known
 OBJEKAT,OBJEKAT_ID_03_ZA_REZERVACIJE,open,,,Meaning or use in the firm is not known
 OBJEKAT,ACIS_API_OBJEKAT_ID,not_carried,,,Access data of another system; never copied
@@ -343,7 +343,7 @@ ARTIKAL_BARKOD,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, orde
 ARTIKAL_BARKOD,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
 ARTIKAL_BARKOD,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
 ARTIKAL_BARKOD,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
-ARTIKAL_BARKOD,NE_KORISTI_SE,mapped,import_quarantine,custom,Retired barcodes are not loaded
+ARTIKAL_BARKOD,NE_KORISTI_SE,read,,custom,Retired barcodes are not loaded
 ARTIKAL_BARKOD,PODRAZUMVENA_VREDNOST,mapped,item_barcode.is_primary,flag,
 ARTIKAL_TARIFA,ID,mapped,import_map.source_id,custom,Key is item and date
 ARTIKAL_TARIFA,ARTIKAL_ID,mapped,item_tax.item_id,same,
@@ -408,7 +408,7 @@ ARTIKAL_DIMENZIJE,DUZINA_KOM_PAK,later,,,"Warehouse, packaging and serial number
 ARTIKAL_DIMENZIJE,SIRINA_KOM_PAK,later,,,"Warehouse, packaging and serial numbers"
 ARTIKAL_DIMENZIJE,VISINA_KOM_PAK,later,,,"Warehouse, packaging and serial numbers"
 POSLOVNI_PARTNER,ID,mapped,partner.id,same,
-POSLOVNI_PARTNER,MESTO_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+POSLOVNI_PARTNER,MESTO_ID,later,,,Town of the address (ACIS key to MESTO); with addresses and contacts
 POSLOVNI_PARTNER,NAZIV,mapped,partner.name,text,
 POSLOVNI_PARTNER,ULICA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
 POSLOVNI_PARTNER,BROJ_ULICE,later,,,"Addresses, contacts and people (personal data, R-15)"
@@ -463,7 +463,7 @@ POSLOVNI_PARTNER,INDIREKTNI_DISTRIBUTER,open,,,Meaning or use in the firm is not
 POSLOVNI_PARTNER,SUPER_DISTRIBUTER,open,,,Meaning or use in the firm is not known
 POSLOVNI_PARTNER,PRODAJA_NA_TERENU,later,,,Delivery and routes
 POSLOVNI_PARTNER,AKTIVAN,open,,,Meaning or use in the firm is not known
-POSLOVNI_PARTNER,RANG_CENE_U_CENOVNIKU,mapped,partner_price_list.tier,custom,0 means the first price
+POSLOVNI_PARTNER,RANG_CENE_U_CENOVNIKU,mapped,partner_price_list.tier,custom,"2 and 3 as they are; 0, negative or empty means the first price; others are listed (BR-PRC-008)"
 POSLOVNI_PARTNER,KONTAKT_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
 POSLOVNI_PARTNER,PREFIKS_DOB,open,,,Meaning or use in the firm is not known
 POSLOVNI_PARTNER,SUFIKS_DOB,later,,,Till and fiscal receipts
@@ -512,7 +512,7 @@ PP_OBJEKAT,ID,mapped,partner_address.id,same,
 PP_OBJEKAT,PP_ID,mapped,partner_address.partner_id,same,
 PP_OBJEKAT,VRSTA_OBJEKTA_ID,open,,,Meaning or use in the firm is not known
 PP_OBJEKAT,NAZIV,mapped,partner_address.name,text,
-PP_OBJEKAT,MESTO_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+PP_OBJEKAT,MESTO_ID,later,,,Town of the address (ACIS key to MESTO); with addresses and contacts
 PP_OBJEKAT,ULICA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
 PP_OBJEKAT,BROJ_ULICE,later,,,"Addresses, contacts and people (personal data, R-15)"
 PP_OBJEKAT,KONTAKT_OSOBA,later,,,"Addresses, contacts and people (personal data, R-15)"
@@ -556,8 +556,8 @@ PP_OBJEKAT,LOKALNI_KOD,open,,,Meaning or use in the firm is not known
 PP_OBJEKAT,BANNER,open,,,Meaning or use in the firm is not known
 PP_OBJEKAT,STATUS,open,,,Meaning or use in the firm is not known
 VRSTA_DOKUMENTA,ID,mapped,document_kind.id,same,
-VRSTA_DOKUMENTA,NAZIV,mapped,document_kind.name,custom,Name comes from the crosswalk
-VRSTA_DOKUMENTA,TIP_DOKUMENTA,mapped,document_kind.flow,custom,"Crosswalk by kind, not by type"
+VRSTA_DOKUMENTA,NAZIV,read,,custom,Shown in the list of held kinds; the name comes from the crosswalk
+VRSTA_DOKUMENTA,TIP_DOKUMENTA,derived,,,"The crosswalk goes by kind, not by type"
 VRSTA_DOKUMENTA,TREBA_KNJIGA,later,,,Accounting and statutory books
 VRSTA_DOKUMENTA,NAZIV_ZA_KORISNIKA,later,,,"Printing, languages and files"
 VRSTA_DOKUMENTA,MODUL_ID,open,,,Meaning or use in the firm is not known
@@ -566,7 +566,7 @@ VRSTA_DOKUMENTA,FIN_NALOG_GRUPA_ID,later,,,Accounting and statutory books
 VRSTA_DOKUMENTA,NE_KORISTI_SE,open,,,Meaning or use in the firm is not known
 VRSTA_DOKUMENTA,KNJIZITI_U_FIN_NALOG,later,,,Accounting and statutory books
 VRSTA_DOKUMENTA,RM_DOKUMENT,open,,,Meaning or use in the firm is not known
-VRSTA_DOKUMENTA,TABELA_VRSTA_ID,mapped,,custom,Chooses the line table; only table 3 (DNEVNIK) is in the core
+VRSTA_DOKUMENTA,TABELA_VRSTA_ID,read,,custom,Kinds whose lines are not in table 3 (DNEVNIK) are held back
 VRSTA_DOKUMENTA,OBAVEZAN_SERIJSKI_BROJ,later,,,"Warehouse, packaging and serial numbers"
 VRSTA_DOKUMENTA,DOKUMENT_UPOTREBA,open,,,Meaning or use in the firm is not known
 VRSTA_DOKUMENTA,NOMENKLATURA_NA_NIVOU_FIRME,open,,,Meaning or use in the firm is not known
@@ -645,9 +645,9 @@ CENOVNIK,VREME_RADA,technical,,,"Who changed the row and when, order on screen, 
 CENOVNIK,VRSTA_DOKUMENTA_ID,open,,,Meaning or use in the firm is not known
 CENOVNIK,ZAKLJUCAN,open,,,Meaning or use in the firm is not known
 CENOVNIK,PROKNJIZEN,later,,,Accounting and statutory books
-CENOVNIK,NE_KORISTITI_SE_U_DOKUMENTU,mapped,import_quarantine,custom,Held back for review
+CENOVNIK,NE_KORISTITI_SE_U_DOKUMENTU,read,,custom,Held back for review
 CENOVNIK,NAPOMENA,open,,,Meaning or use in the firm is not known
-CENOVNIK,ZA_ARTIKAL_POD,mapped,import_quarantine,custom,Prices of sub-items are not in the core
+CENOVNIK,ZA_ARTIKAL_POD,read,,custom,Prices of sub-items are not in the core
 CENOVNIK,NACIN_PLACANJA_ID,later,,,Payments and advances
 CENOVNIK,KURS,later,,,"Import, foreign currency and landed cost"
 CENOVNIK_DNEVNIK,ID,mapped,import_map.source_id,custom,"Key is list, item, tier and date"
@@ -662,7 +662,7 @@ CENOVNIK_DNEVNIK,CENA_2_SA_P,mapped,price_list_entry.price_gross,custom,Tier 2; 
 CENOVNIK_DNEVNIK,CENA_2_BEZ_P,mapped,price_list_entry.price_net,custom,Tier 2; checked by R6
 CENOVNIK_DNEVNIK,CENA_3_SA_P,mapped,price_list_entry.price_gross,custom,Tier 3; checked by R6
 CENOVNIK_DNEVNIK,CENA_3_BEZ_P,mapped,price_list_entry.price_net,custom,Tier 3; checked by R6
-CENOVNIK_DNEVNIK,ARTIKAL_POD_ID,mapped,import_quarantine,custom,Not zero: held back
+CENOVNIK_DNEVNIK,ARTIKAL_POD_ID,read,,custom,Not zero: held back
 ZAGLAVLJE,ID,mapped,document.id,same,
 ZAGLAVLJE,VRSTA_DOKUMENTA_ID,mapped,document.document_kind_id,same,
 ZAGLAVLJE,BROJ_DOKUMENTA,mapped,document.display_number,custom,"Prefix, number and suffix joined; repeated numbers are listed"
@@ -691,7 +691,7 @@ ZAGLAVLJE,ZAKLJUCAN,mapped,import_document_flags.locked,same,
 ZAGLAVLJE,DATUM_PLACANJA,later,,,Payments and advances
 ZAGLAVLJE,NALOG_ID,later,,,Accounting and statutory books
 ZAGLAVLJE,OTVOREN,open,,,Meaning or use in the firm is not known
-ZAGLAVLJE,KURS,mapped,document.exchange_rate,custom,0 becomes 1
+ZAGLAVLJE,KURS,mapped,document.exchange_rate,custom,0 becomes 1 for the company currency; a foreign document without it is held back. Direction is open (question 18)
 ZAGLAVLJE,POKLON,open,,,Meaning or use in the firm is not known
 ZAGLAVLJE,TRANSPORT_ID,later,,,Delivery and routes
 ZAGLAVLJE,MEHANIZACIJA_ID,later,,,Delivery and routes
@@ -797,8 +797,8 @@ DNEVNIK,ULAZ,mapped,document_line.quantity,custom,With direction IN; checked by 
 DNEVNIK,IZLAZ,mapped,document_line.quantity,custom,With direction OUT; checked by R2 and R5
 DNEVNIK,FAK_CENA_BEZ_P,mapped,document_line.list_price_net,custom,Purchase side
 DNEVNIK,FAK_CENA_SA_P,mapped,document_line.list_price_gross,custom,Purchase side
-DNEVNIK,FAK_VRED_BEZ_P,mapped,document_line.net_amount,custom,Stock count only
-DNEVNIK,FAK_VRED_SA_P,mapped,document_line.gross_amount,custom,Stock count only
+DNEVNIK,FAK_VRED_BEZ_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
+DNEVNIK,FAK_VRED_SA_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
 DNEVNIK,PROC_RAB1,mapped,document_line_discount.percent,custom,Step 1
 DNEVNIK,PROC_RAB2,mapped,document_line_discount.percent,custom,Step 2
 DNEVNIK,PROC_RAB3,mapped,document_line_discount.percent,custom,Step 3
@@ -807,21 +807,21 @@ DNEVNIK,VRED_RAB2,mapped,document_line_discount.amount,custom,Step 2
 DNEVNIK,VRED_RAB3,mapped,document_line_discount.amount,custom,Step 3
 DNEVNIK,PROC_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
 DNEVNIK,VRED_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
-DNEVNIK,NAB_CENA_BEZ_P,mapped,document_line.unit_cost,same,
-DNEVNIK,NAB_CENA_SA_P,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
-DNEVNIK,NAB_VRED_BEZ_P,mapped,document_line.cost_amount,same,
-DNEVNIK,NAB_VRED_SA_P,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,NAB_CENA_BEZ_P,mapped,document_line.unit_cost,same,In a stock count also list_price_net
+DNEVNIK,NAB_CENA_SA_P,mapped,document_line.list_price_gross,custom,Stock count only
+DNEVNIK,NAB_VRED_BEZ_P,mapped,document_line.cost_amount,same,In a stock count also net_amount
+DNEVNIK,NAB_VRED_SA_P,mapped,document_line.gross_amount,custom,Stock count only
 DNEVNIK,MARZA,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
 DNEVNIK,PROD_CENA_BEZ_P,mapped,document_line.list_price_net,custom,Sales side
 DNEVNIK,PROD_CENA_SA_P,mapped,document_line.retail_price_gross,same,
 DNEVNIK,PROD_VRED_BEZ_P,mapped,document_line.net_amount,custom,Price change only: new value
 DNEVNIK,PROD_VRED_SA_P,mapped,document_line.retail_amount,same,
-DNEVNIK,TARIFA_ID,mapped,document_line.tax_category_id,ref,
+DNEVNIK,TARIFA_ID,mapped,document_line.tax_category_id,custom,Sales side
 DNEVNIK,PLACENI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
 DNEVNIK,PLACENI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
 DNEVNIK,PLACENI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
 DNEVNIK,PLACENI_PDV_ZBIRNO,mapped,document_line.vat_amount,custom,Purchase side
-DNEVNIK,PLACENI_PDV_POLJOP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,PLACENI_PDV_POLJOP,read,,custom,"Not zero: the line is listed for review, because the compensation is inside the VAT amount"
 DNEVNIK,OBRACUNATI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
 DNEVNIK,OBRACUNATI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
 DNEVNIK,OBRACUNATI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
@@ -880,7 +880,7 @@ DNEVNIK,KOLICINA_U_PAKETIMA,later,,,"Warehouse, packaging and serial numbers"
 DNEVNIK,KOLICINA_U_PALETAMA,later,,,"Warehouse, packaging and serial numbers"
 DNEVNIK,KOLICINA_U_KOM_PAKOVANJIMA,later,,,"Warehouse, packaging and serial numbers"
 DNEVNIK,ISKLJUCI_SVE_TRIGERE,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
-DNEVNIK,ARTIKAL_POD_ID,mapped,import_quarantine,custom,Not zero: the document is held back
+DNEVNIK,ARTIKAL_POD_ID,read,,custom,Not zero: the document is held back
 DNEVNIK,PROC_RAB4,mapped,document_line_discount.percent,custom,Step 4
 DNEVNIK,VRED_RAB4,mapped,document_line_discount.amount,custom,Step 4
 DNEVNIK,RABAT4_NA_BRUTO,later,,,"Pricing, rebates and promotions"
@@ -891,7 +891,7 @@ DNEVNIK,FAKT_CENA_EURO_SA_PDV,later,,,VAT and electronic documents
 DNEVNIK,PROC_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
 DNEVNIK,IZNOS_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
 DNEVNIK,MARZA_NA_FAK_CENU,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
-DNEVNIK,TARIFA_ULAZ_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK,TARIFA_ULAZ_ID,mapped,document_line.tax_category_id,custom,Purchase and stock count side; TARIFA_ID when it is empty
 DNEVNIK,FAKT_VRED_EURO_BEZ_PDV,later,,,VAT and electronic documents
 DNEVNIK,FAKT_VRED_EURO_SA_PDV,later,,,VAT and electronic documents
 DNEVNIK,FAK_C_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"

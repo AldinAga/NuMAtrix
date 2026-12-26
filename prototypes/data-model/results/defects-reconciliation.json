@@ -2,24 +2,24 @@
  "posting_set": "FINAL",
  "count": {
   "LOAD": 0,
-  "ACIS": 6,
-  "HELD": 262,
-  "REVIEW": 19
+  "ACIS": 10,
+  "HELD": 306,
+  "REVIEW": 36
  },
- "blocked": 56,
+ "blocked": 63,
  "loaded_correctly": true,
  "nothing_held_back": false,
  "figures": {
   "rows": {
    "JEDINICA_MERE": {
-    "source": 2,
-    "loaded": 2,
-    "held": 0
-   },
-   "TARIFA": {
     "source": 3,
     "loaded": 3,
     "held": 0
+   },
+   "TARIFA": {
+    "source": 4,
+    "loaded": 3,
+    "held": 1
    },
    "NACIN_PLACANJA": {
     "source": 2,
@@ -27,13 +27,13 @@
     "held": 0
    },
    "OBJEKAT": {
-    "source": 5,
-    "loaded": 5,
-    "held": 0
+    "source": 7,
+    "loaded": 6,
+    "held": 1
    },
    "ARTIKAL_GRUPA": {
-    "source": 2,
-    "loaded": 2,
+    "source": 5,
+    "loaded": 5,
     "held": 0
    },
    "ARTIKAL": {
@@ -42,9 +42,9 @@
     "held": 1
    },
    "ARTIKAL_BARKOD": {
-    "source": 60,
+    "source": 61,
     "loaded": 59,
-    "held": 1
+    "held": 2
    },
    "ARTIKAL_TARIFA": {
     "source": 60,
@@ -72,75 +72,120 @@
     "held": 0
    },
    "VRSTA_DOKUMENTA": {
-    "source": 11,
+    "source": 12,
     "loaded": 10,
-    "held": 1
+    "held": 2
    },
    "CENOVNIK": {
-    "source": 10,
-    "loaded": 8,
+    "source": 12,
+    "loaded": 10,
     "held": 2
    },
    "CENOVNIK_DNEVNIK": {
-    "source": 317,
-    "loaded": 308,
+    "source": 320,
+    "loaded": 311,
     "held": 9
    },
    "ZAGLAVLJE": {
-    "source": 313,
-    "loaded": 288,
-    "held": 25
+    "source": 333,
+    "loaded": 304,
+    "held": 29
    },
    "DNEVNIK": {
-    "source": 865,
-    "loaded": 773,
-    "held": 92
+    "source": 887,
+    "loaded": 791,
+    "held": 96
    }
   },
   "stock": {
-   "places": 244,
-   "quantity_equal_in_acis_table": 240,
-   "average_cost_equal": 238
+   "places": 250,
+   "quantity_equal_in_acis_table": 245,
+   "average_cost_equal": 243
   },
   "totals": {
-   "groups": 132,
-   "gross": "1581677.0070"
+   "groups": 135,
+   "gross": "1586727.0070",
+   "held": {
+    "lines": "95",
+    "net": "425804.50",
+    "vat": "80125.815",
+    "gross": "505930.315",
+    "cost": "417625.8404",
+    "retail": "871396.38"
+   },
+   "held_documents_of_unknown_kind": 2
   },
-  "fields_compared": 20214,
+  "documents_by_mark": {
+   "kind 875, PROKNJIZEN 0, STORNO 0": 2,
+   "kind 90001, PROKNJIZEN 0, STORNO 0": 61,
+   "kind 90002, PROKNJIZEN 0, STORNO 0": 114,
+   "kind 90003, PROKNJIZEN 0, STORNO 0": 8,
+   "kind 90004, PROKNJIZEN 0, STORNO 0": 19,
+   "kind 90005, PROKNJIZEN 0, STORNO 0": 47,
+   "kind 90006, PROKNJIZEN 0, STORNO 0": 43,
+   "kind 90010, PROKNJIZEN 0, STORNO 0": 13,
+   "kind 90011, PROKNJIZEN 0, STORNO 0": 14,
+   "kind 90015, PROKNJIZEN 0, STORNO 0": 10,
+   "kind 95001, PROKNJIZEN 0, STORNO 0": 1,
+   "kind 95555, PROKNJIZEN 0, STORNO 0": 1
+  },
+  "lines_where_net_plus_vat_is_off_by_rounding": 0,
+  "fields_compared": 23210,
   "prices": {
+   "entries": 1017,
    "places": 177,
-   "stock_rows_equal": 243,
-   "partner_prices": 90
+   "stock_rows_equal": 248,
+   "partners_with_a_list": 1
   },
   "issues": {
+   "BLOCK BARCODE_REPEATED": 1,
    "BLOCK DOCUMENT_KIND_NOT_IN_CROSSWALK": 2,
    "BLOCK DOCUMENT_WITHOUT_DATE": 1,
    "BLOCK DOCUMENT_WITHOUT_SITE": 1,
+   "BLOCK EXCHANGE_RATE_MISSING": 1,
    "BLOCK ITEM_NOT_LOADED": 44,
    "BLOCK ITEM_WITHOUT_UNIT": 1,
    "BLOCK LINE_IN_AND_OUT": 2,
+   "BLOCK LINE_TAX_UNKNOWN": 2,
    "BLOCK PRICE_LIST_FOR_SUBITEMS": 1,
    "BLOCK PRICE_NOT_LOADED": 4,
-   "FIX ITEM_CODE_BLANK": 1,
-   "FIX ITEM_CODE_REPEATED": 2,
+   "BLOCK RESERVATION_FOR_UNKNOWN_SITE": 1,
+   "BLOCK SITE_KIND_NOT_IN_CROSSWALK": 1,
+   "BLOCK TAX_NOT_IN_CROSSWALK": 1,
+   "FIX CODE_BLANK": 1,
+   "FIX CODE_REPEATED": 6,
+   "INFO LINES_IN_ANOTHER_TABLE": 1,
    "INFO PIECES_DO_NOT_DIVIDE": 4,
    "INFO PRICE_NOT_LOADED": 2,
    "INFO PRICE_REPLACED_SAME_DAY": 3,
    "REVIEW ACIS_SKIPS_NULL_COUNTER_SITE": 1,
+   "REVIEW CORRECTION_NOT_COUNTED": 1,
    "REVIEW COST_SIGN_DIFFERS": 1,
-   "REVIEW COUNTER_SITE_UNUSABLE": 1,
+   "REVIEW COUNTER_SITE_UNUSABLE": 2,
    "REVIEW DOCUMENT_NUMBER_REPEATED": 1,
+   "REVIEW DOCUMENT_WITHOUT_LINES": 1,
+   "REVIEW EXCHANGE_RATE_IGNORED": 1,
+   "REVIEW FARMER_COMPENSATION": 1,
+   "REVIEW FOREIGN_CURRENCY": 1,
+   "REVIEW GROUP_PARENT_BROKEN": 1,
+   "REVIEW LINES_IN_ANOTHER_TABLE": 1,
    "REVIEW NET_PLUS_VAT_IS_NOT_GROSS": 11,
    "REVIEW PARTNER_FLAG_UNKNOWN": 1,
+   "REVIEW PARTNER_PRICE_RANK_UNCLEAR": 2,
+   "REVIEW PAYMENT_TERMS_UNUSUAL": 2,
+   "REVIEW PIECES_DO_NOT_DIVIDE": 1,
    "REVIEW PRICE_LIST_NOT_FOR_USE": 1,
-   "REVIEW TEXT_MAY_BE_DAMAGED": 1
+   "REVIEW QUANTITY_EMPTY": 1,
+   "REVIEW TEXT_MAY_BE_DAMAGED": 3
   },
   "columns_with_data_not_carried": {
-   "TARIFA.SIFRA": 3,
+   "TARIFA.SIFRA": 4,
+   "TARIFA.OD_DATUMA": 1,
    "TARIFA.DO_DATUMA": 1,
    "TARIFA.VRSTA_TARIFE": 3,
    "NACIN_PLACANJA.NEGOTOVINA": 2,
-   "OBJEKAT.BROJ_OBJEKTA": 2,
+   "OBJEKAT.TEKST_ZA_STAMPU_ZAGLAVLJA": 1,
+   "OBJEKAT.BROJ_OBJEKTA": 3,
    "OBJEKAT.GRUPA_NALOGA_ULAZ": 1,
    "OBJEKAT.GRUPA_NALOGA_IZLAZ": 1,
    "OBJEKAT.POCETNI_BROJ_DOKUMENTA": 1,
@@ -156,23 +201,34 @@
    "POSLOVNI_PARTNER.KONTAKT_ID": 1,
    "VRSTA_DOKUMENTA.MODUL_ID": 1,
    "VRSTA_DOKUMENTA.LIMIT_ZA_PRIKAZ_DOK": 1,
-   "CENOVNIK.BROJ_CENOVNIKA": 10,
+   "CENOVNIK.BROJ_CENOVNIKA": 12,
    "ZAGLAVLJE.DATUM_OTPREMNICE": 1,
    "ZAGLAVLJE.DATUM_PLACANJA": 1,
    "ZAGLAVLJE.INTERNI_DOK": 2,
    "ZAGLAVLJE.DATUM_ISPORUKE": 1,
-   "ZAGLAVLJE.VREME_ISPORUKE": 313,
+   "ZAGLAVLJE.VREME_ISPORUKE": 333,
    "ZAGLAVLJE.DATUM_KONTROLE": 1,
-   "ZAGLAVLJE.VREME_KONTROLE": 313,
+   "ZAGLAVLJE.VREME_KONTROLE": 333,
    "ZAGLAVLJE.DATUM_UGOVORA": 1,
    "ZAGLAVLJE.DATUM_NARUDZBENICE": 1,
    "ZAGLAVLJE.DATUM_OKVIRNOG_SPORAZUMA": 1,
    "DNEVNIK.CENA_FORMIRANA": 7,
-   "DNEVNIK.TARIFA_ULAZ_ID": 3,
    "TRENUTNO_STANJE.CENA_IZ_CENOVNIKA_DRUGA_VALUTA": 2
   }
  },
  "findings": [
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "TARIFA 4",
+   "detail": "TAX_NOT_IN_CROSSWALK"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "OBJEKAT 6",
+   "detail": "SITE_KIND_NOT_IN_CROSSWALK"
+  },
   {
    "check": "R1",
    "class": "HELD",
@@ -188,8 +244,20 @@
   {
    "check": "R1",
    "class": "HELD",
+   "what": "ARTIKAL_BARKOD 100001661",
+   "detail": "BARCODE_REPEATED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
    "what": "ARTIKAL_TARIFA 100000135",
    "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "VRSTA_DOKUMENTA 95001",
+   "detail": "LINES_IN_ANOTHER_TABLE"
   },
   {
    "check": "R1",
@@ -412,6 +480,30 @@
    "class": "HELD",
    "what": "ZAGLAVLJE 100001638",
    "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001647",
+   "detail": "RESERVATION_FOR_UNKNOWN_SITE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001665",
+   "detail": "LINES_IN_ANOTHER_TABLE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001667",
+   "detail": "EXCHANGE_RATE_MISSING"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001677",
+   "detail": "LINE_TAX_UNKNOWN"
   },
   {
    "check": "R1",
@@ -966,64 +1058,94 @@
    "detail": "ITEM_NOT_LOADED"
   },
   {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001648",
+   "detail": "RESERVATION_FOR_UNKNOWN_SITE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001668",
+   "detail": "EXCHANGE_RATE_MISSING"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001678",
+   "detail": "LINE_TAX_UNKNOWN"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001679",
+   "detail": "LINE_TAX_UNKNOWN"
+  },
+  {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 11",
-   "detail": "held documents carry -2"
+   "detail": "held documents carry -2, value -148"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 15",
-   "detail": "held documents carry 3"
+   "detail": "held documents carry 3, value 248.7334"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 20",
-   "detail": "held documents carry 10"
+   "detail": "held documents carry 10, value 1047.6"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 30",
-   "detail": "held documents carry -1"
+   "detail": "held documents carry -1, value -150"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 31",
-   "detail": "held documents carry -1"
+   "detail": "held documents carry -1, value -154"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 32",
-   "detail": "held documents carry -5"
+   "detail": "held documents carry -5, value -790"
   },
   {
    "check": "R2",
    "class": "ACIS",
    "what": "site 1, item 32",
-   "detail": "stock row 10, documents give 11"
+   "detail": "KOLICINA 10, documents give 11"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 1, item 32",
+   "detail": "UKUPAN_IZLAZ 13, documents give 12"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 33",
-   "detail": "held documents carry -1"
+   "detail": "held documents carry -1, value -162"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 34",
-   "detail": "held documents carry 1"
+   "detail": "held documents carry 1, value 100"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 36",
-   "detail": "held documents carry -2"
+   "detail": "held documents carry -2, value -348"
   },
   {
    "check": "R2",
@@ -1035,103 +1157,109 @@
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 43",
-   "detail": "held documents carry -2"
+   "detail": "held documents carry -2, value -404"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 46",
+   "detail": "held documents carry 9, value 800"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 50",
-   "detail": "held documents carry -2"
+   "detail": "held documents carry -2, value -460"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 51",
-   "detail": "held documents carry 45"
+   "detail": "held documents carry 45, value 10530"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 52",
-   "detail": "held documents carry 56"
+   "detail": "held documents carry 56, value 13328"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 53",
-   "detail": "held documents carry 46"
+   "detail": "held documents carry 46, value 11132"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 54",
-   "detail": "held documents carry 58"
+   "detail": "held documents carry 58, value 14268"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 55",
-   "detail": "held documents carry 50"
+   "detail": "held documents carry 50, value 12500"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 56",
-   "detail": "held documents carry 50"
+   "detail": "held documents carry 50, value 12700"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 57",
-   "detail": "held documents carry 56"
+   "detail": "held documents carry 56, value 14448"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 58",
-   "detail": "held documents carry 44"
+   "detail": "held documents carry 44, value 11492.9762"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 59",
-   "detail": "held documents carry 54"
+   "detail": "held documents carry 54, value 14364"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 1, item 9",
-   "detail": "held documents carry 5"
+   "detail": "held documents carry 5, value 344.35"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 15",
-   "detail": "held documents carry 7.5"
+   "detail": "held documents carry 7.5, value 683.85"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 19",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 212"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 31",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 308"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 37",
-   "detail": "held documents carry 10"
+   "detail": "held documents carry 10, value 1736.3"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 44",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 412"
   },
   {
    "check": "R2",
@@ -1143,79 +1271,91 @@
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 51",
-   "detail": "held documents carry 49"
+   "detail": "held documents carry 49, value 11466"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 52",
-   "detail": "held documents carry 50"
+   "detail": "held documents carry 50, value 11900"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 53",
-   "detail": "held documents carry 50"
+   "detail": "held documents carry 50, value 12100"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 54",
-   "detail": "held documents carry 35"
+   "detail": "held documents carry 35, value 8610"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 55",
-   "detail": "held documents carry 30"
+   "detail": "held documents carry 30, value 7500"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 56",
-   "detail": "held documents carry 49"
+   "detail": "held documents carry 49, value 12446"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 57",
-   "detail": "held documents carry 55"
+   "detail": "held documents carry 55, value 14190"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 58",
-   "detail": "held documents carry 52.5"
+   "detail": "held documents carry 52.5, value 13681.5"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 59",
-   "detail": "held documents carry 31"
+   "detail": "held documents carry 31, value 8246"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 2, item 7",
-   "detail": "held documents carry 5"
+   "detail": "held documents carry 5, value 271.6"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 10",
-   "detail": "held documents carry -3"
+   "detail": "held documents carry -3, value -210"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 11",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 148"
   },
   {
    "check": "R2",
    "class": "ACIS",
    "what": "site 3, item 13",
-   "detail": "stock row 62.5, documents give 62.25"
+   "detail": "KOLICINA 62.5, documents give 62.25"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 3, item 13",
+   "detail": "UKUPAN_IZLAZ 0.5, documents give 0.75"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 3, item 13",
+   "detail": "RASPOLOZIVO 62.5, documents give 62.25"
   },
   {
    "check": "R3",
@@ -1227,199 +1367,349 @@
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 15",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 180"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 19",
-   "detail": "held documents carry -2"
+   "detail": "held documents carry -2, value -212"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 2",
-   "detail": "held documents carry -3"
+   "detail": "held documents carry -3, value -114"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 22",
-   "detail": "held documents carry -3"
+   "detail": "held documents carry -3, value -354"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 31",
-   "detail": "held documents carry -2"
+   "detail": "held documents carry -2, value -308"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 32",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 316"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 36",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 348"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 43",
-   "detail": "held documents carry 2"
+   "detail": "held documents carry 2, value 404"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 44",
-   "detail": "held documents carry 5.5"
+   "detail": "held documents carry 5.5, value 1093.925"
   },
   {
    "check": "R2",
    "class": "ACIS",
    "what": "site 3, item 45",
-   "detail": "stock row 60, documents give 53"
+   "detail": "KOLICINA 60, documents give 53"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 51",
-   "detail": "held documents carry 55"
+   "detail": "held documents carry 55, value 12870"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 52",
-   "detail": "held documents carry 39"
+   "detail": "held documents carry 39, value 9282"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 53",
-   "detail": "held documents carry 46"
+   "detail": "held documents carry 46, value 11132"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 54",
-   "detail": "held documents carry 28"
+   "detail": "held documents carry 28, value 6888"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 55",
-   "detail": "held documents carry 35"
+   "detail": "held documents carry 35, value 8750"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 56",
-   "detail": "held documents carry 32"
+   "detail": "held documents carry 32, value 8128"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 57",
-   "detail": "held documents carry 47"
+   "detail": "held documents carry 47, value 12126"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 58",
-   "detail": "held documents carry 60.5"
+   "detail": "held documents carry 60.5, value 15828.425"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 3, item 59",
-   "detail": "held documents carry 23"
+   "detail": "held documents carry 23, value 6118"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 18",
-   "detail": "held documents carry -3"
+   "detail": "held documents carry -3, value -306"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 23",
-   "detail": "held documents carry -3"
+   "detail": "held documents carry -3, value -366"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 29",
-   "detail": "held documents carry -1"
+   "detail": "held documents carry -1, value -146"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 51",
-   "detail": "held documents carry 29"
+   "detail": "held documents carry 29, value 6786"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 52",
-   "detail": "held documents carry 25"
+   "detail": "held documents carry 25, value 5950"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 53",
-   "detail": "held documents carry 39"
+   "detail": "held documents carry 39, value 9438"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 54",
-   "detail": "held documents carry 39"
+   "detail": "held documents carry 39, value 9594"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 55",
-   "detail": "held documents carry 31"
+   "detail": "held documents carry 31, value 7750"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 56",
-   "detail": "held documents carry 60"
+   "detail": "held documents carry 60, value 15240"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 57",
-   "detail": "held documents carry 47"
+   "detail": "held documents carry 47, value 12126"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 58",
-   "detail": "held documents carry 44"
+   "detail": "held documents carry 44, value 11218"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site 4, item 59",
-   "detail": "held documents carry 31"
+   "detail": "held documents carry 31, value 8246"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 5, item 25",
+   "detail": "held documents carry 1, value 0"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 6, item 25",
+   "detail": "no stock row, documents give 0"
   },
   {
    "check": "R2",
    "class": "HELD",
    "what": "site None, item 32",
-   "detail": "held documents carry -1"
+   "detail": "held documents carry -1, value -158"
   },
   {
    "check": "R2",
    "class": "ACIS",
    "what": "site None, item 32",
    "detail": "no stock row, documents give -1"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 1, kind 90001",
+   "detail": "lines 9, net 115790, vat 21731.2, gross 137521.2, cost 115790, retail 239287.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 1, kind 90002",
+   "detail": "lines 3, net 2494, vat 498.8, gross 2992.8, cost 1458, retail 3040.8"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 2, kind 90001",
+   "detail": "lines 9, net 97724, vat 18683.8, gross 116407.8, cost 97724, retail 202546.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 2, kind 90005",
+   "detail": "lines 4, net 1456, vat 291.2, gross 1747.2, cost 1456, retail 3336.96"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 3, kind 90001",
+   "detail": "lines 9, net 87918, vat 16894.8, gross 104812.8, cost 87918, retail 182370.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 3, kind 90006",
+   "detail": "lines 4, net 2780.8, vat 556.16, gross 3336.96, cost 1456, retail 3336.96"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 4, kind 90001",
+   "detail": "lines 9, net 86396, vat 16319.8, gross 102715.8, cost 86396, retail 178730.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202602, site 1, kind 90006",
+   "detail": "lines 4, net 2542, vat 508.4, gross 3050.4, cost 1464, retail 3050.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202602, site 3, kind 90002",
+   "detail": "lines 4, net 1782, vat 356.4, gross 2138.4, cost 940, retail 2138.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202602, site 3, kind 90005",
+   "detail": "lines 4, net 1464, vat 292.8, gross 1756.8, cost 1464, retail 3355.44"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202603, site 1, kind 90001",
+   "detail": "lines 4, net 4398.95, vat 845.355, gross 5244.305, cost 4398.95, retail 9303.5"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202603, site 4, kind 90002",
+   "detail": "lines 4, net 2782, vat 503.6, gross 3285.6, cost 1604, retail 3285.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202604, site 1, kind 90006",
+   "detail": "lines 5, net 3440, vat 627.6, gross 4067.6, cost 1974.8826, retail 4067.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202604, site 3, kind 90001",
+   "detail": "lines 2, net 3448.35, vat 689.67, gross 4138.02, cost 3448.35, retail 8058.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202604, site 3, kind 90005",
+   "detail": "lines 5, net 1996, vat 364.4, gross 2360.4, cost 1980, retail 4474.36"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202605, site 4, kind 90002",
+   "detail": "lines 1, net 433.2, vat 86.64, gross 519.84, cost 262, retail 547.2"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 1, kind 90001",
+   "detail": "lines 3, net 800, vat 160, gross 960, cost 800, retail 3749.76"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 1, kind 90002",
+   "detail": "lines 4, net 1993.2, vat 398.64, gross 2391.84, cost 1188.4078, retail 2499.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 2, kind 90001",
+   "detail": "lines 4, net 4583.25, vat 0, gross 4583.25, cost 4583.25, retail 10781.1"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 4, kind 90001",
+   "detail": "lines 1, net 1000, vat 200, gross 1200, cost 1000, retail 2736"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 5, kind 90005",
+   "detail": "lines 1, net 0, vat 0, gross 0, cost 0, retail 0"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site None, kind 90002",
+   "detail": "lines 1, net 287.7, vat 57.54, gross 345.24, cost 158, retail 345.24"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period None, site 1, kind 90002",
+   "detail": "lines 1, net 295.05, vat 59.01, gross 354.06, cost 162, retail 354.06"
   },
   {
    "check": "R6",
@@ -1452,10 +1742,28 @@
    "detail": "the newest price is on a list that was held back"
   },
   {
+   "check": "R6",
+   "class": "REVIEW",
+   "what": "site 1, item 8",
+   "detail": "ACIS already shows the price that is valid from 2099-01-01; the new system will not"
+  },
+  {
    "check": "R8",
    "class": "REVIEW",
    "what": "ZAGLAVLJE 100001633",
    "detail": "ACIS_SKIPS_NULL_COUNTER_SITE counted here, not in ACIS stock"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ARTIKAL_BARKOD 100001661",
+   "detail": "BARCODE_REPEATED 8600000000001"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001690",
+   "detail": "CORRECTION_NOT_COUNTED empty quantity, not counted by ACIS either"
   },
   {
    "check": "R8",
@@ -1468,6 +1776,12 @@
    "class": "REVIEW",
    "what": "ZAGLAVLJE 100001635",
    "detail": "COUNTER_SITE_UNUSABLE 1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001653",
+   "detail": "COUNTER_SITE_UNUSABLE 777"
   },
   {
    "check": "R8",
@@ -1495,9 +1809,45 @@
   },
   {
    "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001666",
+   "detail": "DOCUMENT_WITHOUT_LINES "
+  },
+  {
+   "check": "R8",
    "class": "HELD",
    "what": "ZAGLAVLJE 100001619",
    "detail": "DOCUMENT_WITHOUT_SITE OBJEKAT_ID None"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001671",
+   "detail": "EXCHANGE_RATE_IGNORED -1 loaded as 1"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001667",
+   "detail": "EXCHANGE_RATE_MISSING EUR, rate 0"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001685",
+   "detail": "FARMER_COMPENSATION 80 is inside the VAT amount"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001669",
+   "detail": "FOREIGN_CURRENCY EUR, rate 117.2 as in ACIS, direction not known"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL_GRUPA 3",
+   "detail": "GROUP_PARENT_BROKEN 4"
   },
   {
    "check": "R8",
@@ -1771,6 +2121,12 @@
   },
   {
    "check": "R8",
+   "class": "REVIEW",
+   "what": "VRSTA_DOKUMENTA 95001",
+   "detail": "LINES_IN_ANOTHER_TABLE ORDER"
+  },
+  {
+   "check": "R8",
    "class": "HELD",
    "what": "ZAGLAVLJE 100001623",
    "detail": "LINE_IN_AND_OUT 2 in, 1 out"
@@ -1780,6 +2136,18 @@
    "class": "HELD",
    "what": "DNEVNIK 100001625",
    "detail": "LINE_IN_AND_OUT 2 in, 1 out"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001677",
+   "detail": "LINE_TAX_UNKNOWN 4"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001679",
+   "detail": "LINE_TAX_UNKNOWN 4"
   },
   {
    "check": "R8",
@@ -1855,6 +2223,36 @@
   },
   {
    "check": "R8",
+   "class": "REVIEW",
+   "what": "POSLOVNI_PARTNER 8",
+   "detail": "PARTNER_PRICE_RANK_UNCLEAR rank 1, price list 4 not assigned"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "POSLOVNI_PARTNER 9",
+   "detail": "PARTNER_PRICE_RANK_UNCLEAR rank 10, price list 4 not assigned"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001673",
+   "detail": "PAYMENT_TERMS_UNUSUAL 4000 days, no due date loaded"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001675",
+   "detail": "PAYMENT_TERMS_UNUSUAL -5 days, no due date loaded"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001660",
+   "detail": "PIECES_DO_NOT_DIVIDE 0.0005 / 6"
+  },
+  {
+   "check": "R8",
    "class": "HELD",
    "what": "CENOVNIK 23",
    "detail": "PRICE_LIST_FOR_SUBITEMS "
@@ -1892,8 +2290,44 @@
   {
    "check": "R8",
    "class": "REVIEW",
+   "what": "DNEVNIK 100001688",
+   "detail": "QUANTITY_EMPTY ACIS leaves the line out of its cost sum"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001647",
+   "detail": "RESERVATION_FOR_UNKNOWN_SITE 6"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "OBJEKAT 6",
+   "detail": "SITE_KIND_NOT_IN_CROSSWALK 7"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "TARIFA 4",
+   "detail": "TAX_NOT_IN_CROSSWALK rate 8"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "JEDINICA_MERE 3",
+   "detail": "TEXT_MAY_BE_DAMAGED OPIS: ?TAP"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
    "what": "ARTIKAL 39",
    "detail": "TEXT_MAY_BE_DAMAGED NAZIV: KREVET ?EREMO"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001691",
+   "detail": "TEXT_MAY_BE_DAMAGED NAPOMENA: Ku?a na uglu"
   }
  ]
 }

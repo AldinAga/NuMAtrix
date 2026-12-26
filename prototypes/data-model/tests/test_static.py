@@ -5,13 +5,15 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from common import Refused, open_target  # noqa: E402
+from migrate import unique_codes  # noqa: E402
 
 RULES = {"same", "text", "flag", "not_flag", "ref", "custom", ""}
-DISPOSITIONS = {"mapped", "compared", "derived", "technical", "later", "open", "drop_candidate", "not_carried"}
+DISPOSITIONS = {"mapped", "read", "compared", "derived", "technical", "later", "open", "drop_candidate", "not_carried"}
 
 
 def schema():
@@ -55,6 +57,19 @@ class Static(unittest.TestCase):
         for name in ("postgres", "numatrix", "production"):
             with self.assertRaises(Refused):
                 open_target(1, name)
+
+    def test_the_environment_cannot_move_the_target_to_another_computer(self):
+        with mock.patch.dict(sys.modules, psycopg=mock.MagicMock()) as modules:
+            open_target(1, "nxr_bench_x")
+            connect = modules["psycopg"].connect
+        self.assertEqual((connect.call_args.kwargs["host"], connect.call_args.kwargs["hostaddr"]), ("127.0.0.1",) * 2)
+
+    def test_repeated_codes_stay_unique_and_short_enough(self):
+        rows = [{"ID": i, "C": c} for i, c in ((1, "X" * 10), (2, "X" * 10), (3, None), (4, " "), (5, "ACIS~3"), (6, "A"))]
+        codes = unique_codes(rows, "C", 10)
+        self.assertEqual(len(set(codes.values())), len(rows))
+        self.assertLessEqual(max(map(len, codes.values())), 10)
+        self.assertEqual((codes[5], codes[6]), ("ACIS~3", "A"))
 
     def test_crosswalk_is_complete_in_itself(self):
         walk = json.loads((HERE / "mapping" / "crosswalk.sample.json").read_text(encoding="utf-8"))

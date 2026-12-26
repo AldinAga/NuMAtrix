@@ -1,15 +1,15 @@
 # Data model and trial migration
 
-Disposable prototype for BATCH-0012 ([ADR-0001](../../docs/adr/0001-discovery-before-production-code.md)). It is never promoted to production. All data is invented. The programs refuse every database they did not make themselves: the source must be a local file built by the [parity tool](../../parity/README.md) and marked as the invented sample, the target must be a PostgreSQL database on this computer named `nxr_bench_...`. Running it on real data needs the owner's approval and a change of code.
+Disposable prototype for BATCH-0012 ([ADR-0001](../../docs/adr/0001-discovery-before-production-code.md)). It is never promoted to production. All data is invented. The source must be a local file built by the [parity tool](../../parity/README.md) and marked as the invented sample. The target must be an empty PostgreSQL database on this computer, recognised only by its name `nxr_bench_...`. Running it on real data needs the owner's approval and a change of code.
 
 Design: [DATA-MODEL](../../docs/database/new-model/DATA-MODEL.md), [MIGRATION-MAPPING](../../docs/database/new-model/MIGRATION-MAPPING.md), [RECONCILIATION](../../docs/database/new-model/RECONCILIATION.md).
 
 | File | Purpose |
 |---|---|
-| `schema/` | The model: `core.sql` and `import.sql` for both engines, `postgres.sql` for PostgreSQL |
+| `schema/` | The model: `core.sql` and `import.sql` for both engines, `postgres.sql` for PostgreSQL, which closes posted documents and therefore runs after the data |
 | `mapping/acis-to-nexoris.csv` | Every column of 18 ACIS tables and what happens to it |
 | `mapping/crosswalk.sample.json` | Meaning of the codes in the invented sample |
-| `sample.py` | Fills an empty ACIS structure through ACIS's own triggers and procedures; `--defects` adds damage |
+| `sample.py` | Fills an empty ACIS structure through ACIS's own triggers and procedures; `--defects` adds damage and unusual rows |
 | `migrate.py` | Loads the sample into an empty model |
 | `reconcile.py` | Compares the result with the source |
 | `results/` | Output of the runs described in the [report](../../docs/batches/BATCH-0012-REPORT.md) |
@@ -35,4 +35,4 @@ python reconcile.py sample.fdb nxr_bench_sample --report result.json   # exit co
 python -m unittest discover -s prototypes/data-model/tests
 ```
 
-Without engines only `test_static.py` runs. `NXR_BENCH` (the bench) and `NXR_PG_PORT` turn on `test_engines.py`, which also needs `pg_dump` in `PGBIN`. `NXR_FB5` (an unpacked Firebird 5) turns on `test_firebird.py`. GitHub runs none of the engine tests, because the bench needs the MAIN export.
+Without engines only `test_static.py` runs. `NXR_BENCH` (the bench) and `NXR_PG_PORT` turn on `test_engines.py`, which also needs `pg_dump` in `PGBIN`. `NXR_FB5` (an unpacked Firebird 5) turns on `test_firebird.py`. GitHub runs only the static checks, because the bench needs the MAIN export. The engine tests take about 90 seconds; separate runs of single tests can share the server, but each needs its own copy of the bench.

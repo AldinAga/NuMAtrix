@@ -1,4 +1,4 @@
-"""Opening the two databases. Both openers refuse anything that this prototype did not make itself."""
+"""Opening the two databases: a source with the mark of the invented sample, a target on this computer by name."""
 import csv
 import sys
 from pathlib import Path
@@ -57,8 +57,9 @@ class Source:
 
 def open_target(port, database):
     """A throwaway PostgreSQL database on this machine, recognised by its name."""
-    import psycopg
-
     if not database.startswith(TARGET_PREFIX):
         raise Refused(f"the target database must be named {TARGET_PREFIX}...")
-    return psycopg.connect(host="127.0.0.1", port=port, user="admin", dbname=database)
+    import psycopg
+
+    # hostaddr as well, because the environment variable PGHOSTADDR would otherwise win over host
+    return psycopg.connect(host="127.0.0.1", hostaddr="127.0.0.1", port=port, user="admin", dbname=database)

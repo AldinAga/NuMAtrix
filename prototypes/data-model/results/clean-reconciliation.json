@@ -104,13 +104,36 @@
   },
   "totals": {
    "groups": 135,
-   "gross": "2082725.4220"
+   "gross": "2082785.4220",
+   "held": {
+    "lines": "0",
+    "net": "0",
+    "vat": "0",
+    "gross": "0",
+    "cost": "0",
+    "retail": "0"
+   },
+   "held_documents_of_unknown_kind": 0
   },
-  "fields_compared": 21866,
+  "documents_by_mark": {
+   "kind 875, PROKNJIZEN 0, STORNO 0": 1,
+   "kind 90001, PROKNJIZEN 0, STORNO 0": 50,
+   "kind 90002, PROKNJIZEN 0, STORNO 0": 105,
+   "kind 90003, PROKNJIZEN 0, STORNO 0": 7,
+   "kind 90004, PROKNJIZEN 0, STORNO 0": 19,
+   "kind 90005, PROKNJIZEN 0, STORNO 0": 42,
+   "kind 90006, PROKNJIZEN 0, STORNO 0": 42,
+   "kind 90010, PROKNJIZEN 0, STORNO 0": 13,
+   "kind 90011, PROKNJIZEN 0, STORNO 0": 14,
+   "kind 90015, PROKNJIZEN 0, STORNO 0": 10
+  },
+  "lines_where_net_plus_vat_is_off_by_rounding": 0,
+  "fields_compared": 24232,
   "prices": {
+   "entries": 1020,
    "places": 180,
    "stock_rows_equal": 243,
-   "partner_prices": 90
+   "partners_with_a_list": 1
   },
   "issues": {
    "INFO PIECES_DO_NOT_DIVIDE": 8,
@@ -118,6 +141,7 @@
   },
   "columns_with_data_not_carried": {
    "TARIFA.SIFRA": 3,
+   "TARIFA.OD_DATUMA": 1,
    "TARIFA.DO_DATUMA": 1,
    "TARIFA.VRSTA_TARIFE": 3,
    "NACIN_PLACANJA.NEGOTOVINA": 2,
@@ -148,8 +172,7 @@
    "ZAGLAVLJE.DATUM_UGOVORA": 1,
    "ZAGLAVLJE.DATUM_NARUDZBENICE": 1,
    "ZAGLAVLJE.DATUM_OKVIRNOG_SPORAZUMA": 1,
-   "DNEVNIK.CENA_FORMIRANA": 6,
-   "DNEVNIK.TARIFA_ULAZ_ID": 2
+   "DNEVNIK.CENA_FORMIRANA": 6
   }
  },
  "findings": [

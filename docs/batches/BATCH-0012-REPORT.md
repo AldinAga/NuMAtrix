@@ -6,7 +6,7 @@ Ovo je predlog i mali probni program. Svi podaci su izmišljeni. Produkcijski se
 
 ## Zaključak
 
-Predložena je baza za artikle, cene, objekte, partnere, stanje robe i dokumente. Izmišljena firma je uneta u praznu ACIS bazu, preneta u novu i upoređena polje po polje: **nema nijedne neobjašnjene razlike**. To pokazuje da postupak radi, a ne da će stvarni podaci proći bez pitanja.
+Predložena je baza za artikle, cene, objekte, partnere, stanje robe i dokumente. Izmišljena firma je uneta u praznu ACIS bazu, preneta u novu i upoređena polje po polje: **nijedna razlika nije nastala u prenosu**. Program je izdvojio 10 promena cene kod kojih neto i PDV u samom ACIS-u ne daju bruto; uzrok je opisan u nalazu 3. To pokazuje da postupak radi, a ne da će stvarni podaci proći bez pitanja.
 
 | Šta | Gde |
 |---|---|
@@ -21,7 +21,7 @@ Predložena je baza za artikle, cene, objekte, partnere, stanje robe i dokumente
 - Stanje robe se računa samo iz promena koje se ne mogu naknadno menjati. Greška se ispravlja novim dokumentom.
 - Jedan dokument sa stanjima umesto dva skupa tabela, početnog i konačnog.
 - Prenos ništa ne pogađa. Ako značenje šifre nije potvrđeno, ceo dokument se zadržava i ispisuje.
-- Drugi program zatim poredi novu bazu sa ACIS-om. Do kraja probnog rada to se ponavlja svake noći.
+- Drugi program zatim poredi novu bazu sa ACIS-om: stanje, iznose, sve cene sa datumima i svako preneto polje. Do kraja probnog rada to se ponavlja svake noći.
 - Model radi na PostgreSQL-u 18 i na Firebirdu 5, jer baza još nije izabrana.
 
 ## Provere
@@ -29,10 +29,11 @@ Predložena je baza za artikle, cene, objekte, partnere, stanje robe i dokumente
 | Provera | Rezultat |
 |---|---|
 | Ispravni podaci, oba skupa knjiženja | 303 dokumenta i 853 stavke u svakom; 0 razlika; količina ista kao u ACIS-u na sva 243 mesta (artikal i objekat) |
-| Podaci sa namernim greškama | Loši redovi su zadržani ili prijavljeni, a ostatak se i dalje slaže. Tri vrste greške ACIS nije ni dozvolio da se unesu |
-| Namerno pokvarena nova baza | Svaka od 35 izmena otkrivena je baš onom proverom koja je za nju predviđena |
+| Podaci sa greškama i neobičnim redovima | Loši redovi su zadržani ili prijavljeni, nijedan ne prekida prenos, a ostatak se i dalje slaže. Tri vrste greške ACIS nije ni dozvolio da se unesu |
+| Namerno pokvarena nova baza | Otkrivena je svaka od 51 pripremljene izmene, i izmena vrednosti u svakoj koloni nove baze koja nosi prenete podatke |
 | Veći obim | 90.900 dokumenata i 255.900 stavki: prenos 49 sekundi, poređenje 85 sekundi, po jedno merenje na računaru u oblaku |
-| Kolone | Svih 988 kolona iz 18 tabela ima upisanu odredbu; 138 se prenosi, a za 202 značenje nije poznato |
+| Kolone | Svih 988 kolona iz 18 tabela ima upisanu odredbu; 129 se prenosi, 9 odlučuje o postupku, a za 202 značenje nije poznato |
+| Nezavisna provera | PREGLED |
 
 Izlaz programa: [results](../../prototypes/data-model/results/).
 
@@ -40,10 +41,12 @@ Izlaz programa: [results](../../prototypes/data-model/results/).
 
 Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima nije provereno.
 
-1. **Promena broja komada u paketu menja staro stanje robe**, jer ACIS i stare prodaje deli današnjim brojem.
+1. **Promena broja komada u paketu menja staro stanje robe**, jer ACIS i stare prodaje deli današnjim brojem. Menja se i prosečna nabavna cena.
 2. Kada objekat ima poseban objekat za rezervacije, a dokument prazno polje drugog objekta, ACIS taj dokument bez upozorenja ne računa u stanje.
 3. Uz jedno podešavanje, PDV kod promene cene računa se na iznos koji već sadrži PDV: 4,00 umesto 3,33 na razliku od 20,00.
 4. Podrazumevana valuta je 0 u konačnom, a 1 u početnom skupu, pa valuta 1 možda znači da je niko nije izabrao.
+5. Ako objekat ima poseban objekat za rezervacije, a za artikal ništa nije rezervisano, ACIS u polja za rezervisano i raspoloživo upisuje prazno umesto nule. Izveštaj koji sabira ta polja može da preskoči takve artikle.
+6. ACIS u stanje upisuje cenu iz najnovijeg cenovnika i kada on tek treba da počne da važi.
 
 ## Šta nije dokazano
 
@@ -51,7 +54,10 @@ Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima n
 - Poređenje ne može da otkrije pogrešno upisano značenje šifre. To potvrđuju ljudi (R-39).
 - Za kolone koje se ne prenose, razlog je upisan prema nazivu, bez proučavanja svake.
 - Obračun nabavne cene u novom sistemu, knjiženje, plaćanja, fiskalni računi i kupci iz maloprodaje nisu obuhvaćeni.
+- Koji iznosi važe kod popisa, smer kursa i PDV na prenosnicama potvrđuje računovođa (pitanja 17 do 19).
+- Svi dokumenti se prenose kao proknjiženi, jer ih ACIS tako računa u stanje. Promet se zato ne sme čitati iz nove baze dok se ne objasne ACIS oznake (pitanje 7).
 - Lista prihvaćenih razlika i plan konačnog prelaska nisu napravljeni.
+- Zaštita proknjiženih dokumenata postoji samo za PostgreSQL.
 - Testovi sa bazama ne rade na GitHubu, jer traže ACIS izvoz koji nije u repozitorijumu.
 
 ## Zavisnosti

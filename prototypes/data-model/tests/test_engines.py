@@ -5,7 +5,7 @@
 NXR_BENCH is made by `parity/parity.py build`; the PostgreSQL server is a throwaway one on 127.0.0.1
 with the user `admin`. Without both variables these tests are skipped.
 """
-import json
+import functools
 import os
 import subprocess
 import sys
@@ -16,6 +16,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
+DATABASE = f"nxr_bench_t{os.getpid()}_"  # two runs can share a server; each needs its own copy of the bench
 BENCH, PORT = os.environ.get("NXR_BENCH"), int(os.environ.get("NXR_PG_PORT", 0))
 WALK = HERE / "mapping" / "crosswalk.sample.json"
 
@@ -66,17 +67,53 @@ FAULTS = [
      "AND valid_from = '2026-01-01'", "R6"),
     ("price currency", "UPDATE price_list_entry SET currency_code = 'EUR' WHERE item_id = 8", "R6"),
     ("reservation lost", "DELETE FROM stock_reservation WHERE item_id = 21", "R2"),
+    ("old prices raised", "UPDATE price_list_entry SET price_net = price_net + 100 WHERE valid_from = '2026-01-01'", "R6"),
+    ("old prices lost", "DELETE FROM price_list_entry WHERE valid_from = '2026-01-01' AND price_list_id = 1", "R6"),
+    ("prices valid from another day", "UPDATE price_list_entry SET valid_from = valid_from + 60", "R6"),
+    ("currency of a partner's list", "UPDATE price_list_entry SET currency_code = 'EUR' WHERE price_list_id = 4", "R6"),
+    ("invented tax of an item", "INSERT INTO item_tax VALUES (1, '2026-06-01', 3)", "R5"),
+    ("invented tax rate", "INSERT INTO tax_rate VALUES (1, '2026-06-01', 25)", "R5"),
+    ("invented barcode", "INSERT INTO item_barcode VALUES ('999', 4, false)", "R5"),
+    ("invented pieces per unit", "INSERT INTO item_packaging VALUES (20, 12)", "R5"),
+    ("lines in the other order", "UPDATE document_line SET line_no = -line_no; UPDATE document_line l SET line_no = 1 + line_no - "
+     "(SELECT MIN(line_no) FROM document_line m WHERE m.document_id = l.document_id)", "R5"),
+    ("due date without payment terms", "UPDATE document SET due_date = document_date WHERE due_date IS NULL", "R5"),
+    ("document with a new number", "UPDATE document SET series_id = 1, series_number = id", "R5"),
+    ("document of a shop's computer", "UPDATE document SET origin_node = 'X', origin_number = id", "R5"),
+    ("document marked as new", "UPDATE document SET origin = 'NATIVE', status = 'DRAFT'", "R5"),
+    ("kind of a movement", "UPDATE stock_movement SET kind = 'VALUE' WHERE kind = 'RETAIL'", "R5"),
+    ("messages lost", "DELETE FROM import_issue", "R8"),
+    ("everything held back without a word", "INSERT INTO import_quarantine SELECT source_table, source_id, 'X' FROM import_map WHERE "
+     "source_table IN ('ZAGLAVLJE', 'DNEVNIK'); DELETE FROM import_map WHERE source_table IN ('ZAGLAVLJE', 'DNEVNIK'); "
+     "DELETE FROM stock_balance; DELETE FROM stock_movement; DELETE FROM stock_reservation; DELETE FROM document_line_discount; "
+     "DELETE FROM document_link; DELETE FROM import_document_flags; DELETE FROM document_line; DELETE FROM document", "R1"),
 ]
-# What the schema itself must refuse, on PostgreSQL. The movement rules hold on top of the application.
-REFUSED = [
-    "UPDATE stock_movement SET quantity = 1",
-    "DELETE FROM stock_movement",
-    "TRUNCATE stock_movement",
+# Columns that hold nothing about ACIS, so a change in them is not a difference.
+NOT_COMPARED = {"import_run.id", "import_run.started_at", "import_issue.id", "import_issue.detail", "stock_movement.id",
+                "stock_reservation.id"}
+# The schema accepts these only together with another column; FAULTS changes them.
+NOT_ALONE = {"document.series_id", "document.series_number", "document.origin_node", "document.origin_number", "document.origin",
+             "stock_movement.kind"}
+# What PostgreSQL must refuse. CLOSED: posted documents and stock. WRONG: rows that contradict each other.
+SERIES = "INSERT INTO document_series (id, site_id, document_kind_id, series_year) VALUES (1, 2, 90002, 2026); "
+CLOSED = [
+    "UPDATE stock_movement SET quantity = 1", "DELETE FROM stock_movement", "TRUNCATE stock_movement",
+    "UPDATE stock_reservation SET quantity = 1", "DELETE FROM stock_reservation",
+    "UPDATE document SET status = 'DRAFT'", "UPDATE document SET document_date = document_date + 1", "DELETE FROM document",
+    "UPDATE document_line SET net_amount = 2 * net_amount", "DELETE FROM document_line_discount",
+    "INSERT INTO document_line_discount SELECT MIN(id), 9, 1, 1 FROM document_line",
+    "UPDATE document_line SET document_id = document_id + 1", "TRUNCATE document CASCADE",
+]
+WRONG = [
     "INSERT INTO stock_movement (document_id, document_line_id, site_id, item_id, movement_date, kind, quantity, cost_amount, "
     "retail_amount) SELECT l.document_id, l.id, d.site_id + 1, l.item_id, d.document_date, 'QUANTITY', 1, 0, 0 FROM document_line l "
     "JOIN document d ON d.id = l.document_id LEFT JOIN stock_movement m ON m.document_line_id = l.id WHERE m.id IS NULL LIMIT 1",
     "INSERT INTO document (document_kind_id, site_id, status, origin, display_number, document_date, currency_code) "
     "VALUES (90002, 1, 'POSTED', 'NATIVE', 'X', '2026-06-01', 'RSD')",
+    SERIES + "INSERT INTO document (document_kind_id, site_id, status, origin, display_number, document_date, currency_code, series_id, "
+    "series_number) VALUES (90002, 1, 'POSTED', 'NATIVE', 'X', '2026-06-01', 'RSD', 1, 1)",  # a number of another site
+    "UPDATE document SET reverses_document_id = (SELECT MIN(id) FROM document) WHERE id > (SELECT MIN(id) FROM document)",
+    "UPDATE document SET reverses_document_id = id",
     "UPDATE document SET counter_site_id = site_id",
     "UPDATE document SET partner_id = 5 WHERE partner_address_id IS NOT NULL",
     "UPDATE document SET exchange_rate = 0",
@@ -107,21 +144,28 @@ class Engines(unittest.TestCase):
     @classmethod
     def new_database(cls, name):
         with cls.psycopg.connect(host="127.0.0.1", port=PORT, user="admin", dbname="postgres", autocommit=True) as admin:
-            admin.execute(f"DROP DATABASE IF EXISTS nxr_bench_t_{name}")
-            admin.execute(f"CREATE DATABASE nxr_bench_t_{name}")
+            admin.execute(f"DROP DATABASE IF EXISTS {DATABASE}{name}")
+            admin.execute(f"CREATE DATABASE {DATABASE}{name}")
         cls.addClassCleanup(cls.drop_database, name)
 
     @classmethod
     def drop_database(cls, name):
         with cls.psycopg.connect(host="127.0.0.1", port=PORT, user="admin", dbname="postgres", autocommit=True) as admin:
-            admin.execute(f"DROP DATABASE IF EXISTS nxr_bench_t_{name}")
+            admin.execute(f"DROP DATABASE IF EXISTS {DATABASE}{name}")
 
     @classmethod
     def load(cls, name, source=None):
-        return cls.migrate.migrate(cls.source[source or name], f"nxr_bench_t_{name}", PORT, WALK)
+        return cls.migrate.migrate(cls.source[source or name], DATABASE + name, PORT, WALK)
+
+    def open_source(self, name):
+        """The source does not change while the target is broken again and again, so each query runs once."""
+        source = self.reconcile.Source(self.source[name])
+        self.addCleanup(source.close)
+        source.rows = functools.cache(source.rows)
+        return source
 
     def result(self, name):
-        return self.reconcile.reconcile(self.source[name], f"nxr_bench_t_{name}", PORT, WALK)
+        return self.reconcile.reconcile(self.source[name], DATABASE + name, PORT, WALK)
 
     def test_clean_sample_has_no_unexplained_difference(self):
         for name in ("clean", "initial"):
@@ -140,49 +184,117 @@ class Engines(unittest.TestCase):
         seen = {code.split()[1] for code in got["figures"]["issues"]}
         self.assertLessEqual({
             "DOCUMENT_KIND_NOT_IN_CROSSWALK", "DOCUMENT_WITHOUT_DATE", "DOCUMENT_WITHOUT_SITE", "ITEM_NOT_LOADED",
-            "ITEM_WITHOUT_UNIT", "LINE_IN_AND_OUT", "PRICE_LIST_FOR_SUBITEMS", "ITEM_CODE_BLANK", "ITEM_CODE_REPEATED",
+            "ITEM_WITHOUT_UNIT", "LINE_IN_AND_OUT", "PRICE_LIST_FOR_SUBITEMS", "CODE_BLANK", "CODE_REPEATED",
             "PRICE_REPLACED_SAME_DAY", "PRICE_LIST_NOT_FOR_USE", "ACIS_SKIPS_NULL_COUNTER_SITE", "COST_SIGN_DIFFERS",
             "COUNTER_SITE_UNUSABLE", "DOCUMENT_NUMBER_REPEATED", "NET_PLUS_VAT_IS_NOT_GROSS", "PARTNER_FLAG_UNKNOWN",
-            "TEXT_MAY_BE_DAMAGED"}, seen)
+            "TEXT_MAY_BE_DAMAGED", "BARCODE_REPEATED", "EXCHANGE_RATE_MISSING", "FOREIGN_CURRENCY", "EXCHANGE_RATE_IGNORED",
+            "FARMER_COMPENSATION", "GROUP_PARENT_BROKEN", "LINES_IN_ANOTHER_TABLE", "LINE_TAX_UNKNOWN", "PAYMENT_TERMS_UNUSUAL",
+            "PARTNER_PRICE_RANK_UNCLEAR", "RESERVATION_FOR_UNKNOWN_SITE", "QUANTITY_EMPTY", "CORRECTION_NOT_COUNTED",
+            "DOCUMENT_WITHOUT_LINES", "PIECES_DO_NOT_DIVIDE"}, seen)
         stock = {f["what"]: f["detail"] for f in got["findings"] if f["class"] == "ACIS" and f["check"] == "R2"}
         self.assertIn("2 stock rows", stock["site 2, item 44"])     # the row that was entered twice
         self.assertIn("site 3, item 45", stock)                     # the row changed by hand
         self.assertIn("site 3, item 13", stock)                     # pieces per unit changed after the sales
+        for place in ("site 1, item 26", "site 2, item 26", "site 5, item 26", "site 5, item 27", "site 5, item 28", "site 3, item 12"):
+            self.assertNotIn(place, stock)                          # unusual reservations: the same as in ACIS
+        with self.reconcile.open_target(PORT, DATABASE + "defects") as target:
+            def one(sql):
+                return target.execute(sql).fetchall()
+            self.assertEqual(one("SELECT site_id, SUM(quantity) FROM stock_reservation WHERE item_id = 12 GROUP BY 1"), [(3, 1)])
+            self.assertEqual(one("SELECT site_id, quantity FROM stock_balance WHERE site_id = 5 ORDER BY item_id"), [(5, 4)] * 3)
+            self.assertEqual(one("SELECT id, parent_id FROM item_group WHERE id > 2 ORDER BY id"), [(3, None), (4, 3), (5, 3)])
+            self.assertEqual(one("SELECT COUNT(*) FROM price_list_entry e JOIN price_list l ON l.id = e.price_list_id "
+                                 "WHERE l.code = 'PARTNER-4'"), [(90,)])  # a list that lost the day for the site
+            self.assertEqual(one("SELECT tax_category_id FROM document_line WHERE item_id = 48 AND tax_category_id = 2"), [(2,)])
+        self.assertIn("OBJEKAT.TEKST_ZA_STAMPU_ZAGLAVLJA", got["figures"]["columns_with_data_not_carried"])
 
     def test_acis_itself_refuses_lines_without_item_or_header(self):
         self.assertEqual([r.split(":")[0] for r in self.refused["defects"]],
                          ["ITEM_MISSING", "ITEM_ZERO", "LINE_WITHOUT_HEADER"])
 
     def test_every_planted_fault_is_noticed(self):
-        walk = json.loads(WALK.read_text(encoding="utf-8"))
-        source = self.reconcile.Source(self.source["clean"])
-        self.addCleanup(source.close)
-        with self.reconcile.open_target(PORT, "nxr_bench_t_clean") as target:
+        source = self.open_source("clean")
+        with self.reconcile.open_target(PORT, DATABASE + "clean") as target:
             for what, sql, check in FAULTS:
                 with self.subTest(what):
                     target.execute("SET LOCAL session_replication_role = replica")  # past triggers and foreign keys
                     changed = target.execute(sql.split(";")[-1] if ";" not in sql else sql)
                     self.assertNotEqual(changed.rowcount, 0, "the fault changed nothing")
-                    got = self.reconcile.Reconciliation(source, target, walk).run()
+                    got = self.reconcile.Reconciliation(source, target, WALK.read_bytes()).run()
                     self.assertFalse(got["loaded_correctly"])
                     self.assertIn(check, {f["check"] for f in got["findings"] if f["class"] == "LOAD"})
                 target.rollback()
 
     def test_hiding_a_held_row_is_noticed(self):
-        walk = json.loads(WALK.read_text(encoding="utf-8"))
-        source = self.reconcile.Source(self.source["defects"])
-        self.addCleanup(source.close)
-        with self.reconcile.open_target(PORT, "nxr_bench_t_defects") as target:
+        source = self.open_source("defects")
+        with self.reconcile.open_target(PORT, DATABASE + "defects") as target:
             target.execute("DELETE FROM import_quarantine WHERE source_table = 'ZAGLAVLJE'")
-            got = self.reconcile.Reconciliation(source, target, walk).run()
+            got = self.reconcile.Reconciliation(source, target, WALK.read_bytes()).run()
             self.assertIn("R1", {f["check"] for f in got["findings"] if f["class"] == "LOAD"})
             target.rollback()
 
     def test_schema_refuses_wrong_rows(self):
-        with self.reconcile.open_target(PORT, "nxr_bench_t_clean") as target:
-            for sql in REFUSED:
-                with self.subTest(sql[:70]), self.assertRaises(self.psycopg.IntegrityError):
-                    target.execute(sql)
+        with self.reconcile.open_target(PORT, DATABASE + "clean") as target:
+            for sql in CLOSED + WRONG:
+                with self.subTest(sql[:70]):
+                    if sql in WRONG:  # the keys and checks have to refuse it without help from the triggers
+                        target.execute("ALTER TABLE document DISABLE TRIGGER USER")
+                    with self.assertRaises(self.psycopg.IntegrityError):
+                        target.execute(sql)
+                target.rollback()
+
+    def test_a_draft_can_still_be_changed(self):
+        with self.reconcile.open_target(PORT, DATABASE + "clean") as target:
+            target.execute("INSERT INTO document (id, document_kind_id, site_id, status, origin, display_number, document_date, "
+                           "currency_code) VALUES (5, 90002, 1, 'DRAFT', 'NATIVE', 'X', '2026-06-01', 'RSD')")
+            target.execute("INSERT INTO document_line SELECT 5, 5, 1, item_id, direction, quantity, list_price_net, list_price_gross, "
+                           "net_amount, vat_amount, gross_amount, tax_category_id, unit_cost, cost_amount, retail_price_gross, "
+                           "retail_amount, note FROM document_line LIMIT 1")
+            for sql in ("UPDATE document_line SET quantity = 7 WHERE id = 5", "UPDATE document SET note = 'x' WHERE id = 5",
+                        "DELETE FROM document_line WHERE id = 5", "DELETE FROM document WHERE id = 5"):
+                self.assertEqual(target.execute(sql).rowcount, 1, sql)
+            target.rollback()
+
+    def test_a_change_in_any_column_is_noticed(self):
+        """One value of every column is changed, so no field can be loaded without being checked."""
+        source = self.open_source("clean")
+        words = ["'WAREHOUSE'", "'RETAIL'", "'SERVICE'", "'GOODS'", "'DRAFT'", "'NATIVE'", "'IN'", "'OUT'", "'SALE'", "'PURCHASE'",
+                 "'VALUE'", "'NONE'", "'SETTLES'", "'INITIAL'", "'FIX'", "'EUR'", "'RSD'"]
+        with self.reconcile.open_target(PORT, DATABASE + "clean") as target:
+            columns = target.execute("SELECT table_name, column_name, data_type FROM information_schema.columns "
+                                     "WHERE table_schema = 'public' ORDER BY 1, ordinal_position").fetchall()
+            for table, column, kind in columns:
+                if f"{table}.{column}" in NOT_COMPARED | NOT_ALONE or not target.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone():
+                    continue
+                values = {"boolean": [f"NOT {column}"], "date": [f"COALESCE({column}, '2026-01-01') + 1"],
+                          "timestamp without time zone": ["now()"]}.get(kind) or (
+                    [f"COALESCE({column}, '') || 'x'", "'x'", *words] if "char" in kind
+                    else [f"COALESCE({column}, 0) + 1", f"{column} - 1", f"{column} + 1000000", "9"])
+                with self.subTest(f"{table}.{column}"):
+                    for value in values:
+                        try:
+                            target.execute("SET LOCAL session_replication_role = replica")
+                            changed = target.execute(f"UPDATE {table} SET {column} = {value} WHERE ctid = (SELECT ctid FROM {table} "
+                                                     f"WHERE {column} IS DISTINCT FROM {value} LIMIT 1)").rowcount
+                        except self.psycopg.Error:
+                            changed = 0
+                        if changed:
+                            break
+                        target.rollback()
+                    self.assertEqual(changed, 1, "no other value was accepted")
+                    got = self.reconcile.Reconciliation(source, target, WALK.read_bytes()).run()
+                    self.assertFalse(got["loaded_correctly"])
+                target.rollback()
+
+    def test_a_lost_reference_needs_its_own_message(self):
+        source = self.open_source("defects")
+        noted = "(SELECT MIN(source_id) FROM import_issue WHERE code = 'COUNTER_SITE_UNUSABLE')"
+        with self.reconcile.open_target(PORT, DATABASE + "defects") as target:
+            for column in ("partner_id", "payment_method_id"):
+                target.execute("SET LOCAL session_replication_role = replica")
+                self.assertEqual(target.execute(f"UPDATE document SET {column} = NULL WHERE id = {noted}").rowcount, 1)
+                got = self.reconcile.Reconciliation(source, target, WALK.read_bytes()).run()
+                self.assertFalse(got["loaded_correctly"], column)
                 target.rollback()
 
     def test_loading_twice_gives_the_same_rows(self):
@@ -191,7 +303,7 @@ class Engines(unittest.TestCase):
 
         def dump(name):
             command = [Path(os.environ.get("PGBIN", "/opt/pg18/bin"), "pg_dump"), "-h", "127.0.0.1", "-p", str(PORT), "-U", "admin",
-                       "--data-only", "--exclude-table=import_run", "--restrict-key=x", f"nxr_bench_t_{name}"]
+                       "--data-only", "--exclude-table=import_run", "--restrict-key=x", DATABASE + name]
             text = subprocess.run(list(map(str, command)), capture_output=True, text=True, check=True).stdout
             return [line for line in text.splitlines() if "setval" not in line]  # other tests take numbers
 
@@ -201,7 +313,7 @@ class Engines(unittest.TestCase):
         self.new_database("broken")
         with mock.patch.object(self.migrate, "BALANCE", "SELECT 1 / 0"), self.assertRaises(self.psycopg.Error):
             self.load("broken", "clean")
-        with self.reconcile.open_target(PORT, "nxr_bench_t_broken") as target:
+        with self.reconcile.open_target(PORT, DATABASE + "broken") as target:
             self.assertEqual(target.execute("SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public'").fetchone()[0], 0)
         with self.assertRaises(SystemExit):
             self.load("clean")
@@ -217,8 +329,7 @@ class Engines(unittest.TestCase):
         with open(HERE / "mapping" / "acis-to-nexoris.csv", newline="", encoding="utf-8") as file:
             for r in csv.DictReader(file):
                 listed.setdefault(r["source_table"], set()).add(r["source_column"])
-        source = self.reconcile.Source(self.source["clean"])
-        self.addCleanup(source.close)
+        source = self.open_source("clean")
         for table, columns in listed.items():
             for name in {table, "RM_" + table} & {r["T"].strip() for r in source.rows(
                     "SELECT RDB$RELATION_NAME AS T FROM RDB$RELATIONS")}:
