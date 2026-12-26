@@ -8,6 +8,7 @@ import hmac
 import http.client
 import json
 import sqlite3
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
@@ -173,6 +174,12 @@ class SyncClient:
         web = self.one("SELECT COALESCE(SUM(quantity), 0) q FROM reserved WHERE sku=?", sku)["q"]
         return item["on_hand"] - item["held_elsewhere"] - web
 
+    def release(self, order_id):
+        """Every item that was held is published again, also one that is not in the shop's order."""
+        for line in self.rows("SELECT sku FROM reserved WHERE order_id=?", order_id):
+            self.touch(line["sku"])
+        self.db.execute("DELETE FROM reserved WHERE order_id=?", (order_id,))
+
     def ship(self, order_id):
         self._decide(order_id, "SHIPPED")
 
@@ -189,8 +196,7 @@ class SyncClient:
             for line in self.rows("SELECT * FROM reserved WHERE order_id=?", order_id):
                 if decision == "SHIPPED":
                     self.db.execute("UPDATE items SET on_hand=on_hand-? WHERE sku=?", (line["quantity"], line["sku"]))
-                self.touch(line["sku"])
-            self.db.execute("DELETE FROM reserved WHERE order_id=?", (order_id,))
+            self.release(order_id)
             self.db.execute("UPDATE orders SET state=?, decision=? WHERE id=?", (decision, decision, order_id))
             self.db.execute("INSERT INTO status_out(order_id, target) VALUES(?, ?)",
                             (order_id, self.set["status_map"][decision]))
@@ -201,19 +207,21 @@ class SyncClient:
         """A person has solved it and says what is really delivered: {code: quantity}."""
         with self.transaction():
             order = self.one("SELECT * FROM orders WHERE id=? AND state='MANUAL'", order_id)
-            ordered = {}
-            for line in json.loads(order["content"])[3]:
-                ordered[line[0].lower()] = ordered.get(line[0].lower(), 0) + line[1]
+            ordered, delivered = Counter(), Counter()
+            for sku, quantity, *_ in json.loads(order["content"])[3]:
+                ordered[(sku or "").lower()] += quantity   # the shop can send a line without a code
             for sku, quantity in lines.items():
-                if not self.one("SELECT 1 FROM items WHERE sku=?", sku):
+                item = self.one("SELECT sku FROM items WHERE sku=?", sku)
+                if not item:
                     raise ValueError(f"unknown item {sku}")
                 if type(quantity) is not int or quantity < 0:
                     raise ValueError(f"quantity {quantity}")
-                if quantity > ordered.get(sku.lower(), 0) and not more_than_ordered:
+                delivered[item["sku"]] += quantity
+                if delivered[item["sku"]] > ordered[sku.lower()] and not more_than_ordered:
                     raise ValueError(f"{sku}: more than was ordered")
             self.over(f"short:{order_id}")
-            self.db.execute("DELETE FROM reserved WHERE order_id=?", (order_id,))
-            for sku, quantity in lines.items():
+            self.release(order_id)
+            for sku, quantity in delivered.items():
                 self.db.execute("INSERT INTO reserved VALUES(?, ?, ?)", (order_id, sku, quantity))
             self.db.execute("UPDATE orders SET state='NEW', attention=0, settled_content=content WHERE id=?",
                             (order["id"],))
@@ -310,7 +318,7 @@ class SyncClient:
         for order in self.pages("orders", before=self.set["orders_from"], dates_are_gmt="true", dp=6):
             if order["status"] not in WAITS + ENDS + ("completed",):
                 self.apply(order)
-        self.db.execute("INSERT INTO cursor VALUES(1, ?)", (self.set["orders_from"],))
+        self.db.execute("INSERT INTO cursor VALUES(1, ?)", (min(self.set["orders_from"], self.now()),))
 
     def hint(self, body, signature, secret):
         """A webhook. It only says where to look; its content is never used and the cursor does not move."""
@@ -339,13 +347,13 @@ class SyncClient:
         early, late = (shift(moment, d * self.set["overlap_seconds"]) for d in (-1, 1))
         log = self.rows("SELECT * FROM offered WHERE sku=? AND sent<=? ORDER BY id", sku, late) or self.rows(
             "SELECT * FROM offered WHERE sku=? ORDER BY id LIMIT 1", sku)
-        sure = [n for n, r in enumerate(log) if r["confirmed"] and r["confirmed"] <= early]
+        sure = [n for n, r in enumerate(log) if r["confirmed"] and r["confirmed"] < early]
         prices = set()
         for r in log[sure[-1] if sure else 0:]:
             begin, end = r["sale_from"] or "", r["sale_to"] or "9999"
             if r["sale"] and begin <= late and end >= early:
                 prices.add(number(r["sale"]))
-            if not r["sale"] or begin > early or end < late:
+            if not r["sale"] or begin >= early or end <= late:
                 prices.add(number(r["regular"]))
         return prices
 
@@ -373,7 +381,7 @@ class SyncClient:
             if abs(vat - expected) > Decimal("0.01"):
                 found.append(f"VAT {money(vat)} on {line['sku']}")
             seen = self.published_prices(line["sku"], order["date_created_gmt"])
-            if not any(abs(net + vat - p * line["quantity"]) <= Decimal("0.01") * line["quantity"] for p in seen):
+            if not any(abs(net + vat - p * line["quantity"]) <= Decimal("0.01") for p in seen):
                 found.append(f"{line['sku']} was not offered at this price")
         for fee in order.get("fee_lines", []):
             parts += [number(fee["total"]), number(fee["total_tax"])]
@@ -391,13 +399,14 @@ class SyncClient:
 
     def apply(self, order, restored=False):
         """Any number of times, in any order: the same shop order gives one ERP order with its latest content."""
+        shop_id = order.get("id") if isinstance(order, dict) else "?"
         try:
             with self.transaction():
                 self._apply(order, restored)
+                self.over(f"unreadable:{shop_id}")
                 self.hook("in_transaction")
         except (KeyError, TypeError, ValueError) as error:
-            self.alert(f"order {order.get('id') if isinstance(order, dict) else '?'}: cannot be read ({error})",
-                       "unreadable")
+            self.alert(f"order {shop_id}: cannot be read ({error})", f"unreadable:{shop_id}")
 
     def _apply(self, order, restored):
         name, status, changed_at = f"order {order['id']}", order["status"], order["date_modified_gmt"]
@@ -455,7 +464,7 @@ class SyncClient:
     def _undecided(self, row, order, content, status, old, restored, say):
         had_goods = row["state"] in ("NEW", "MANUAL")
         if status in WAITS + ENDS:
-            self.db.execute("DELETE FROM reserved WHERE order_id=?", (row["id"],))
+            self.release(row["id"])
             self.db.execute("UPDATE orders SET state=?, attention=MAX(attention, ?) WHERE id=?",
                             ("WAITING" if status in WAITS else "CLOSED", int(restored), row["id"]))
             if had_goods:
@@ -478,7 +487,8 @@ class SyncClient:
             if not had_goods:
                 problems.append("came back after its reservation was released")
         if not settled:
-            self.db.execute("DELETE FROM reserved WHERE order_id=?", (row["id"],))
+            self.release(row["id"])                        # what a person settled no longer applies, also if it returns
+            self.db.execute("UPDATE orders SET settled_content=NULL WHERE id=?", (row["id"],))
             for line in order["line_items"]:
                 if isinstance(line["quantity"], int) and line["quantity"] > 0:
                     self.db.execute("INSERT INTO reserved VALUES(?, ?, ?)", (row["id"], line["sku"], line["quantity"]))
@@ -530,42 +540,65 @@ class SyncClient:
         return {"manage_stock": False, "stock_status": "instock" if stock else "outofstock"}
 
     def price_body(self, item):
-        """Rounded first, checked afterwards. A sale that is over is not sent again."""
+        """Rounded first, checked afterwards."""
         regular, sale = money(item["regular"]), money(item["sale"]) if item["sale"] else None
         if item["sale_to"] and item["sale_to"] <= self.now():
             sale = None
         if regular <= 0 or sale is not None and not 0 < sale < regular:
             raise ValueError("no valid price")
-        return {"regular_price": str(regular), "sale_price": "" if sale is None else str(sale),
-                "date_on_sale_from_gmt": item["sale_from"] if sale else None,
-                "date_on_sale_to_gmt": item["sale_to"] if sale else None}
+        return self.prices_now({"regular_price": str(regular), "sale_price": "" if sale is None else str(sale),
+                                "date_on_sale_from_gmt": item["sale_from"], "date_on_sale_to_gmt": item["sale_to"]})
+
+    def prices_now(self, product):
+        """A sale that is over is no sale, and a start that has passed says nothing more. The shop may keep or
+        clear those fields by itself; neither is a change by a person."""
+        sale, begin, end = (product.get(k) for k in ("sale_price", "date_on_sale_from_gmt", "date_on_sale_to_gmt"))
+        if not sale or end and end <= self.now():
+            sale, begin, end = "", None, None
+        if begin and begin <= self.now():
+            begin = None
+        return {"regular_price": product.get("regular_price"), "sale_price": sale, "date_on_sale_from_gmt": begin,
+                "date_on_sale_to_gmt": end}
+
+    def differs(self, product, body):
+        return differs({**product, **self.prices_now(product)}, body)
+
+    def last_offer(self, sku, product):
+        """Our price that the shop has, and whether a person changed it there. After a lost answer it can be the
+        confirmed one or any that we sent later."""
+        log = [self.prices_now({"regular_price": r["regular"], "sale_price": r["sale"], "date_on_sale_from_gmt":
+                                r["sale_from"], "date_on_sale_to_gmt": r["sale_to"]}) for r in self.rows(
+            "SELECT * FROM offered WHERE sku=? AND id>=(SELECT MAX(id) FROM offered WHERE sku=? AND confirmed IS NOT "
+            "NULL) ORDER BY id DESC", sku, sku)]
+        for body in log:
+            if not self.differs(product, body):
+                return body, False
+        return (log[-1], True) if log else (self.prices_now(product), False)
 
     def allowed_price(self, item, product):
-        """The price to publish, or None when a person must look first. Both amounts are watched."""
+        """The price to publish, or None when a person must look first. Both amounts are watched, and compared
+        with our last price, not with one typed in the shop. That one is replaced also while ours waits."""
+        last, edited = self.last_offer(item["sku"], product)
+        if edited:
+            self.alert(f"item {item['sku']}: the shop had another price, ours is put back", f"edit:{item['sku']}")
+        else:
+            self.over(f"edit:{item['sku']}")
         try:
             body = self.price_body(item)
         except ValueError as error:
             self._hold_price(item, None, str(error))
-            return None
+            return last if edited else None
         name = f"{body['regular_price']}|{body['sale_price']}"
         if item["approved_price"] not in (None, name):     # an approval is not a permission for later
             self.db.execute("UPDATE items SET approved_price=NULL WHERE sku=?", (item["sku"],))
-        last = self.one("SELECT * FROM offered WHERE sku=? AND confirmed IS NOT NULL ORDER BY id DESC LIMIT 1",
-                        item["sku"])
-        if last and name == f"{last['regular']}|{last['sale']}":
-            if differs(product, body):
-                self.alert(f"item {item['sku']}: the shop had another price, ours is put back", f"edit:{item['sku']}")
-            else:
-                self.over(f"edit:{item['sku']}")
-        elif name != item["approved_price"]:
-            pairs = [(product.get("regular_price"), body["regular_price"]),
-                     (product.get("sale_price") or product.get("regular_price"),
-                      body["sale_price"] or body["regular_price"])]
+        if name != item["approved_price"]:
+            pairs = [(p["regular_price"], p["sale_price"] or p["regular_price"]) for p in (last, body)]
+            pairs = zip(*pairs)
             for old, new in pairs:
                 old, new = readable(old) or 0, number(new)
                 if old > 0 and abs(new - old) * 100 / old > self.set["max_price_change_percent"]:
                     self._hold_price(item, name, f"price {old} -> {new} needs a person")
-                    return None
+                    return last if edited else None
         self.over(f"price:{item['sku']}")
         self.db.execute("UPDATE items SET held_price=NULL WHERE sku=?", (item["sku"],))
         return body
@@ -657,7 +690,7 @@ class SyncClient:
         self.zeroing_approved = False
 
     def _same(self, item, product, body):
-        return not differs(product, body)
+        return not self.differs(product, body)
 
     def _send(self, part):
         change = [entry for entry in part if not self._same(*entry)]
@@ -677,13 +710,14 @@ class SyncClient:
                 if "error" in result:
                     self._refuse(item, result["error"]["code"])
                     continue
-                if differs(result, body):
+                if self.differs(result, body):
                     self.alert(f"item {item['sku']}: the shop stored something else than we sent", f"stored:{item['sku']}")
                 else:
                     self.over(f"stored:{item['sku']}")
             if "regular_price" in body:
                 self.offer(item["sku"], body, True)
                 self.over(f"edit:{item['sku']}")           # ours is back; the next change by hand is a new event
+            self.over(f"link:{item['sku']}")               # a refusal that returns later is said again
             self.db.execute("UPDATE items SET dirty=0 WHERE sku=? AND version=?", (item["sku"], item["version"]))
 
     def offer(self, sku, price, confirmed):
@@ -718,9 +752,9 @@ class SyncClient:
             product = remote.get(item["remote_id"])
             if not product or product["sku"].lower() != item["sku"].lower():
                 self.drop_link(item["sku"], "its product is gone or has another code")
-            elif differs(product, self.wanted(item, product)):
+            elif self.differs(product, self.wanted(item, product)):
                 differences += 1
-                self.alert(f"item {item['sku']}: the shop had other values, they are published again",
+                self.alert(f"item {item['sku']}: the shop had other values, ours are sent again",
                            f"repair {self.now()}")
                 self.touch(item["sku"])
         by_code = {}
@@ -747,13 +781,21 @@ class SyncClient:
             row = self.one("SELECT * FROM orders WHERE remote_id=? AND order_key=?", order["id"], order["order_key"])
             if row and order["date_modified_gmt"] < row["modified"]:
                 order = self.call("GET", f"orders/{order['id']}", dp=6)       # not just an old page?
-                if order["order_key"] == row["order_key"] and order["date_modified_gmt"] < row["modified"]:
-                    self.apply(order, restored=True)
-                    continue
-            self.apply(order)
+            self._compare_order(order)
         for row in self.rows("SELECT * FROM orders WHERE state<>'OLD'"):
-            if (row["remote_id"], row["order_key"]) not in seen:
-                self.alert(f"order {row['remote_id']}: we have it, the shop does not",
-                           f"missing:{row['id']}")
-            else:
-                self.over(f"missing:{row['id']}")
+            if (row["remote_id"], row["order_key"]) not in seen:              # also those from before the connection
+                try:
+                    order = self.call("GET", f"orders/{row['remote_id']}", dp=6)
+                except Refused as refusal:
+                    if refusal.status in (401, 403):
+                        raise
+                    order = None
+                if not order or order["order_key"] != row["order_key"]:
+                    self.alert(f"order {row['remote_id']}: we have it, the shop does not", f"missing:{row['id']}")
+                    continue
+                self._compare_order(order)
+            self.over(f"missing:{row['id']}")
+
+    def _compare_order(self, order):
+        row = self.one("SELECT * FROM orders WHERE remote_id=? AND order_key=?", order["id"], order["order_key"])
+        self.apply(order, restored=bool(row) and order["date_modified_gmt"] < row["modified"])

@@ -1,6 +1,7 @@
 """Items, prices and stock, ERP to shop."""
 import unittest
 
+from mock_shop import Refusal
 from support import RemembersOnly, ShopCase, StockFirst
 
 UNCLEAR = ("lost_request", "lost_response", "garbage", 500, 503, 429)
@@ -393,6 +394,66 @@ class Items(ShopCase):
         self.assertEqual(self.client.reconcile(), 1)
         self.go()
         self.assertEqual(self.product("A")["backorders"], "no")
+
+    # --- found by the third review ---
+
+    def test_refusal_that_returns_is_said_again(self):
+        save = self.shop._save_product
+
+        def refuse(row, body):
+            raise Refusal(400, "invalid")
+        for times in (1, 2):
+            self.shop._save_product = refuse
+            self.client.put_item("A", on_hand=4)
+            self.go()
+            self.shop._save_product = save
+            self.client.put_item("A", on_hand=3)
+            self.go()
+            self.assertEqual((self.stock("A"), self.count("invalid")), (3, times))
+
+    def test_price_typed_in_the_shop_while_ours_changes(self):
+        """The change is measured from our last price, not from the typed one."""
+        for typed, ours, shown, waits in (("10.00", "110", "110.00", 0), ("90.00", "110", "110.00", 0),
+                                          ("1000.00", "1000", "100.00", 1), ("90.00", "0", "100.00", 0)):
+            with self.subTest(typed=typed, ours=ours):
+                self.start()
+                self.product("A")["regular_price"] = typed
+                self.client.put_item("A", regular=ours)
+                self.go()
+                self.assertEqual(self.product("A")["regular_price"], shown)
+                self.assertEqual((self.count("the shop had another price"), self.count("needs a person")), (1, waits))
+
+    def test_our_own_change_of_a_sale_date_is_no_change_in_the_shop(self):
+        self.client.put_item("A", sale="80", sale_to="2026-01-05T00:00:00")
+        self.go()
+        self.client.put_item("A", sale_to="2026-01-09T00:00:00")
+        self.go()
+        self.assertEqual(self.product("A")["date_on_sale_to_gmt"], "2026-01-09T00:00:00")
+        self.assertEqual(self.count("the shop had another price"), 0)
+
+    def test_end_of_an_approved_sale(self):
+        """The shop may keep the old sale fields or clear them. Neither needs a person."""
+        for clears in (False, True):
+            with self.subTest(clears):
+                self.start()
+                self.client.put_item("A", sale="40", sale_from="2026-01-02T00:00:00", sale_to="2026-01-03T00:00:00")
+                self.go()
+                self.client.approve_price("A")
+                self.go()
+                self.assertEqual(self.product("A")["sale_price"], "40.00")
+                before = len(self.client.alerts())
+                self.clock.advance(100000)                 # the sale has started
+                if clears:
+                    self.product("A")["date_on_sale_from_gmt"] = None
+                self.client.put_item("A", on_hand=4)
+                self.go()
+                self.assertEqual(self.product("A")["sale_price"], "40.00")
+                self.clock.advance(100000)                 # and ended
+                if clears:
+                    self.product("A").update(sale_price="", date_on_sale_to_gmt=None)
+                self.client.put_item("A", on_hand=3)
+                self.go()
+                self.assertEqual((self.client.reconcile(), self.client.alerts()[before:]), (0, []))
 
     def test_broken_client_that_does_not_publish_after_an_order_is_caught(self):
         self.start(client_class=StockFirst)

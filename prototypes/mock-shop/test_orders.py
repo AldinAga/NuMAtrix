@@ -613,6 +613,111 @@ class Orders(ShopCase):
                 self.go()
                 self.assertEqual(self.order(order)["state"], state)
 
+    # --- found by the third review ---
+
+    def test_an_edit_ends_what_a_person_settled(self):
+        """Also when the order later looks again as it did then: other goods must not stay reserved."""
+        order = self.shop.order(("A", 1), ("XYZ", 1))
+        lines = order["line_items"]
+        self.go()
+        self.client.settle_order(self.order(order)["id"], {"A": 1})
+        self.go()
+        self.shop.change(order, line_items=[{"product_id": self.product("B")["id"], "quantity": 2}])
+        self.go()
+        self.assertEqual((self.client.free("A"), self.client.free("B")), (5, 3))
+        self.shop.change(order, line_items=lines)
+        self.go()
+        self.assertEqual((self.client.free("A"), self.client.free("B")), (4, 5))
+        self.assertEqual((self.order(order)["state"], self.stock("B")), ("MANUAL", 5))
+
+    def test_settled_goods_that_were_not_ordered_are_published_again(self):
+        for end in ("cancelled", "refund", "other settlement"):
+            with self.subTest(end):
+                self.start()
+                order = self.shop.order(("A", 2), ("XYZ", 1))
+                self.go()
+                number = self.order(order)["id"]
+                self.client.settle_order(number, {"A": 1, "B": 2}, more_than_ordered=True)
+                self.go()
+                self.assertEqual(self.stock("B"), 3)
+                if end == "cancelled":
+                    self.shop.change(order, status="cancelled")
+                elif end == "refund":
+                    self.shop.refund(order, "1.00")
+                self.go()
+                if end == "other settlement":
+                    self.shop.change(order, status="on-hold")
+                    self.client.db.execute("UPDATE orders SET state='MANUAL'")
+                    self.client.settle_order(number, {"A": 1})
+                    self.go()
+                self.assertEqual(self.stock("B"), 5)
+
+    def old_open_order(self):
+        self.start(orders_from="2026-01-05T00:00:00")
+        order = self.shop.order(("A", 2))
+        self.go()
+        self.assertEqual((self.order(order)["state"], self.stock("A")), ("MANUAL", 3))
+        return order
+
+    def test_comparison_sees_old_open_orders(self):
+        order = self.old_open_order()
+        self.client.reconcile()
+        self.assertEqual(self.count("the shop does not"), 0)
+        del self.shop.orders[order["id"]]
+        self.client.reconcile()
+        self.assertEqual(self.count("the shop does not"), 1)
+
+    def test_old_open_order_after_a_restore_of_the_shop(self):
+        order = self.old_open_order()
+        before = dict(order)
+        self.clock.advance(100)
+        self.shop.change(order, status="cancelled")
+        self.go()
+        self.assertEqual((self.order(order)["state"], self.stock("A")), ("CLOSED", 5))
+        order.update(before)
+        self.client.reconcile()
+        self.go()
+        self.assertEqual((self.order(order)["state"], self.stock("A")), ("MANUAL", 3))
+        self.alerted("the shop went back to an older state")
+
+    def test_order_between_the_first_run_and_the_moment_of_connection(self):
+        self.start(orders_from="2026-01-05T00:00:00")
+        self.go()
+        order = self.shop.order(("A", 2))
+        self.go()
+        self.assertEqual((self.order(order)["state"], self.stock("A")), ("MANUAL", 3))
+
+    def test_line_without_a_code_can_be_settled(self):
+        order = self.shop.order(("A", 1), ("XYZ", 1))
+        order["line_items"][1]["sku"] = None
+        self.go()
+        self.client.settle_order(self.order(order)["id"], {"A": 1})
+        self.assertEqual((self.order(order)["state"], self.client.free("A")), ("NEW", 4))
+
+    def test_one_code_written_in_two_ways(self):
+        order = self.shop.order(("A", 1), ("XYZ", 1))
+        self.go()
+        with self.assertRaises(ValueError):
+            self.client.settle_order(self.order(order)["id"], {"A": 1, "a": 1})
+
+    def test_unreadable_order_is_said_again(self):
+        order = self.shop.order(("A", 1))
+        for times in (1, 2):
+            self.shop.change(order, status="on-hold")
+            order["line_items"][0]["total"] = "abc"
+            self.go()
+            order["line_items"][0]["total"] = "100.00"
+            self.shop.change(order, status="processing")
+            self.go()
+            self.assertEqual(self.count("cannot be read"), times)
+
+    def test_forty_pieces_a_cent_cheaper(self):
+        self.client.put_item("A", on_hand=50)
+        self.go()
+        order = self.shop.order(("A", 40, "3999.60"))
+        self.go()
+        self.assertEqual(self.order(order)["state"], "MANUAL")
+
     def test_only_loopback(self):
         for url in ("https://127.0.0.1:1", "http://localhost:1", "http://example.com", "http://u@127.0.0.1:1"):
             with self.subTest(url), self.assertRaises(ValueError):

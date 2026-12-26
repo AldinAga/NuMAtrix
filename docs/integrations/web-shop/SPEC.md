@@ -84,7 +84,9 @@ Before each batch the ERP reads the products that it is about to change. If the 
 - `date_on_sale_from_gmt` and `date_on_sale_to_gmt` are sent with the sale price, so that a sale ends on time also when the ERP is down.
 - The ERP refuses to publish when there is no price above zero, or the sale price is not below the regular one. In ACIS, price selection ends with **0** when it finds nothing (BR-PRC-001), so this is a real case.
 - A change larger than a set percentage waits for a person. **Both** amounts are watched, because a wrong regular price with an unchanged sale price is a false discount. The approval belongs to that exact price and ends when another price comes, so it cannot be used again months later.
-- When the shop shows something else than the last price that it confirmed, someone changed it there. Ours is put back without waiting for approval, and reported.
+- The change is measured from the last price that the shop confirmed to us, not from what it shows now.
+- When the shop shows something else than we sent, someone changed it there. Ours is put back without waiting for approval, and reported. If a new price of ours waits for a person, the last confirmed one is put back meanwhile.
+- A sale that ends, or a start date that has passed, is not a change by hand, also when the shop clears those fields itself.
 - A sale whose end has passed is not sent again.
 - **A held price does not hold the stock**, which is still published.
 - **The struck-through price is a legal matter.** When a price reduction is announced, the previous price is the lowest one that the trader offered in the 30 days before the reduction began; for goods shorter in the range, in at least 15 days. Within one sale that falls step by step without a break, it stays the lowest price of the 30 days before the **sale began**, not of the last 30 days. Perishable goods are excepted. Source: Trade Act art. 37, amended by [Sl. glasnik RS 35/2026](https://www.paragraf.rs/izmene_i_dopune/230426-zakon-o-izmenama-i-dopunama-zakona-o-trgovini.html), art. 14, read at Paragraf (`VERIFIED` text; application to this shop: lawyer, U-64). The ERP therefore needs a history of offered prices per item and must compute this value, not let someone type it.
@@ -138,9 +140,9 @@ Before each batch the ERP reads the products that it is about to change. If the 
 - a price that the ERP did not offer around that time, wrong VAT on an item or on delivery, a fee or discount line, delivery without a service item;
 - a reused ID, or an order that went back in time.
 
-Goods stay reserved meanwhile. The person ends it by stating the **quantities that will really be delivered**; those are then reserved and booked. Only known codes and whole numbers from zero up are accepted, and more than was ordered needs an extra confirmation.
+Goods stay reserved meanwhile. The person ends it by stating the **quantities that will really be delivered**; those are then reserved and booked. Only known codes and whole numbers from zero up are accepted, and more than was ordered needs an extra confirmation. If the order changes in the shop afterwards, the settlement ends, the reservation follows the order again and a person decides anew.
 
-**Which price was offered.** The ERP keeps every price it sent, with the time of sending and of confirmation. An order is compared with all prices valid within the overlap (300 seconds) around its creation, including the start and end of a sale. If the answer to a price change was lost, both the old and the new price are accepted, because the shop may have shown either.
+**Which price was offered.** The ERP keeps every price it sent, with the time of sending and of confirmation. An order is compared with all prices valid within the overlap (300 seconds, limits included) around its creation, including the start and end of a sale. A line may differ from quantity times price by 0.01 at most. If the answer to a price change was lost, both the old and the new price are accepted, because the shop may have shown either.
 
 **After our decision** (shipped or cancelled) the shop can no longer change our order. A cancellation, a change or a return to an earlier state is reported.
 
@@ -181,7 +183,7 @@ Goods stay reserved meanwhile. The person ends it by stating the **quantities th
 | Webhook twice, out of order, forged, lost, switched off | No effect on the result | `test_webhook_...`, `test_disabled_webhook_changes_nothing` |
 | Same order read many times | One ERP order | `test_order_is_taken_once_and_holds_goods` |
 | Order placed between reading and publishing | Wrong number for one cycle, then right | `test_order_between_reading_orders_and_publishing_stock` |
-| One bad item in a batch | The others are published, this one is reported | `test_one_bad_item_does_not_stop_the_others` |
+| One bad item in a batch | The others are published, this one is reported, and again if it is refused anew later | `test_one_bad_item_does_not_stop_the_others`, `test_refusal_that_returns_is_said_again` |
 | Create product, answer lost | Search by code finds it; one draft | `test_create_with_lost_answer_makes_one_draft` |
 | **Shop down** | The ERP and the stores work as usual; later the last state is sent once | `test_shop_down_only_the_last_state_is_sent` |
 | **ERP or its connection down** | The shop goes on selling from the last published numbers; orders wait and are read in order later | `test_erp_down_for_two_days` |
@@ -195,7 +197,7 @@ Goods stay reserved meanwhile. The person ends it by stating the **quantities th
 
 **How long may the shop sell without the ERP?** Without an extension in the shop, the ERP cannot stop it. Choices: accept it; higher safety stock; or a small extension that hides the button when the last sign of life is too old. Owner, only if orders come online (U-61).
 
-**Nightly comparison** reads all products and orders and compares them with the ERP. It also runs after every restore. It reports products without an item, a code that the shop has twice, orders that only one side has and every value that it repairs. More than a page of orders changed within one second can escape the normal reading; the comparison finds them. The number of repairs is itself a signal: it should be close to zero.
+**Nightly comparison** reads all products and orders and compares them with the ERP. An order that the ERP holds and the list does not show, such as one from before the connection, is asked for by its ID. It also runs after every restore. It reports products without an item, a code that the shop has twice, orders that only one side has and every value that it repairs. More than a page of orders changed within one second can escape the normal reading; the comparison finds them. The number of repairs is itself a signal: it should be close to zero.
 
 ## 8. Technical frame
 
