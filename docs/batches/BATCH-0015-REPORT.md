@@ -25,10 +25,10 @@ Vlasnik je tražio polje za unos. Ova pravila su predlog i lako se menjaju:
 
 | Provera | Rezultat |
 |---|---|
-| Testovi slanja | @R@ prolazi (Linux) |
-| Testovi white-label prototipa, sa novim spiskom | @W@ prolazi (Linux) |
-| Nezavisan pregled koda | @C@ |
-| Nezavisna bezbednosna provera | @S@ |
+| Testovi slanja | 87 od 87 prolazi (Linux) |
+| Testovi white-label prototipa, sa novim spiskom | 184 od 184 prolazi (Linux) |
+| Nezavisan pregled koda | Tri kruga sa ispravkama, zatim odobreno |
+| Nezavisna bezbednosna provera | Prvi krug: dve obavezne ispravke. Drugi krug: potvrđeno za prototip na izmišljenim podacima. Kasnije izmene je pregledao samo pregled koda |
 
 Najvažnije greške koje su pregledi našli: nova osoba u postojećem redu dobijala je ranije izveštaje sa imenima kupaca, a kratko blokiran korisnik ostajao je bez konačnog izveštaja. Obe su ispravljene i imaju test.
 

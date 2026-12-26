@@ -34,7 +34,7 @@ Koliko se čeka prodavnica koja nije zaključila dan i koliko dana unazad se ša
 | Drugi korisnik ili druga adresa | Uvek novi red. Tako nova osoba ne dobija ranije izveštaje sa imenima kupaca |
 | Drugo vreme | Izveštaj dana se ne gubi i ne ponavlja. Ako je novo vreme već prošlo, a izveštaj nije poslat, ide odmah |
 | Drugi izveštaji ili prodavnice | Važi za sve što se od tada napravi, pa i za zakasnele i konačne izveštaje |
-| Uklonjen, isključen, blokiran ili sužen, ili je korisniku promenjena adresa | Već napravljena poruka koja čeka se povlači i ne pravi se ponovo za taj dan. Poruka čije je slanje već počelo ne može da se zaustavi |
+| Uklonjen, isključen, blokiran ili sužen, ili je korisniku promenjena adresa | Već napravljena poruka koja čeka se povlači i ne pravi se ponovo za taj dan, osim konačnog izveštaja posle privremenog. Poruka čije je slanje već počelo ne može da se zaustavi |
 | Korisnik je bez adrese ili blokiran kada izveštaj treba da se napravi | Izveštaj čeka 24 sata od svog termina, zatim se dan upisuje kao neposlat. Posle dužeg zastoja programa to može biti odmah |
 
 Svako čuvanje ostaje kao verzija sa osobom i vremenom. Ako je neko drugi u međuvremenu sačuvao spisak, čuvanje se odbija. Čuva samo osoba sa dozvolom `reports.recipients.manage`. Baza odbija izmenu i brisanje verzija, ali ni to ne štiti od nekoga ko ima potpuna prava nad bazom.

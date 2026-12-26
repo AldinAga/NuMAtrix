@@ -1,0 +1,38 @@
+{
+  "id": "TASK-0015-002",
+  "title": "Describe the list and its rules",
+  "batch": "BATCH-0015",
+  "parent": "BATCH-0015",
+  "agent": "integration-architect",
+  "objective": "Describe the list, the effect of every change and the requirements before real data.",
+  "business_context": "The owner wants to choose in the SuperAdministrator settings who gets the daily reports.",
+  "inputs": [
+    "Owner's answer of 2026-12-26 on daily reports",
+    "docs/integrations/daily-reports/DELIVERY.md"
+  ],
+  "allowed_files": [
+    "docs/integrations/daily-reports/"
+  ],
+  "dependencies": [
+    "TASK-0015-001"
+  ],
+  "expected_output": "docs/integrations/daily-reports/DELIVERY.md",
+  "acceptance_criteria": [
+    "The text matches the program",
+    "Every production requirement of the validator is listed"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The rows on changes were compared with the program by the code reviewer",
+    "The list of requirements before real data comes from the security validation"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started"
+  ]
+}
