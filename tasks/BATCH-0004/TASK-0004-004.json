@@ -1,0 +1,45 @@
+{
+  "id": "TASK-0004-004",
+  "title": "Money, one-way feed and recovery",
+  "batch": "BATCH-0004",
+  "parent": "BATCH-0004",
+  "agent": "master-orchestrator",
+  "objective": "Compare rounding between engines and .NET, copy a legacy-shaped database one way and restore every engine from backup.",
+  "business_context": "A wrong cent, a missed change or a backup that cannot be restored costs more than a slow screen.",
+  "inputs": [
+    "docs/adr/0006-incremental-replacement.md",
+    "docs/adr/0010-money-and-rounding.md"
+  ],
+  "allowed_files": [
+    "prototypes/architecture-bench/Bench/Money.cs",
+    "prototypes/architecture-bench/Bench/Feed.cs",
+    "prototypes/architecture-bench/recovery.sh",
+    "docs/benchmarks/BATCH-0004/MONEY-FEED-RECOVERY.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Checked results for ADR-0005, ADR-0006 and ADR-0010",
+  "acceptance_criteria": [
+    "Restored databases hold the same figures as the source",
+    "Changes that a copy by ID misses are found by reconciliation",
+    "Rounding differences are counted on one million lines"
+  ],
+  "required_tests": [
+    "Fingerprint before and after restore",
+    "Reconciliation after a changed old line"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Restore and return checked value by value on three engines: docs/benchmarks/BATCH-0004/results/recovery.txt",
+    "Rounding counts and feed: docs/benchmarks/BATCH-0004/results/checks.txt; counts recomputed independently by the validator",
+    "Review by backup-dr-specialist: changes requested twice, applied; final check accepted by independent-code-reviewer",
+    "Validation by financial-reconciliation-specialist: accepted"
+  ],
+  "reviewer": "backup-dr-specialist",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Recovery is not proven for production",
+    "ACIS formulas were not tested",
+    "The VAT book in the invented data uses one rate"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0004-002",
+  "title": "Direct client against central backend over a delayed link",
+  "batch": "BATCH-0004",
+  "parent": "BATCH-0004",
+  "agent": "master-orchestrator",
+  "objective": "Measure list, open, item entry and save of a 50-line document with 0, 10, 30 and 60 ms round trip.",
+  "business_context": "ADR-0003 decides whether shops talk to the database or to a central server over the VPN.",
+  "inputs": [
+    "docs/adr/0003-modular-monolith-central-backend.md"
+  ],
+  "allowed_files": [
+    "prototypes/architecture-bench/Bench/Arch.cs",
+    "prototypes/architecture-bench/Bench/Backend.cs",
+    "prototypes/architecture-bench/Bench/DelayProxy.cs",
+    "docs/benchmarks/BATCH-0004/ARCHITECTURE.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Response times and round trips per action for each way of connecting",
+  "acceptance_criteria": [
+    "The simulated delay is checked against an echo measurement",
+    "Round trips are counted, not estimated",
+    "A lost reply never creates a second document"
+  ],
+  "required_tests": [
+    "Proxy calibration",
+    "Lost reply test on all engines"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Echo calibration and counted round trips: docs/benchmarks/BATCH-0004/results/summary.csv",
+    "Lost-reply test, 20 of 20 on each engine: docs/benchmarks/BATCH-0004/results/date-index.txt",
+    "Review by chief-software-architect: changes requested twice, applied; final check of ARCHITECTURE.md accepted by independent-code-reviewer"
+  ],
+  "reviewer": "chief-software-architect",
+  "validator": null,
+  "known_limitations": [
+    "Simulated link without loss, jitter or encryption",
+    "Load of many clients on one backend and a stored-procedure client were not measured"
+  ]
+}

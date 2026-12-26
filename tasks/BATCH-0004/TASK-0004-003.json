@@ -1,0 +1,38 @@
+{
+  "id": "TASK-0004-003",
+  "title": "WPF grid with 128 columns and 5,000 rows",
+  "batch": "BATCH-0004",
+  "parent": "BATCH-0004",
+  "agent": "master-orchestrator",
+  "objective": "Measure opening, scrolling, entry and sorting of the standard WPF grid on Windows.",
+  "business_context": "Clerks work in dense tables all day; ADR-0004 depends on the grid being fast enough.",
+  "inputs": [
+    "docs/adr/0004-dotnet-wpf-platform.md"
+  ],
+  "allowed_files": [
+    "prototypes/architecture-bench/Grid/",
+    ".github/workflows/architecture-bench.yml",
+    "docs/benchmarks/BATCH-0004/CLIENT.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Timings from a real Windows machine",
+  "acceptance_criteria": [
+    "Runs on Windows in CI",
+    "Entry recalculates the line and is checked"
+  ],
+  "required_tests": [
+    "Two runs in the CI job"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Six runs on GitHub windows-latest: docs/benchmarks/BATCH-0004/results/grid-windows.txt",
+    "Review by wpf-desktop-specialist: accepted"
+  ],
+  "reviewer": "wpf-desktop-specialist",
+  "validator": null,
+  "known_limitations": [
+    "No real keyboard input",
+    "Oldest workstation (U-17) not tested"
+  ]
+}

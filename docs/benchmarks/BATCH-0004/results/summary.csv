@@ -1,0 +1,747 @@
+run,engine,data,design,operation,variant,n,min_ms,p50_ms,p95_ms,p99_ms,max_ms,note
+run1,none,none,proxy,echo-64-bytes,rtt0ms-0mbit,30,0.104,0.187,1.336,4.578,4.578,
+run1,none,none,proxy,echo-64-bytes,rtt10ms-20mbit,30,10.381,10.505,10.836,11.104,11.104,
+run1,none,none,proxy,echo-64-bytes,rtt30ms-20mbit,30,30.394,30.546,30.715,30.77,30.77,
+run1,none,none,proxy,echo-64-bytes,rtt60ms-20mbit,30,60.506,60.663,60.769,60.919,60.919,
+run1,none,none,proxy,echo-100000-bytes,rtt30ms-4mbit,30,361.683,361.834,362.024,362.117,362.117,
+run1,fb3,s1,both,load,rows,1,23104.65,23104.65,23104.65,23104.65,23104.65,
+run1,fb3,s1,both,load,keys-and-indexes,1,9498.031,9498.031,9498.031,9498.031,9498.031,
+run1,fb3,s1,new,document-list-month,warm,60,3.529,4.636,6.93,16.538,16.538,rows=11910 digest=68F2992497DD
+run1,fb3,s1,legacy,document-list-month,warm,60,77.569,90.033,128.013,137.166,137.166,rows=11910 digest=68F2992497DD
+run1,fb3,s1,new,stock-at-location,warm,60,28.129,51.753,84.62,122.605,122.605,rows=344195 digest=A2973EF298E5
+run1,fb3,s1,legacy,stock-at-location,warm,60,77.583,112.317,164.697,187.979,187.979,rows=344195 digest=A2973EF298E5
+run1,fb3,s1,new,balance-from-history,warm,60,0.37,0.495,1.097,3.036,3.036,rows=60 digest=0AA5EFEC8BF4
+run1,fb3,s1,legacy,balance-from-history,warm,60,0.459,1.195,3.539,31.384,31.384,rows=60 digest=0AA5EFEC8BF4
+run1,fb3,s1,new,item-card-year,warm,60,0.524,1.229,2.461,3.774,3.774,rows=2473 digest=C15EF6AE5AEC
+run1,fb3,s1,new,vat-book-month,warm,60,2.346,3.039,3.554,4.037,4.037,rows=60 digest=306D3D6828E9
+run1,fb3,s1,legacy,vat-book-month,warm,60,8.297,12.805,14.796,17.844,17.844,rows=60 digest=306D3D6828E9
+run1,fb3,s1,new,vat-book-year,warm,60,18.571,27.011,31.413,39.417,39.417,rows=60 digest=45165F9A0095
+run1,fb3,s1,legacy,vat-book-year,warm,60,17.235,27.123,30.882,38.746,38.746,rows=60 digest=45165F9A0095
+run1,fb3,s1,new,account-card-month,warm,60,31.957,45.939,57.842,93.584,93.584,rows=390434 digest=74CA8B060890
+run1,fb3,s1,legacy,account-card-month,warm,60,155.783,208.665,256.822,269.74,269.74,rows=390434 digest=74CA8B060890
+run1,fb3,s1,new,trial-balance-year,warm,30,366.199,487.29,567.107,574.792,574.792,rows=1860 digest=3F93D8E4DECF
+run1,fb3,s1,legacy,trial-balance-year,warm,30,321.861,416.413,548.258,564.877,564.877,rows=1860 digest=3F93D8E4DECF
+run1,fb3,s1,new,sales-analysis-year,warm,30,850.189,1012.371,1374.13,1414.306,1414.306,rows=1155870 digest=894A96F8F980
+run1,fb3,s1,legacy,sales-analysis-year,warm,30,914.889,1024.062,1539.612,1586.723,1586.723,rows=1155870 digest=894A96F8F980
+run1,fb3,s1,new,item-search,warm,60,14.274,16.441,23.679,25.654,25.654,rows=222 digest=C4934783F0C6
+run1,fb3,s1,legacy,current-balance,busiest-item,30,206.601,263.446,341.781,358.714,358.714,
+run1,fb3,s1,new,current-balance,busiest-item,30,0.358,0.52,0.904,1.345,1.345,
+run1,fb3,s1,legacy,current-balance,typical-item,30,51.543,64.881,89.263,89.73,89.73,
+run1,fb3,s1,new,current-balance,typical-item,30,0.373,0.489,1.167,1.237,1.237,
+run1,fb3,s1,new,save-document-1-lines,row-by-row,30,8.13,10.774,13.499,18.01,18.01,
+run1,fb3,s1,legacy,save-document-1-lines,row-by-row,30,74.136,91.43,119.827,121.178,121.178,
+run1,fb3,s1,new,save-document-50-lines,row-by-row,30,59.491,74.105,88.049,127.416,127.416,
+run1,fb3,s1,legacy,save-document-50-lines,row-by-row,10,2850.858,3049.512,3425.817,3425.817,3425.817,
+run1,fb3,s1,new,save-document-200-lines,row-by-row,30,150.14,176.742,205.245,221.917,221.917,
+run1,fb3,s1,legacy,save-document-200-lines,row-by-row,3,11763.859,12774.215,12955.386,12955.386,12955.386,
+run1,fb3,s1,legacy,change-one-item,with-change-log-scan,30,192.319,263.997,397.991,407.349,407.349,
+run1,fb3,s1,new,change-one-item,append-to-change-log,300,0.52,1.284,3.304,6.89,10.136,
+run1,fb3,s1,new,change-1000-items,one-statement,30,20.479,24.594,30.304,34.42,34.42,
+run1,fb3,s1,legacy,numbering-1-users,max-plus-one,50,1.025,1.772,3.386,20.88,20.88,saved=50 duplicates=0 retries=0
+run1,fb3,s1,new,numbering-1-users,locked-counter,50,1.412,2.551,4.359,10.999,10.999,saved=50 duplicates=0 retries=0
+run1,fb3,s1,legacy,numbering-5-users,max-plus-one,250,1.284,2.201,4.192,12.191,12.805,saved=250 duplicates=163 retries=0
+run1,fb3,s1,new,numbering-5-users,locked-counter,250,1.869,8.001,24.706,31.805,47.102,saved=250 duplicates=0 retries=0
+run1,fb3,s1,legacy,numbering-20-users,max-plus-one,1000,1.579,8.235,16.528,37.854,46.494,saved=1000 duplicates=876 retries=0
+run1,fb3,s1,new,numbering-20-users,locked-counter,1000,1.356,11.586,165.833,250.527,349.148,saved=1000 duplicates=0 retries=0
+run1,fb3,s10,both,load,rows,1,41969.8,41969.8,41969.8,41969.8,41969.8,
+run1,fb3,s10,both,load,keys-and-indexes,1,73457.966,73457.966,73457.966,73457.966,73457.966,
+run1,fb3,s10,new,document-list-month,warm,30,4.594,6.649,11.179,13.191,13.191,rows=5956 digest=CD17336DFEB7
+run1,fb3,s10,new,stock-at-location,warm,30,60.093,68.634,105.822,107.979,107.979,rows=363628 digest=361BA0B002FB
+run1,fb3,s10,new,balance-from-history,warm,30,0.34,0.507,1.137,1.139,1.139,rows=30 digest=2634062CA177
+run1,fb3,s10,new,item-card-year,warm,30,0.476,0.907,1.934,2.544,2.544,rows=981 digest=DFEAA6B718D8
+run1,fb3,s10,new,vat-book-month,warm,30,1.712,1.928,2.162,2.24,2.24,rows=30 digest=4A92DD9A6DFE
+run1,fb3,s10,new,vat-book-year,warm,30,15.033,17.182,26.707,27.188,27.188,rows=30 digest=EC0A1AD5B30A
+run1,fb3,s10,new,account-card-month,warm,30,28.951,33.052,47.282,97.672,97.672,rows=195836 digest=AF50FF2EA87E
+run1,fb3,s10,new,trial-balance-year,warm,30,382.674,434.481,695.619,717.898,717.898,rows=1860 digest=662D3B65E11B
+run1,fb3,s10,new,sales-analysis-year,warm,30,1093.17,1180.503,1471.725,1732.04,1732.04,rows=1152160 digest=05F16BDE8EBD
+run1,fb3,s10,new,item-search,warm,30,14.352,16.491,24.663,27.718,27.718,rows=105 digest=BF8B4D9E6421
+run1,fb3,s10,new,save-document-1-lines,row-by-row,30,6.947,12.213,16.23,20.575,20.575,
+run1,fb3,s10,new,save-document-50-lines,row-by-row,30,94.531,121.88,140.819,167.932,167.932,
+run1,fb3,s10,new,save-document-200-lines,row-by-row,30,178.896,219.58,296.855,334.049,334.049,
+run1,fb3,s10,new,mixed-day-20-users,balance-from-history,581,0.293,1.067,8.051,27.049,68.007,
+run1,fb3,s10,new,mixed-day-20-users,document-list-month,500,3.531,8.05,21.06,39.745,104.161,
+run1,fb3,s10,new,mixed-day-20-users,post-3-lines,1961,11.964,21.668,44.733,69.631,185.254,retries=0 posted=2084 ledger-and-balance-agree
+run1,fb3,s10,new,mixed-day-20-users,sales-analysis-year,45,1371.808,1667.055,2144.095,2678.213,2678.213,
+run1,fb3,s1,direct-legacy-shaped,save-50-lines,rtt0ms-unlimited,3,2967.987,2968.853,3065.388,3065.388,3065.388,round_trips=358 bytes_up=73348 bytes_down=24044
+run1,fb3,s1,direct-row-by-row,open-list-200,rtt0ms-unlimited,30,2.688,3.999,9.152,14.522,14.522,round_trips=5 bytes_up=224 bytes_down=20458
+run1,fb3,s1,direct-row-by-row,open-document-50-lines,rtt0ms-unlimited,30,2.309,3.063,3.788,4.499,4.499,round_trips=6 bytes_up=304 bytes_down=7188
+run1,fb3,s1,direct-row-by-row,enter-one-item,rtt0ms-unlimited,30,1.823,2.811,51.867,143.407,143.407,round_trips=8 bytes_up=300 bytes_down=325
+run1,fb3,s1,direct-row-by-row,save-50-lines,rtt0ms-unlimited,30,72.768,86.101,116.002,116.187,116.187,round_trips=168 bytes_up=17502 bytes_down=9412
+run1,fb3,s1,backend,open-list-200,rtt0ms-unlimited,30,5.698,6.961,8.969,10.455,10.455,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb3,s1,backend,open-document-50-lines,rtt0ms-unlimited,30,3.944,4.67,5.644,6.278,6.278,round_trips=1 bytes_up=80 bytes_down=2664
+run1,fb3,s1,backend,enter-one-item,rtt0ms-unlimited,30,2.057,2.483,3.699,3.856,3.856,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb3,s1,backend,save-50-lines,rtt0ms-unlimited,30,43.219,64.303,76.431,80.312,80.312,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb3,s1,direct-legacy-shaped,save-50-lines,rtt10ms-20mbit,3,6859.27,7006.946,7315.594,7315.594,7315.594,round_trips=358 bytes_up=73348 bytes_down=24044
+run1,fb3,s1,direct-row-by-row,open-list-200,rtt10ms-20mbit,30,62.035,62.668,64.235,64.587,64.587,round_trips=5 bytes_up=224 bytes_down=20458
+run1,fb3,s1,direct-row-by-row,open-document-50-lines,rtt10ms-20mbit,30,67.415,68.215,69.273,69.315,69.315,round_trips=6 bytes_up=304 bytes_down=7188
+run1,fb3,s1,direct-row-by-row,enter-one-item,rtt10ms-20mbit,30,84.797,85.772,86.723,86.873,86.873,round_trips=8 bytes_up=300 bytes_down=325
+run1,fb3,s1,direct-row-by-row,save-50-lines,rtt10ms-20mbit,5,1838.251,1849.83,1852.346,1852.346,1852.346,round_trips=168 bytes_up=17494 bytes_down=9412
+run1,fb3,s1,backend,open-list-200,rtt10ms-20mbit,30,16.577,17.984,21.184,22.612,22.612,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb3,s1,backend,open-document-50-lines,rtt10ms-20mbit,30,14.497,15.104,16.712,17.134,17.134,round_trips=1 bytes_up=80 bytes_down=2664
+run1,fb3,s1,backend,enter-one-item,rtt10ms-20mbit,30,12.025,12.553,13.596,13.64,13.64,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb3,s1,backend,save-50-lines,rtt10ms-20mbit,30,57.859,66.029,75.756,77.759,77.759,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb3,s1,direct-legacy-shaped,save-50-lines,rtt30ms-20mbit,3,14001.389,14078.683,14490.755,14490.755,14490.755,round_trips=358 bytes_up=73348 bytes_down=24044
+run1,fb3,s1,direct-row-by-row,open-list-200,rtt30ms-20mbit,30,162.946,163.453,164.089,167.339,167.339,round_trips=5 bytes_up=224 bytes_down=20458
+run1,fb3,s1,direct-row-by-row,open-document-50-lines,rtt30ms-20mbit,30,187.58,188.486,189.308,189.471,189.471,round_trips=6 bytes_up=304 bytes_down=7188
+run1,fb3,s1,direct-row-by-row,enter-one-item,rtt30ms-20mbit,30,246.211,246.876,248.212,248.926,248.926,round_trips=8 bytes_up=300 bytes_down=325
+run1,fb3,s1,direct-row-by-row,save-50-lines,rtt30ms-20mbit,5,5230.019,5235.729,5244.121,5244.121,5244.121,round_trips=168 bytes_up=17494 bytes_down=9412
+run1,fb3,s1,backend,open-list-200,rtt30ms-20mbit,30,36.855,37.811,39.918,40.304,40.304,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb3,s1,backend,open-document-50-lines,rtt30ms-20mbit,30,35.238,36.161,37.775,41.665,41.665,round_trips=1 bytes_up=80 bytes_down=2664
+run1,fb3,s1,backend,enter-one-item,rtt30ms-20mbit,30,32.828,33.316,34.876,34.99,34.99,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb3,s1,backend,save-50-lines,rtt30ms-20mbit,30,79.51,86.807,95.749,97.514,97.514,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb3,s1,direct-legacy-shaped,save-50-lines,rtt60ms-20mbit,3,24612.851,24909.79,24956.323,24956.323,24956.323,round_trips=358 bytes_up=73348 bytes_down=24044
+run1,fb3,s1,direct-row-by-row,open-list-200,rtt60ms-20mbit,30,312.713,313.415,314.132,314.192,314.192,round_trips=5 bytes_up=224 bytes_down=20458
+run1,fb3,s1,direct-row-by-row,open-document-50-lines,rtt60ms-20mbit,30,368.294,369.04,369.762,370.355,370.355,round_trips=6 bytes_up=304 bytes_down=7188
+run1,fb3,s1,direct-row-by-row,enter-one-item,rtt60ms-20mbit,30,486.33,486.903,488.576,489.27,489.27,round_trips=8 bytes_up=300 bytes_down=325
+run1,fb3,s1,direct-row-by-row,save-50-lines,rtt60ms-20mbit,5,10267.685,10275.857,10282.676,10282.676,10282.676,round_trips=168 bytes_up=17494 bytes_down=9412
+run1,fb3,s1,backend,open-list-200,rtt60ms-20mbit,30,66.361,66.797,68.233,68.269,68.269,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb3,s1,backend,open-document-50-lines,rtt60ms-20mbit,30,64.821,65.826,66.736,68.594,68.594,round_trips=1 bytes_up=80 bytes_down=2664
+run1,fb3,s1,backend,enter-one-item,rtt60ms-20mbit,30,62.364,63.327,64.108,64.262,64.262,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb3,s1,backend,save-50-lines,rtt60ms-20mbit,30,105.422,109.688,118.544,119.281,119.281,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb3,s1,direct-legacy-shaped,save-50-lines,rtt30ms-4mbit,3,14068.124,14394.169,14612.131,14612.131,14612.131,round_trips=358 bytes_up=73348 bytes_down=24044
+run1,fb3,s1,direct-row-by-row,open-list-200,rtt30ms-4mbit,30,195.771,196.208,196.785,198.912,198.912,round_trips=5 bytes_up=224 bytes_down=20458
+run1,fb3,s1,direct-row-by-row,open-document-50-lines,rtt30ms-4mbit,30,200.024,200.909,202.63,204.572,204.572,round_trips=6 bytes_up=304 bytes_down=7188
+run1,fb3,s1,direct-row-by-row,enter-one-item,rtt30ms-4mbit,30,246.244,247.339,248.507,250.154,250.154,round_trips=8 bytes_up=300 bytes_down=325
+run1,fb3,s1,direct-row-by-row,save-50-lines,rtt30ms-4mbit,5,5246.599,5251.027,5271.806,5271.806,5271.806,round_trips=168 bytes_up=17494 bytes_down=9412
+run1,fb3,s1,backend,open-list-200,rtt30ms-4mbit,30,47.084,48.149,49.181,49.949,49.949,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb3,s1,backend,open-document-50-lines,rtt30ms-4mbit,30,39.31,40.004,41.157,42.118,42.118,round_trips=1 bytes_up=80 bytes_down=2664
+run1,fb3,s1,backend,enter-one-item,rtt30ms-4mbit,30,33.356,33.895,34.732,34.941,34.941,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb3,s1,backend,save-50-lines,rtt30ms-4mbit,30,84.299,91.588,101.382,106.131,106.131,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb3,s10,new,document-list-month,cold,10,32.172,92.421,260.418,260.418,260.418,
+run1,fb3,s10,new,stock-at-location,cold,10,137.452,158.4,307.08,307.08,307.08,
+run1,fb3,s10,new,account-card-month,cold,10,43.871,59.729,389.98,389.98,389.98,
+run1,fb3,s10,new,sales-analysis-year,cold,10,1678.89,1924.566,3136.793,3136.793,3136.793,
+run1,fb5,s1,both,load,rows,1,27306.32,27306.32,27306.32,27306.32,27306.32,
+run1,fb5,s1,both,load,keys-and-indexes,1,7113.333,7113.333,7113.333,7113.333,7113.333,
+run1,fb5,s1,new,document-list-month,warm,60,3.278,4.008,4.683,15.291,15.291,rows=11910 digest=68F2992497DD
+run1,fb5,s1,legacy,document-list-month,warm,60,77.781,83.641,113.078,124.033,124.033,rows=11910 digest=68F2992497DD
+run1,fb5,s1,new,stock-at-location,warm,60,29.1,40.795,81.583,125.53,125.53,rows=344195 digest=A2973EF298E5
+run1,fb5,s1,legacy,stock-at-location,warm,60,60.082,80.357,111.535,143.954,143.954,rows=344195 digest=A2973EF298E5
+run1,fb5,s1,new,balance-from-history,warm,60,0.325,0.438,1.221,1.827,1.827,rows=60 digest=0AA5EFEC8BF4
+run1,fb5,s1,legacy,balance-from-history,warm,60,0.47,0.844,3.091,30.482,30.482,rows=60 digest=0AA5EFEC8BF4
+run1,fb5,s1,new,item-card-year,warm,60,0.388,1.127,2.838,3.975,3.975,rows=2473 digest=C15EF6AE5AEC
+run1,fb5,s1,new,vat-book-month,warm,60,1.602,1.882,3.283,4.014,4.014,rows=60 digest=306D3D6828E9
+run1,fb5,s1,legacy,vat-book-month,warm,60,6.498,7.579,11.942,12.771,12.771,rows=60 digest=306D3D6828E9
+run1,fb5,s1,new,vat-book-year,warm,60,15.29,17.549,25.506,26.837,26.837,rows=60 digest=45165F9A0095
+run1,fb5,s1,legacy,vat-book-year,warm,60,16.244,20.36,27.686,39.487,39.487,rows=60 digest=45165F9A0095
+run1,fb5,s1,new,account-card-month,warm,60,37.876,45.416,57.316,122.527,122.527,rows=390434 digest=74CA8B060890
+run1,fb5,s1,legacy,account-card-month,warm,60,165.332,175.261,244.357,293.997,293.997,rows=390434 digest=74CA8B060890
+run1,fb5,s1,new,trial-balance-year,warm,30,256.348,267.888,434.397,451.554,451.554,rows=1860 digest=3F93D8E4DECF
+run1,fb5,s1,legacy,trial-balance-year,warm,30,333.251,341.037,359.304,379.132,379.132,rows=1860 digest=3F93D8E4DECF
+run1,fb5,s1,new,sales-analysis-year,warm,30,862.792,910.116,1066.325,1282.56,1282.56,rows=1155870 digest=894A96F8F980
+run1,fb5,s1,legacy,sales-analysis-year,warm,30,1002.057,1034.636,1199.715,1201.414,1201.414,rows=1155870 digest=894A96F8F980
+run1,fb5,s1,new,item-search,warm,60,12.502,15.519,23.016,24.078,24.078,rows=222 digest=C4934783F0C6
+run1,fb5,s1,legacy,current-balance,busiest-item,30,205.362,215.558,331.997,332.237,332.237,
+run1,fb5,s1,new,current-balance,busiest-item,30,0.323,0.478,1.082,1.95,1.95,
+run1,fb5,s1,legacy,current-balance,typical-item,30,45.389,48.344,76.055,81.25,81.25,
+run1,fb5,s1,new,current-balance,typical-item,30,0.289,0.458,0.975,1.28,1.28,
+run1,fb5,s1,new,save-document-1-lines,row-by-row,30,6.791,9.231,13.516,14.363,14.363,
+run1,fb5,s1,new,save-document-1-lines,batched,30,5.528,8.822,12.476,16.307,16.307,
+run1,fb5,s1,legacy,save-document-1-lines,row-by-row,30,68.304,75.584,103.486,104.629,104.629,
+run1,fb5,s1,new,save-document-50-lines,row-by-row,30,34.43,46.892,62.382,63.931,63.931,
+run1,fb5,s1,new,save-document-50-lines,batched,30,23.447,29.472,40.871,41.475,41.475,
+run1,fb5,s1,legacy,save-document-50-lines,row-by-row,10,2324.152,2428.637,2830.337,2830.337,2830.337,
+run1,fb5,s1,new,save-document-200-lines,row-by-row,30,101.93,124.798,148.289,150.924,150.924,
+run1,fb5,s1,new,save-document-200-lines,batched,30,65.3,73.327,87.366,87.507,87.507,
+run1,fb5,s1,legacy,save-document-200-lines,row-by-row,3,10395.846,10647.36,10786.156,10786.156,10786.156,
+run1,fb5,s1,legacy,change-one-item,with-change-log-scan,30,191.277,212.677,371.043,376.961,376.961,
+run1,fb5,s1,new,change-one-item,append-to-change-log,300,0.614,1.188,1.924,2.675,4.113,
+run1,fb5,s1,new,change-1000-items,one-statement,30,19.322,21.241,27.346,28.031,28.031,
+run1,fb5,s1,legacy,numbering-1-users,max-plus-one,50,0.843,1.29,2.82,17.251,17.251,saved=50 duplicates=0 retries=0
+run1,fb5,s1,new,numbering-1-users,locked-counter,50,1.058,1.586,2.87,6.326,6.326,saved=50 duplicates=0 retries=0
+run1,fb5,s1,legacy,numbering-5-users,max-plus-one,250,0.892,1.643,3.003,6.318,7.304,saved=250 duplicates=181 retries=0
+run1,fb5,s1,new,numbering-5-users,locked-counter,250,1.455,6.032,20.012,30.643,37.642,saved=250 duplicates=0 retries=0
+run1,fb5,s1,legacy,numbering-20-users,max-plus-one,1000,1.174,5.171,10.385,15.331,19.233,saved=1000 duplicates=898 retries=0
+run1,fb5,s1,new,numbering-20-users,locked-counter,1000,1.316,28.132,137.861,220.908,324.205,saved=1000 duplicates=0 retries=0
+run1,fb5,s10,both,load,rows,1,46916.078,46916.078,46916.078,46916.078,46916.078,
+run1,fb5,s10,both,load,keys-and-indexes,1,37333.258,37333.258,37333.258,37333.258,37333.258,
+run1,fb5,s10,new,document-list-month,warm,30,2.451,3.745,5.942,12.246,12.246,rows=5956 digest=CD17336DFEB7
+run1,fb5,s10,new,stock-at-location,warm,30,61.303,71.543,128.207,176.797,176.797,rows=363628 digest=361BA0B002FB
+run1,fb5,s10,new,balance-from-history,warm,30,0.292,0.383,0.746,0.763,0.763,rows=30 digest=2634062CA177
+run1,fb5,s10,new,item-card-year,warm,30,0.357,0.572,1.209,2.3,2.3,rows=981 digest=DFEAA6B718D8
+run1,fb5,s10,new,vat-book-month,warm,30,1.903,2.729,3.686,3.733,3.733,rows=30 digest=4A92DD9A6DFE
+run1,fb5,s10,new,vat-book-year,warm,30,14.85,15.783,24.434,25.157,25.157,rows=30 digest=EC0A1AD5B30A
+run1,fb5,s10,new,account-card-month,warm,30,36.627,41.904,57.964,90.12,90.12,rows=195836 digest=AF50FF2EA87E
+run1,fb5,s10,new,trial-balance-year,warm,30,353.639,385.166,586.251,591.302,591.302,rows=1860 digest=662D3B65E11B
+run1,fb5,s10,new,sales-analysis-year,warm,30,874.982,938.477,1561.033,1610.594,1610.594,rows=1152160 digest=05F16BDE8EBD
+run1,fb5,s10,new,item-search,warm,30,14.809,15.92,24.078,25.401,25.401,rows=105 digest=BF8B4D9E6421
+run1,fb5,s10,new,save-document-1-lines,row-by-row,30,6.932,9.249,14.442,15.94,15.94,
+run1,fb5,s10,new,save-document-1-lines,batched,30,5.762,9.346,12.62,14.814,14.814,
+run1,fb5,s10,new,save-document-50-lines,row-by-row,30,61.641,83.857,102.469,103.405,103.405,
+run1,fb5,s10,new,save-document-50-lines,batched,30,31.359,40.785,49.656,50.043,50.043,
+run1,fb5,s10,new,save-document-200-lines,row-by-row,30,132.316,190.192,218.128,228.321,228.321,
+run1,fb5,s10,new,save-document-200-lines,batched,30,84.313,99.675,120.801,123.944,123.944,
+run1,fb5,s10,new,mixed-day-20-users,balance-from-history,568,0.274,1.066,4.138,33.537,1404.887,
+run1,fb5,s10,new,mixed-day-20-users,document-list-month,489,1.975,3.502,7.103,31.586,1401.66,
+run1,fb5,s10,new,mixed-day-20-users,post-3-lines,2000,5.432,9.889,23.76,47.154,1586.663,retries=0 posted=2140 ledger-and-balance-agree
+run1,fb5,s10,new,mixed-day-20-users,sales-analysis-year,61,927.271,1146.095,1729.709,1994.812,1994.812,
+run1,fb5,s1,direct-row-by-row,open-list-200,rtt0ms-unlimited,30,3.956,5.012,7.721,7.887,7.887,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-row-by-row,open-document-50-lines,rtt0ms-unlimited,30,3.044,3.9,5.42,6.553,6.553,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-row-by-row,enter-one-item,rtt0ms-unlimited,30,1.399,1.669,3.092,3.704,3.704,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-row-by-row,save-50-lines,rtt0ms-unlimited,30,43.007,63.472,83.091,85.825,85.825,round_trips=169 bytes_up=18154 bytes_down=9428
+run1,fb5,s1,direct-batched,open-list-200,rtt0ms-unlimited,30,3.53,4.35,5.225,5.459,5.459,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-batched,open-document-50-lines,rtt0ms-unlimited,30,1.388,2.15,2.839,3.699,3.699,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-batched,enter-one-item,rtt0ms-unlimited,30,1.265,1.773,3.532,5.162,5.162,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-batched,save-50-lines,rtt0ms-unlimited,30,26.141,33.016,38.677,39.565,39.565,round_trips=24 bytes_up=9814 bytes_down=6800
+run1,fb5,s1,backend,open-list-200,rtt0ms-unlimited,30,5.529,6.691,11.474,17.708,17.708,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb5,s1,backend,open-document-50-lines,rtt0ms-unlimited,30,3.234,4.143,9.176,11.219,11.219,round_trips=1 bytes_up=80 bytes_down=2665
+run1,fb5,s1,backend,enter-one-item,rtt0ms-unlimited,30,1.873,2.215,3.323,3.397,3.397,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb5,s1,backend,save-50-lines,rtt0ms-unlimited,30,34.027,41.727,48.526,55.175,55.175,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb5,s1,direct-row-by-row,open-list-200,rtt10ms-20mbit,30,61.28,62.617,64.477,64.565,64.565,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-row-by-row,open-document-50-lines,rtt10ms-20mbit,30,67.411,68.204,68.803,68.934,68.934,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-row-by-row,enter-one-item,rtt10ms-20mbit,30,85.137,85.772,88.66,89.643,89.643,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-row-by-row,save-50-lines,rtt10ms-20mbit,5,1825.649,1836.618,1840.911,1840.911,1840.911,round_trips=169 bytes_up=18146 bytes_down=9428
+run1,fb5,s1,direct-batched,open-list-200,rtt10ms-20mbit,30,61.913,62.529,63.321,63.47,63.47,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-batched,open-document-50-lines,rtt10ms-20mbit,30,67.262,68.003,69.159,70.565,70.565,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-batched,enter-one-item,rtt10ms-20mbit,30,85.026,85.732,86.79,88.764,88.764,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-batched,save-50-lines,rtt10ms-20mbit,30,284.734,288.913,299.605,303.577,303.577,round_trips=24 bytes_up=9814 bytes_down=6800
+run1,fb5,s1,backend,open-list-200,rtt10ms-20mbit,30,17.275,18.773,20.364,22.327,22.327,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb5,s1,backend,open-document-50-lines,rtt10ms-20mbit,30,14.388,15.219,17.081,17.202,17.202,round_trips=1 bytes_up=80 bytes_down=2665
+run1,fb5,s1,backend,enter-one-item,rtt10ms-20mbit,30,12.24,12.753,13.666,13.666,13.666,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb5,s1,backend,save-50-lines,rtt10ms-20mbit,30,35.83,43.414,51.74,52.066,52.066,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb5,s1,direct-row-by-row,open-list-200,rtt30ms-20mbit,30,162.347,162.951,164.703,164.969,164.969,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-row-by-row,open-document-50-lines,rtt30ms-20mbit,30,188.209,188.642,189.349,189.751,189.751,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-row-by-row,enter-one-item,rtt30ms-20mbit,30,246.357,246.664,247.36,248.016,248.016,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-row-by-row,save-50-lines,rtt30ms-20mbit,5,5234.565,5241.282,5269.518,5269.518,5269.518,round_trips=169 bytes_up=18146 bytes_down=9428
+run1,fb5,s1,direct-batched,open-list-200,rtt30ms-20mbit,30,162.576,163.258,165.525,165.67,165.67,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-batched,open-document-50-lines,rtt30ms-20mbit,30,187.801,188.505,189.565,190.156,190.156,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-batched,enter-one-item,rtt30ms-20mbit,30,246.092,246.791,247.683,248.051,248.051,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-batched,save-50-lines,rtt30ms-20mbit,30,768.066,774.265,780.572,781.026,781.026,round_trips=24 bytes_up=9814 bytes_down=6800
+run1,fb5,s1,backend,open-list-200,rtt30ms-20mbit,30,37.121,38.129,39.931,40.956,40.956,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb5,s1,backend,open-document-50-lines,rtt30ms-20mbit,30,35.258,35.877,37.012,37.71,37.71,round_trips=1 bytes_up=80 bytes_down=2665
+run1,fb5,s1,backend,enter-one-item,rtt30ms-20mbit,30,32.87,33.497,35.119,35.334,35.334,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb5,s1,backend,save-50-lines,rtt30ms-20mbit,30,59.522,68.199,74.907,78.284,78.284,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb5,s1,direct-row-by-row,open-list-200,rtt60ms-20mbit,30,313.388,314.011,315.007,316.876,316.876,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-row-by-row,open-document-50-lines,rtt60ms-20mbit,30,369.113,369.66,372.542,373.343,373.343,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-row-by-row,enter-one-item,rtt60ms-20mbit,30,487.142,487.889,489.568,489.905,489.905,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-row-by-row,save-50-lines,rtt60ms-20mbit,5,10337.895,10342.654,10350.272,10350.272,10350.272,round_trips=169 bytes_up=18146 bytes_down=9428
+run1,fb5,s1,direct-batched,open-list-200,rtt60ms-20mbit,30,313.169,313.983,314.651,315.299,315.299,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-batched,open-document-50-lines,rtt60ms-20mbit,30,368.919,369.527,370.419,371.004,371.004,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-batched,enter-one-item,rtt60ms-20mbit,30,487.097,487.693,488.233,488.766,488.766,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-batched,save-50-lines,rtt60ms-20mbit,30,1489.859,1497.139,1504.858,1505.011,1505.011,round_trips=24 bytes_up=9814 bytes_down=6800
+run1,fb5,s1,backend,open-list-200,rtt60ms-20mbit,30,67.115,68.38,70.497,71.257,71.257,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb5,s1,backend,open-document-50-lines,rtt60ms-20mbit,30,65.791,66.576,67.361,68.499,68.499,round_trips=1 bytes_up=80 bytes_down=2665
+run1,fb5,s1,backend,enter-one-item,rtt60ms-20mbit,30,62.923,63.776,64.548,64.702,64.702,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb5,s1,backend,save-50-lines,rtt60ms-20mbit,30,90.459,94.324,100.665,105.7,105.7,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb5,s1,direct-row-by-row,open-list-200,rtt30ms-4mbit,30,195.549,196.335,197.35,197.387,197.387,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-row-by-row,open-document-50-lines,rtt30ms-4mbit,30,200.108,201.02,201.601,201.816,201.816,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-row-by-row,enter-one-item,rtt30ms-4mbit,30,247.511,248.164,249.539,250.217,250.217,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-row-by-row,save-50-lines,rtt30ms-4mbit,5,5288.482,5295.139,5304.508,5304.508,5304.508,round_trips=169 bytes_up=18146 bytes_down=9428
+run1,fb5,s1,direct-batched,open-list-200,rtt30ms-4mbit,30,196.118,196.492,197.537,198.321,198.321,round_trips=5 bytes_up=228 bytes_down=20458
+run1,fb5,s1,direct-batched,open-document-50-lines,rtt30ms-4mbit,30,200.057,200.657,201.733,202.823,202.823,round_trips=6 bytes_up=312 bytes_down=7188
+run1,fb5,s1,direct-batched,enter-one-item,rtt30ms-4mbit,30,246.985,247.869,249.676,249.761,249.761,round_trips=8 bytes_up=312 bytes_down=325
+run1,fb5,s1,direct-batched,save-50-lines,rtt30ms-4mbit,30,792.699,796.989,802.765,810.634,810.634,round_trips=24 bytes_up=9814 bytes_down=6800
+run1,fb5,s1,backend,open-list-200,rtt30ms-4mbit,30,47.306,48.318,49.407,49.608,49.608,round_trips=1 bytes_up=114 bytes_down=6319
+run1,fb5,s1,backend,open-document-50-lines,rtt30ms-4mbit,30,39.416,40.446,41.654,42.136,42.136,round_trips=1 bytes_up=80 bytes_down=2665
+run1,fb5,s1,backend,enter-one-item,rtt30ms-4mbit,30,33.295,33.835,37.158,40.677,40.677,round_trips=1 bytes_up=89 bytes_down=304
+run1,fb5,s1,backend,save-50-lines,rtt30ms-4mbit,30,64.595,72.211,84.191,89.307,89.307,round_trips=1 bytes_up=2946 bytes_down=297
+run1,fb5,s10,new,document-list-month,cold,10,15.779,18.075,60.971,60.971,60.971,
+run1,fb5,s10,new,stock-at-location,cold,10,119.755,142.093,189.566,189.566,189.566,
+run1,fb5,s10,new,account-card-month,cold,10,49.502,61.34,80.451,80.451,80.451,
+run1,fb5,s10,new,sales-analysis-year,cold,10,1186.733,1230.548,1342.879,1342.879,1342.879,
+run1,pg18,s1,both,load,rows,1,7793.449,7793.449,7793.449,7793.449,7793.449,
+run1,pg18,s1,both,load,keys-and-indexes,1,2260.017,2260.017,2260.017,2260.017,2260.017,
+run1,pg18,s1,new,document-list-month,warm,60,1.291,1.836,2.292,5.23,5.23,rows=11910 digest=68F2992497DD
+run1,pg18,s1,legacy,document-list-month,warm,60,13.295,15.322,17.84,18.882,18.882,rows=11910 digest=68F2992497DD
+run1,pg18,s1,new,stock-at-location,warm,60,8.84,11.335,20.313,49.061,49.061,rows=344195 digest=A2973EF298E5
+run1,pg18,s1,legacy,stock-at-location,warm,60,12.437,16.839,26.006,53.202,53.202,rows=344195 digest=A2973EF298E5
+run1,pg18,s1,new,balance-from-history,warm,60,0.101,0.129,0.213,0.905,0.905,rows=60 digest=0AA5EFEC8BF4
+run1,pg18,s1,legacy,balance-from-history,warm,60,0.186,0.36,2.478,14.232,14.232,rows=60 digest=0AA5EFEC8BF4
+run1,pg18,s1,new,item-card-year,warm,60,0.155,0.227,0.633,0.702,0.702,rows=2473 digest=C15EF6AE5AEC
+run1,pg18,s1,new,vat-book-month,warm,60,0.885,1.314,1.617,2.057,2.057,rows=60 digest=306D3D6828E9
+run1,pg18,s1,legacy,vat-book-month,warm,60,1.88,2.303,3.115,3.523,3.523,rows=60 digest=306D3D6828E9
+run1,pg18,s1,new,vat-book-year,warm,60,7.292,8.387,13.098,13.564,13.564,rows=60 digest=45165F9A0095
+run1,pg18,s1,legacy,vat-book-year,warm,60,9.646,10.5,14.832,15.976,15.976,rows=60 digest=45165F9A0095
+run1,pg18,s1,new,account-card-month,warm,60,8.171,9.017,10.808,49.152,49.152,rows=390434 digest=74CA8B060890
+run1,pg18,s1,legacy,account-card-month,warm,60,19.267,20.966,24.949,72.713,72.713,rows=390434 digest=74CA8B060890
+run1,pg18,s1,new,trial-balance-year,warm,30,75.103,78.817,122.149,124.49,124.49,rows=1860 digest=3F93D8E4DECF
+run1,pg18,s1,legacy,trial-balance-year,warm,30,62.863,67.915,82.527,83.041,83.041,rows=1860 digest=3F93D8E4DECF
+run1,pg18,s1,new,sales-analysis-year,warm,30,550.458,585.676,955.964,994.433,994.433,rows=1155870 digest=894A96F8F980
+run1,pg18,s1,legacy,sales-analysis-year,warm,30,326.268,370.91,482.621,496.574,496.574,rows=1155870 digest=894A96F8F980
+run1,pg18,s1,new,item-search,warm,60,2.432,3.051,4.606,4.877,4.877,rows=222 digest=C4934783F0C6
+run1,pg18,s1,legacy,current-balance,busiest-item,30,96.772,126.762,182.199,184.098,184.098,
+run1,pg18,s1,new,current-balance,busiest-item,30,0.139,0.186,1.266,2.221,2.221,
+run1,pg18,s1,legacy,current-balance,typical-item,30,6.902,8.065,11.364,13.739,13.739,
+run1,pg18,s1,new,current-balance,typical-item,30,0.15,0.182,0.214,0.363,0.363,
+run1,pg18,s1,new,save-document-1-lines,row-by-row,30,2.987,4.272,5.346,5.507,5.507,
+run1,pg18,s1,new,save-document-1-lines,batched,30,2.814,3.425,4.176,6.08,6.08,
+run1,pg18,s1,legacy,save-document-1-lines,row-by-row,30,26.328,30.406,34.836,35.139,35.139,
+run1,pg18,s1,new,save-document-50-lines,row-by-row,30,18.446,23.651,30.599,34.335,34.335,
+run1,pg18,s1,new,save-document-50-lines,batched,30,8.43,9.652,11.311,20.764,20.764,
+run1,pg18,s1,legacy,save-document-50-lines,row-by-row,10,671.723,723.465,882.144,882.144,882.144,
+run1,pg18,s1,new,save-document-200-lines,row-by-row,30,61.683,68.115,78.558,88.642,88.642,
+run1,pg18,s1,new,save-document-200-lines,batched,30,16.994,19.859,25.263,26.384,26.384,
+run1,pg18,s1,legacy,save-document-200-lines,row-by-row,3,2542.507,2730.761,2949.689,2949.689,2949.689,
+run1,pg18,s1,legacy,change-one-item,with-change-log-scan,30,17.449,20.52,23.877,114.675,114.675,
+run1,pg18,s1,new,change-one-item,append-to-change-log,300,0.259,0.4,0.829,1.04,1.925,
+run1,pg18,s1,new,change-1000-items,one-statement,30,15.401,17.843,25.584,25.622,25.622,
+run1,pg18,s1,legacy,numbering-1-users,max-plus-one,50,0.421,0.649,2.084,54.845,54.845,saved=50 duplicates=0 retries=0
+run1,pg18,s1,new,numbering-1-users,locked-counter,50,0.299,0.525,0.934,3.069,3.069,saved=50 duplicates=0 retries=0
+run1,pg18,s1,legacy,numbering-5-users,max-plus-one,250,0.254,0.698,1.453,3.014,3.447,saved=250 duplicates=156 retries=0
+run1,pg18,s1,new,numbering-5-users,locked-counter,250,0.422,1.994,7.556,12.178,16.125,saved=250 duplicates=0 retries=0
+run1,pg18,s1,legacy,numbering-20-users,max-plus-one,1000,0.267,1.725,5.106,9.559,13.87,saved=1000 duplicates=879 retries=0
+run1,pg18,s1,new,numbering-20-users,locked-counter,1000,0.301,9.875,45.594,71.079,111.499,saved=1000 duplicates=0 retries=0
+run1,pg18,s10,both,load,rows,1,19739.475,19739.475,19739.475,19739.475,19739.475,
+run1,pg18,s10,both,load,keys-and-indexes,1,12161.083,12161.083,12161.083,12161.083,12161.083,
+run1,pg18,s10,new,document-list-month,warm,30,1.79,2.205,2.445,7.854,7.854,rows=5956 digest=CD17336DFEB7
+run1,pg18,s10,new,stock-at-location,warm,30,19.608,26.78,78.294,78.319,78.319,rows=363628 digest=361BA0B002FB
+run1,pg18,s10,new,balance-from-history,warm,30,0.172,0.277,0.762,1.035,1.035,rows=30 digest=2634062CA177
+run1,pg18,s10,new,item-card-year,warm,30,0.199,0.294,0.703,0.788,0.788,rows=981 digest=DFEAA6B718D8
+run1,pg18,s10,new,vat-book-month,warm,30,0.927,1.136,1.62,1.663,1.663,rows=30 digest=4A92DD9A6DFE
+run1,pg18,s10,new,vat-book-year,warm,30,7.265,8.612,13.207,13.215,13.215,rows=30 digest=EC0A1AD5B30A
+run1,pg18,s10,new,account-card-month,warm,30,8.76,10.231,14.629,20.971,20.971,rows=195836 digest=AF50FF2EA87E
+run1,pg18,s10,new,trial-balance-year,warm,30,75.338,80.217,137.578,140.6,140.6,rows=1860 digest=662D3B65E11B
+run1,pg18,s10,new,sales-analysis-year,warm,30,321.676,367.201,460.649,490.409,490.409,rows=1152160 digest=05F16BDE8EBD
+run1,pg18,s10,new,item-search,warm,30,2.74,3.713,4.572,4.617,4.617,rows=105 digest=BF8B4D9E6421
+run1,pg18,s10,new,save-document-1-lines,row-by-row,30,3.106,4.854,6.034,8.027,8.027,
+run1,pg18,s10,new,save-document-1-lines,batched,30,2.528,3.566,4.954,6.701,6.701,
+run1,pg18,s10,new,save-document-50-lines,row-by-row,30,29.831,36.227,48.027,49.769,49.769,
+run1,pg18,s10,new,save-document-50-lines,batched,30,9.658,11.864,20.907,21.382,21.382,
+run1,pg18,s10,new,save-document-200-lines,row-by-row,30,53.833,64.219,91.953,104.77,104.77,
+run1,pg18,s10,new,save-document-200-lines,batched,30,18.075,22.497,31.56,36.653,36.653,
+run1,pg18,s10,new,mixed-day-20-users,balance-from-history,584,0.149,0.524,5.608,16.135,33.005,
+run1,pg18,s10,new,mixed-day-20-users,document-list-month,500,1.15,2.845,10.745,37.178,119.548,
+run1,pg18,s10,new,mixed-day-20-users,post-3-lines,2103,1.488,6.171,20.166,51.166,132.759,retries=0 posted=2250 ledger-and-balance-agree
+run1,pg18,s10,new,mixed-day-20-users,sales-analysis-year,144,389.939,518.353,639.144,733.343,783.164,
+run1,pg18,s1,direct-row-by-row,open-list-200,rtt0ms-unlimited,30,1.942,2.355,4.704,6.881,6.881,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-row-by-row,open-document-50-lines,rtt0ms-unlimited,30,1.842,2.104,3.663,4.695,4.695,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-row-by-row,enter-one-item,rtt0ms-unlimited,30,0.797,1.065,1.825,2.451,2.451,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-row-by-row,save-50-lines,rtt0ms-unlimited,30,42.493,59.208,78.322,91.011,91.011,round_trips=160 bytes_up=20073 bytes_down=8880
+run1,pg18,s1,direct-batched,open-list-200,rtt0ms-unlimited,30,2.202,3.04,3.529,4.145,4.145,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-batched,open-document-50-lines,rtt0ms-unlimited,30,1.671,2.161,3.121,3.793,3.793,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-batched,enter-one-item,rtt0ms-unlimited,30,0.664,0.881,1.575,1.75,1.75,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-batched,save-50-lines,rtt0ms-unlimited,30,9.159,13.463,24.427,27.583,27.583,round_trips=7 bytes_up=19308 bytes_down=8156
+run1,pg18,s1,backend,open-list-200,rtt0ms-unlimited,30,4.83,5.58,10.206,15.2,15.2,round_trips=1 bytes_up=114 bytes_down=6358
+run1,pg18,s1,backend,open-document-50-lines,rtt0ms-unlimited,30,3.235,3.679,4.58,4.656,4.656,round_trips=1 bytes_up=80 bytes_down=2836
+run1,pg18,s1,backend,enter-one-item,rtt0ms-unlimited,30,1.695,1.939,2.661,2.798,2.798,round_trips=1 bytes_up=89 bytes_down=310
+run1,pg18,s1,backend,save-50-lines,rtt0ms-unlimited,30,11.901,15.424,23.22,31.36,31.36,round_trips=1 bytes_up=2946 bytes_down=297
+run1,pg18,s1,direct-row-by-row,open-list-200,rtt10ms-20mbit,30,31.254,32.184,32.632,32.952,32.952,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-row-by-row,open-document-50-lines,rtt10ms-20mbit,30,36.222,36.548,37.09,37.417,37.417,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-row-by-row,enter-one-item,rtt10ms-20mbit,30,42.425,42.765,43.343,43.593,43.593,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-row-by-row,save-50-lines,rtt10ms-20mbit,5,1729.824,1734.326,1736.633,1736.633,1736.633,round_trips=160 bytes_up=20071 bytes_down=9082
+run1,pg18,s1,direct-batched,open-list-200,rtt10ms-20mbit,30,31.627,31.917,32.342,33.097,33.097,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-batched,open-document-50-lines,rtt10ms-20mbit,30,36.369,36.608,37.432,37.54,37.54,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-batched,enter-one-item,rtt10ms-20mbit,30,42.364,42.835,43.452,43.659,43.659,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-batched,save-50-lines,rtt10ms-20mbit,30,91.356,92.817,95.935,101.659,101.659,round_trips=7 bytes_up=19308 bytes_down=8161
+run1,pg18,s1,backend,open-list-200,rtt10ms-20mbit,30,16.247,17.667,20.619,21.707,21.707,round_trips=1 bytes_up=114 bytes_down=6358
+run1,pg18,s1,backend,open-document-50-lines,rtt10ms-20mbit,30,13.815,14.369,15.791,18.372,18.372,round_trips=1 bytes_up=80 bytes_down=2836
+run1,pg18,s1,backend,enter-one-item,rtt10ms-20mbit,30,11.955,12.337,13.201,13.271,13.271,round_trips=1 bytes_up=89 bytes_down=310
+run1,pg18,s1,backend,save-50-lines,rtt10ms-20mbit,30,22.856,25.111,29.697,30.621,30.621,round_trips=1 bytes_up=2946 bytes_down=297
+run1,pg18,s1,direct-row-by-row,open-list-200,rtt30ms-20mbit,30,71.634,72.04,72.279,72.3,72.3,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-row-by-row,open-document-50-lines,rtt30ms-20mbit,30,96.701,96.939,97.637,97.729,97.729,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-row-by-row,enter-one-item,rtt30ms-20mbit,30,122.984,123.355,123.859,124.412,124.412,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-row-by-row,save-50-lines,rtt30ms-20mbit,5,4953.787,4959.243,4970.81,4970.81,4970.81,round_trips=160 bytes_up=20071 bytes_down=9085
+run1,pg18,s1,direct-batched,open-list-200,rtt30ms-20mbit,30,71.607,71.982,72.654,72.814,72.814,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-batched,open-document-50-lines,rtt30ms-20mbit,30,96.717,97.01,98.004,98.059,98.059,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-batched,enter-one-item,rtt30ms-20mbit,30,123.008,123.612,124.011,124.035,124.035,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-batched,save-50-lines,rtt30ms-20mbit,30,231.045,232.523,235.409,235.858,235.858,round_trips=7 bytes_up=19308 bytes_down=8160
+run1,pg18,s1,backend,open-list-200,rtt30ms-20mbit,30,35.339,35.964,36.438,37.494,37.494,round_trips=1 bytes_up=114 bytes_down=6358
+run1,pg18,s1,backend,open-document-50-lines,rtt30ms-20mbit,30,33.507,34.197,34.645,34.76,34.76,round_trips=1 bytes_up=80 bytes_down=2836
+run1,pg18,s1,backend,enter-one-item,rtt30ms-20mbit,30,32.173,32.537,32.886,32.997,32.997,round_trips=1 bytes_up=89 bytes_down=310
+run1,pg18,s1,backend,save-50-lines,rtt30ms-20mbit,30,39.75,42.195,44.021,56.064,56.064,round_trips=1 bytes_up=2946 bytes_down=297
+run1,pg18,s1,direct-row-by-row,open-list-200,rtt60ms-20mbit,30,131.689,132.012,132.635,133.113,133.113,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-row-by-row,open-document-50-lines,rtt60ms-20mbit,30,186.694,187.257,188.007,188.05,188.05,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-row-by-row,enter-one-item,rtt60ms-20mbit,30,243.367,243.743,244.14,244.191,244.191,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-row-by-row,save-50-lines,rtt60ms-20mbit,5,9771.411,9774.268,9780.161,9780.161,9780.161,round_trips=160 bytes_up=20071 bytes_down=9087
+run1,pg18,s1,direct-batched,open-list-200,rtt60ms-20mbit,30,131.785,132.107,132.43,133.048,133.048,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-batched,open-document-50-lines,rtt60ms-20mbit,30,186.869,187.28,188.068,188.092,188.092,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-batched,enter-one-item,rtt60ms-20mbit,30,243.189,243.635,244.176,244.184,244.184,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-batched,save-50-lines,rtt60ms-20mbit,30,441.809,443.677,447.344,455.428,455.428,round_trips=7 bytes_up=19308 bytes_down=8163
+run1,pg18,s1,backend,open-list-200,rtt60ms-20mbit,30,65.518,65.829,66.248,66.498,66.498,round_trips=1 bytes_up=114 bytes_down=6358
+run1,pg18,s1,backend,open-document-50-lines,rtt60ms-20mbit,30,63.649,64.287,64.772,64.791,64.791,round_trips=1 bytes_up=80 bytes_down=2836
+run1,pg18,s1,backend,enter-one-item,rtt60ms-20mbit,30,62.084,62.485,62.957,63.111,63.111,round_trips=1 bytes_up=89 bytes_down=310
+run1,pg18,s1,backend,save-50-lines,rtt60ms-20mbit,30,70.723,72.314,73.971,75.288,75.288,round_trips=1 bytes_up=2946 bytes_down=297
+run1,pg18,s1,direct-row-by-row,open-list-200,rtt30ms-4mbit,30,111.916,112.259,112.589,112.711,112.711,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-row-by-row,open-document-50-lines,rtt30ms-4mbit,30,113.464,113.793,114.526,114.771,114.771,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-row-by-row,enter-one-item,rtt30ms-4mbit,30,123.742,124.06,124.591,125.136,125.136,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-row-by-row,save-50-lines,rtt30ms-4mbit,5,5007.867,5009.128,5015.745,5015.745,5015.745,round_trips=160 bytes_up=20071 bytes_down=9084
+run1,pg18,s1,direct-batched,open-list-200,rtt30ms-4mbit,30,111.86,112.239,113.082,113.186,113.186,round_trips=2 bytes_up=136 bytes_down=25023
+run1,pg18,s1,direct-batched,open-document-50-lines,rtt30ms-4mbit,30,113.341,113.624,114.376,115.535,115.535,round_trips=3 bytes_up=166 bytes_down=10301
+run1,pg18,s1,direct-batched,enter-one-item,rtt30ms-4mbit,30,123.38,123.756,124.601,124.905,124.905,round_trips=4 bytes_up=220 bytes_down=252
+run1,pg18,s1,direct-batched,save-50-lines,rtt30ms-4mbit,30,272.523,274.223,277.747,278.266,278.266,round_trips=7 bytes_up=19308 bytes_down=8165
+run1,pg18,s1,backend,open-list-200,rtt30ms-4mbit,30,45.893,46.268,47.685,51.817,51.817,round_trips=1 bytes_up=114 bytes_down=6358
+run1,pg18,s1,backend,open-document-50-lines,rtt30ms-4mbit,30,38.414,38.841,39.274,39.447,39.447,round_trips=1 bytes_up=80 bytes_down=2836
+run1,pg18,s1,backend,enter-one-item,rtt30ms-4mbit,30,32.677,33.209,33.679,33.9,33.9,round_trips=1 bytes_up=89 bytes_down=310
+run1,pg18,s1,backend,save-50-lines,rtt30ms-4mbit,30,45.547,47.478,51.447,239.791,239.791,round_trips=1 bytes_up=2946 bytes_down=297
+run1,pg18,s10,new,document-list-month,cold,10,27.148,36.548,126.381,126.381,126.381,
+run1,pg18,s10,new,stock-at-location,cold,10,47.764,57.643,68.666,68.666,68.666,
+run1,pg18,s10,new,account-card-month,cold,10,28.346,36.61,42.207,42.207,42.207,
+run1,pg18,s10,new,sales-analysis-year,cold,10,356.041,386.21,454.769,454.769,454.769,
+run1,none,none,decimal,compute-1M-lines,net-and-vat,30,77.77,81.015,87.901,91.798,91.798,
+run1,none,none,double,compute-1M-lines,net-and-vat,30,4.248,5.38,6.872,6.9,6.9,
+run1,fb3-to-pg18,s1,feed,full-copy,all-lines,1,4032.919,4032.919,4032.919,4032.919,4032.919,rows=277916
+run1,fb3-to-pg18,s1,feed,copy-new-rows,300-new-lines,1,27.683,27.683,27.683,27.683,27.683,rows=300
+run1,fb3-to-pg18,s1,feed,reconcile,sum-per-item-and-location,5,1489.167,1743.795,2079.163,2079.163,2079.163,differences=3
+run2,none,none,proxy,echo-64-bytes,rtt0ms-0mbit,30,0.104,0.123,0.545,4.112,4.112,
+run2,none,none,proxy,echo-64-bytes,rtt10ms-20mbit,30,10.465,10.571,10.74,11.035,11.035,
+run2,none,none,proxy,echo-64-bytes,rtt30ms-20mbit,30,30.487,30.589,30.806,30.827,30.827,
+run2,none,none,proxy,echo-64-bytes,rtt60ms-20mbit,30,60.527,60.658,60.935,61.378,61.378,
+run2,none,none,proxy,echo-100000-bytes,rtt30ms-4mbit,30,361.517,361.817,361.981,361.987,361.987,
+run2,pg18,s1,both,load,rows,1,8295.09,8295.09,8295.09,8295.09,8295.09,
+run2,pg18,s1,both,load,keys-and-indexes,1,2506.201,2506.201,2506.201,2506.201,2506.201,
+run2,pg18,s1,new,document-list-month,warm,60,1.483,1.794,2.297,4.604,4.604,rows=11910 digest=68F2992497DD
+run2,pg18,s1,legacy,document-list-month,warm,60,14.19,16.191,19.304,19.807,19.807,rows=11910 digest=68F2992497DD
+run2,pg18,s1,new,stock-at-location,warm,60,10.144,13.729,23.853,61.388,61.388,rows=344195 digest=A2973EF298E5
+run2,pg18,s1,legacy,stock-at-location,warm,60,18.07,21.321,31.23,62.429,62.429,rows=344195 digest=A2973EF298E5
+run2,pg18,s1,new,balance-from-history,warm,60,0.128,0.149,0.393,1.098,1.098,rows=60 digest=0AA5EFEC8BF4
+run2,pg18,s1,legacy,balance-from-history,warm,60,0.24,0.389,2.326,21.919,21.919,rows=60 digest=0AA5EFEC8BF4
+run2,pg18,s1,new,item-card-year,warm,60,0.185,0.285,0.807,1.135,1.135,rows=2473 digest=C15EF6AE5AEC
+run2,pg18,s1,new,vat-book-month,warm,60,0.898,1.46,1.762,2.233,2.233,rows=60 digest=306D3D6828E9
+run2,pg18,s1,legacy,vat-book-month,warm,60,2.001,2.611,3.318,3.414,3.414,rows=60 digest=306D3D6828E9
+run2,pg18,s1,new,vat-book-year,warm,60,7.251,9.359,13.026,13.346,13.346,rows=60 digest=45165F9A0095
+run2,pg18,s1,legacy,vat-book-year,warm,60,9.817,14.509,15.964,16.16,16.16,rows=60 digest=45165F9A0095
+run2,pg18,s1,new,account-card-month,warm,60,8.807,14.238,15.978,60.776,60.776,rows=390434 digest=74CA8B060890
+run2,pg18,s1,legacy,account-card-month,warm,60,20.759,28.027,30.932,31.953,31.953,rows=390434 digest=74CA8B060890
+run2,pg18,s1,new,trial-balance-year,warm,30,75.754,118.568,148.696,156.387,156.387,rows=1860 digest=3F93D8E4DECF
+run2,pg18,s1,legacy,trial-balance-year,warm,30,69.819,92.155,105.863,106.93,106.93,rows=1860 digest=3F93D8E4DECF
+run2,pg18,s1,new,sales-analysis-year,warm,30,610.168,707.056,924.078,944.958,944.958,rows=1155870 digest=894A96F8F980
+run2,pg18,s1,legacy,sales-analysis-year,warm,30,352.335,407.747,498.418,498.475,498.475,rows=1155870 digest=894A96F8F980
+run2,pg18,s1,new,item-search,warm,60,2.654,4.207,4.81,5.386,5.386,rows=222 digest=C4934783F0C6
+run2,pg18,s1,legacy,current-balance,busiest-item,30,117.995,134.103,184.9,188.326,188.326,
+run2,pg18,s1,new,current-balance,busiest-item,30,0.147,0.253,1.483,3.033,3.033,
+run2,pg18,s1,legacy,current-balance,typical-item,30,9.709,10.951,15.594,15.696,15.696,
+run2,pg18,s1,new,current-balance,typical-item,30,0.129,0.171,0.322,0.333,0.333,
+run2,pg18,s1,new,save-document-1-lines,row-by-row,30,2.196,3.641,5.618,5.995,5.995,
+run2,pg18,s1,new,save-document-1-lines,batched,30,2.774,3.577,4.069,5.116,5.116,
+run2,pg18,s1,legacy,save-document-1-lines,row-by-row,30,22.61,27.538,34.04,35.632,35.632,
+run2,pg18,s1,new,save-document-50-lines,row-by-row,30,19.362,25.43,31.444,34.556,34.556,
+run2,pg18,s1,new,save-document-50-lines,batched,30,7.223,9.019,11.182,19,19,
+run2,pg18,s1,legacy,save-document-50-lines,row-by-row,10,794.34,821.75,1013.705,1013.705,1013.705,
+run2,pg18,s1,new,save-document-200-lines,row-by-row,30,57.52,67.844,79.782,86.036,86.036,
+run2,pg18,s1,new,save-document-200-lines,batched,30,20.205,26.088,30.094,33.193,33.193,
+run2,pg18,s1,legacy,save-document-200-lines,row-by-row,3,3039.195,3241.18,3274.39,3274.39,3274.39,
+run2,pg18,s1,legacy,change-one-item,with-change-log-scan,30,21.042,23.557,26.138,99.394,99.394,
+run2,pg18,s1,new,change-one-item,append-to-change-log,300,0.275,0.444,0.843,1.059,1.967,
+run2,pg18,s1,new,change-1000-items,one-statement,30,17.322,25.415,27.283,27.845,27.845,
+run2,pg18,s1,legacy,numbering-1-users,max-plus-one,50,0.306,0.482,2.277,58.298,58.298,saved=50 duplicates=0 retries=0
+run2,pg18,s1,new,numbering-1-users,locked-counter,50,0.394,0.502,0.975,3.348,3.348,saved=50 duplicates=0 retries=0
+run2,pg18,s1,legacy,numbering-5-users,max-plus-one,250,0.297,0.782,1.777,3.374,3.727,saved=250 duplicates=179 retries=0
+run2,pg18,s1,new,numbering-5-users,locked-counter,250,0.478,2.213,7.245,10.903,13.438,saved=250 duplicates=0 retries=0
+run2,pg18,s1,legacy,numbering-20-users,max-plus-one,1000,0.411,2.224,5.943,9.213,13.48,saved=1000 duplicates=867 retries=0
+run2,pg18,s1,new,numbering-20-users,locked-counter,1000,0.499,10.12,46.747,70.237,149.397,saved=1000 duplicates=0 retries=0
+run2,pg18,s10,both,load,rows,1,19416.776,19416.776,19416.776,19416.776,19416.776,
+run2,pg18,s10,both,load,keys-and-indexes,1,13433.977,13433.977,13433.977,13433.977,13433.977,
+run2,pg18,s10,new,document-list-month,warm,30,1.98,2.261,5.912,8.218,8.218,rows=5956 digest=CD17336DFEB7
+run2,pg18,s10,new,stock-at-location,warm,30,19.552,27.715,76.161,77.21,77.21,rows=363628 digest=361BA0B002FB
+run2,pg18,s10,new,balance-from-history,warm,30,0.181,0.286,0.768,0.929,0.929,rows=30 digest=2634062CA177
+run2,pg18,s10,new,item-card-year,warm,30,0.237,0.322,0.944,1.047,1.047,rows=981 digest=DFEAA6B718D8
+run2,pg18,s10,new,vat-book-month,warm,30,1.335,1.495,1.801,1.903,1.903,rows=30 digest=4A92DD9A6DFE
+run2,pg18,s10,new,vat-book-year,warm,30,7.805,11.666,13.935,14.838,14.838,rows=30 digest=EC0A1AD5B30A
+run2,pg18,s10,new,account-card-month,warm,30,8.691,10.313,15.037,16.774,16.774,rows=195836 digest=AF50FF2EA87E
+run2,pg18,s10,new,trial-balance-year,warm,30,84.459,124.832,152.136,152.578,152.578,rows=1860 digest=662D3B65E11B
+run2,pg18,s10,new,sales-analysis-year,warm,30,356.134,404.988,506.811,507.484,507.484,rows=1152160 digest=05F16BDE8EBD
+run2,pg18,s10,new,item-search,warm,30,2.519,3.141,4.416,4.639,4.639,rows=105 digest=BF8B4D9E6421
+run2,pg18,s10,new,save-document-1-lines,row-by-row,30,3.547,4.925,6.413,6.86,6.86,
+run2,pg18,s10,new,save-document-1-lines,batched,30,2.752,3.369,4.001,6.643,6.643,
+run2,pg18,s10,new,save-document-50-lines,row-by-row,30,29.306,37.625,46.852,47.093,47.093,
+run2,pg18,s10,new,save-document-50-lines,batched,30,9.608,12.957,17.122,24.448,24.448,
+run2,pg18,s10,new,save-document-200-lines,row-by-row,30,62.138,76.986,107.105,122.099,122.099,
+run2,pg18,s10,new,save-document-200-lines,batched,30,21.309,26.705,30.432,33.5,33.5,
+run2,pg18,s10,new,mixed-day-20-users,balance-from-history,580,0.158,0.562,7.342,18.422,71.921,
+run2,pg18,s10,new,mixed-day-20-users,document-list-month,498,1.146,3.046,10.963,47.507,115.591,
+run2,pg18,s10,new,mixed-day-20-users,post-3-lines,2084,1.588,6.489,24.256,61.21,153.484,retries=0 posted=2233 ledger-and-balance-agree
+run2,pg18,s10,new,mixed-day-20-users,sales-analysis-year,141,379.401,526.003,624.626,666.871,791.544,
+run2,pg18,s1,direct-row-by-row,open-list-200,rtt0ms-unlimited,30,1.928,2.555,4.933,7.335,7.335,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-row-by-row,open-document-50-lines,rtt0ms-unlimited,30,1.572,2.14,2.982,3.291,3.291,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-row-by-row,enter-one-item,rtt0ms-unlimited,30,0.868,1.146,2.411,2.784,2.784,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-row-by-row,save-50-lines,rtt0ms-unlimited,30,38.822,57.698,77.058,85.386,85.386,round_trips=160 bytes_up=20073 bytes_down=8880
+run2,pg18,s1,direct-batched,open-list-200,rtt0ms-unlimited,30,2.458,3.244,3.99,4.527,4.527,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-batched,open-document-50-lines,rtt0ms-unlimited,30,1.903,2.444,3.868,3.915,3.915,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-batched,enter-one-item,rtt0ms-unlimited,30,0.561,0.752,1.822,1.899,1.899,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-batched,save-50-lines,rtt0ms-unlimited,30,11.344,13.229,14.707,26.538,26.538,round_trips=7 bytes_up=19308 bytes_down=8156
+run2,pg18,s1,backend,open-list-200,rtt0ms-unlimited,30,4.491,5.509,10.045,12.548,12.548,round_trips=1 bytes_up=114 bytes_down=6358
+run2,pg18,s1,backend,open-document-50-lines,rtt0ms-unlimited,30,3.23,3.644,5.53,6.969,6.969,round_trips=1 bytes_up=80 bytes_down=2837
+run2,pg18,s1,backend,enter-one-item,rtt0ms-unlimited,30,1.331,2.287,3.332,3.832,3.832,round_trips=1 bytes_up=89 bytes_down=310
+run2,pg18,s1,backend,save-50-lines,rtt0ms-unlimited,30,11.982,15.156,20.855,34.919,34.919,round_trips=1 bytes_up=2946 bytes_down=297
+run2,pg18,s1,direct-row-by-row,open-list-200,rtt10ms-20mbit,30,31.532,31.765,32.524,32.848,32.848,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-row-by-row,open-document-50-lines,rtt10ms-20mbit,30,36.308,36.641,37.349,37.483,37.483,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-row-by-row,enter-one-item,rtt10ms-20mbit,30,42.536,42.912,43.786,45.257,45.257,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-row-by-row,save-50-lines,rtt10ms-20mbit,5,1726.842,1730.989,1735.592,1735.592,1735.592,round_trips=160 bytes_up=20071 bytes_down=9082
+run2,pg18,s1,direct-batched,open-list-200,rtt10ms-20mbit,30,31.507,31.809,32.22,32.225,32.225,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-batched,open-document-50-lines,rtt10ms-20mbit,30,36.172,36.564,37.26,37.576,37.576,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-batched,enter-one-item,rtt10ms-20mbit,30,42.545,42.817,44,44.123,44.123,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-batched,save-50-lines,rtt10ms-20mbit,30,89.717,91.255,94.474,99.982,99.982,round_trips=7 bytes_up=19308 bytes_down=8161
+run2,pg18,s1,backend,open-list-200,rtt10ms-20mbit,30,15.299,16.311,20.532,20.723,20.723,round_trips=1 bytes_up=114 bytes_down=6358
+run2,pg18,s1,backend,open-document-50-lines,rtt10ms-20mbit,30,13.091,13.654,14.562,16.651,16.651,round_trips=1 bytes_up=80 bytes_down=2837
+run2,pg18,s1,backend,enter-one-item,rtt10ms-20mbit,30,11.567,12.013,12.412,12.489,12.489,round_trips=1 bytes_up=89 bytes_down=310
+run2,pg18,s1,backend,save-50-lines,rtt10ms-20mbit,30,21.321,23.106,26.147,26.166,26.166,round_trips=1 bytes_up=2946 bytes_down=297
+run2,pg18,s1,direct-row-by-row,open-list-200,rtt30ms-20mbit,30,71.536,71.941,72.119,72.264,72.264,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-row-by-row,open-document-50-lines,rtt30ms-20mbit,30,96.64,96.947,97.764,97.909,97.909,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-row-by-row,enter-one-item,rtt30ms-20mbit,30,123.067,123.375,123.883,123.942,123.942,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-row-by-row,save-50-lines,rtt30ms-20mbit,5,4953.958,4956.87,4960.942,4960.942,4960.942,round_trips=160 bytes_up=20071 bytes_down=9085
+run2,pg18,s1,direct-batched,open-list-200,rtt30ms-20mbit,30,71.69,72.044,72.476,72.499,72.499,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-batched,open-document-50-lines,rtt30ms-20mbit,30,96.655,97.006,97.822,97.837,97.837,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-batched,enter-one-item,rtt30ms-20mbit,30,122.928,123.407,124.006,124.452,124.452,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-batched,save-50-lines,rtt30ms-20mbit,30,231.202,232.771,235.69,236.065,236.065,round_trips=7 bytes_up=19308 bytes_down=8160
+run2,pg18,s1,backend,open-list-200,rtt30ms-20mbit,30,35.406,36.04,36.737,37.768,37.768,round_trips=1 bytes_up=114 bytes_down=6358
+run2,pg18,s1,backend,open-document-50-lines,rtt30ms-20mbit,30,33.83,34.15,34.549,34.693,34.693,round_trips=1 bytes_up=80 bytes_down=2837
+run2,pg18,s1,backend,enter-one-item,rtt30ms-20mbit,30,32.053,32.406,32.735,33.816,33.816,round_trips=1 bytes_up=89 bytes_down=310
+run2,pg18,s1,backend,save-50-lines,rtt30ms-20mbit,30,41.753,42.747,46.113,58.497,58.497,round_trips=1 bytes_up=2946 bytes_down=297
+run2,pg18,s1,direct-row-by-row,open-list-200,rtt60ms-20mbit,30,131.733,132.156,132.544,134.097,134.097,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-row-by-row,open-document-50-lines,rtt60ms-20mbit,30,186.769,187.105,187.918,188.439,188.439,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-row-by-row,enter-one-item,rtt60ms-20mbit,30,243.342,243.704,244.088,245.205,245.205,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-row-by-row,save-50-lines,rtt60ms-20mbit,5,9773.896,9779.007,9789.028,9789.028,9789.028,round_trips=160 bytes_up=20071 bytes_down=9087
+run2,pg18,s1,direct-batched,open-list-200,rtt60ms-20mbit,30,131.791,132.227,132.773,133.597,133.597,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-batched,open-document-50-lines,rtt60ms-20mbit,30,186.864,187.26,188.148,189.023,189.023,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-batched,enter-one-item,rtt60ms-20mbit,30,243.308,243.741,244.361,244.521,244.521,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-batched,save-50-lines,rtt60ms-20mbit,30,442.202,444.231,447.8,459.859,459.859,round_trips=7 bytes_up=19308 bytes_down=8163
+run2,pg18,s1,backend,open-list-200,rtt60ms-20mbit,30,65.63,66.023,66.747,66.838,66.838,round_trips=1 bytes_up=114 bytes_down=6358
+run2,pg18,s1,backend,open-document-50-lines,rtt60ms-20mbit,30,63.997,64.3,65.105,65.123,65.123,round_trips=1 bytes_up=80 bytes_down=2837
+run2,pg18,s1,backend,enter-one-item,rtt60ms-20mbit,30,62.281,62.791,63.632,63.801,63.801,round_trips=1 bytes_up=89 bytes_down=310
+run2,pg18,s1,backend,save-50-lines,rtt60ms-20mbit,30,71.255,72.665,76.432,86.032,86.032,round_trips=1 bytes_up=2946 bytes_down=297
+run2,pg18,s1,direct-row-by-row,open-list-200,rtt30ms-4mbit,30,112.194,112.435,113.072,115.218,115.218,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-row-by-row,open-document-50-lines,rtt30ms-4mbit,30,113.475,113.744,115.352,116.263,116.263,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-row-by-row,enter-one-item,rtt30ms-4mbit,30,123.438,124.048,124.507,124.639,124.639,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-row-by-row,save-50-lines,rtt30ms-4mbit,5,5006.303,5009.394,5013.307,5013.307,5013.307,round_trips=160 bytes_up=20071 bytes_down=9084
+run2,pg18,s1,direct-batched,open-list-200,rtt30ms-4mbit,30,111.838,112.368,112.895,112.938,112.938,round_trips=2 bytes_up=136 bytes_down=25023
+run2,pg18,s1,direct-batched,open-document-50-lines,rtt30ms-4mbit,30,113.371,113.656,114.503,114.553,114.553,round_trips=3 bytes_up=166 bytes_down=10301
+run2,pg18,s1,direct-batched,enter-one-item,rtt30ms-4mbit,30,123.633,123.919,125.169,126.99,126.99,round_trips=4 bytes_up=220 bytes_down=252
+run2,pg18,s1,direct-batched,save-50-lines,rtt30ms-4mbit,30,274.013,274.884,278.097,280.721,280.721,round_trips=7 bytes_up=19308 bytes_down=8165
+run2,pg18,s1,backend,open-list-200,rtt30ms-4mbit,30,46.041,46.277,47.798,47.847,47.847,round_trips=1 bytes_up=114 bytes_down=6358
+run2,pg18,s1,backend,open-document-50-lines,rtt30ms-4mbit,30,38.524,38.959,39.394,39.454,39.454,round_trips=1 bytes_up=80 bytes_down=2837
+run2,pg18,s1,backend,enter-one-item,rtt30ms-4mbit,30,32.78,33.06,33.428,33.489,33.489,round_trips=1 bytes_up=89 bytes_down=310
+run2,pg18,s1,backend,save-50-lines,rtt30ms-4mbit,30,46.37,47.369,49.215,50.235,50.235,round_trips=1 bytes_up=2946 bytes_down=297
+run2,pg18,s10,new,document-list-month,cold,10,25.428,33.274,116.196,116.196,116.196,
+run2,pg18,s10,new,stock-at-location,cold,10,50.236,54.072,77.973,77.973,77.973,
+run2,pg18,s10,new,account-card-month,cold,10,29.328,36.449,40.026,40.026,40.026,
+run2,pg18,s10,new,sales-analysis-year,cold,10,387.165,412.964,449.107,449.107,449.107,
+run2,fb5,s1,both,load,rows,1,24868.124,24868.124,24868.124,24868.124,24868.124,
+run2,fb5,s1,both,load,keys-and-indexes,1,7869.695,7869.695,7869.695,7869.695,7869.695,
+run2,fb5,s1,new,document-list-month,warm,60,2.724,4.645,7.032,13.91,13.91,rows=11910 digest=68F2992497DD
+run2,fb5,s1,legacy,document-list-month,warm,60,76.905,83.953,127.477,148.635,148.635,rows=11910 digest=68F2992497DD
+run2,fb5,s1,new,stock-at-location,warm,60,28.76,48.009,98.149,108.126,108.126,rows=344195 digest=A2973EF298E5
+run2,fb5,s1,legacy,stock-at-location,warm,60,60.345,80.178,133.86,173.958,173.958,rows=344195 digest=A2973EF298E5
+run2,fb5,s1,new,balance-from-history,warm,60,0.302,0.406,0.764,1.383,1.383,rows=60 digest=0AA5EFEC8BF4
+run2,fb5,s1,legacy,balance-from-history,warm,60,0.416,0.855,3.621,21.488,21.488,rows=60 digest=0AA5EFEC8BF4
+run2,fb5,s1,new,item-card-year,warm,60,0.442,0.775,2.455,3.021,3.021,rows=2473 digest=C15EF6AE5AEC
+run2,fb5,s1,new,vat-book-month,warm,60,1.667,1.994,2.864,3.126,3.126,rows=60 digest=306D3D6828E9
+run2,fb5,s1,legacy,vat-book-month,warm,60,6.535,7.731,11.887,12.152,12.152,rows=60 digest=306D3D6828E9
+run2,fb5,s1,new,vat-book-year,warm,60,15.386,18.422,27.716,28.894,28.894,rows=60 digest=45165F9A0095
+run2,fb5,s1,legacy,vat-book-year,warm,60,15.925,18.076,26.499,32.078,32.078,rows=60 digest=45165F9A0095
+run2,fb5,s1,new,account-card-month,warm,60,37.648,43.785,62.157,136.125,136.125,rows=390434 digest=74CA8B060890
+run2,fb5,s1,legacy,account-card-month,warm,60,166.489,186.768,285.491,286.776,286.776,rows=390434 digest=74CA8B060890
+run2,fb5,s1,new,trial-balance-year,warm,30,260.822,308.646,445.267,458.425,458.425,rows=1860 digest=3F93D8E4DECF
+run2,fb5,s1,legacy,trial-balance-year,warm,30,334.012,377.816,578.794,590.762,590.762,rows=1860 digest=3F93D8E4DECF
+run2,fb5,s1,new,sales-analysis-year,warm,30,883.717,942.795,1406.295,1416.179,1416.179,rows=1155870 digest=894A96F8F980
+run2,fb5,s1,legacy,sales-analysis-year,warm,30,1015.979,1128.076,1687.875,1833.1,1833.1,rows=1155870 digest=894A96F8F980
+run2,fb5,s1,new,item-search,warm,60,14.9,17.609,24.645,25.229,25.229,rows=222 digest=C4934783F0C6
+run2,fb5,s1,legacy,current-balance,busiest-item,30,210.292,256.304,338.392,362.631,362.631,
+run2,fb5,s1,new,current-balance,busiest-item,30,0.297,0.485,1.574,1.804,1.804,
+run2,fb5,s1,legacy,current-balance,typical-item,30,44.513,51.4,77.405,78.119,78.119,
+run2,fb5,s1,new,current-balance,typical-item,30,0.318,0.464,0.695,0.706,0.706,
+run2,fb5,s1,new,save-document-1-lines,row-by-row,30,8.059,11.172,15.263,15.317,15.317,
+run2,fb5,s1,new,save-document-1-lines,batched,30,5.049,8.49,11.166,11.775,11.775,
+run2,fb5,s1,legacy,save-document-1-lines,row-by-row,30,66.433,75.475,113.261,113.761,113.761,
+run2,fb5,s1,new,save-document-50-lines,row-by-row,30,36.488,53.786,80.775,81.055,81.055,
+run2,fb5,s1,new,save-document-50-lines,batched,30,23.447,32.126,39.902,40.985,40.985,
+run2,fb5,s1,legacy,save-document-50-lines,row-by-row,10,2544.37,2787.75,3096.122,3096.122,3096.122,
+run2,fb5,s1,new,save-document-200-lines,row-by-row,30,106.27,131.032,143.211,143.976,143.976,
+run2,fb5,s1,new,save-document-200-lines,batched,30,64.856,77.834,120.311,260.331,260.331,
+run2,fb5,s1,legacy,save-document-200-lines,row-by-row,3,10481.073,10515.6,10905.861,10905.861,10905.861,
+run2,fb5,s1,legacy,change-one-item,with-change-log-scan,30,190.045,230.485,355.076,377.144,377.144,
+run2,fb5,s1,new,change-one-item,append-to-change-log,300,0.559,1.01,2.005,2.484,2.727,
+run2,fb5,s1,new,change-1000-items,one-statement,30,20.515,25.986,29.713,31.759,31.759,
+run2,fb5,s1,legacy,numbering-1-users,max-plus-one,50,0.842,1.383,2.605,20.547,20.547,saved=50 duplicates=0 retries=0
+run2,fb5,s1,new,numbering-1-users,locked-counter,50,1.348,2.217,4.806,7.23,7.23,saved=50 duplicates=0 retries=0
+run2,fb5,s1,legacy,numbering-5-users,max-plus-one,250,0.952,1.596,2.922,6.162,7.146,saved=250 duplicates=179 retries=0
+run2,fb5,s1,new,numbering-5-users,locked-counter,250,1.549,7.16,20.995,28.183,39.468,saved=250 duplicates=0 retries=0
+run2,fb5,s1,legacy,numbering-20-users,max-plus-one,1000,0.869,5.913,9.856,22.81,26.9,saved=1000 duplicates=899 retries=0
+run2,fb5,s1,new,numbering-20-users,locked-counter,1000,1.575,30.182,148.857,225.996,356.809,saved=1000 duplicates=0 retries=0
+run2,fb5,s10,both,load,rows,1,43865.878,43865.878,43865.878,43865.878,43865.878,
+run2,fb5,s10,both,load,keys-and-indexes,1,40329.148,40329.148,40329.148,40329.148,40329.148,
+run2,fb5,s10,new,document-list-month,warm,30,2.678,3.549,4.811,8.75,8.75,rows=5956 digest=CD17336DFEB7
+run2,fb5,s10,new,stock-at-location,warm,30,62.296,72.908,141.612,174.919,174.919,rows=363628 digest=361BA0B002FB
+run2,fb5,s10,new,balance-from-history,warm,30,0.302,0.43,0.682,0.858,0.858,rows=30 digest=2634062CA177
+run2,fb5,s10,new,item-card-year,warm,30,0.451,0.926,3.383,3.471,3.471,rows=981 digest=DFEAA6B718D8
+run2,fb5,s10,new,vat-book-month,warm,30,2,2.96,3.537,4.7,4.7,rows=30 digest=4A92DD9A6DFE
+run2,fb5,s10,new,vat-book-year,warm,30,15.761,20.817,25.795,26.674,26.674,rows=30 digest=EC0A1AD5B30A
+run2,fb5,s10,new,account-card-month,warm,30,40.394,48.288,89.225,112.664,112.664,rows=195836 digest=AF50FF2EA87E
+run2,fb5,s10,new,trial-balance-year,warm,30,345.222,365.26,426.068,551.801,551.801,rows=1860 digest=662D3B65E11B
+run2,fb5,s10,new,sales-analysis-year,warm,30,882.27,1032.625,1495.536,1597.582,1597.582,rows=1152160 digest=05F16BDE8EBD
+run2,fb5,s10,new,item-search,warm,30,13.457,15.931,22.036,25.905,25.905,rows=105 digest=BF8B4D9E6421
+run2,fb5,s10,new,save-document-1-lines,row-by-row,30,7.489,10.717,15.228,16.539,16.539,
+run2,fb5,s10,new,save-document-1-lines,batched,30,6.807,9.384,11.921,13.26,13.26,
+run2,fb5,s10,new,save-document-50-lines,row-by-row,30,73.214,114.625,139.709,148.325,148.325,
+run2,fb5,s10,new,save-document-50-lines,batched,30,42.47,52.452,65.23,65.52,65.52,
+run2,fb5,s10,new,save-document-200-lines,row-by-row,30,136.552,190.029,238.944,246.197,246.197,
+run2,fb5,s10,new,save-document-200-lines,batched,30,80.249,99.784,116.115,134.726,134.726,
+run2,fb5,s10,new,mixed-day-20-users,balance-from-history,592,0.358,1.099,4.608,14.412,49.931,
+run2,fb5,s10,new,mixed-day-20-users,document-list-month,501,2.105,3.612,9.119,24.725,36.439,
+run2,fb5,s10,new,mixed-day-20-users,post-3-lines,2083,5.177,9.898,22.771,43.771,63.024,retries=0 posted=2225 ledger-and-balance-agree
+run2,fb5,s10,new,mixed-day-20-users,sales-analysis-year,66,921.55,1102.029,1501.535,1546.271,1546.271,
+run2,fb5,s1,direct-row-by-row,open-list-200,rtt0ms-unlimited,30,4.334,5.625,9.304,9.654,9.654,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-row-by-row,open-document-50-lines,rtt0ms-unlimited,30,2.926,4.016,5.446,6.109,6.109,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-row-by-row,enter-one-item,rtt0ms-unlimited,30,1.799,2.817,4.442,4.901,4.901,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-row-by-row,save-50-lines,rtt0ms-unlimited,30,51.03,70.714,109.499,125.011,125.011,round_trips=169 bytes_up=18154 bytes_down=9428
+run2,fb5,s1,direct-batched,open-list-200,rtt0ms-unlimited,30,3.221,4.114,6.292,9.211,9.211,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-batched,open-document-50-lines,rtt0ms-unlimited,30,1.881,2.338,3.152,3.352,3.352,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-batched,enter-one-item,rtt0ms-unlimited,30,1.261,1.679,3.569,3.631,3.631,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-batched,save-50-lines,rtt0ms-unlimited,30,31.947,40.13,46.774,48.912,48.912,round_trips=24 bytes_up=9814 bytes_down=6800
+run2,fb5,s1,backend,open-list-200,rtt0ms-unlimited,30,5.955,7.63,13.685,17.839,17.839,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb5,s1,backend,open-document-50-lines,rtt0ms-unlimited,30,3.844,5.381,6.651,8.671,8.671,round_trips=1 bytes_up=80 bytes_down=2666
+run2,fb5,s1,backend,enter-one-item,rtt0ms-unlimited,30,2.105,2.599,3.8,4.184,4.184,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb5,s1,backend,save-50-lines,rtt0ms-unlimited,30,33.538,42.624,47.802,52.374,52.374,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb5,s1,direct-row-by-row,open-list-200,rtt10ms-20mbit,30,62.282,62.943,64.661,66.648,66.648,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-row-by-row,open-document-50-lines,rtt10ms-20mbit,30,67.357,68.66,69.707,69.868,69.868,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-row-by-row,enter-one-item,rtt10ms-20mbit,30,85.564,86.191,87.024,87.589,87.589,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-row-by-row,save-50-lines,rtt10ms-20mbit,5,1844.685,1850.569,1857.364,1857.364,1857.364,round_trips=169 bytes_up=18146 bytes_down=9428
+run2,fb5,s1,direct-batched,open-list-200,rtt10ms-20mbit,30,62.197,63.298,65.788,66.748,66.748,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-batched,open-document-50-lines,rtt10ms-20mbit,30,67.208,68.511,73.108,73.59,73.59,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-batched,enter-one-item,rtt10ms-20mbit,30,85.757,86.639,88.793,89.122,89.122,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-batched,save-50-lines,rtt10ms-20mbit,30,288.114,292.862,308.767,310.943,310.943,round_trips=24 bytes_up=9814 bytes_down=6800
+run2,fb5,s1,backend,open-list-200,rtt10ms-20mbit,30,17.93,19.296,24.815,25.961,25.961,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb5,s1,backend,open-document-50-lines,rtt10ms-20mbit,30,13.912,14.947,16.008,16.194,16.194,round_trips=1 bytes_up=80 bytes_down=2666
+run2,fb5,s1,backend,enter-one-item,rtt10ms-20mbit,30,12.533,13.079,14.099,14.156,14.156,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb5,s1,backend,save-50-lines,rtt10ms-20mbit,30,39.524,44.776,52.388,57.005,57.005,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb5,s1,direct-row-by-row,open-list-200,rtt30ms-20mbit,30,163.275,163.549,165.081,167.131,167.131,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-row-by-row,open-document-50-lines,rtt30ms-20mbit,30,188.146,189.111,190.525,191.817,191.817,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-row-by-row,enter-one-item,rtt30ms-20mbit,30,245.533,246.519,247.942,249.076,249.076,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-row-by-row,save-50-lines,rtt30ms-20mbit,5,5238.773,5261.754,5267.889,5267.889,5267.889,round_trips=169 bytes_up=18146 bytes_down=9428
+run2,fb5,s1,direct-batched,open-list-200,rtt30ms-20mbit,30,162.917,164.583,169.113,172.212,172.212,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-batched,open-document-50-lines,rtt30ms-20mbit,30,188.395,188.864,190.28,190.385,190.385,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-batched,enter-one-item,rtt30ms-20mbit,30,246.058,246.911,247.52,247.601,247.601,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-batched,save-50-lines,rtt30ms-20mbit,30,767.286,773.16,783.239,800.761,800.761,round_trips=24 bytes_up=9814 bytes_down=6800
+run2,fb5,s1,backend,open-list-200,rtt30ms-20mbit,30,36.583,37.99,39.04,39.243,39.243,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb5,s1,backend,open-document-50-lines,rtt30ms-20mbit,30,35.099,35.884,36.975,37.764,37.764,round_trips=1 bytes_up=80 bytes_down=2666
+run2,fb5,s1,backend,enter-one-item,rtt30ms-20mbit,30,32.557,33.214,34.17,34.698,34.698,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb5,s1,backend,save-50-lines,rtt30ms-20mbit,30,56.476,63.278,70.289,71.22,71.22,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb5,s1,direct-row-by-row,open-list-200,rtt60ms-20mbit,30,313.354,313.735,314.628,315.274,315.274,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-row-by-row,open-document-50-lines,rtt60ms-20mbit,30,369.124,369.489,370.323,370.328,370.328,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-row-by-row,enter-one-item,rtt60ms-20mbit,30,486.599,487.576,489.167,489.512,489.512,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-row-by-row,save-50-lines,rtt60ms-20mbit,5,10345.258,10345.952,10348.409,10348.409,10348.409,round_trips=169 bytes_up=18146 bytes_down=9428
+run2,fb5,s1,direct-batched,open-list-200,rtt60ms-20mbit,30,313.091,314.188,315.438,316.523,316.523,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-batched,open-document-50-lines,rtt60ms-20mbit,30,368.656,369.877,371.609,372.099,372.099,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-batched,enter-one-item,rtt60ms-20mbit,30,487.071,487.809,488.658,489.735,489.735,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-batched,save-50-lines,rtt60ms-20mbit,30,1489.955,1496.748,1505.765,1507.081,1507.081,round_trips=24 bytes_up=9814 bytes_down=6800
+run2,fb5,s1,backend,open-list-200,rtt60ms-20mbit,30,67.756,68.352,70.194,70.84,70.84,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb5,s1,backend,open-document-50-lines,rtt60ms-20mbit,30,65.435,66.274,67.369,67.639,67.639,round_trips=1 bytes_up=80 bytes_down=2666
+run2,fb5,s1,backend,enter-one-item,rtt60ms-20mbit,30,63.027,63.852,64.655,64.967,64.967,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb5,s1,backend,save-50-lines,rtt60ms-20mbit,30,89.235,94.358,100.529,100.623,100.623,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb5,s1,direct-row-by-row,open-list-200,rtt30ms-4mbit,30,195.533,196.573,197.118,199.34,199.34,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-row-by-row,open-document-50-lines,rtt30ms-4mbit,30,200.387,200.831,202.208,202.36,202.36,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-row-by-row,enter-one-item,rtt30ms-4mbit,30,247.587,248.221,249.585,250.916,250.916,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-row-by-row,save-50-lines,rtt30ms-4mbit,5,5299.349,5307.251,5314.685,5314.685,5314.685,round_trips=169 bytes_up=18146 bytes_down=9428
+run2,fb5,s1,direct-batched,open-list-200,rtt30ms-4mbit,30,196.16,196.829,198.77,200.052,200.052,round_trips=5 bytes_up=228 bytes_down=20458
+run2,fb5,s1,direct-batched,open-document-50-lines,rtt30ms-4mbit,30,200.301,200.882,202.295,202.356,202.356,round_trips=6 bytes_up=312 bytes_down=7188
+run2,fb5,s1,direct-batched,enter-one-item,rtt30ms-4mbit,30,247.107,247.905,249.736,249.757,249.757,round_trips=8 bytes_up=312 bytes_down=325
+run2,fb5,s1,direct-batched,save-50-lines,rtt30ms-4mbit,30,792.925,800.071,810.673,812.397,812.397,round_trips=24 bytes_up=9814 bytes_down=6800
+run2,fb5,s1,backend,open-list-200,rtt30ms-4mbit,30,48.238,49.205,50.486,50.531,50.531,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb5,s1,backend,open-document-50-lines,rtt30ms-4mbit,30,39.616,41.024,42.439,43.262,43.262,round_trips=1 bytes_up=80 bytes_down=2666
+run2,fb5,s1,backend,enter-one-item,rtt30ms-4mbit,30,33.42,34.681,35.737,36.21,36.21,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb5,s1,backend,save-50-lines,rtt30ms-4mbit,30,65.364,72.019,79.934,80.542,80.542,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb5,s10,new,document-list-month,cold,10,15.655,23.647,58.51,58.51,58.51,
+run2,fb5,s10,new,stock-at-location,cold,10,109.927,141.256,204.194,204.194,204.194,
+run2,fb5,s10,new,account-card-month,cold,10,53.181,70.288,87.351,87.351,87.351,
+run2,fb5,s10,new,sales-analysis-year,cold,10,1212.937,1321.325,1488.521,1488.521,1488.521,
+run2,fb3,s1,both,load,rows,1,22449.352,22449.352,22449.352,22449.352,22449.352,
+run2,fb3,s1,both,load,keys-and-indexes,1,9131.852,9131.852,9131.852,9131.852,9131.852,
+run2,fb3,s1,new,document-list-month,warm,60,2.511,4.288,5.591,15.825,15.825,rows=11910 digest=68F2992497DD
+run2,fb3,s1,legacy,document-list-month,warm,60,75.052,84.402,130.946,150.675,150.675,rows=11910 digest=68F2992497DD
+run2,fb3,s1,new,stock-at-location,warm,60,29.396,45.588,75.455,128.034,128.034,rows=344195 digest=A2973EF298E5
+run2,fb3,s1,legacy,stock-at-location,warm,60,68.901,93.902,175.489,202.341,202.341,rows=344195 digest=A2973EF298E5
+run2,fb3,s1,new,balance-from-history,warm,60,0.304,0.382,0.625,1.272,1.272,rows=60 digest=0AA5EFEC8BF4
+run2,fb3,s1,legacy,balance-from-history,warm,60,0.457,0.894,4.807,32.409,32.409,rows=60 digest=0AA5EFEC8BF4
+run2,fb3,s1,new,item-card-year,warm,60,0.451,1.006,3.203,3.686,3.686,rows=2473 digest=C15EF6AE5AEC
+run2,fb3,s1,new,vat-book-month,warm,60,1.595,1.993,3.145,3.556,3.556,rows=60 digest=306D3D6828E9
+run2,fb3,s1,legacy,vat-book-month,warm,60,7.251,12.509,15.886,16.633,16.633,rows=60 digest=306D3D6828E9
+run2,fb3,s1,new,vat-book-year,warm,60,15.049,16.953,26.509,29.272,29.272,rows=60 digest=45165F9A0095
+run2,fb3,s1,legacy,vat-book-year,warm,60,15.849,23.573,28.747,32.537,32.537,rows=60 digest=45165F9A0095
+run2,fb3,s1,new,account-card-month,warm,60,31.836,42.049,53.349,58.911,58.911,rows=390434 digest=74CA8B060890
+run2,fb3,s1,legacy,account-card-month,warm,60,148.095,165.78,261.779,284.681,284.681,rows=390434 digest=74CA8B060890
+run2,fb3,s1,new,trial-balance-year,warm,30,327.458,407.419,570.337,615.038,615.038,rows=1860 digest=3F93D8E4DECF
+run2,fb3,s1,legacy,trial-balance-year,warm,30,307.577,321.818,395.291,488.306,488.306,rows=1860 digest=3F93D8E4DECF
+run2,fb3,s1,new,sales-analysis-year,warm,30,815.321,876.488,1216.243,1398.703,1398.703,rows=1155870 digest=894A96F8F980
+run2,fb3,s1,legacy,sales-analysis-year,warm,30,916.633,1034.057,1326.748,1386.882,1386.882,rows=1155870 digest=894A96F8F980
+run2,fb3,s1,new,item-search,warm,60,14.515,16.486,26.348,89.872,89.872,rows=222 digest=C4934783F0C6
+run2,fb3,s1,legacy,current-balance,busiest-item,30,197.99,238.394,351.254,365.887,365.887,
+run2,fb3,s1,new,current-balance,busiest-item,30,0.311,0.546,1.591,1.784,1.784,
+run2,fb3,s1,legacy,current-balance,typical-item,30,51.515,56.247,92.394,93.795,93.795,
+run2,fb3,s1,new,current-balance,typical-item,30,0.291,0.444,1.49,2.87,2.87,
+run2,fb3,s1,new,save-document-1-lines,row-by-row,30,5.963,9.71,14.816,16.1,16.1,
+run2,fb3,s1,legacy,save-document-1-lines,row-by-row,30,73.539,82.511,121.247,128.55,128.55,
+run2,fb3,s1,new,save-document-50-lines,row-by-row,30,51.354,68.96,89.889,92.167,92.167,
+run2,fb3,s1,legacy,save-document-50-lines,row-by-row,10,2821.352,2903.748,3145.957,3145.957,3145.957,
+run2,fb3,s1,new,save-document-200-lines,row-by-row,30,145.746,180.473,197.371,226.52,226.52,
+run2,fb3,s1,legacy,save-document-200-lines,row-by-row,3,11592.656,12398.871,12531.176,12531.176,12531.176,
+run2,fb3,s1,legacy,change-one-item,with-change-log-scan,30,187.854,206.336,369.384,387.51,387.51,
+run2,fb3,s1,new,change-one-item,append-to-change-log,300,0.525,1.002,1.684,2.576,4.825,
+run2,fb3,s1,new,change-1000-items,one-statement,30,18.087,20.263,27.048,27.778,27.778,
+run2,fb3,s1,legacy,numbering-1-users,max-plus-one,50,0.829,1.286,2.523,16.951,16.951,saved=50 duplicates=0 retries=0
+run2,fb3,s1,new,numbering-1-users,locked-counter,50,1.333,1.873,3.332,9.632,9.632,saved=50 duplicates=0 retries=0
+run2,fb3,s1,legacy,numbering-5-users,max-plus-one,250,1.257,2.09,5.107,11.642,13.943,saved=250 duplicates=165 retries=0
+run2,fb3,s1,new,numbering-5-users,locked-counter,250,1.859,6.488,24.548,30.125,33.909,saved=250 duplicates=0 retries=0
+run2,fb3,s1,legacy,numbering-20-users,max-plus-one,1000,2.546,7.456,13.022,42.292,51.925,saved=1000 duplicates=879 retries=0
+run2,fb3,s1,new,numbering-20-users,locked-counter,1000,1.921,12.518,133.625,209.924,289.456,saved=1000 duplicates=0 retries=0
+run2,fb3,s10,both,load,rows,1,43862.11,43862.11,43862.11,43862.11,43862.11,
+run2,fb3,s10,both,load,keys-and-indexes,1,68836.169,68836.169,68836.169,68836.169,68836.169,
+run2,fb3,s10,new,document-list-month,warm,30,4.122,6.44,11.777,12.013,12.013,rows=5956 digest=CD17336DFEB7
+run2,fb3,s10,new,stock-at-location,warm,30,62.911,72.303,111.358,116.195,116.195,rows=363628 digest=361BA0B002FB
+run2,fb3,s10,new,balance-from-history,warm,30,0.329,0.506,1.195,1.505,1.505,rows=30 digest=2634062CA177
+run2,fb3,s10,new,item-card-year,warm,30,0.474,0.82,1.635,3.174,3.174,rows=981 digest=DFEAA6B718D8
+run2,fb3,s10,new,vat-book-month,warm,30,1.613,1.905,2.334,4.092,4.092,rows=30 digest=4A92DD9A6DFE
+run2,fb3,s10,new,vat-book-year,warm,30,15.071,17.181,26.472,26.647,26.647,rows=30 digest=EC0A1AD5B30A
+run2,fb3,s10,new,account-card-month,warm,30,31.502,36.576,52.671,138.747,138.747,rows=195836 digest=AF50FF2EA87E
+run2,fb3,s10,new,trial-balance-year,warm,30,383.735,416.148,638.172,714.161,714.161,rows=1860 digest=662D3B65E11B
+run2,fb3,s10,new,sales-analysis-year,warm,30,1082.338,1130.13,1313.412,1410.891,1410.891,rows=1152160 digest=05F16BDE8EBD
+run2,fb3,s10,new,item-search,warm,30,12.645,13.852,24.366,25.229,25.229,rows=105 digest=BF8B4D9E6421
+run2,fb3,s10,new,save-document-1-lines,row-by-row,30,7.247,9.627,13.496,13.54,13.54,
+run2,fb3,s10,new,save-document-50-lines,row-by-row,30,74.436,96.795,136.512,141.063,141.063,
+run2,fb3,s10,new,save-document-200-lines,row-by-row,30,179.222,226.147,265.575,273.43,273.43,
+run2,fb3,s10,new,mixed-day-20-users,balance-from-history,582,0.275,1.078,9.101,42.716,119.434,
+run2,fb3,s10,new,mixed-day-20-users,document-list-month,500,3.219,7.686,17.683,27.029,54.662,
+run2,fb3,s10,new,mixed-day-20-users,post-3-lines,1970,11.359,21.875,41.86,67.404,111.649,retries=0 posted=2091 ledger-and-balance-agree
+run2,fb3,s10,new,mixed-day-20-users,sales-analysis-year,44,1487.417,1671.949,2043.708,2098.615,2098.615,
+run2,fb3,s1,direct-legacy-shaped,save-50-lines,rtt0ms-unlimited,3,3050.143,3266.747,3287.182,3287.182,3287.182,round_trips=358 bytes_up=73348 bytes_down=24044
+run2,fb3,s1,direct-row-by-row,open-list-200,rtt0ms-unlimited,30,2.653,3.593,5.2,9.076,9.076,round_trips=5 bytes_up=224 bytes_down=20458
+run2,fb3,s1,direct-row-by-row,open-document-50-lines,rtt0ms-unlimited,30,1.561,2.497,3.145,3.907,3.907,round_trips=6 bytes_up=304 bytes_down=7188
+run2,fb3,s1,direct-row-by-row,enter-one-item,rtt0ms-unlimited,30,1.375,1.923,2.84,3.882,3.882,round_trips=8 bytes_up=300 bytes_down=325
+run2,fb3,s1,direct-row-by-row,save-50-lines,rtt0ms-unlimited,30,59.955,75.465,93.749,122.411,122.411,round_trips=168 bytes_up=17502 bytes_down=9412
+run2,fb3,s1,backend,open-list-200,rtt0ms-unlimited,30,4.806,6.586,9.377,10.699,10.699,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb3,s1,backend,open-document-50-lines,rtt0ms-unlimited,30,4.08,5.016,5.929,5.973,5.973,round_trips=1 bytes_up=80 bytes_down=2668
+run2,fb3,s1,backend,enter-one-item,rtt0ms-unlimited,30,1.832,2.199,2.645,2.805,2.805,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb3,s1,backend,save-50-lines,rtt0ms-unlimited,30,58.327,70.348,79.605,82.795,82.795,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb3,s1,direct-legacy-shaped,save-50-lines,rtt10ms-20mbit,3,6593.949,6816.568,7160.482,7160.482,7160.482,round_trips=358 bytes_up=73348 bytes_down=24044
+run2,fb3,s1,direct-row-by-row,open-list-200,rtt10ms-20mbit,30,61.898,62.561,62.961,63.268,63.268,round_trips=5 bytes_up=224 bytes_down=20458
+run2,fb3,s1,direct-row-by-row,open-document-50-lines,rtt10ms-20mbit,30,66.876,67.428,68.745,71.45,71.45,round_trips=6 bytes_up=304 bytes_down=7188
+run2,fb3,s1,direct-row-by-row,enter-one-item,rtt10ms-20mbit,30,84.681,85.29,86.17,88.663,88.663,round_trips=8 bytes_up=300 bytes_down=325
+run2,fb3,s1,direct-row-by-row,save-50-lines,rtt10ms-20mbit,5,1827.469,1830.135,1833.251,1833.251,1833.251,round_trips=168 bytes_up=17494 bytes_down=9412
+run2,fb3,s1,backend,open-list-200,rtt10ms-20mbit,30,16.984,18.077,21.989,26.215,26.215,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb3,s1,backend,open-document-50-lines,rtt10ms-20mbit,30,13.842,15.115,15.894,16.179,16.179,round_trips=1 bytes_up=80 bytes_down=2668
+run2,fb3,s1,backend,enter-one-item,rtt10ms-20mbit,30,11.638,12.315,13.992,14.437,14.437,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb3,s1,backend,save-50-lines,rtt10ms-20mbit,30,56.672,65.689,80.118,83.93,83.93,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb3,s1,direct-legacy-shaped,save-50-lines,rtt30ms-20mbit,3,14136.634,14490.707,14745.671,14745.671,14745.671,round_trips=358 bytes_up=73348 bytes_down=24044
+run2,fb3,s1,direct-row-by-row,open-list-200,rtt30ms-20mbit,30,162.509,163.349,164.144,164.159,164.159,round_trips=5 bytes_up=224 bytes_down=20458
+run2,fb3,s1,direct-row-by-row,open-document-50-lines,rtt30ms-20mbit,30,188.247,188.902,190.088,190.492,190.492,round_trips=6 bytes_up=304 bytes_down=7188
+run2,fb3,s1,direct-row-by-row,enter-one-item,rtt30ms-20mbit,30,246.677,247.367,248.307,252.717,252.717,round_trips=8 bytes_up=300 bytes_down=325
+run2,fb3,s1,direct-row-by-row,save-50-lines,rtt30ms-20mbit,5,5224.068,5237.886,5240.544,5240.544,5240.544,round_trips=168 bytes_up=17494 bytes_down=9412
+run2,fb3,s1,backend,open-list-200,rtt30ms-20mbit,30,37.468,38.16,39.076,41.015,41.015,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb3,s1,backend,open-document-50-lines,rtt30ms-20mbit,30,34.663,35.971,36.849,37.061,37.061,round_trips=1 bytes_up=80 bytes_down=2668
+run2,fb3,s1,backend,enter-one-item,rtt30ms-20mbit,30,32.617,33.023,33.559,33.609,33.609,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb3,s1,backend,save-50-lines,rtt30ms-20mbit,30,83.176,91.612,110.763,118.679,118.679,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb3,s1,direct-legacy-shaped,save-50-lines,rtt60ms-20mbit,3,25348.716,25369.459,25574.211,25574.211,25574.211,round_trips=358 bytes_up=73348 bytes_down=24044
+run2,fb3,s1,direct-row-by-row,open-list-200,rtt60ms-20mbit,30,313.091,313.922,314.7,315.241,315.241,round_trips=5 bytes_up=224 bytes_down=20458
+run2,fb3,s1,direct-row-by-row,open-document-50-lines,rtt60ms-20mbit,30,368.942,369.517,370.24,370.543,370.543,round_trips=6 bytes_up=304 bytes_down=7188
+run2,fb3,s1,direct-row-by-row,enter-one-item,rtt60ms-20mbit,30,486.731,487.413,489.107,489.199,489.199,round_trips=8 bytes_up=300 bytes_down=325
+run2,fb3,s1,direct-row-by-row,save-50-lines,rtt60ms-20mbit,5,10275.312,10291.98,10310.433,10310.433,10310.433,round_trips=168 bytes_up=17494 bytes_down=9412
+run2,fb3,s1,backend,open-list-200,rtt60ms-20mbit,30,67.446,68.228,69.564,69.666,69.666,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb3,s1,backend,open-document-50-lines,rtt60ms-20mbit,30,65.262,65.952,66.961,68.083,68.083,round_trips=1 bytes_up=80 bytes_down=2668
+run2,fb3,s1,backend,enter-one-item,rtt60ms-20mbit,30,62.893,63.531,64.59,65.221,65.221,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb3,s1,backend,save-50-lines,rtt60ms-20mbit,30,112.172,121.094,129.81,130.781,130.781,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb3,s1,direct-legacy-shaped,save-50-lines,rtt30ms-4mbit,3,14929.503,14931.196,14964.346,14964.346,14964.346,round_trips=358 bytes_up=73348 bytes_down=24044
+run2,fb3,s1,direct-row-by-row,open-list-200,rtt30ms-4mbit,30,195.679,196.11,197.186,198.09,198.09,round_trips=5 bytes_up=224 bytes_down=20458
+run2,fb3,s1,direct-row-by-row,open-document-50-lines,rtt30ms-4mbit,30,199.721,200.42,201.254,201.362,201.362,round_trips=6 bytes_up=304 bytes_down=7188
+run2,fb3,s1,direct-row-by-row,enter-one-item,rtt30ms-4mbit,30,246.351,247.023,247.638,247.64,247.64,round_trips=8 bytes_up=300 bytes_down=325
+run2,fb3,s1,direct-row-by-row,save-50-lines,rtt30ms-4mbit,5,5264.247,5273.524,5510.538,5510.538,5510.538,round_trips=168 bytes_up=17494 bytes_down=9412
+run2,fb3,s1,backend,open-list-200,rtt30ms-4mbit,30,47.224,48.15,50.097,50.274,50.274,round_trips=1 bytes_up=114 bytes_down=6319
+run2,fb3,s1,backend,open-document-50-lines,rtt30ms-4mbit,30,39.027,39.775,40.796,40.911,40.911,round_trips=1 bytes_up=80 bytes_down=2668
+run2,fb3,s1,backend,enter-one-item,rtt30ms-4mbit,30,33.249,33.579,34.575,34.917,34.917,round_trips=1 bytes_up=89 bytes_down=304
+run2,fb3,s1,backend,save-50-lines,rtt30ms-4mbit,30,85.166,95.926,102.335,102.521,102.521,round_trips=1 bytes_up=2946 bytes_down=297
+run2,fb3,s10,new,document-list-month,cold,10,25.655,27.554,69.763,69.763,69.763,
+run2,fb3,s10,new,stock-at-location,cold,10,117.858,132.93,207.883,207.883,207.883,
+run2,fb3,s10,new,account-card-month,cold,10,46.629,50.627,80.833,80.833,80.833,
+run2,fb3,s10,new,sales-analysis-year,cold,10,1469.888,1565.294,2029.872,2029.872,2029.872,
+run2,none,none,decimal,compute-1M-lines,net-and-vat,30,78.424,91.092,94.432,95.059,95.059,
+run2,none,none,double,compute-1M-lines,net-and-vat,30,6.696,7.507,8.265,8.537,8.537,
+run2,fb3-to-pg18,s1,feed,full-copy,all-lines,1,3274.288,3274.288,3274.288,3274.288,3274.288,rows=276766
+run2,fb3-to-pg18,s1,feed,copy-new-rows,300-new-lines,1,25.876,25.876,25.876,25.876,25.876,rows=300
+run2,fb3-to-pg18,s1,feed,reconcile,sum-per-item-and-location,5,1624.161,1784.1,1962.132,1962.132,1962.132,differences=3
