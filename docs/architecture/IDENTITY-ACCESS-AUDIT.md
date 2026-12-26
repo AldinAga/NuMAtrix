@@ -71,7 +71,7 @@ The node keeps check values only for users of its shop. New sales are possible u
 
 ### Starting roles
 
-`HYPOTHESIS`: typical for this kind of company, not taken from NUMANOVIĆ. The owner names the real ones.
+`HYPOTHESIS`: typical for this kind of company, not taken from NUMANOVIĆ. The owner accepted this list as a starting point on 2026-12-26; the real jobs are checked with the staff.
 
 | Role | May | May not |
 |---|---|---|
@@ -88,7 +88,7 @@ The node keeps check values only for users of its shop. New sales are possible u
 
 ### Two people for risky steps
 
-The system refuses when both steps are done by the same person, or asks for an approval. In a small shop the second person may be missing; then the step is allowed only if the owner agrees in advance, and it goes to a daily list.
+The system refuses when both steps are done by the same person, or asks for an approval. In a small shop the second person may be missing; then the step is allowed up to an amount, and it goes to a daily list for the owner (accepted on 2026-12-26; the amount is open).
 
 | Step 1 | Step 2 |
 |---|---|

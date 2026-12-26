@@ -22,8 +22,8 @@
 | [0016](docs/adr/0016-module-activation-and-licensing.md) | Moduli se proveravaju na serveru; licenciranje je samo tačka proširenja | Proposed | Pregled vlasnika, poslovni model |
 | [0017](docs/adr/0017-identity-and-access.md) | Lični nalozi u ERP-u; ovlašćenje je radnja, objekat i iznos | Proposed | Stvarna radna mesta i granice |
 | [0018](docs/adr/0018-audit-trail.md) | Trag o svakoj izmeni u istoj transakciji; otisci i van baze | Proposed | Ko prima dnevni otisak, rokovi čuvanja |
-| [0019](docs/adr/0019-backup-and-recovery.md) | Drugi server, kopija na drugoj lokaciji, nedeljna proba vraćanja | Proposed | Prihvatljiv gubitak i zastoj (U-16), druga lokacija |
-| [0020](docs/adr/0020-store-node-and-single-writer.md) | Mali računar u svakoj radnji vodi prodaju i bez veze | Proposed | Šta radnja mora da može (U-14) i ko produžava rok kada vlasnik nije dostupan; granica od 24 sata je odlučena |
+| [0019](docs/adr/0019-backup-and-recovery.md) | Drugi server, kopija na drugoj lokaciji, nedeljna proba vraćanja | Proposed | Odobrenje vlasnika; proba na stvarnoj opremi |
+| [0020](docs/adr/0020-store-node-and-single-writer.md) | Mali računar u svakoj radnji vodi prodaju i bez veze | Proposed | Odobrenje vlasnika; obim i granica od 24 sata su odlučeni, otvoreno je ko produžava rok kada vlasnik nije dostupan |
 | [0021](docs/adr/0021-report-generation-and-delivery.md) | Izveštaj se čuva kao PDF i šalje kroz odlaznu listu sa dnevnikom | Proposed | Izabrana baza, pružalac pošte, odgovori U-40 do U-43 |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

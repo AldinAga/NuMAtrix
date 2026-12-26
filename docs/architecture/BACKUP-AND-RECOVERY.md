@@ -32,7 +32,7 @@ Two more results decide details:
 
 ## Proposed targets
 
-For the owner to confirm. "Loss" for shops assumes [STORE-OFFLINE.md](STORE-OFFLINE.md).
+Loss and downtime for a failed central server were accepted by the owner on 2026-12-26 ([questions](PITANJA-BATCH-0010.md)); the other rows are proposals. "Loss" for shops assumes [STORE-OFFLINE.md](STORE-OFFLINE.md).
 
 | Event | Loss, office | Loss, shop sales | Office works again |
 |---|---|---|---|

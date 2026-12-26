@@ -40,7 +40,7 @@ These are judgements, not measurements. What was tested is at the end.
 
 ## What the shop may do alone
 
-`PROPOSED`; the owner confirms or changes each row.
+Accepted by the owner on 2026-12-26 ([questions](PITANJA-BATCH-0010.md)). The fiscal conditions still depend on the open questions of PR 7.
 
 | Work | Without the centre | Reason or condition |
 |---|---|---|
