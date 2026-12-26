@@ -1,0 +1,16 @@
+PostgreSQL 18.7
+1. nightly copy + log archive at least every 5 s: 352 of 2259 confirmed rows lost, the oldest confirmed 2.1 s before the failure; restored in 0.2 s
+2. second server, asynchronous, link works: 0 of 700 confirmed rows lost, the oldest confirmed 0.0 s before the failure
+   old server started again without a safeguard: both servers accepted sale 1000000
+3. second server, asynchronous, link lost 3 s earlier: 532 of 871 confirmed rows lost, the oldest confirmed 3.2 s before the failure
+4. second server, synchronous (server reported 'sync'): 0 of 633 confirmed rows lost, the oldest confirmed 0.0 s before the failure
+5. synchronous, the SECOND server fails: one save waited 5.0 s, until we cancelled the wait (canceling wait for synchronous replication due to user request)
+6. everything deleted by mistake, return to the moment before: 1000 of 1000 rows are back
+   archive complete, recovery told to reach the mark 'daily-mark': server started, 3 of 3 later rows present
+7. archive complete: 3 of 3 later rows present
+8. ONE log file missing from the archive: server STARTED normally, 1 of 3 later rows present
+9. the same file missing, recovery told to reach the mark: server refused to start (recovery ended before configured recovery target was reached)
+   a look at the names of the archived files: GAP FOUND before 0006
+10. check of the copy, untouched: backup successfully verified
+11. one bit changed in the copy: pg_verifybackup reports it; server STARTS anyway
+    reading the damaged table: invalid page in block 64 of relation "base/5/16391"

@@ -1,0 +1,41 @@
+{
+  "id": "TASK-0010-002",
+  "title": "Backup and recovery",
+  "batch": "BATCH-0010",
+  "parent": "BATCH-0010",
+  "agent": "master-orchestrator",
+  "objective": "Propose protection against loss of data and a tested way back.",
+  "business_context": "A central server is critical for every site.",
+  "inputs": [
+    "UNKNOWN-DATA.md U-11, U-15, U-16",
+    "docs/benchmarks/BATCH-0004 (PR 8)"
+  ],
+  "allowed_files": [
+    "docs/architecture/BACKUP-AND-RECOVERY.md",
+    "docs/adr/0019-backup-and-recovery.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Design document and proposed ADR",
+  "acceptance_criteria": [
+    "Options state loss and downtime",
+    "The procedure after a restore covers messages already sent outside",
+    "No statement about the present state of the company's backups"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Decision documents: BACKUP-AND-RECOVERY.md, ADR-0019",
+    "Measured support: prototypes/resilience/results/loss-window.txt",
+    "Reviews on 2026-12-26: backup-dr-specialist required changes at 52133d1 and 01bba4b and approved at 3436143; independent-code-reviewer required changes at 52133d1 and approved at 01bba4b and 3436143. Minor findings applied afterwards"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "backup-dr-specialist",
+  "known_limitations": [
+    "Targets are design goals until rehearsed on the real hardware",
+    "Fetching the log with pg_receivewal, the partial file and exact totals at a mark were not tested",
+    "No statement about the present backups; that is U-15"
+  ]
+}

@@ -1,0 +1,7 @@
+OWASP minimum, 19 MiB, t=2: 28 ms per guess (median of 15, one core)
+  all 4-digit PINs: 4.7 minutes on 1 core, 17 seconds on 16 cores
+  all 6-digit PINs: 7.8 hours on 1 core, 29.1 minutes on 16 cores
+stronger, 64 MiB, t=3: 165 ms per guess (median of 15, one core)
+  all 4-digit PINs: 27.4 minutes on 1 core, 1.7 minutes on 16 cores
+  all 6-digit PINs: 1.9 days on 1 core, 2.9 hours on 16 cores
+search of PINs 0000 to 0999: 24 s; PIN found: True. The same guesses against the value computed with a device key: found: False (expected by construction: the thief lacks the key)

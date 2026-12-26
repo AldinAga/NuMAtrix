@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0010-001",
+  "title": "Sign-in, permissions and audit trail",
+  "batch": "BATCH-0010",
+  "parent": "BATCH-0010",
+  "agent": "master-orchestrator",
+  "objective": "Propose how people sign in, what they may do and how changes are recorded.",
+  "business_context": "Money, prices and payroll need named responsibility; posted changes may not disappear.",
+  "inputs": [
+    "SECURITY.md",
+    "UNKNOWN-DATA.md U-17"
+  ],
+  "allowed_files": [
+    "docs/architecture/IDENTITY-ACCESS-AUDIT.md",
+    "docs/adr/0017-identity-and-access.md",
+    "docs/adr/0018-audit-trail.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Design document and two proposed ADRs",
+  "acceptance_criteria": [
+    "Options are compared and one is recommended",
+    "Company facts that are not known are marked and asked, not assumed",
+    "Legal statements name their source"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Decision documents: IDENTITY-ACCESS-AUDIT.md, ADR-0017, ADR-0018",
+    "Measured support: prototypes/resilience/results/audit.txt, pin-cost.txt",
+    "Reviews on 2026-12-26: independent-code-reviewer and cybersecurity-specialist required changes at 52133d1; cybersecurity-specialist again at 01bba4b; both approved at 3436143. Minor findings applied afterwards"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "cybersecurity-specialist",
+  "known_limitations": [
+    "Roles are typical, not taken from the company",
+    "Restart of the seal series and sign-in on a spare node were not tested",
+    "Legal interpretation needs a lawyer"
+  ]
+}
