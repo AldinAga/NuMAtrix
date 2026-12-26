@@ -30,7 +30,7 @@ Faze nemaju datume jer obim poslovne logike nije izmjeren. Procjena je rezultat 
 - [ ] Baseline performansi izmjeren prema [planu](docs/plans/BENCHMARK-PLAN.md)
 - [ ] Prototip klijent, backend i baza izmjeren na mreži sa simuliranim VPN kašnjenjem
 - [ ] ADR-0003 do ADR-0006 i ADR-0010 prihvaćeni ili odbijeni na osnovu mjerenja
-- [ ] Odluka o radu poslovnice bez veze donesena
+- [x] Odluka o radu poslovnice bez veze donesena ([ADR-0020](docs/adr/0020-store-node-and-single-writer.md), vlasnik, 26.12.2026)
 - [ ] Testovi izolacije firmi prolaze na izabranoj bazi, a ADR-0013 do ADR-0016 su prihvaćeni ili odbijeni
 - [ ] Administrator je isprobao izmenu i vraćanje brenda, a računovođa potvrdio koja podešavanja se zaključavaju
 

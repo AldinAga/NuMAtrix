@@ -1,19 +1,19 @@
 # BATCH-0010: prijava i uloge, backup, rad radnje bez veze
 
-**Datum:** 26.12.2026. · **Stanje:** predlog, čeka vlasnika · **Zadaci:** [TASK-0010-001 do 004](../../tasks/BATCH-0010/)
+**Datum:** 26.12.2026. · **Stanje:** vlasnik je odobrio ADR-0017 do ADR-0020 (26.12.2026) · **Zadaci:** [TASK-0010-001 do 004](../../tasks/BATCH-0010/)
 
 Ovo su predlozi za novi sistem i mali probni programi. Produkcijski server i podaci nisu korišćeni, a produkcijski kod nije pisan. Sadašnje stanje ACIS-a, kopija i mreže ovde se namerno ne opisuje, jer je repozitorijum javan.
 
-## Predlog
+## Odluke
 
-| Tema | Predlog | Šta čeka |
+| Tema | Odluka | Šta je ostalo |
 |---|---|---|
 | Radnja bez veze, [ADR-0020](../adr/0020-store-node-and-single-writer.md) | Mali lokalni računar u svakoj radnji vodi prodaju stalno, sa vezom i bez nje. Bez centrale se prodaje do 24 sata, duže samo kada vlasnik produži (odluka vlasnika, 26.12.2026). Uz to rezervna internet veza | Ko produžava rok kada vlasnik nije dostupan |
 | Backup i oporavak, [ADR-0019](../adr/0019-backup-and-recovery.md) | Drugi server i mašina za kopije na drugoj lokaciji, dnevna kopija koju niko ne može da promeni, prebacivanje odlučuje čovek, nedeljna automatska proba vraćanja | Izbor lokacije i opreme, proba na njima |
 | Prijava i ovlašćenja, [ADR-0017](../adr/0017-identity-and-access.md) | Lični nalozi u samom ERP-u; ovlašćenje je radnja, objekat i iznos; dve osobe za rizične korake; PIN samo na registrovanoj kasi | Stvarna radna mesta i granice |
 | Trag o izmenama, [ADR-0018](../adr/0018-audit-trail.md) | Svaka izmena ostavlja trag u istom koraku. Otisci traga čuvaju se i van baze, kod druge osobe | Ko prima dnevni otisak, rokovi čuvanja |
 
-Vlasnik je 26.12.2026. prihvatio predložene odgovore; odobrenje samih ADR-ova je odvojeno. Odgovori i ono što je ostalo otvoreno: [PITANJA-BATCH-0010.md](../architecture/PITANJA-BATCH-0010.md).
+Odobrenje ne obuhvata kupovinu opreme ni puštanje u rad. Odgovori i ono što je ostalo otvoreno: [PITANJA-BATCH-0010.md](../architecture/PITANJA-BATCH-0010.md).
 
 ## Najvažniji nalazi
 
@@ -44,7 +44,7 @@ Zakon o računovodstvu (član 28) za isprave koje se čuvaju elektronski traži 
 
 ## Predložene izmene zajedničkih dokumenata
 
-Nisu unete, da se izbegnu sukobi sa otvorenim pull requestovima.
+Stanje pri predaji paketa. Registri su posle toga usklađeni.
 
 | Dokument | Izmena |
 |---|---|
@@ -58,4 +58,4 @@ Nisu unete, da se izbegnu sukobi sa otvorenim pull requestovima.
 
 ## Sledeći korak
 
-Odluka vlasnika o ADR-0017 do ADR-0020. Zatim proba na jednom računaru kakav se koristi u radnji: izvučen kabl, nestanak struje i preuzimanje rezervnog računara, uz probni L-PFR dobavljača.
+Proba na jednom računaru kakav se koristi u radnji: izvučen kabl, nestanak struje i preuzimanje rezervnog računara, uz probni L-PFR dobavljača.

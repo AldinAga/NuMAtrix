@@ -1,8 +1,8 @@
 # ADR-0020: A small node in every shop, one writer for every fact
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-26
-- Decider: owner
+- Decider: owner (approved 2026-12-26; buying equipment and going live are separate decisions)
 
 ## Context
 A shop should sell when the VPN or the centre fails (R-10). Each premises needs its own local fiscal processor (`VERIFIED`, PR 7), and the fiscal specification already proposes one local issuing service with a durable store per shop. What a shop may do alone, and for how long, was decided by the owner on 2026-12-26 (U-14); how shops work today is still open (U-13).

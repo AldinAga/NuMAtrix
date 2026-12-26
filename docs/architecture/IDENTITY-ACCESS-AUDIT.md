@@ -1,6 +1,6 @@
 # Sign-in, permissions and audit trail
 
-**TASK-0010-001. Status: PROPOSED.** Decision records: [ADR-0017](../adr/0017-identity-and-access.md), [ADR-0018](../adr/0018-audit-trail.md). Builds on the requirements in [SECURITY.md](../../SECURITY.md). Windows versions are unknown (U-17). Real job roles, limits, a Windows domain and TPM chips are unknown too; they are asked in the [questions](PITANJA-BATCH-0010.md) and proposed for `UNKNOWN-DATA.md`.
+**TASK-0010-001. Status: accepted by the owner on 2026-12-26**, except details marked `PROPOSED`. Decision records: [ADR-0017](../adr/0017-identity-and-access.md), [ADR-0018](../adr/0018-audit-trail.md). Builds on the requirements in [SECURITY.md](../../SECURITY.md). Windows versions are unknown (U-17). Real job roles, limits, a Windows domain and TPM chips are unknown too; they are asked in the [questions](PITANJA-BATCH-0010.md) and proposed for `UNKNOWN-DATA.md`.
 
 ## Recommendation
 

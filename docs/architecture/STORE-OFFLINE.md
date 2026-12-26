@@ -1,6 +1,6 @@
 # Working in a shop without the centre
 
-**TASK-0010-003. Status: PROPOSED.** Decision record: [ADR-0020](../adr/0020-store-node-and-single-writer.md). Which work a shop needs, and for how long, is the owner's decision ([U-14](../../UNKNOWN-DATA.md)). Shops, tills and links are unknown (U-12, U-13).
+**TASK-0010-003. Status: accepted by the owner on 2026-12-26**, except details marked `PROPOSED`. Decision record: [ADR-0020](../adr/0020-store-node-and-single-writer.md). Which work a shop needs, and for how long, is the owner's decision ([U-14](../../UNKNOWN-DATA.md)). Shops, tills and links are unknown (U-12, U-13).
 
 `F-` rows and sections of `PFR-PROTOCOL.md`, `RULES.md` and `SECURITY-ELEMENT.md` are on the branch of [PR 7](https://github.com/AldinAga/NuMAtrix/pull/7), not yet merged.
 

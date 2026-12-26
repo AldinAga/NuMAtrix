@@ -13,7 +13,7 @@ Vjerovatnoća i uticaj: N nizak, S srednji, V visok. Ocjene su stručna procjena
 | R-07 | Loš kvalitet istorijskih podataka | 518 FK na 4.939 kolona sa `_ID`; 1 CHECK; rutine u bazi ne bacaju izuzetke | V | V | Profilisanje podataka prije migracije, karantin za neispravne redove | Projekat |
 | R-08 | Slaba kontrola lozinki u starom sistemu | Više kolona za lozinke su obična tekstualna polja; jedan eksport sadrži pristupne podatke | S | V | Vidi [SECURITY.md](SECURITY.md), promjena lozinke baze | Vlasnik, administrator |
 | R-09 | Spor između prava Art Computera i analize sistema | Ugovor nije dostavljen | S | V | Pravni pregled; specifikacija ponašanja umjesto kopiranja koda | Vlasnik, pravnik |
-| R-10 | Prekid veze sa poslovnicom zaustavi prodaju | Topologija i offline zahtjevi nepoznati | S | V | Odluka U-14 prije ADR-0003; L-PFR lokalno; predlog je mali računar u radnji (ADR-0020) | Projekat |
+| R-10 | Prekid veze sa poslovnicom zaustavi prodaju | Topologija i offline zahtjevi nepoznati | S | V | Mali računar u svakoj radnji, prodaja do 24 sata bez centrale (ADR-0020, odobren); L-PFR lokalno; proba na opremi | Projekat |
 | R-11 | Dvostruko pisanje tokom prelaza | Tipično za postepenu zamjenu | S | V | Jedan vlasnik po poslovnoj činjenici (ADR-0006), dnevno usaglašavanje | Projekat |
 | R-12 | Obim preraste kapacitet | 173.763 linije SQL-a u bazi, plus klijent | V | V | Popis korištenih funkcija; ne prenositi neaktivno | Vlasnik, projekat |
 | R-13 | Promjena propisa tokom razvoja | Više izmjena SEF, fiskalnih i PDV propisa u 2026. | V | S | Izolovani adapteri, mjesečna provjera zvaničnih izvora | Projekat |

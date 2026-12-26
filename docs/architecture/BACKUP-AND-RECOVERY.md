@@ -1,6 +1,6 @@
 # Backup and recovery of the new system
 
-**TASK-0010-002. Status: PROPOSED.** Decision record: [ADR-0019](../adr/0019-backup-and-recovery.md). It assumes PostgreSQL 18, which is itself only recommended ([PR 8](https://github.com/AldinAga/NuMAtrix/pull/8), ADR-0005). Acceptable loss and downtime are the owner's decision ([U-16](../../UNKNOWN-DATA.md)). Database size, hardware and locations are unknown (U-11, U-12).
+**TASK-0010-002. Status: accepted by the owner on 2026-12-26**, except details marked `PROPOSED`. Decision record: [ADR-0019](../adr/0019-backup-and-recovery.md). It assumes PostgreSQL 18, which is itself only recommended ([PR 8](https://github.com/AldinAga/NuMAtrix/pull/8), ADR-0005). Acceptable loss and downtime are the owner's decision ([U-16](../../UNKNOWN-DATA.md)). Database size, hardware and locations are unknown (U-11, U-12).
 
 This document does not describe the present ACIS backups. What is known about them belongs in the private project chat, not in this repository.
 

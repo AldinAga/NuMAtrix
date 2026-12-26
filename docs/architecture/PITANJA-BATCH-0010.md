@@ -4,7 +4,7 @@ BATCH-0010, 26.12.2026. **Odgovore administratora o sadašnjem stanju slati u pr
 
 ## Vlasnik
 
-**Vlasnik je 26.12.2026. prihvatio predložene odgovore („Može"), a rok od 24 sata izabrao posebno.** Time nisu odobreni ADR-0017 do ADR-0020. Predlozi ne sadrže tri podatka, pa su i dalje otvoreni:
+**Vlasnik je 26.12.2026. prihvatio predložene odgovore („Može"), a rok od 24 sata izabrao posebno.** Istog dana je odobrio i ADR-0017 do ADR-0020. Predlozi ne sadrže tri podatka, pa su i dalje otvoreni:
 
 1. Ko produžava prodaju posle 24 sata kada vlasnik nije dostupan?
 2. Ko, osim obračuna zarada, sme da vidi zarade?
