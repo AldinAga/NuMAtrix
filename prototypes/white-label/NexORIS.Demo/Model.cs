@@ -1,6 +1,7 @@
 namespace NexORIS.Demo;
 
-public sealed record Location(string Code, string Name);
+/// <param name="QuantityDiscount">The discount for quantity is given here. Which shops give it is a decision of the company.</param>
+public sealed record Location(string Code, string Name, bool QuantityDiscount = false);
 
 /// <param name="Price">Retail price with VAT.</param>
 /// <param name="Cost">Purchase price or cost of production. Only some people may see it.</param>
@@ -77,13 +78,15 @@ public enum RequestState { Waiting, Approved, Refused, Used }
 /// <param name="By">Id of the user who asks.</param>
 /// <param name="Lines">The whole basket as it was typed; the answer holds only for it.</param>
 /// <param name="Basket">The same basket with the percents that would be charged, so that the amounts shown are the real ones.</param>
-public sealed class DiscountRequest(string number, DateOnly date, string by, IReadOnlyList<Line> lines, IReadOnlyList<Line> basket)
+/// <param name="QuantityPercent">Discount for quantity in the shop that asks; the approver may work in another one.</param>
+public sealed class DiscountRequest(string number, DateOnly date, string by, IReadOnlyList<Line> lines, IReadOnlyList<Line> basket, decimal quantityPercent)
 {
     public string Number => number;
     public DateOnly Date => date;
     public string By => by;
     public IReadOnlyList<Line> Lines => lines;
     public IReadOnlyList<Line> Basket => basket;
+    public decimal QuantityPercent => quantityPercent;
     public RequestState State { get; internal set; }
     /// <summary>Id of the user who answered.</summary>
     public string? DecidedBy { get; internal set; }

@@ -253,4 +253,19 @@ public class AccessTests
         _store.Sell([large, cheap], Card(request.Basket.Sum(l => l.Total))); // The order of the lines does not matter.
         Assert.Equal(RequestState.Used, request.State);
     }
+
+    [Fact]
+    public void Quantity_discount_is_given_only_in_shops_that_have_it()
+    {
+        Line[] lines = [new(Item("100101"), 3)]; // 356.700, above the first step.
+        Assert.Equal((true, 3m), (_store.Shop.QuantityDiscount, _store.QuantityPercent(lines)));
+        As("prodavac-2");
+        Assert.Equal((false, 0m), (_store.Shop.QuantityDiscount, _store.QuantityPercent(lines)));
+        Assert.Equal("unpaid", Refusal(() => _store.Sell(lines, Card(345_999))));
+
+        // The director works in a shop that has it, but the request comes from one that does not.
+        var request = _store.AskForDiscount([lines[0] with { Discount = 2 }]);
+        As("direktor");
+        Assert.Equal((0m, 2m), (request.QuantityPercent, request.Basket[0].Discount));
+    }
 }

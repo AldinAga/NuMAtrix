@@ -10,7 +10,7 @@ Odgovori vlasnika od 26.12.2026. sada se vide na ekranima prototipa. Novo je:
 - **Isporuka.** Roba kreće kad je plaćeno najmanje 30%. Ostatak se plaća pri predaji, osim ako ugovor kaže drugačije.
 - **Korisnici i dozvole.** SuperAdministrator uključuje i isključuje dozvole po korisniku, u paketu ili pojedinačno.
 - **Primaoci izveštaja.** U podešavanjima se unose mejlovi ili korisnici, izveštaji, prodavnice, dani i vreme.
-- **Količinski popust** sa sajta firme računa se sam.
+- **Količinski popust** sa sajta firme računa se sam, samo u beogradskim salonima, i ne sabira se sa upisanim (vlasnik, 26.12.2026).
 
 Slike, uputstvo, osnov svakog pravila i pitanja: [SVAKODNEVNI-RAD.md](../ux/SVAKODNEVNI-RAD.md). Podaci su izmišljeni. Prototip nema bazu firme, fiskalnu vezu, lozinku ni slanje pošte.
 
@@ -24,7 +24,7 @@ Na Linuxu, kroz Wine. Na Windowsu ih GitHub pokreće pri svakoj izmeni PR-a.
 
 | Provera | Rezultat |
 |---|---|
-| Računanje, dozvole i ostale biblioteke | 214 od 214 |
+| Računanje, dozvole i ostale biblioteke | 215 od 215 |
 | Rad na ekranima: kucanje, tasteri, dugmad | 31 od 31 |
 | Izgled: svaka stranica, oba brenda, obe teme, oba jezika, dve veličine prozora | 22 od 22 |
 | Ponašanje ranijih ekrana | 63 od 63 |
@@ -36,7 +36,7 @@ Pregled je našao tri greške zbog kojih prototip nije bio za pokazivanje. Ispra
 - prodavac je mogao da otvori primere dokumenata sa nabavnim cenama i zaradama;
 - direktor je video pogrešan iznos kad važi i količinski popust.
 
-Ispravljeno je i šest sitnijih nalaza. Drugi krug je našao da se odobrenje dato za veliku korpu moglo iskoristiti samo za jeftin deo. Sada važi samo za celu prikazanu korpu. Tu ispravku i dve sitnije proverio je autor testovima, bez trećeg kruga.
+Ispravljeno je i šest sitnijih nalaza. Drugi krug je našao da se odobrenje dato za veliku korpu moglo iskoristiti samo za jeftin deo. Sada važi samo za celu prikazanu korpu. Tu ispravku i dve sitnije proverio je autor testovima, bez trećeg kruga. Bez novog pregleda je i ograničenje količinskog popusta na beogradske salone, uneto posle odgovora vlasnika.
 
 ## Ograničenja
 

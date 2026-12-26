@@ -7,7 +7,7 @@ public static class DemoCompany
 {
     public static Store Create(PermissionCatalog catalog)
     {
-        Location p1 = new("P1", "Prodavnica 1"), p2 = new("P2", "Prodavnica 2"), p3 = new("P3", "Prodavnica 3"), warehouse = new("MAG", "Magacin"), factory = new("FAB", "Fabrika");
+        Location p1 = new("P1", "Prodavnica 1, Beograd", QuantityDiscount: true), p2 = new("P2", "Prodavnica 2"), p3 = new("P3", "Prodavnica 3"), warehouse = new("MAG", "Magacin"), factory = new("FAB", "Fabrika");
         Item corner = new("100101", "Ugaona garnitura Tisa", "Garniture", "kom", 118_900, 73_720, Produced: true, ToOrder: true, Minimum: 1),
             sofa = new("100102", "Trosed Lana", "Garniture", "kom", 64_900, 40_240, Produced: true, ToOrder: true, Minimum: 3),
             loveseat = new("100103", "Dvosed Lana", "Garniture", "kom", 52_400, 32_490, Produced: true, ToOrder: true, Minimum: 2),
@@ -31,7 +31,7 @@ public static class DemoCompany
         {
             // The past is written by the shop manager, who may give discounts.
             Today = new(2026, 12, 1), VatRate = 20, PaidBeforeDelivery = 30, DiscountLimit = 5, QuantityDiscounts = [new(300_000, 3), new(600_000, 5), new(900_000, 7)],
-            Shops = [p1, p2, p3], Shop = p1, Warehouse = warehouse, Access = new(catalog, Users()), UserId = "sef-salona", Locations = places,
+            Shops = [p1, p2, p3], Workplaces = new Dictionary<string, Location> { ["prodavac-2"] = p2 }, Warehouse = warehouse, Access = new(catalog, Users()), UserId = "sef-salona", Locations = places,
             Items = [corner, sofa, loveseat, armchair, stool, bed, mattress, nightstand, table, chair, coffee, dresser, shoes, hanger, pillow, lamp, delivery, assembly],
         };
 
