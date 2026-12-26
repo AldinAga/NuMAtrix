@@ -69,3 +69,11 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0003-024](BATCH-0003/TASK-0003-024.json) | Fiscal, travel, payroll, asset and statutory document samples | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-025](BATCH-0003/TASK-0003-025.json) | Catalogue: fiscal, travel, payroll, asset and statutory documents | branding-design-system-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-026](BATCH-0003/TASK-0003-026.json) | Fiscal receipt in the shared look | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
+
+## BATCH-0009
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0009-001](BATCH-0009/TASK-0009-001.json) | Invented company in memory | csharp-dotnet-specialist | independent-code-reviewer |  | LOW | ACCEPTED |
+| [TASK-0009-002](BATCH-0009/TASK-0009-002.json) | Screens for daily work | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
+| [TASK-0009-003](BATCH-0009/TASK-0009-003.json) | Guide and questions for the owner and staff | ux-ui-director | documentation-agent |  | LOW | TESTING |

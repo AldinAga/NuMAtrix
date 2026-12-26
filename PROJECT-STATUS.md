@@ -1,6 +1,6 @@
 # Status projekta
 
-**Ažurirano:** 23.12.2026. · **Faza:** 1, Discovery · **Poslednji batch:** [BATCH-0003](docs/batches/BATCH-0003-REPORT.md), isporučen kao pull request
+**Ažurirano:** 26.12.2026. · **Faza:** 1, Discovery · **Poslednji batch:** [BATCH-0009](docs/batches/BATCH-0009-REPORT.md), isporučen kao pull request na osnovu BATCH-0003
 
 Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANOVIĆ. ACIS je stari sistem koji se analizira i postepeno zamenjuje.
 
@@ -12,6 +12,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Poslovna pravila | Metodologija spremna; BATCH-0002 radi u posebnoj niti |
 | Identitet proizvoda i izdanje Numatrix | Dokumenti, logotipi i podešavanja u repozitorijumu |
 | White-label prototip | Dva brenda iz istog programa, testovi prolaze; nije produkcijski kod |
+| Ekrani za svakodnevni rad | Prototip prodaje, narudžbina, zaliha i kartice artikla na izmišljenim podacima; čeka ocenu [vlasnika i zaposlenih](docs/ux/SVAKODNEVNI-RAD.md) |
 | Izolacija firmi, podešavanja, licence, propisi | Predlozi ADR-0012 do ADR-0016, čekaju odluku vlasnika |
 | Infrastruktura | Nema dokaza u dostavljenom paketu |
 | Izvorni kod ili binarni fajlovi starog klijenta | Nedostaju |
@@ -36,4 +37,5 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 ## Sledeće
 
 1. Pregled i spajanje pull requesta za BATCH-0003.
-2. [BATCH-0002](docs/batches/BATCH-0002-PROPOSAL.md), deo A, ne traži kopiju baze. Deo B čeka B1.
+2. Proba [ekrana za svakodnevni rad](docs/ux/SVAKODNEVNI-RAD.md) i odgovori na U-36.
+3. [BATCH-0002](docs/batches/BATCH-0002-PROPOSAL.md), deo A, ne traži kopiju baze. Deo B čeka B1.
