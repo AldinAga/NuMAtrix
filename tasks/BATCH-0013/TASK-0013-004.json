@@ -1,0 +1,33 @@
+{
+  "id": "TASK-0013-004",
+  "title": "Batch report and registers",
+  "batch": "BATCH-0013",
+  "parent": "BATCH-0013",
+  "agent": "documentation-agent",
+  "objective": "Report the batch and update status, unknowns, risks and handover.",
+  "business_context": "A wrong connection sells goods that are not there, publishes wrong prices or loses orders; the rules must be known before any adapter is written.",
+  "inputs": [
+    "Results of tasks 001 to 003"
+  ],
+  "allowed_files": [
+    "docs/batches/",
+    "PROJECT-STATUS.md",
+    "docs/HANDOVER.md"
+  ],
+  "dependencies": [],
+  "expected_output": "BATCH-0013 report",
+  "acceptance_criteria": [
+    "Says what ran and what did not"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "UNKNOWN-DATA.md, RISK-REGISTER.md and ROADMAP.md are edited by the orchestrator"
+  ]
+}

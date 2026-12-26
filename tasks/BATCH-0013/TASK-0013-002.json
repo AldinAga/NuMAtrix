@@ -1,0 +1,33 @@
+{
+  "id": "TASK-0013-002",
+  "title": "Local mock shop with failure tests",
+  "batch": "BATCH-0013",
+  "parent": "BATCH-0013",
+  "agent": "api-backend-specialist",
+  "objective": "Try the protocol against a local stand-in with invented data, lost and repeated messages, outages and restores.",
+  "business_context": "A wrong connection sells goods that are not there, publishes wrong prices or loses orders; the rules must be known before any adapter is written.",
+  "inputs": [
+    "docs/integrations/web-shop/SPEC.md"
+  ],
+  "allowed_files": [
+    "prototypes/mock-shop/"
+  ],
+  "dependencies": [],
+  "expected_output": "Mock, reference client, tests and a contract probe",
+  "acceptance_criteria": [
+    "127.0.0.1 only",
+    "Every row of the failure table has a test",
+    "Clients broken on purpose are caught"
+  ],
+  "required_tests": [
+    "python -m unittest discover -s prototypes/mock-shop"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Shows behaviour against a local mock"
+  ]
+}

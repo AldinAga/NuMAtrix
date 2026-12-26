@@ -40,7 +40,7 @@
 | U-22 | Prima li firma robu ili radi promet van Srbije (baza ima polja za Crnu Goru i carinu) |
 | U-23 | Kako se vodi proizvodnja: normativi, radni nalozi, nedovršena proizvodnja |
 | U-24 | Vaga, POS štampači, PDA i ostali uređaji |
-| U-25 | Tok narudžbi sa numanovic.com danas |
+| U-25 | Tok narudžbi sa numanovic.com danas. Na pregledanim javnim stranama nema korpe, kupac zove ili šalje upit (26.12.2026); šta se dalje dešava nije poznato. [Pitanja](docs/integrations/web-shop/PITANJA.md) |
 | U-26 | Rokovi čuvanja dokumentacije po vrsti; potvrđuje računovođa |
 
 ## Proizvod i izdanje Numatrix
@@ -73,3 +73,15 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
 | U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada (Q-78). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
 | U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge i granice, radnje sa jednom osobom, druga lokacija i drugi server. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su predlozi |
+
+## Iz paketa 0013
+
+[Puna pitanja](docs/integrations/web-shop/PITANJA.md)
+
+| ID | Pitanje | Dok ne stigne odgovor |
+|---|---|---|
+| U-60 | Verzija WooCommerce-a, dodaci i probna kopija sajta; ko danas menja cene i kako | Samo lokalna proba |
+| U-61 | Da li se na sajtu kupuje, ili sajt ostaje katalog sa upitom; ako se kupuje, plaćanje, isporuka i rad kada je ERP nedostupan | Predlog je katalog: samo cene i dostupnost |
+| U-62 | Koji magacin, koje radnje i koja cena važe za sajt; izložbeni komadi | Prikaz „dostupno / proverite", bez broja komada |
+| U-63 | Da li je šifra na sajtu ista kao šifra artikla u ACIS-u | Prvo samo poređenje, bez upisa |
+| U-64 | Pravnik: precrtana cena po članu 37 Zakona o trgovini, čuvanje podataka kupca sa sajta | ERP pamti istoriju ponuđenih cena |

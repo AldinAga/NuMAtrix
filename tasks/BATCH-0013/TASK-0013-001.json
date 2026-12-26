@@ -1,0 +1,39 @@
+{
+  "id": "TASK-0013-001",
+  "title": "Web shop connection: specification and questions",
+  "batch": "BATCH-0013",
+  "parent": "BATCH-0013",
+  "agent": "integration-architect",
+  "objective": "Specify items, prices, stock, orders, customers and order state between the ERP and WooCommerce, with every failure.",
+  "business_context": "A wrong connection sells goods that are not there, publishes wrong prices or loses orders; the rules must be known before any adapter is written.",
+  "inputs": [
+    "Official WooCommerce documentation",
+    "Public pages of the company site",
+    "MAIN DDL export outside Git",
+    "docs/business-rules/",
+    "docs/integrations/fiscalization/RULES.md"
+  ],
+  "allowed_files": [
+    "docs/integrations/web-shop/",
+    "docs/integrations/README.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Specification and questions in Serbian",
+  "acceptance_criteria": [
+    "Each fact has a source and an evidence label",
+    "Every operation has a result for timeout, repeat and duplicate",
+    "Company specifics are settings",
+    "Unknown facts are questions, not guesses"
+  ],
+  "required_tests": [
+    "Reviewer reproduces the ACIS facts and the test references"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The live site was only read; its version and extensions are unknown"
+  ]
+}
