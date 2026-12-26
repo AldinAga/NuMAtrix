@@ -1,6 +1,6 @@
 # Izveštaj: BATCH-0013, veza sa sajtom numanovic.com
 
-**Datum:** 26.12.2026. · **Status:** isporučen, čeka pregled vlasnika · **Zavisi od:** PR 13 (objedinjeni paketi 0002 do 0011)
+**Datum:** 26.12.2026. · **Status:** isporučen, čeka pregled vlasnika
 
 ## Zaključak
 
