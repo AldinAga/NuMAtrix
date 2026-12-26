@@ -37,7 +37,7 @@ DDL je učitan u **praznu, privremenu** bazu na Firebirdu 3.0.11 (`tools/verific
 | K-04 | Elaborat opisuje CSV sa separatorom tačka-zarez, kolonama za linije i 5.585 definicija. Dostavljeni su fajlovi sa zarezom, bez linija i sa 3.978 definicija. | Elaborat i katalog su iz dvije različite obrade. |
 | K-05 | Zapisani SHA-256 i veličina MAIN fajla (9.348.178 bajtova) ne odgovaraju dostavljenom fajlu (9.348.138). Zaglavlje dostavljenog fajla je naknadno redigovano, što objašnjava bar dio razlike. | Važeći su hash i veličina iz `data/catalog/summary.json`. |
 | K-06 | `SefTabeleIzOsnovneBaze.sql` ne sadrži SEF tabele. To je ponovljen eksport SUF baze; razlikuje se samo zaglavlje. | SEF tabele su opisane u MAIN eksportu, ali izvor koji je naziv fajla obećavao nedostaje (U-06). |
-| K-07 | Taj fajl nije redigovan, iako elaborat tvrdi suprotno. | Sigurnosni nalaz S-01. |
+| K-07 | Tvrdnja elaborata o pripremi tog fajla nije tačna. | Fajl se ne objavljuje. |
 | K-08 | Masterplan v1.1 predlaže web klijent. | Suprotno zahtjevu vlasnika; ispravljeno u v2.0. |
 | K-09 | 628 znakova koji se ne mogu dekodirati nisu problem kodne strane trigera. Nalaze se u komentarima čiji je tekst više puta pogrešno konvertovan. | Izvršni kod nije pogođen; ti komentari su djelimično nečitljivi. |
 | K-10 | 55 od 199 procedura ima lokalne promjenljive duže od 31 znaka (24 različita naziva). Firebird 3.0.11 ih odbija, pa se baza iz ovog eksporta **ne može obnoviti bez izmjena**. | SQL eksport nije zamjena za backup. Razlog nije poznat: moguće je da procedure potiču iz drugačije verzije Firebirda. Provjeriti tačnu verziju servera (U-10). |

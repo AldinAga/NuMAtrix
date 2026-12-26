@@ -88,9 +88,8 @@ Oznake: **R** = [RULES](fiscalization/RULES.md), **P** = [PFR-PROTOCOL](fiscaliz
 |---|---|---|
 | Da li ACIS sam radi kao ESIR ili šalje drugom? Šta radi kada se odgovor izgubi? | Art Computer | R11, P10 |
 | Zatvara li avanse po propisanom redu, i može li da odštampa račun ponovo bez oznake kopije? | Art Computer | R11 |
-| Koristi li neki nalog podrazumevanu lozinku, i da li su pristupni podaci u bazi šifrovani? Vrednosti ne slati | Administrator, Art Computer | B: Q12 |
 | Koja od dve SEF tabele sa odgovorima je u upotrebi, i koristi li se isti ID kod ponovnog slanja? | Art Computer | B: Q7, Q8 |
-| Čuva li ACIS PIN ili lozinku fiskalnog uređaja, i koristi li se? | Art Computer | K13 |
+| Koje pristupne podatke treba ponovo uneti pri prelasku? Vrednosti ne slati | Administrator, Art Computer | B: Q12, K13 |
 | Gde su SEF baza i baza otpremnica (SEO), i koji program šalje? | Administrator, Art Computer | B: Q6 |
 | Podrška za eOtpremnicu pre 1.10.2027. | Art Computer | E: Q12 |
 | Red plaćanja kada je račun ceo pokriven avansom; kopija povraćaja samo kod gotovine | Dobavljač ESIR-a | P12, R15 |

@@ -6,17 +6,9 @@ Repozitorijum je javan od 23.12.2026, odlukom vlasnika. Sve što se pošalje sma
 
 Lozinke, API ključevi (SEF, web), PIN i PAC smart kartica, certifikati (`.pfx`, `.p12`), backupi baza, lični i platni podaci, te originalni SQL eksporti. Isto važi za fontove i slike bez licence za objavljivanje, i za stvarne podatke firmi (PIB, računi, adrese lokacija) u `config/`. Ako tajna ipak dospije u Git, smatra se kompromitovanom: prvo se mijenja, pa se onda uklanja iz istorije.
 
-## Nalazi iz BATCH-0001
+## Nalazi o sadašnjem sistemu
 
-| ID | Nalaz | Oznaka | Preporuka |
-|---|---|---|---|
-| S-01 | `SefTabeleIzOsnovneBaze.sql` nije redigovan: zaglavlje sadrži internu adresu servera, putanju baze i pristupne podatke administratorskog naloga. Lozinka ima fabrički oblik. Naslijeđeni elaborat tvrdi da su ti podaci uklonjeni. | VERIFIED | Ukloniti zaglavlje iz fajla, provjeriti lozinku na serveru i promijeniti je u dogovoru sa Art Computerom |
-| S-02 | Kolone za lozinke korisnika, SEF, web i sinhronizaciju su obični `VARCHAR`, a komentari opisuju podrazumijevanu lozinku. Iz DDL-a se ne vidi jesu li vrijednosti šifrovane. | VERIFIED (tip), UNKNOWN (sadržaj) | Provjeriti na kopiji, bez iznošenja vrijednosti |
-| S-03 | Eksport nema uloga ni dozvola. Moguće je da se klijenti spajaju zajedničkim nalogom. | HYPOTHESIS | Provjeriti `RDB$USER_PRIVILEGES` i `MON$ATTACHMENTS` na kopiji |
-| S-04 | Serverski operativni sistemi više nemaju redovne zakrpe. | REPORTED (verzije) | R-03 |
-| S-05 | Port baze ne smije biti dostupan izvan VPN-a. Stanje nepoznato. | UNKNOWN | Administrator potvrđuje pravila zaštitnog zida |
-
-Promjenu lozinke baze ne raditi bez Art Computera: klijenti i servisi je mogu imati upisanu u konfiguraciji, pa bi nepripremljena promjena zaustavila rad.
+Vode se privatno, van ovog repozitorijuma (odluka vlasnika, 26.12.2026). Ovde se ne upisuju ni nalazi ni pitanja iz kojih se vide.
 
 ## Zahtjevi za novi sistem
 

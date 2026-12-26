@@ -21,10 +21,10 @@
 | ID | Pitanje | Kako dobiti |
 |---|---|---|
 | U-10 | Tačna verzija i build Firebirda (55 procedura sadrži nazive koje 3.0.11 odbija), arhitektura servera i `firebird.conf` | Administrator |
-| U-11 | Kako su raspoređeni CentOS 7, VirtualBox, Windows Server 2012 i R640; CPU, RAM, diskovi, RAID | Administrator |
+| U-11 | Raspored servera, operativni sistemi i virtuelizacija; CPU, RAM, diskovi, RAID. Odgovor slati privatno | Administrator |
 | U-12 | Lokacije, broj radnih stanica, broj istovremenih korisnika, VPN propusnost i kašnjenje | Administrator, mjerenje |
 | U-13 | Rade li poslovnice direktno na centralnoj bazi ili sa lokalnom kopijom; koristi li se sinhronizacija | Administrator, tabela `SINHRONIZACIJA_*` |
-| U-14 | Rad poslovnice bez veze. Vlasnik je 26.12.2026. odlučio šta radnja sme i da nove prodaje traju do 24 sata, duže samo uz njegovo produženje ([pitanja](docs/architecture/PITANJA-BATCH-0010.md)). Otvoreno: ko produžava kada vlasnik nije dostupan | Vlasnik |
+| U-14 | Rad poslovnice bez veze. Vlasnik je 26.12.2026. odlučio šta radnja sme i da nove prodaje traju do 24 sata, duže samo uz njegovo produženje; kada on nije dostupan, ne produžava niko ([pitanja](docs/architecture/PITANJA-BATCH-0010.md)). Otvoreno: potvrda probom na stvarnoj opremi | Administrator |
 | U-15 | Backup: učestalost, lokacija, zadnji uspješno isproban restore | Administrator |
 | U-16 | Prihvatljiv gubitak i prekid rada. Vlasnik je 26.12.2026. prihvatio najviše 5 minuta posla i nastavak unosa u roku od 1 sata u radno vreme, uz izuzetak kada je pukla veza između lokacija ([pitanja](docs/architecture/PITANJA-BATCH-0010.md)). Otvoreno: potvrda probom na stvarnoj opremi | Administrator |
 | U-17 | Windows verzije na radnim stanicama | Administrator |
@@ -72,4 +72,4 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 |---|---|---|
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
 | U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada (Q-78). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
-| U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge, ko sme da vidi zarade, iznos koji jedna osoba sme sama da odobri, koji objekat je druga lokacija. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su odobreni, ove pojedinosti nisu |
+| U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge, procenat popusta koji šef salona i menadžer maloprodaje daju bez upita direktoru, koji objekat je druga lokacija. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su odobreni, ove pojedinosti nisu |

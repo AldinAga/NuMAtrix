@@ -72,7 +72,7 @@ Targets are set after the baseline. Until then, the rule is: no key operation ma
 |---|---|
 | Browser client | Contradicts the owner's requirement (ADR-0002) |
 | Microservices | Adds distributed transactions to a domain that needs atomic stock and finance posting, with no measured need |
-| Client talking directly to the database | Repeats the legacy weakness: credentials on workstations and chatty SQL over VPN |
+| Client talking directly to the database | Would put credentials on workstations and send chatty SQL over VPN |
 | A fork or branch per customer | Every fix would be repeated, and versions would drift apart (ADR-0012) |
 | Shared database for all customers | One missing filter exposes financial data (ADR-0013) |
 | Porting the triggers line by line | Preserves accidental complexity and carries licensing risk (ADR-0007) |

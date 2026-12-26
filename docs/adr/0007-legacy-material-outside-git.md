@@ -5,7 +5,7 @@
 - Decider: owner, after legal review
 
 ## Context
-The exports contain third-party source text (Art Computer), and one of them contains server credentials. The contract has not been reviewed (U-09). Git history is hard to clean.
+The exports contain third-party source text (Art Computer), and may contain confidential data. The contract has not been reviewed (U-09). Git history is hard to clean.
 
 ## Decision
 The repository holds only derived facts: object names, counts, relations, and behaviour specifications in our own words. Exports stay in the project folder and are identified by SHA-256 in `data/catalog/summary.json`. New code is written from specifications, not from copied procedures.

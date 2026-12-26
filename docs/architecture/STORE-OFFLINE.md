@@ -51,12 +51,12 @@ Accepted by the owner on 2026-12-26 ([questions](PITANJA-BATCH-0010.md)). The fi
 | Delivery and final receipt for such an order | Yes, for the plain case | Stops, online too: order fully prepaid, tax rate changed since the advance, partial delivery, an advance refunded earlier in the chain, old advances without evidence (PFR-PROTOCOL.md section 5, RULES.md section 6) |
 | Advance paid by bank transfer | Only when the centre reports it by telephone | The receipt is due the next working day (RULES.md section 6). The centre sees the money, the shop does not: the centre raises an alert and somebody calls the shop |
 | Any of this for an order held elsewhere, or from ACIS and not yet assigned to a shop | No | The open balance is not known here |
-| Refund of a receipt **whose right this shop holds**: its own, unless it was passed on | Yes, with a manager | One holder |
+| Refund of a receipt **whose right this shop holds**: its own, unless it was passed on | Yes, when the director or a deputy approves (by telephone code, `PROPOSED`) | One holder; [approval](IDENTITY-ACCESS-AUDIT.md#refunds-and-discounts) |
 | Refund of any other receipt | No | It could be refunded in both shops |
-| Return of an advance to the customer | As the order: only where it is held, with a manager | The stops for advances apply |
+| Return of an advance to the customer | As the order: only where it is held, with the same approval | The stops for advances apply |
 | Copy of a receipt issued here | Yes | |
 | Sale from the central warehouse | Order only, "delivery date to be confirmed" | Stock elsewhere is not known |
-| Discount above the cashier's limit | Yes, with a manager of this shop | Approval is recorded ([IDENTITY-ACCESS-AUDIT.md](IDENTITY-ACCESS-AUDIT.md)) |
+| Discount | Up to the limit by the shop manager or retail manager; otherwise director or deputy (telephone code, `PROPOSED`) | The limit is open (U-46); this reading of the owner's answers is a `HYPOTHESIS`. Approval is recorded |
 | Day's cash count, goods received against an announced transfer | Yes | |
 | Price, item or promotion changes, new users, customer credit, wholesale invoices, SEF, statutory books, payroll | No | Belong to the centre |
 
@@ -111,7 +111,7 @@ flowchart LR
 |---|---|---|
 | First alert to manager and administrator | 15 minutes | PROPOSED |
 | Daily reconciliation of the shop | Runs locally; the central part runs after reconnection | PROPOSED |
-| Longest work without the centre | **24 hours**, then **new** sales and orders stop until the owner extends the time. A failure on Saturday therefore needs an extension on Sunday, so the alert about the approaching end goes to the owner and a deputy 4 hours before it (alert PROPOSED). Finishing an owed receipt, recovery, printing, refund of an open mistake and readout stay possible. Finishing work then needs a manager. The extension is a code given by telephone (PROPOSED) | Owner's decision, 2026-12-26 |
+| Longest work without the centre | **24 hours**, then **new** sales and orders stop until the owner extends the time. **Nobody else can extend it.** If the owner cannot be reached, the shop stops new sales until the link or the owner is back. A failure on Saturday therefore needs the owner on Sunday, so the alert goes to the owner 4 hours before the end, and to the director and deputies so that they can reach the owner (alert PROPOSED). Finishing an owed receipt, recovery, printing, refund of an open mistake (with the approval above) and readout stay possible. Finishing work then needs a manager. The extension is a code given by telephone (PROPOSED) | Owner's decision, 2026-12-26 |
 | Longest work without **internet** | Plan for 48 hours, until the L-PFR vendor denies the clock stop | REPORTED for one product |
 
 ## When the node itself fails
@@ -128,7 +128,7 @@ A second computer in the shop keeps a copy of the journal, written with every ev
 8. When the centre has everything, and after a restore of the centre also every other shop has reported, the centre's list of rights replaces the frozen ones.
 9. The former node returns only as an empty computer with a fresh copy.
 
-**When may it sell again?** New sales and new advances: at once after step 4, if the card shows no unknown number and no attempt is open. Otherwise **the shop issues nothing, on any of its cards, until steps 5 to 7 are done**: the cashier could type a signed sale again, also on another card, and no counter would show the second receipt. Without a link to the centre this is a standstill of the shop. The owner may decide in advance that a manager can release new sales that are certainly not a repetition; that is a risk of a double receipt and stays with the owner. Users sign in on the spare with check values prepared for it in advance ([IDENTITY-ACCESS-AUDIT.md](IDENTITY-ACCESS-AUDIT.md)).
+**When may it sell again?** New sales and new advances: at once after step 4, if the card shows no unknown number and no attempt is open. Otherwise **the shop issues nothing, on any of its cards, until steps 5 to 7 are done**: the cashier could type a signed sale again, also on another card, and no counter would show the second receipt. Without a link to the centre this is a standstill of the shop. A manager may not release sales earlier (owner's answer, 2026-12-26). Users sign in on the spare with check values prepared for it in advance ([IDENTITY-ACCESS-AUDIT.md](IDENTITY-ACCESS-AUDIT.md)).
 
 Further points:
 

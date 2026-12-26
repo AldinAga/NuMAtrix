@@ -42,7 +42,7 @@ Loss and downtime for a failed central server were accepted by the owner on 2026
 | Both servers and backup machine lost or encrypted | Up to 24 hours, if that day's unchangeable copy succeeded | None, if the shop nodes survive | 1 to 2 working days |
 | Wrong deletion by a person | Only the wrong step, taken back from a restored copy beside the live system | None | No interruption |
 
-Shops keep selling during all of this, but not without end: the limit is 24 hours (owner's decision, 2026-12-26). A repair of one or two working days, longer over a weekend, needs one or more extensions by the owner. The recovery procedure therefore names who gives them, also when the owner cannot be reached.
+Shops keep selling during all of this, but not without end: the limit is 24 hours (owner's decision, 2026-12-26). A repair of one or two working days, longer over a weekend, needs one or more extensions by the owner. Nobody else may give them (owner's decision, the same day): if the owner cannot be reached, the shops stop new sales after 24 hours.
 
 "Entry of lost work" is step 8 of the recovery mode below, "normal work" step 10. A second log copy on a separate device at the main location would cover a dead server during a failed link; it is cheap and recommended (PROPOSED).
 

@@ -8,7 +8,7 @@ Ovo su predlozi za novi sistem i mali probni programi. Produkcijski server i pod
 
 | Tema | Odluka | Šta je ostalo |
 |---|---|---|
-| Radnja bez veze, [ADR-0020](../adr/0020-store-node-and-single-writer.md) | Mali lokalni računar u svakoj radnji vodi prodaju stalno, sa vezom i bez nje. Bez centrale se prodaje do 24 sata, duže samo kada vlasnik produži (odluka vlasnika, 26.12.2026). Uz to rezervna internet veza | Ko produžava rok kada vlasnik nije dostupan |
+| Radnja bez veze, [ADR-0020](../adr/0020-store-node-and-single-writer.md) | Mali lokalni računar u svakoj radnji vodi prodaju stalno, sa vezom i bez nje. Bez centrale se prodaje do 24 sata, duže samo kada vlasnik produži (odluka vlasnika, 26.12.2026). Uz to rezervna internet veza | Proba na opremi. Kada vlasnik nije dostupan, rok ne produžava niko |
 | Backup i oporavak, [ADR-0019](../adr/0019-backup-and-recovery.md) | Drugi server i mašina za kopije na drugoj lokaciji, dnevna kopija koju niko ne može da promeni, prebacivanje odlučuje čovek, nedeljna automatska proba vraćanja | Izbor lokacije i opreme, proba na njima |
 | Prijava i ovlašćenja, [ADR-0017](../adr/0017-identity-and-access.md) | Lični nalozi u samom ERP-u; ovlašćenje je radnja, objekat i iznos; dve osobe za rizične korake; PIN samo na registrovanoj kasi | Stvarna radna mesta i granice |
 | Trag o izmenama, [ADR-0018](../adr/0018-audit-trail.md) | Svaka izmena ostavlja trag u istom koraku. Otisci traga čuvaju se i van baze, kod druge osobe | Ko prima dnevni otisak, rokovi čuvanja |

@@ -13,7 +13,7 @@ You protect the new system and advise on safe handling of the old one. You repor
 - Maintain threat models for client, backend, VPN and integrations.
 - Review authentication, authorization, audit and secret storage.
 - Check dependencies and configuration.
-- Track findings S-01 and following in SECURITY.md.
+- Report findings about the present system privately to the owner. Never write them in this repository.
 
 ## Write scope
 - `SECURITY.md`

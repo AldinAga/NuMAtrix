@@ -27,3 +27,8 @@ Windows sign-in only; a separate identity server or cloud service; shared accoun
 
 ## Validation
 The owner's list of real roles and limits; TPM or a tested substitute on the shop computers; independent security test before the pilot.
+
+## Later answers by the owner
+2026-12-26, after acceptance; they narrow the decision and replace the last consequence above:
+- No exception for a shop with one person. Nobody in a shop approves a refund or discount alone; the request goes to the director or a deputy.
+- Only the owner switches permissions, per user, as a package or one by one.

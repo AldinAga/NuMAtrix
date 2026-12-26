@@ -20,10 +20,10 @@
 | [0014](docs/adr/0014-configuration-and-branding-engine.md) | Podešavanja sa verzijama i odvojen brending | Proposed | Pregled vlasnika i računovođe |
 | [0015](docs/adr/0015-jurisdiction-packs-and-localization.md) | Paket propisa po državi, odvojen od jezika | Proposed | Pregled vlasnika |
 | [0016](docs/adr/0016-module-activation-and-licensing.md) | Moduli se proveravaju na serveru; licenciranje je samo tačka proširenja | Proposed | Pregled vlasnika, poslovni model |
-| [0017](docs/adr/0017-identity-and-access.md) | Lični nalozi u ERP-u; ovlašćenje je radnja, objekat i iznos | Accepted | Odobrio vlasnik 26.12.2026. Ostaju stvarna radna mesta i granice (U-46) |
+| [0017](docs/adr/0017-identity-and-access.md) | Lični nalozi u ERP-u; ovlašćenje je radnja, objekat i iznos | Accepted | Odobrio vlasnik 26.12.2026. Dozvole uključuje i isključuje samo vlasnik, po korisniku. Ostaju stvarna radna mesta i procenat popusta (U-46) |
 | [0018](docs/adr/0018-audit-trail.md) | Trag o svakoj izmeni u istoj transakciji; otisci i van baze | Accepted | Odobrio vlasnik 26.12.2026. Ostaje ko prima dnevni otisak i rokovi čuvanja |
 | [0019](docs/adr/0019-backup-and-recovery.md) | Drugi server, kopija na drugoj lokaciji, nedeljna proba vraćanja | Accepted | Odobrio vlasnik 26.12.2026. Ostaje proba na stvarnoj opremi |
-| [0020](docs/adr/0020-store-node-and-single-writer.md) | Mali računar u svakoj radnji vodi prodaju i bez veze | Accepted | Odobrio vlasnik 26.12.2026. Ostaje proba na računaru iz radnje i ko produžava rok od 24 sata kada vlasnik nije dostupan (U-14) |
+| [0020](docs/adr/0020-store-node-and-single-writer.md) | Mali računar u svakoj radnji vodi prodaju i bez veze | Accepted | Odobrio vlasnik 26.12.2026. Ostaje proba na računaru iz radnje; rok od 24 sata produžava samo vlasnik (U-14) |
 | [0021](docs/adr/0021-report-generation-and-delivery.md) | Izveštaj se čuva kao PDF i šalje kroz odlaznu listu sa dnevnikom | Proposed | Izabrana baza, pružalac pošte, odgovori U-40 do U-43 |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

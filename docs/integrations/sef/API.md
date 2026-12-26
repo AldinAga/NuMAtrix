@@ -261,7 +261,7 @@ From the DDL export, `VERIFIED` as structure only; all SEF generators are 0 in t
 
 - `RM_ZAGLAVLJE_SEF_ZAHTEV` stores a request ID, success and attempt count per document. Whether ACIS reuses the ID on retry is `UNKNOWN`.
 - `RM_ZAGLAVLJE_VEZA_SEF` holds the three SEF IDs, CRF fields and also a login and a software ID: perhaps an intermediary (`HYPOTHESIS`).
-- Credentials may be stored in the database, so handle backups as confidential and do not migrate those columns.
+- Handle database backups as confidential and do not migrate credential columns.
 
 ## Getting access (listed, not performed)
 
