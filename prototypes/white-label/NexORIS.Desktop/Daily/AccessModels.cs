@@ -13,7 +13,9 @@ public sealed class DiscountGate(DailyWork daily, Func<IReadOnlyList<Line>> line
     public Visibility NoticeVisibility => ShowWhen(Needed);
     public Visibility AskVisibility => ShowWhen(Needed && Request is null or { State: RequestState.Refused });
     public string AskName => daily["gate.ask"];
-    public Notice? Notice => !Needed ? null : Request is not { } request ? new("Warning", daily.Store.OwnDiscount > 0 ? daily.Format("gate.over", Numbers.Quantity(daily.Store.OwnDiscount)) : daily["gate.need"])
+    private string Names => string.Join(", ", daily.Store.Approvers.Select(u => u.Name));
+    private string Need => Names.Length == 0 ? daily["e.nobody"] : daily.Format("gate.need", Names);
+    public Notice? Notice => !Needed ? null : Request is not { } request ? new("Warning", daily.Store.OwnDiscount > 0 ? $"{daily.Format("gate.over", Numbers.Quantity(daily.Store.OwnDiscount))} {Need}" : Need)
         : new(request.State switch { RequestState.Approved => "Success", RequestState.Refused => "Danger", _ => "Neutral" },
             daily.Format("gate." + request.State, request.Number, request.DecidedBy is { } by ? daily.Store.Access[by].Name : ""));
 
@@ -22,7 +24,7 @@ public sealed class DiscountGate(DailyWork daily, Func<IReadOnlyList<Line>> line
         try
         {
             var request = daily.Store.AskForDiscount(lines());
-            daily.Notify("Success", daily.Format("gate.sent", request.Number));
+            daily.Notify("Success", daily.Format("gate.sent", request.Number, Names));
         }
         catch (RefusedException e)
         {
@@ -61,10 +63,13 @@ public sealed class RequestsModel(DailyWork daily) : Model
 
     private RequestRow Row(DiscountRequest r)
     {
-        var (before, after) = (r.Lines.Sum(l => (l with { Discount = 0 }).Total), r.Lines.Sum(l => l.Total));
+        var (before, after) = (r.Basket.Sum(l => (l with { Discount = 0 }).Total), r.Basket.Sum(l => l.Total));
         var title = $"{daily.Store.Access[r.By].Name} · {r.Number} · {Numbers.Date(r.Date)}";
+        IEnumerable<string> lines = r.Basket.Select(l => daily.Format(l.Discount > 0 ? "req.line" : "req.line.full", Numbers.Quantity(l.Quantity), l.Item.Name, Numbers.Quantity(l.Discount)));
+        if (daily.Quantitative(r.Basket) is { Length: > 0 } quantity)
+            lines = lines.Append(quantity);
         var kind = r.State switch { RequestState.Refused => "Danger", RequestState.Used => "Neutral", _ => "Success" };
-        return new(r, title, [.. r.Lines.Select(l => daily.Format("req.line", Numbers.Quantity(l.Quantity), l.Item.Name, Numbers.Quantity(l.Discount)))],
+        return new(r, title, [.. lines],
             Numbers.Money(before), Numbers.Money(after), Numbers.Money(before - after), kind, r.State == RequestState.Waiting ? "" : daily["rs." + r.State], $"{daily["req.yes"]}, {r.Number}", $"{daily["req.no"]}, {r.Number}");
     }
 }
@@ -162,7 +167,7 @@ public sealed class UsersModel : Model
             var name = _daily["pkg." + package.Id];
             return new(name, () => _daily.Format("usr.count", On(), package.Permissions.Count),
                 new(_daily["usr.package"], "", $"{_daily["usr.package"]}, {name}, {Name}", () => On() == package.Permissions.Count, on => Turn(() => Access.SwitchPackage(_daily.Store.UserId, user, package.Id, on))),
-                [.. package.Permissions.Select(p => new SwitchRow(_daily["perm." + p], _daily[$"perm.{p}.t"], $"{_daily["perm." + p]}, {Name}", () => Access[user].Permissions.Contains(p),
+                [.. package.Permissions.Select(p => new SwitchRow(_daily["perm." + p], _daily.Format($"perm.{p}.t", Numbers.Quantity(_daily.Store.DiscountLimit)), $"{_daily["perm." + p]}, {Name}", () => Access[user].Permissions.Contains(p),
                     on => Turn(() => Access.Switch(_daily.Store.UserId, user, p, on))))]);
         }
         return (new(_daily["usr.active"], "", $"{_daily["usr.active"]}, {Name}", () => Access[user].Active, on => Turn(() => Access.SetActive(_daily.Store.UserId, user, on))), [.. Access.Catalog.Packages.Select(Card)]);

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using NexORIS.Branding;
+using NexORIS.Demo;
 using NexORIS.Desktop.Theme;
 
 namespace NexORIS.Desktop.Tests;
@@ -38,6 +39,8 @@ public class ScreenTests(Ui ui)
             foreach (var (size, page, document) in new[] { opened, new Size(window.MinWidth, window.MinHeight) }.SelectMany(s => Pages.Select(p => (s, p, shell.Documents[0])))
                 .Concat(shell.Documents.Skip(1).Select(d => (opened, "document", d))))
             {
+                if (page == "document")
+                    shell.SignIn("direktor"); // May see every document.
                 shell.Document = document;
                 (window.Width, window.Height) = (size.Width, size.Height);
                 shell.OpenAs(page);
@@ -98,12 +101,18 @@ public class ScreenTests(Ui ui)
             Look("approved discount");
             daily.Sale.Order();
             var draft = daily.Orders.Draft!;
+            draft.Settlement = draft.Settlements[^1];
             draft.Lines[0].Quantity = "0";
             draft.Save();
             Look("refused order");
             (draft.Lines[0].Quantity, draft.Customer, draft.Lines[1].Note) = ("5", "Kupac", string.Join(' ', Enumerable.Repeat("Napomena", 30)));
+            (draft.Agreement, draft.Advance) = ("Ostatak u tri dela, svakog prvog u mesecu", draft.Total);
             draft.Save();
             Assert.Null(daily.Orders.Draft);
+            var owing = daily.Store.PlaceOrder("Kupac", "", "", 7, [new(new(daily.Store.Items[0], 1), "", null)], new(daily.Store.Today, PaymentMethod.Cash, daily.Store.Items[0].Price / 2), settlement: Settlement.Other, agreement: draft.Agreement);
+            daily.Store.Complete(owing);
+            daily.Store.Dispatch(owing);
+            daily.Store.Deliver(owing);
             shell.CloseNotice();
             Look("saved order");
             daily.Orders.Filter = daily.Orders.Filters[^1];

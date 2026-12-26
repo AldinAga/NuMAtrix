@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel>
-      <TextBlock x:Name="Heading" Text="{Binding [nav.requests]}" Style="{StaticResource Title}" />
+      <TextBlock x:Name="Heading" Text="{Binding [nav.requests]}" Style="{StaticResource Title}" Focusable="True" KeyboardNavigation.IsTabStop="False" />
       <TextBlock Text="{Binding [req.sub]}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,16" />
       <Border Style="{StaticResource Card}">
         <StackPanel DataContext="{Binding Daily.Requests}">

@@ -47,7 +47,7 @@ public sealed record QuantityDiscount(decimal Above, decimal Percent);
 /// <param name="Source">Where the goods are reserved; null while they are being made or bought.</param>
 public sealed record OrderLine(Line Line, string Note, Location? Source);
 
-public sealed class Order(string number, DateOnly date, DateOnly due, string customer, string contact, string address, string seller, IReadOnlyList<OrderLine> lines, Settlement settlement = Settlement.AtDelivery)
+public sealed class Order(string number, DateOnly date, DateOnly due, string customer, string contact, string address, string seller, IReadOnlyList<OrderLine> lines, Settlement settlement = Settlement.AtDelivery, string agreement = "")
 {
     public string Number => number;
     public DateOnly Date => date;
@@ -57,6 +57,8 @@ public sealed class Order(string number, DateOnly date, DateOnly due, string cus
     public string Address => address;
     public string Seller => seller;
     public Settlement Settlement => settlement;
+    /// <summary>What the contract says, when it is none of the usual ways of paying.</summary>
+    public string Agreement => agreement;
     /// <summary>The goods are still with us, so they are kept for this customer.</summary>
     public bool Kept => State is OrderState.InProgress or OrderState.Ready;
     public IReadOnlyList<OrderLine> Lines { get; internal set; } = lines;
@@ -73,12 +75,15 @@ public enum RequestState { Waiting, Approved, Refused, Used }
 
 /// <summary>A seller asks for a discount. The answer holds for exactly these goods, quantities, prices and percents, and once.</summary>
 /// <param name="By">Id of the user who asks.</param>
-public sealed class DiscountRequest(string number, DateOnly date, string by, IReadOnlyList<Line> lines)
+/// <param name="Lines">Only the lines with a typed discount; the answer is about them.</param>
+/// <param name="Basket">Everything that was in the basket, with the percents that would be charged, so that the amounts shown are the real ones.</param>
+public sealed class DiscountRequest(string number, DateOnly date, string by, IReadOnlyList<Line> lines, IReadOnlyList<Line> basket)
 {
     public string Number => number;
     public DateOnly Date => date;
     public string By => by;
     public IReadOnlyList<Line> Lines => lines;
+    public IReadOnlyList<Line> Basket => basket;
     public RequestState State { get; internal set; }
     /// <summary>Id of the user who answered.</summary>
     public string? DecidedBy { get; internal set; }

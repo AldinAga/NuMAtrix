@@ -28,6 +28,7 @@ public sealed class OrdersModel(DailyWork daily) : Model
     /// <summary>The order that is being written; null while the list is shown.</summary>
     public OrderDraft? Draft { get; private set; }
     public Visibility ListVisibility => ShowWhen(Draft is null);
+    public Visibility NewVisibility => ShowWhen(May("order.manage"));
     public Visibility DraftVisibility => ShowWhen(Draft is not null);
 
     public IReadOnlyList<Choice<OrderFilter>> Filters { get; } = [.. Enum.GetValues<OrderFilter>().Select(f => new Choice<OrderFilter>(f, daily["of." + f]))];
@@ -78,15 +79,15 @@ public sealed class OrdersModel(DailyWork daily) : Model
     public Visibility NoPaymentsVisibility => ShowWhen(Payments.Count == 0);
     public string Remaining => Numbers.Money(_selected?.Remaining ?? 0);
     public Visibility PayVisibility => ShowWhen(_selected?.Remaining > 0);
-    public Visibility CompleteVisibility => ShowWhen(_selected?.State == OrderState.InProgress);
-    public Visibility DispatchVisibility => ShowWhen(_selected?.State == OrderState.Ready);
-    public Visibility DeliverVisibility => ShowWhen(_selected?.State == OrderState.OnTheWay);
+    public Visibility CompleteVisibility => ShowWhen(_selected?.State == OrderState.InProgress && May("order.manage"));
+    public Visibility DispatchVisibility => ShowWhen(_selected?.State == OrderState.Ready && May("order.deliver"));
+    public Visibility DeliverVisibility => ShowWhen(_selected?.State == OrderState.OnTheWay && May("order.deliver"));
     /// <summary>Said before anybody presses the button, because the driver should not wait for it.</summary>
     public string Owed => _selected is { Kept: true } kept && daily.Store.MissingForDelivery(kept) is > 0 and var missing
             ? daily.Format("ord.advance", Numbers.Quantity(daily.Store.PaidBeforeDelivery), Numbers.Money(missing))
         : _selected is { State: OrderState.OnTheWay } sent && Store.DueAtDelivery(sent) is > 0 and var due ? daily.Format("ord.collect", Numbers.Money(due)) : "";
     public Visibility OwedVisibility => ShowWhen(Owed.Length > 0);
-    public string RemainingName => _selected is null or { Settlement: Settlement.AtDelivery } ? daily["ord.remaining"] : $"{daily["ord.remaining"]} · {daily["set." + _selected.Settlement]}";
+    public string RemainingName => _selected is null or { Settlement: Settlement.AtDelivery } ? daily["ord.remaining"] : $"{daily["ord.remaining"]} · {(_selected.Agreement.Length > 0 ? _selected.Agreement : daily["set." + _selected.Settlement])}";
     public Notice? Problem { get; private set; }
     public Visibility ProblemVisibility => ShowWhen(Problem is not null);
 
@@ -175,6 +176,8 @@ public sealed class OrdersModel(DailyWork daily) : Model
         return true;
     }
 
+    private bool May(string permission) => daily.Store.May(permission);
+
     private void Do(Action<Order> action)
     {
         Problem = null;
@@ -209,6 +212,8 @@ public sealed class OrdersModel(DailyWork daily) : Model
     {
         if (daily.Store.Endangered(o))
             return new(o, o.Number, o.Customer, Numbers.Date(o.Due), Numbers.Money(o.Total), "Danger", daily["os.Endangered"]);
+        if (o is { State: OrderState.Delivered, Remaining: > 0 })
+            return new(o, o.Number, o.Customer, Numbers.Date(o.Due), Numbers.Money(o.Total), "Warning", daily["os.DeliveredOwing"]);
         // A late order still says whether it can be delivered at once.
         var (kind, status) = o.Late(daily.Store.Today) ? ("Warning", "os.Late" + o.State) : (o.State is OrderState.InProgress or OrderState.OnTheWay ? "Neutral" : "Success", "os." + o.State);
         return new(o, o.Number, o.Customer, Numbers.Date(o.Due), Numbers.Money(o.Total), kind, daily[status]);
@@ -337,14 +342,25 @@ public sealed class OrderDraft : Model
     public Visibility EmptyVisibility => ShowWhen(Lines.Count == 0);
     /// <summary>Something was typed that closing would lose.</summary>
     public bool Touched => Content != _start || Settlement != Settlements[0] || Lines.Any(l => l.Chosen);
-    private string Content => string.Join('\n', new[] { Customer, Contact, Address, Days, Advance }.Concat(Lines.SelectMany(l => new[] { l.Item.Code, l.Quantity, l.Note })).Select(t => t.Trim()));
+    private string Content => string.Join('\n', new[] { Customer, Contact, Address, Days, Advance, Agreement }.Concat(Lines.SelectMany(l => new[] { l.Item.Code, l.Quantity, l.Note })).Select(t => t.Trim()));
 
     private IReadOnlyList<Line> Readable => [.. Lines.Select(l => l.Line).OfType<Line>()];
     private decimal Sum => _daily.Store.Priced(Readable).Sum(l => l.Total);
     public string Quantitative => _daily.Quantitative(Readable);
     public Visibility QuantitativeVisibility => ShowWhen(Quantitative.Length > 0);
     public IReadOnlyList<Choice<Settlement>> Settlements { get; }
-    public Choice<Settlement>? Settlement { get; set => field = value ?? field; }
+    public Choice<Settlement>? Settlement
+    {
+        get;
+        set
+        {
+            field = value ?? field;
+            Changed();
+        }
+    }
+    /// <summary>What was agreed, when it is none of the usual ways.</summary>
+    public string Agreement { get; set => Set(ref field, value); } = "";
+    public Visibility AgreementVisibility => ShowWhen(Settlement?.Value == Demo.Settlement.Other);
     private decimal? Paid => Advance.Trim().Length == 0 ? 0 : Numbers.Parse(Advance, 2);
     private int? Time => Numbers.Parse(Days, 0) is { } days and <= 365 ? (int)days : null;
     public string Due => Time is { } days ? _daily.Format("draft.due", Numbers.Date(_daily.Store.Today.AddDays(days))) : _daily["draft.nodue"];
@@ -368,7 +384,7 @@ public sealed class OrderDraft : Model
             var store = _daily.Store;
             var advance = Paid ?? throw new RefusedException("payment");
             _saved(store.PlaceOrder(Customer, Contact, Address, Time ?? throw new RefusedException("days"), [.. Lines.Select(l => new OrderLine(l.Line!, l.Note.Trim(), l.Source?.Value))],
-                advance == 0 ? null : new(store.Today, Method!.Value, advance), settlement: Settlement!.Value));
+                advance == 0 ? null : new(store.Today, Method!.Value, advance), settlement: Settlement!.Value, agreement: Agreement));
         }
         catch (RefusedException e)
         {

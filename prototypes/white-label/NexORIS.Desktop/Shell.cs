@@ -80,10 +80,10 @@ public sealed class Shell : INotifyPropertyChanged
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
         Daily = new(DemoCompany.Create(PermissionCatalog.Load(Path.Combine(Home, "config/defaults/permissions.json"))), key => this[key], Notify, opened => Page = opened);
-        OpenAs(page);
         Documents = new SampleDocuments(key => this[key]).All();
-        DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) } };
+        DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) }, Filter = d => Allows((SampleDocument)d) };
         Document = Documents[0];
+        OpenAs(page);
         Profiles = ["nexoris", .. Directory.GetDirectories(Path.Combine(Home, "config/company-profiles")).Select(d => Path.GetFileName(d)!).Order()];
         ProfileId = profile.Length > 0 ? profile : Profiles.Count == 2 ? Profiles[1] : Profiles[0];
     }
@@ -135,17 +135,30 @@ public sealed class Shell : INotifyPropertyChanged
                 return;
             }
             _page = value;
+            // The person or the permissions may have changed since the list was shown.
+            if (!Allows(Document))
+                Document = Documents[0];
+            DocumentList.Refresh();
             Refresh();
         }
     }
 
-    /// <summary>What a person must be allowed to see the page; the other pages are open to everybody.</summary>
-    private static readonly Dictionary<string, string> Needs = new()
+    /// <summary>A person needs one of these to see the page; the other pages are open to everybody.</summary>
+    private static readonly Dictionary<string, string[]> Needs = new()
     {
-        ["sale"] = "sale.create", ["orders"] = "order.manage", ["requests"] = "discount.approve", ["users"] = AccessBook.Manage, ["recipients"] = ReportRecipients.Manage,
+        ["sale"] = ["sale.create"], ["orders"] = ["order.manage", "order.deliver"], ["requests"] = ["discount.approve"], ["users"] = [AccessBook.Manage], ["recipients"] = [ReportRecipients.Manage],
     };
 
-    public bool Allows(string page) => !Needs.TryGetValue(page, out var permission) || Daily.Store.May(permission);
+    public bool Allows(string page) => !Needs.TryGetValue(page, out var permissions) || permissions.Any(Daily.Store.May);
+
+    /// <summary>Documents that show purchase prices or salaries, with the permission that opens them.</summary>
+    private static readonly Dictionary<string, string> Confidential = new()
+    {
+        ["purchase"] = "price.purchase.read", ["return"] = "price.purchase.read", ["costing"] = "price.purchase.read", ["finished"] = "price.purchase.read", ["kpr"] = "price.purchase.read",
+        ["payslip"] = "payroll.read", ["payroll"] = "payroll.read",
+    };
+
+    public bool Allows(SampleDocument document) => !Confidential.TryGetValue(document.Id, out var permission) || Daily.Store.May(permission);
 
     public string UserName => Daily.Store.User.Name;
     public string UserButton => $"{this["user.now"]}: {UserName}";
@@ -155,14 +168,14 @@ public sealed class Shell : INotifyPropertyChanged
     public void SignIn(string user)
     {
         Daily.SignIn(user);
-        Page = Allows(_page) ? _page : new[] { "sale", "requests", "users", "recipients" }.FirstOrDefault(Allows) ?? "stock";
+        Page = Allows(_page) ? _page : new[] { "sale", "orders", "requests", "users", "recipients" }.FirstOrDefault(Allows) ?? "stock";
     }
 
     /// <summary>Opens the page as the first person who may see it.</summary>
     public void OpenAs(string page)
     {
         if (!Allows(page))
-            Daily.SignIn(Daily.Store.Access.Users.First(u => Daily.Store.Access.May(u.Id, Needs[page])).Id);
+            Daily.SignIn(Daily.Store.Access.Users.First(u => Needs[page].Any(p => Daily.Store.Access.May(u.Id, p))).Id);
         Page = page;
     }
 
@@ -213,6 +226,9 @@ public sealed class Shell : INotifyPropertyChanged
         get;
         set
         {
+            // The list reports null whenever it is filled again; that is not a choice of the person.
+            if (value is null || !Allows(value))
+                return;
             field = value;
             Refresh();
         }

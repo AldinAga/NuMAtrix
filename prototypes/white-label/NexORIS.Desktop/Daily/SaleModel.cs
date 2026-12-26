@@ -84,6 +84,7 @@ public sealed class SaleModel : Model
     public string LastTitle => Last is null ? "" : _daily.Format("sale.done", Last.Number);
     public string LastChange => Last is null ? "" : _daily.Format("sale.change", Numbers.Money(Last.Change));
     public bool HasLines => Lines.Count > 0;
+    public Visibility OrderVisibility => ShowWhen(_daily.Store.May("order.manage"));
 
     private IReadOnlyList<Line> Readable => [.. Lines.Select(l => l.Line).OfType<Line>()];
     private decimal Sum => _daily.Store.Priced(Readable).Sum(l => l.Total);
@@ -156,6 +157,12 @@ public sealed class SaleModel : Model
     {
         if (Typed() is not { } lines)
             return;
+        // Checked before the basket is emptied: on the page of orders this person could not reach the goods again.
+        if (!_daily.Store.May("order.manage"))
+        {
+            Refuse(new("permission"));
+            return;
+        }
         _daily.Open("orders");
         if (_daily.Orders.Draft is not null)
         {

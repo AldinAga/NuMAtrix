@@ -26,7 +26,10 @@ public partial class App : Application
         // The name of a kind of document opens the documents page on it.
         var document = shell.Documents.FirstOrDefault(d => d.Id == page);
         if (document is not null)
+        {
+            shell.SignIn("direktor"); // Some documents are not for everybody.
             shell.Document = document;
+        }
         else if (shell.Page != page && shell.Page == "document")
             throw new ArgumentException($"Unknown page: {page}");
         if (Option("shot", "") is not { Length: > 0 } file)

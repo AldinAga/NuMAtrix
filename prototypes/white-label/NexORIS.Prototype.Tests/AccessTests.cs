@@ -148,7 +148,7 @@ public class AccessTests
     [InlineData(Settlement.Other)]
     public void Rest_is_paid_at_delivery_unless_the_contract_says_otherwise(Settlement settlement)
     {
-        var order = _store.PlaceOrder("Kupac", "", "", 1, [new(new(Item("300302"), 1), "", _store.Shop)], new(_store.Today, PaymentMethod.Cash, 3_000), settlement: settlement);
+        var order = _store.PlaceOrder("Kupac", "", "", 1, [new(new(Item("300302"), 1), "", _store.Shop)], new(_store.Today, PaymentMethod.Cash, 3_000), settlement: settlement, agreement: "Za 30 dana");
         _store.Dispatch(order);
         if (settlement == Settlement.AtDelivery)
         {
@@ -203,5 +203,41 @@ public class AccessTests
         Assert.Equal([3m, 4m, 0m], _store.Priced(lines).Select(l => l.Discount));
         var order = _store.PlaceOrder("Kupac", "", "", 7, [new(new(Item("100101"), 3), "", null)]);
         Assert.Equal(345_999, order.Total);
+    }
+
+    [Fact]
+    public void Request_shows_what_would_really_be_charged()
+    {
+        Line[] lines = [new(Item("100101"), 3, 2), new(Item("500501"), 4, 10), new(Item("900001"), 1)]; // The goods reach the step of 3 %.
+        var request = _store.AskForDiscount(lines);
+        Assert.Equal([3m, 10m, 0m], request.Basket.Select(l => l.Discount));
+        As("direktor");
+        _store.Answer(request, true);
+        As("prodavac-1");
+        var total = request.Basket.Sum(l => l.Total);
+        Assert.Equal(0, _store.Sell(lines, Card(total)).Change);
+    }
+
+    [Fact]
+    public void Request_is_asked_only_by_somebody_who_sells_and_answered_by_somebody_who_may()
+    {
+        Line[] lines = [new(Item("300303"), 1, 10)];
+        As("obracun");
+        Assert.Equal("permission", Refusal(() => _store.AskForDiscount(lines)));
+        As("prodavac-1");
+        Assert.Equal(["direktor", "zamenik"], _store.Approvers.Select(u => u.Id));
+        Access.SetActive("superadmin", "direktor", false);
+        Access.Switch("superadmin", "zamenik", "discount.approve", false);
+        Assert.Equal("nobody", Refusal(() => _store.AskForDiscount(lines)));
+        Access.SetActive("superadmin", "prodavac-1", false);
+        Assert.Equal("permission", Refusal(() => _store.AskForDiscount(lines)));
+    }
+
+    [Fact]
+    public void Another_agreement_has_to_say_what_was_agreed()
+    {
+        Order Place(string agreement) => _store.PlaceOrder("Kupac", "", "", 7, [new(new(Item("300303"), 1), "", null)], settlement: Settlement.Other, agreement: agreement);
+        Assert.Equal("agreement", Refusal(() => Place(" ")));
+        Assert.Equal("Za 30 dana", Place(" Za 30 dana ").Agreement);
     }
 }

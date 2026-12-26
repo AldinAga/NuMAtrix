@@ -14,7 +14,8 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Fiskalizacija, SEF, eOtpremnica | [Specifikacije i lokalne probe](docs/batches/BATCH-0005-REPORT.md); demo okruženje nije korišćeno |
 | Identitet proizvoda i izdanje Numatrix | Dokumenti, logotipi i podešavanja u repozitorijumu |
 | White-label prototip | Dva brenda iz istog programa, testovi prolaze; nije produkcijski kod |
-| Ekrani za svakodnevni rad | Prototip prodaje, narudžbina, zaliha i kartice artikla na izmišljenim podacima; čeka ocenu [vlasnika i zaposlenih](docs/ux/SVAKODNEVNI-RAD.md) |
+| Ekrani za svakodnevni rad | Prototip prodaje, narudžbina, zaliha i kartice artikla na izmišljenim podacima; čeka probu [sa zaposlenima](docs/ux/SVAKODNEVNI-RAD.md) |
+| Dozvole, upiti za popust i primaoci izveštaja | [Ekrani u prototipu](docs/batches/BATCH-0017-REPORT.md) po odgovorima vlasnika od 26.12.2026; bez lozinke i bez slanja |
 | Dnevni izveštaji i slanje na mejl | Specifikacija i prototip na izmišljenim podacima, samo lokalno test sanduče. [Primaoci se čitaju iz podešavanja](docs/batches/BATCH-0015-REPORT.md); ADR-0021 čeka odluku vlasnika |
 | Izolacija firmi, podešavanja, licence, propisi | Predlozi ADR-0012 do ADR-0016, čekaju odluku vlasnika |
 | Infrastruktura | Nema dokaza u dostavljenom paketu |
@@ -41,5 +42,5 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 ## Sledeće
 
 1. Administrator pokreće [paket za izolovanu kopiju](docs/batches/BATCH-0007-REPORT.md).
-2. Proba [ekrana za svakodnevni rad](docs/ux/SVAKODNEVNI-RAD.md) i odgovori na U-36.
+2. Proba [ekrana za svakodnevni rad](docs/ux/SVAKODNEVNI-RAD.md) i odgovori na U-36 i U-80.
 3. [BATCH-0002](docs/batches/BATCH-0002-PROPOSAL.md), deo B, čeka B1.

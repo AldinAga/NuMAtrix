@@ -15,6 +15,9 @@ Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REP
 ## BATCH-0015, 2026-12-26
 Recipients of the daily reports come from one list, `prototypes/white-label/NexORIS.Core/ReportRecipients.cs`. The sender reads it; the settings screen (BATCH-0017) binds to the same file. Report: [BATCH-0015-REPORT.md](batches/BATCH-0015-REPORT.md). What is missing before real data is listed at the end of [DELIVERY.md](integrations/daily-reports/DELIVERY.md).
 
+## BATCH-0017, 2026-12-26
+The owner's answers on discounts, delivery, permissions and report recipients are in the prototype. Built on BATCH-0015 (`ReportRecipients.cs`). Report: [BATCH-0017-REPORT.md](batches/BATCH-0017-REPORT.md). A page that not everybody may see needs an entry in `Shell.Needs`; a document with purchase prices or salaries needs one in `Shell.Confidential`. Next step: a try with a salesperson, then U-36 and U-80.
+
 ## Unfinished
 1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.
 2. TASK-0003-007 is in TESTING: the pattern must be repeated on the chosen database (ADR-0005) before a security sign-off.

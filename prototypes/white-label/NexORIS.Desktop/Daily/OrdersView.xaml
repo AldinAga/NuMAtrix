@@ -6,7 +6,7 @@
   <Grid>
     <DockPanel Visibility="{Binding Daily.Orders.ListVisibility}">
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-        <Button DockPanel.Dock="Right" Content="{Binding [ord.new]}" Click="New" Style="{StaticResource Primary}" VerticalAlignment="Center" />
+        <Button DockPanel.Dock="Right" Content="{Binding [ord.new]}" Click="New" Visibility="{Binding Daily.Orders.NewVisibility}" Style="{StaticResource Primary}" VerticalAlignment="Center" />
         <StackPanel>
           <TextBlock x:Name="Heading" Text="{Binding [nav.orders]}" Style="{StaticResource Title}" />
           <TextBlock Text="{Binding [ord.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,0" />

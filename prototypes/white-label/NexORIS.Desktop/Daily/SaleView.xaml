@@ -93,7 +93,7 @@
               <TextBlock Text="{Binding Problem.Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
             </DockPanel>
             <Button Content="{Binding DataContext[sale.pay], ElementName=Heading}" Click="Pay" Style="{StaticResource Primary}" IsEnabled="{Binding HasLines}" Margin="0,16,0,8" />
-            <Button Content="{Binding DataContext[sale.order], ElementName=Heading}" Click="Order" IsEnabled="{Binding HasLines}" Margin="0,0,0,8" />
+            <Button Content="{Binding DataContext[sale.order], ElementName=Heading}" Click="Order" Visibility="{Binding OrderVisibility}" IsEnabled="{Binding HasLines}" Margin="0,0,0,8" />
             <Button Content="{Binding DataContext[sale.clear], ElementName=Heading}" Click="Clear" Style="{StaticResource Quiet}" IsEnabled="{Binding HasLines}" />
             <TextBlock Text="{Binding DataContext[sale.note], ElementName=Heading}" Style="{StaticResource Small}" Margin="0,8,0,0" />
           </StackPanel>

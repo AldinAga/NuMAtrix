@@ -25,7 +25,7 @@
           <RadioButton Style="{StaticResource NavigationItem}" Tag="stock" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.stock]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="card" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.card]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="requests" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.requests]}" />
-          <TextBlock x:Name="Administration" Text="{Binding [group.admin]}" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" Margin="34,14,12,4" />
+          <TextBlock x:Name="Administration" Text="{Binding [group.admin]}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" Margin="34,14,12,4" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="users" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.users]}" />
           <RadioButton Style="{StaticResource NavigationItem}" Tag="recipients" GroupName="Navigation" Click="Navigate" Content="{Binding [nav.recipients]}" />
           <TextBlock Text="{Binding [group.look]}" FontSize="12" Foreground="{DynamicResource OnNavigationBrush}" Margin="34,14,12,4" />

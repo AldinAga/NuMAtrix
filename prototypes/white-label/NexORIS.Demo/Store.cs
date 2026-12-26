@@ -101,7 +101,7 @@ public sealed class Store
     }
 
     /// <param name="days">Delivery time in days.</param>
-    public Order PlaceOrder(string customer, string contact, string address, int days, IReadOnlyList<OrderLine> lines, Payment? advance = null, string? seller = null, Settlement settlement = Settlement.AtDelivery)
+    public Order PlaceOrder(string customer, string contact, string address, int days, IReadOnlyList<OrderLine> lines, Payment? advance = null, string? seller = null, Settlement settlement = Settlement.AtDelivery, string agreement = "")
     {
         Demand("order.manage");
         Check([.. lines.Select(l => l.Line)]);
@@ -111,12 +111,14 @@ public sealed class Store
             throw new RefusedException("customer");
         if (days is < 0 or > 365)
             throw new RefusedException("days");
+        if (settlement == Settlement.Other && string.IsNullOrWhiteSpace(agreement))
+            throw new RefusedException("agreement");
         if (advance is not null && (advance.Amount <= 0 || advance.Amount > lines.Sum(l => l.Line.Total)))
             throw new RefusedException("payment");
         // Two lines can ask for the same goods, so they are added up first.
         if (Together(lines).FirstOrDefault(g => g.Quantity > Stock(g.Item, g.Source).Available) is { Item: not null } missing)
             throw new RefusedException("reserve", $"{missing.Item.Name}, {missing.Source.Code}");
-        var order = new Order($"NK-{++_order:0000}/{Today:yy}", Today, Today.AddDays(days), customer.Trim(), contact.Trim(), address.Trim(), seller ?? Seller, lines, settlement)
+        var order = new Order($"NK-{++_order:0000}/{Today:yy}", Today, Today.AddDays(days), customer.Trim(), contact.Trim(), address.Trim(), seller ?? Seller, lines, settlement, settlement == Settlement.Other ? agreement.Trim() : "")
         {
             State = lines.All(l => l.Source is not null || l.Line.Item.Service) ? OrderState.Ready : OrderState.InProgress,
             Payments = advance is null ? [] : [advance],
@@ -126,9 +128,10 @@ public sealed class Store
         return order;
     }
 
+    /// <summary>Also by the person who hands the goods over, because the rest is collected there.</summary>
     public void Pay(Order order, PaymentMethod method, decimal amount)
     {
-        Demand("order.manage");
+        Demand("order.manage", "order.deliver");
         if (amount <= 0 || amount > order.Remaining)
             throw new RefusedException("payment");
         order.Payments = [.. order.Payments, new(Today, method, amount)];
@@ -207,12 +210,18 @@ public sealed class Store
         return Requests.FirstOrDefault(r => r.By == UserId && r.State != RequestState.Used && r.Lines.SequenceEqual(wanted));
     }
 
+    /// <summary>Who can answer a request of this person now.</summary>
+    public IReadOnlyList<UserAccount> Approvers => [.. Access.Users.Where(u => u.Id != UserId && Access.May(u.Id, "discount.approve"))];
+
     public DiscountRequest AskForDiscount(IReadOnlyList<Line> lines)
     {
+        Demand("sale.create", "order.manage");
         Check(lines);
         if (!NeedsApproval(lines) || Request(lines) is { State: RequestState.Waiting or RequestState.Approved })
             throw new RefusedException("state");
-        var request = new DiscountRequest($"UP-{++_request:0000}/{Today:yy}", Today, UserId, Discounted(lines));
+        if (Approvers.Count == 0)
+            throw new RefusedException("nobody");
+        var request = new DiscountRequest($"UP-{++_request:0000}/{Today:yy}", Today, UserId, Discounted(lines), Priced(lines));
         _requests.Add(request);
         return request;
     }
@@ -240,9 +249,9 @@ public sealed class Store
     }
 
     /// <summary>A hidden button is not protection, so the rule stands here too.</summary>
-    private void Demand(string permission)
+    private void Demand(params string[] oneOf)
     {
-        if (!May(permission))
+        if (!oneOf.Any(May))
             throw new RefusedException("permission");
     }
 

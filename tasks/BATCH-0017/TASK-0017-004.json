@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0017-004",
+  "title": "Catalogue of permissions and packages",
+  "batch": "BATCH-0017",
+  "parent": "BATCH-0017",
+  "agent": "company-configuration-specialist",
+  "objective": "Name the actions that can be switched, and the packages that group them.",
+  "business_context": "On 2026-12-26 the owner answered the questions on discounts, delivery, permissions and report recipients.",
+  "inputs": [
+    "Owner, 2026-12-26: answer 7"
+  ],
+  "allowed_files": [
+    "config/defaults/permissions.json"
+  ],
+  "dependencies": [],
+  "expected_output": "config/defaults/permissions.json",
+  "acceptance_criteria": [
+    "Every permission stands in exactly one package"
+  ],
+  "required_tests": [
+    "AccessTests"
+  ],
+  "risk": "LOW",
+  "status": "TESTING",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "independent-code-reviewer rejected the first version; the findings were fixed and covered by tests, without a second round"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The grouping into packages is a proposal"
+  ]
+}

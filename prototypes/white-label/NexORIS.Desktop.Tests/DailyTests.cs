@@ -432,7 +432,7 @@ public class DailyTests(Ui ui)
         Ui.Settle();
         Add(shell, window, "300303");
         Type(window, $"{shell["line.discount"]}, Klub sto Vrbas, hrast", "5,5");
-        Assert.True(Shows(window, string.Format(shell["gate.over"], "5")));
+        Assert.True(Shows(window, $"{string.Format(shell["gate.over"], "5")} {string.Format(shell["gate.need"], "Direktor (demo), Zamenik (demo)")}"));
         Type(window, $"{shell["line.discount"]}, Klub sto Vrbas, hrast", "5");
         Click(window, $"{shell["pay.all"]}, {shell["pm.Card"]}");
         Click(window, shell["sale.pay"]);
@@ -558,5 +558,110 @@ public class DailyTests(Ui ui)
         model.Selected = model.Rows[0];
         Ui.Settle();
         Assert.True(Shows(window, shell["rcp.userId.noAddress"]));
+    });
+
+    [Fact]
+    public void Basket_stays_when_the_person_may_not_write_orders() => In("sale", (shell, window) =>
+    {
+        shell.Daily.Store.Access.Switch("superadmin", "prodavac-1", "order.manage", false);
+        shell.Daily.Refresh();
+        Add(shell, window, "300303");
+        Assert.DoesNotContain(Ui.Visible<Button>(window), b => Equals(b.Content, shell["sale.order"]));
+        Press(window, Key.F8);
+        Assert.Equal("sale", shell.Page);
+        Assert.Single(shell.Daily.Sale.Lines);
+        Assert.Null(shell.Daily.Orders.Draft);
+        Assert.True(Shows(window, shell["e.permission"]));
+    });
+
+    [Fact]
+    public void Purchase_prices_and_salaries_are_only_for_those_who_may_see_them() => In("document", (shell, window) =>
+    {
+        string[] Listed() => [.. shell.DocumentList.Cast<SampleDocument>().Select(d => d.Id)];
+        string[] prices = ["purchase", "return", "costing", "finished", "kpr"], salaries = ["payslip", "payroll"];
+        Assert.Empty(Listed().Intersect([.. prices, .. salaries]));
+        var before = shell.Document;
+        shell.Document = shell.Documents.Single(d => d.Id == "payslip");
+        Assert.Same(before, shell.Document);
+
+        shell.SignIn("obracun");
+        Assert.Equal(salaries, Listed().Intersect([.. prices, .. salaries]));
+        shell.Document = shell.Documents.Single(d => d.Id == "payslip");
+        Ui.Settle();
+        shell.SignIn("prodavac-1");
+        Ui.Settle();
+        Assert.Equal("quote", shell.Document.Id); // The payslip does not stay open for the next person.
+
+        shell.SignIn("direktor");
+        Assert.Equal(shell.Documents.Count, Listed().Length);
+    });
+
+    [Fact]
+    public void Person_who_only_delivers_collects_the_rest_and_hands_over() => In("orders", (shell, window) =>
+    {
+        var (daily, store) = (shell.Daily, shell.Daily.Store);
+        foreach (var permission in new[] { "sale.create", "order.manage" })
+            store.Access.Switch("superadmin", "prodavac-2", permission, false);
+        shell.SignIn("prodavac-2");
+        Ui.Settle();
+        Assert.Equal("orders", shell.Page);
+        Assert.DoesNotContain(Ui.Visible<Button>(window), b => Equals(b.Content, shell["ord.new"]));
+        var order = store.Orders.Single(o => o.State == OrderState.OnTheWay);
+        daily.Orders.Select(order);
+        Ui.Settle();
+        Click(window, shell["pay.all"]);
+        Click(window, shell["ord.pay.go"]);
+        Click(window, shell["ord.deliver"]);
+        Assert.Equal((OrderState.Delivered, 0m), (order.State, order.Remaining));
+        daily.Orders.Select(store.Orders.First(o => o.State == OrderState.InProgress));
+        Ui.Settle();
+        Assert.DoesNotContain(Ui.Visible<Button>(window), b => Equals(b.Content, shell["ord.complete"]));
+    });
+
+    [Fact]
+    public void Another_agreement_is_written_down_and_the_debt_stays_visible() => In("orders", (shell, window) =>
+    {
+        shell.Daily.Orders.Start([new(Item(shell, "100101"), 1)]);
+        Ui.Settle();
+        var draft = shell.Daily.Orders.Draft!;
+        Type(window, shell["draft.customer"], "Kupac T");
+        Type(window, shell["draft.advance"], "50.000");
+        draft.Settlement = draft.Settlements.Single(c => c.Value == Settlement.Other);
+        Ui.Settle();
+        Click(window, shell["draft.save"]);
+        Assert.True(Shows(window, shell["e.agreement"]));
+        Type(window, shell["draft.agreement"], "Ostatak za 30 dana");
+        Click(window, shell["draft.save"]);
+        Click(window, shell["ord.complete"]);
+        Click(window, shell["ord.dispatch"]);
+        Click(window, shell["ord.deliver"]);
+        Assert.True(Shows(window, $"{shell["ord.remaining"]} · Ostatak za 30 dana"));
+        Assert.Equal(shell["os.DeliveredOwing"], shell.Daily.Orders.Detail!.Status);
+    });
+
+    [Fact]
+    public void Answered_request_does_not_put_the_keyboard_on_the_next_one() => In("sale", (shell, window) =>
+    {
+        var store = shell.Daily.Store;
+        store.AskForDiscount([new(Item(shell, "300303"), 1, 10)]);
+        store.AskForDiscount([new(Item(shell, "300303"), 1, 20)]);
+        shell.SignIn("direktor");
+        shell.Page = "requests";
+        Ui.Settle();
+        Click(window, $"{shell["req.yes"]}, {store.Requests[1].Number}");
+        Assert.Equal(shell["nav.requests"], Assert.IsType<TextBlock>(FocusManager.GetFocusedElement(window)).Text);
+        Assert.Equal(RequestState.Waiting, store.Requests[0].State);
+    });
+
+    [Fact]
+    public void Unsaved_recipients_do_not_pass_to_the_next_person() => In("recipients", (shell, window) =>
+    {
+        shell.Daily.Store.Access.Switch("superadmin", "direktor", "reports.recipients.manage", true);
+        Click(window, shell["rcp.add"]);
+        Assert.True(shell.Daily.Recipients.Unsaved);
+        shell.SignIn("direktor");
+        Ui.Settle();
+        Assert.Equal(("recipients", false, 3), (shell.Page, shell.Daily.Recipients.Unsaved, shell.Daily.Recipients.Rows.Count));
+        Assert.Equal(shell["rcp.dropped"], shell.Notice!.Text);
     });
 }

@@ -70,6 +70,12 @@ public sealed class DailyWork : Model
     /// <summary>Another person sits down. Only the demo lets anybody do this without a password.</summary>
     internal void SignIn(string user)
     {
+        // A list that one person was changing must not be saved under the name of another.
+        if (user != Store.UserId && Recipients.Unsaved)
+        {
+            Recipients.Undo();
+            Notify("Warning", _text("rcp.dropped"));
+        }
         Store.UserId = user;
         Refresh();
         Changed();
