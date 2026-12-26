@@ -5,7 +5,7 @@
 ## Recommendation
 
 1. **Personal accounts in the ERP itself**, checked by the central backend. No shared accounts, no separate identity server for now.
-2. **Permission = action + place + limit.** Example: "approve a discount, shop 3, up to the limit". Roles are only named packages of permissions. The owner switches a package or a single permission on and off for each user.
+2. **Permission = action + place + limit.** Example: "give a discount, shop 3, up to 5%". Roles are only named packages of permissions. The owner switches a package or a single permission on and off for each user.
 3. **A short PIN only on a registered till**, and its check value is bound to a key in the hardware of that shop's computer, or to a weaker substitute where there is none. Without this a PIN protects nothing after a theft.
 4. **Every business change writes its audit row in the same transaction.** The application's database account can only add rows, cannot choose their time, and cannot post a document without one. In the test any audit row for that document in the same transaction was enough; the real schema must ask for the action `post`.
 5. **Audit rows are sealed in blocks every few minutes, and the seals go to a place that the database administrator cannot reach.** Without the second half the first one is worth little.
@@ -87,8 +87,8 @@ Owner's decision, 2026-12-26: **the owner decides who may do what, with an on/of
 | Role | May | May not |
 |---|---|---|
 | Cashier, salesperson | Sale, order, advance; request a discount or refund | Give a discount or refund without approval, see purchase prices |
-| Shop manager | Discount up to the limit, cash count, block a user of the shop; request a refund | Approve a refund, change prices, work of another shop |
-| Retail manager | Discount up to the limit, in all shops; request a refund | Approve a refund |
+| Shop manager | Discount up to 5%, cash count, block a user of the shop; request a refund | Approve a refund, change prices, work of another shop |
+| Retail manager | Discount up to 5%, in all shops; request a refund | Approve a refund |
 | Warehouse worker | Receipt, issue, count | See values, approve own difference |
 | Purchasing | Orders, supplier prices | Pay a supplier |
 | Wholesale | Quotes, invoices, within credit limit | Raise the limit |
@@ -119,11 +119,12 @@ The owner's answers of 2026-12-26: one person in a shop may not approve a refund
 
 | Step | Who |
 |---|---|
-| Discount up to the limit | Shop manager, retail manager. **The limit in percent is open (U-46)** |
+| Discount up to 5% | Shop manager, retail manager, without a request (owner, 2026-12-26) |
+| Discount by contract value, as published on the web site | Nobody: the system calculates it from the value, so no request (`HYPOTHESIS`) |
 | Larger discount, or by anybody else | Request to the director or a deputy |
 | Refund, any amount | Request to the director or a deputy |
 
-`PROPOSED`: until the limit is known it is zero, so every discount is a request.
+The published discount, as read on [the site](https://numanovic.com/korisnicki-servis/) on 2026-12-26 (`REPORTED`): over 300,000 RSD 3%, over 600,000 RSD 5%, over 900,000 RSD 7%. The owner said that the site's terms also contain such discounts, but not how the two combine. **Open (U-46): may the 5% be given on top of the discount by value?** `PROPOSED` until answered: yes only with a request to the director or a deputy. The percentages and limits are settings of the company, not program code.
 
 The request carries the receipt or order, items, amount, reason and the person asking. The director or deputy sees it on their own computer or telephone and approves or refuses that exact content. **Without a link between shop and centre** the request is made by telephone. The approver reads out a one-time code that is bound to the shop, document and amount, and the shop node checks it (`PROPOSED`, not tested). If nobody can be reached, the refund or discount waits; the sale at the full price does not.
 

@@ -56,7 +56,7 @@ Accepted by the owner on 2026-12-26 ([questions](PITANJA-BATCH-0010.md)). The fi
 | Return of an advance to the customer | As the order: only where it is held, with the same approval | The stops for advances apply |
 | Copy of a receipt issued here | Yes | |
 | Sale from the central warehouse | Order only, "delivery date to be confirmed" | Stock elsewhere is not known |
-| Discount | Up to the limit by the shop manager or retail manager; otherwise director or deputy (telephone code, `PROPOSED`) | The limit is open (U-46); this reading of the owner's answers is a `HYPOTHESIS`. Approval is recorded |
+| Discount | Up to 5% by the shop manager or retail manager; otherwise director or deputy (telephone code, `PROPOSED`) | Owner's limit, 2026-12-26; [details](IDENTITY-ACCESS-AUDIT.md#refunds-and-discounts). Approval is recorded |
 | Day's cash count, goods received against an announced transfer | Yes | |
 | Price, item or promotion changes, new users, customer credit, wholesale invoices, SEF, statutory books, payroll | No | Belong to the centre |
 

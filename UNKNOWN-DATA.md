@@ -72,4 +72,4 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 |---|---|---|
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
 | U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada (Q-78). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
-| U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge, procenat popusta koji šef salona i menadžer maloprodaje daju bez upita direktoru, koji objekat je druga lokacija. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su odobreni, ove pojedinosti nisu |
+| U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge, sabiraju li se popust do 5 % i popust po vrednosti ugovora, koji objekat je druga lokacija. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su odobreni, ove pojedinosti nisu |
