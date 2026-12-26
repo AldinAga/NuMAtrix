@@ -57,7 +57,7 @@ Rules:
 2. Stock and finance are append-only ledgers. Balances are derived and can be rebuilt.
 3. Pricing is a pure calculation: same input, same output, no hidden parameter reads.
 4. Posting a document and writing its ledger entries happen in one transaction.
-5. External calls never run inside that transaction; they go through an outbox (ADR-0009).
+5. External calls never run inside that transaction. SEF and eOtpremnica messages go through an outbox. The fiscal receipt does not use the outbox: it is issued synchronously at the point of sale, also outside the transaction, after the request has been saved (ADR-0009, Proposed).
 6. No module depends on branding, on a company name or on a country. The tenant comes from the server session only.
 
 The current coupling and the difficult seams are described in `docs/discovery/MODULE-DEPENDENCIES.md`.

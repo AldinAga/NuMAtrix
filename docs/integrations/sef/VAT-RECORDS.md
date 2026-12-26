@@ -11,7 +11,7 @@ TASK-0005-004. Read 2026-12-23 in the originals listed below. Labels as in [API.
 5. `0` is an amount, `null` means "not used". "Recorded" is `10` in VAT records and `20` in input VAT.
 6. **An annulled individual record of an invoice or advance still counts in the return.** Annulling it and making a new one doubles the VAT, unless the reversal is entered in the storno block of the collective record. Records of increases and reductions never enter the return directly.
 
-Rules of the 2027 regime are in `docs/compliance/VAT-2027.md` (branch `claude/project-thread-rmqkuv`), rows V-01 to V-22.
+Rules of the 2027 regime are in [VAT-2027.md](../../compliance/VAT-2027.md), rows V-01 to V-22.
 
 ## Deadlines and hours
 
@@ -19,13 +19,13 @@ Rules of the 2027 regime are in `docs/compliance/VAT-2027.md` (branch `claude/pr
 |---|---|---|
 | Collective record | After the period ends, to the **12th** of the next month | [3] Art. 4, [4] Art. 18 |
 | Individual record | Also during the period, to the 12th | [4] Art. 18 |
-| Input VAT, first recording | To the 12th, 09:00 to 24:00. Later only correction | [4] Art. 28a, 28d, 28đ |
+| Input VAT, first recording | To the 12th, 09:00 to 24:00. Later only updating or correction | [4] Art. 28a, 28d, 28đ |
 | Automatic input VAT values, start | From the day the **previous** period was recorded. From the 11th of the month after that period if it was not recorded, or its tax return was not filed on time | [4] Art. 28v |
 | Automatic input VAT values, end | The day before the entry; after the 10th, the state of the 10th | [4] Art. 28v |
 | Preliminary return | Within the time for the tax return, 09:00 to 24:00, with data of the day before | [4] Art. 29, 29a |
-| Outage on the **last day** that prevented recording | VAT calculation records: at the latest the next working day after restoration | [4] Art. 30 |
+| Outage on the **last day** that prevented recording | At the latest the next working day after restoration. From 2027 this covers input VAT too, by the definition of the term | [4] Art. 30, [3] Art. 2(5a) |
 
-The outage rule names only the recording of the VAT calculation. It does not mention input VAT or the preliminary return, and an outage on an earlier day moves nothing. The return takes the collective record "најкасније закључно са 12. даном" ([4] Art. 29a), so whether a record entered later under the outage rule reaches it is an open question. `PROPOSED`: finish by the 10th.
+The outage rule speaks of "електронско евидентирање ПДВ". From 1 January 2027 the Act defines that term as the VAT calculation, **input VAT** and their corrections; purchases from farmers follow from 1 July 2027 ([3] Art. 2(5a); 80/2026, Art. 7). The rule does not mention the preliminary return, and an outage on an earlier day moves nothing. The return takes the collective record "најкасније закључно са 12. даном" ([4] Art. 29a), and Art. 28d(2)(1) forbids a first recording of input VAT when the return is prepared after the deadline, without naming an outage. So whether a record entered later under the outage rule reaches the return is an open question. `PROPOSED`: finish by the 10th.
 
 ## Collective and individual records
 
@@ -87,7 +87,7 @@ Prefix `/api/v2/publicApi`, header `ApiKey` ([1] 1.37 to 1.57).
 | Period in which VAT activity began or ended | `CannotSelectTaxPeriodForVatActivityStartDate`, `...EndDate` | [5] 4.1.0 |
 | Record number shorter than two characters, both kinds | No code published | [5] 4.3.0 |
 
-**Number:** all records under one tax number must have different numbers, also when several SEF users share it ([4] Art. 20b). Whether SEF refuses a repeated number is `UNKNOWN`: searched [1], [2], [4], [5].
+**Number:** when **several SEF users** share one tax number, all its collective and individual records must have different numbers ([4] Art. 20b). For a single user the article says nothing; always using unique numbers is `PROPOSED`. Whether SEF refuses a repeated number is `UNKNOWN`: searched [1], [2], [4], [5].
 
 ### Group fields
 
@@ -148,12 +148,12 @@ From the official source list [6] and [4] Art. 29a. E-invoices count **regardles
 | Shop advance returned | No e-invoice | Yes, advance reduction: 1.9 |
 | Shop sale returned (Refund receipt) | No e-invoice | Yes, reduction: 1.6. Base in the period of the reduction, VAT when its conditions are met ([4] Art. 22) |
 
-The base is reduced in the period of the reduction. The VAT is reduced only in the period in which the conditions are met ([4] Art. 22), so the two can fall in different periods:
+For a **reduction**, the base is reduced in the period of the reduction. The VAT is reduced for a period if the conditions are met by the day before the tax return for it is filed, and at the latest by the 10th of the next month (VAT Act, Art. 21(12); [4] Art. 22). So the two can fall in different periods. For a **storno of an invoice**, the same time limit applies to both base and VAT; the VAT also needs a new invoice where one is required, and a notice from a buyer who is a VAT payer or entitled to a VAT refund (VAT Act, Art. 44(2)). Conditions for a reduction:
 
 | Buyer | Condition for reducing VAT |
 |---|---|
 | VAT payer | The seller holds the buyer's notice about input VAT |
-| Not a VAT payer | The document on reduction, **confirmed by the buyer where that is prescribed**. If it went through SEF, acceptance there is the confirmation; otherwise it is confirmed outside SEF (Art. 22(5) to (7)). No notice |
+| Not a VAT payer | The document on reduction, **confirmed by the buyer where that is prescribed**. If it went through SEF, acceptance there is the confirmation; otherwise it is confirmed outside SEF (Art. 22(5) to (7)). The seller also needs proof of the reduction and, if the buyer is entitled to a VAT refund, a notice that no refund was or will be claimed (VAT Act, Art. 21(5)) |
 
 ## Input VAT record
 
@@ -237,14 +237,14 @@ Tables exist for collective and individual records (`SEF_ZBIRNA_EVID`, `SEF_POJE
 | Reversal of an annulled individual **supply** record in the storno block | Accountant |
 | Annulled increase or reduction record: original and reversal in the collective record, or neither? | Accountant |
 | Does the company use cash accounting? If so, which record takes the VAT whose liability has not arisen, and when? | Accountant |
-| Does a collective record entered under the outage rule after the 12th enter the preliminary return? What moves for input VAT and the return? | Ministry of Finance |
+| Does a collective record entered under the outage rule after the 12th enter the preliminary return? Does the same hold for input VAT, against Art. 28d(2)(1)? Does the time for the return move? | Ministry of Finance |
 | Is a repeated record number refused? Mandatory fields? | Demo |
 | Late corporate card e-invoice after the collective record | Accountant, Tax Administration |
 | Does ACIS send records today, or are they typed in? | Owner, Art Computer |
 
 ## Not checked
 
-The VAT Act and VAT rulebook (not in the corpus); the [JSON examples](https://efaktura.gov.rs/tekst/4092/primeri-json-fajlova-za-pojedinacne-evidencije-obracuna-pdv.php); any behaviour in demo.
+The VAT Act and VAT rulebook, except VAT Act Art. 21 and 44, read 2026-12-26 at the publisher ([VAT-2027.md](../../compliance/VAT-2027.md), source 1); the [JSON examples](https://efaktura.gov.rs/tekst/4092/primeri-json-fajlova-za-pojedinacne-evidencije-obracuna-pdv.php); any behaviour in demo.
 
 ## Sources
 

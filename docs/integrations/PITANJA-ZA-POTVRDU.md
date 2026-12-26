@@ -77,8 +77,9 @@ Oznake: **R** = [RULES](fiscalization/RULES.md), **P** = [PFR-PROTOCOL](fiscaliz
 | Limit kartice: šta ulazi u njega i može li se povećati za skupu robu? | Poreska uprava | K8 |
 | Postoji li veza za preuzimanje podataka iz ESF-a? | Poreska uprava | P9 |
 | Kupac sam preuzima robu; prevoz unutar istog kompleksa; roba kod podizvođača | Ministarstvo finansija | E: Q4, Q5 |
-| Ulazi li u preliminarnu prijavu zbirna evidencija uneta posle 12. zbog prekida rada SEF-a? | Ministarstvo finansija | V |
+| Ulaze li u preliminarnu prijavu zbirna evidencija i prethodni porez uneti posle 12. zbog prekida rada SEF-a? Pravilnik u čl. 30 dozvoljava kasniji unos, a čl. 28d i 29a prekid ne pominju | Ministarstvo finansija | V |
 | Predaje li se prijava samo kroz ekran SEF-a? | Podrška SEF | V |
+| Kada pod istim PIB-om radi više korisnika SEF-a: da li je zbirna evidencija jedna po PIB-u ili jedna po korisniku? | Podrška SEF | [VAT-2027](../compliance/VAT-2027.md) |
 | Koliko dugo SEF pamti `requestId`, i gasi li novi API ključ stari? | Podrška SEF | S |
 | Ponovljeni zahtev, spoljni prikaz bez potpisa i hologram uništene papirne otpremnice | Podrška eOtpremnice | E: Q6 |
 

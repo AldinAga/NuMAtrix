@@ -1,0 +1,49 @@
+{
+  "id": "TASK-0014-003",
+  "title": "Bring registers, ADR-0009 and case notes in step",
+  "batch": "BATCH-0014",
+  "parent": "BATCH-0014",
+  "agent": "master-orchestrator",
+  "objective": "Apply the corrections to shared registers, ADR-0009, the methodology and the notes of four parity cases.",
+  "business_context": "The registers are what the owner reads to see what is open.",
+  "inputs": [
+    "docs/batches/BATCH-0005-REPORT.md",
+    "docs/batches/BATCH-0006-REPORT.md",
+    "docs/batches/BATCH-0008-REPORT.md"
+  ],
+  "allowed_files": [
+    "UNKNOWN-DATA.md",
+    "RISK-REGISTER.md",
+    "PROJECT-STATUS.md",
+    "docs/adr/0009-isolated-regulatory-adapters.md",
+    "docs/discovery/BUSINESS-LOGIC-METHODOLOGY.md",
+    "ARCHITECTURE.md",
+    "DECISIONS.md",
+    "docs/HANDOVER.md",
+    "docs/batches/BATCH-0014-REPORT.md",
+    "parity/cases/"
+  ],
+  "dependencies": [],
+  "expected_output": "Registers and ADR text in step with the corrected documents",
+  "acceptance_criteria": [
+    "ADR-0009 stays Proposed",
+    "Only notes change in parity cases, so no fingerprint changes"
+  ],
+  "required_tests": [
+    "tools/governance/validate.py",
+    "tests of parity, governance and metadata"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: first review found 3 blocking and 10 minor points; applied",
+    "2026-12-26: second review asked for a new text of the ADR-0009 repeat rule; applied in substance as written, laid out as a list, without a further round",
+    "2026-12-26: only the note field changed in 4 parity cases"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Only the owner accepts ADR-0009"
+  ]
+}
