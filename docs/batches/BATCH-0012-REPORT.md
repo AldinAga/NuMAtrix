@@ -34,7 +34,7 @@ Predložena je baza za artikle, cene, objekte, partnere, stanje robe i dokumente
 | Prodajna cena | Ista kao u ACIS proceduri za 20 kupaca, 3 objekta, 60 artikala i 3 datuma. Važi kada cenovnik ima cenu za taj dan. Kada je nema, ACIS uzima trenutnu cenu iz tabele stanja, a model cenu objekta na dan dokumenta ili nijednu. Akcije, koje ACIS gleda pre cenovnika, nisu obuhvaćene |
 | Veći obim | 90.900 dokumenata i 255.900 stavki: prenos 53 sekunde, poređenje 106 sekundi, po jedno merenje na računaru u oblaku |
 | Kolone | Svih 988 kolona iz 18 tabela ima upisanu odredbu; 129 se prenosi, 11 odlučuje o postupku, a za 201 značenje nije poznato |
-| Nezavisna provera | PREGLED |
+| Nezavisna provera | Tri kruga su tražila ispravke (rezervacije, iznosi popisa, izbor cenovnika, prazna polja, poruke). Posle njih su pregled koda i provera iznosa potvrdili izmenjenu verziju. Provera je sopstvenim računom dobila iste iznose, količine i stanje, bez razlike. Proveravali su AI agenti, ne računovođa |
 
 Izlaz programa: [results](../../prototypes/data-model/results/).
 
@@ -56,7 +56,7 @@ Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima n
 - Poređenje ne može da otkrije pogrešno upisano značenje šifre. To potvrđuju ljudi (R-39).
 - Za kolone koje se ne prenose, razlog je upisan prema nazivu, bez proučavanja svake.
 - Obračun nabavne cene u novom sistemu, knjiženje, plaćanja, fiskalni računi i kupci iz maloprodaje nisu obuhvaćeni.
-- Koji iznosi važe kod popisa, smer kursa i PDV na prenosnicama potvrđuje računovođa (pitanja 17 do 19).
+- Koji iznosi važe kod popisa, smer kursa i PDV na prenosnicama potvrđuje računovođa (pitanja 17 do 19). Otkup od poljoprivrednika firma nema (odgovor vlasnika, 26.12.2026).
 - Svi dokumenti se prenose kao proknjiženi, jer ih ACIS tako računa u stanje. Promet se zato ne sme čitati iz nove baze dok se ne objasne ACIS oznake (pitanje 7).
 - Akcije i posebne cene kupaca nisu prenete (pitanje 21), pa nova baza još ne sme da služi za davanje cene kupcu.
 - Ako firma vodi posebne cenovnike po načinu plaćanja ili po adresi kupca (pitanje 15), model mora da se dopuni. Program takve cenovnike po načinu plaćanja zadržava, a cenovnike po adresi ne čita.
@@ -66,7 +66,7 @@ Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima n
 
 ## Zavisnosti
 
-Grana polazi od objedinjenih paketa 0002 do 0011 (PR 13). Koristi alat iz BATCH-0008 i pravila iz BATCH-0002 i 0006. PostgreSQL 18 nije odobren (ADR-0005).
+Grana polazi od objedinjenih paketa 0002 do 0011, koji su spojeni u `main` (PR 13). Koristi alat iz BATCH-0008 i pravila iz BATCH-0002 i 0006. PostgreSQL 18 nije odobren (ADR-0005).
 
 ## Sledeći korak
 

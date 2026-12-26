@@ -30,9 +30,12 @@
     "test_schema_refuses_wrong_rows on PostgreSQL 18"
   ],
   "risk": "HIGH",
-  "status": "REVIEW",
+  "status": "ACCEPTED",
   "evidence": [
-    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope"
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: 25 tests with PostgreSQL 18.7, Firebird 3 and Firebird 5 pass on commit 35990e5; output in prototypes/data-model/results/",
+    "2026-12-26: independent-code-reviewer rejected three versions and approved commit 35990e5",
+    "2026-12-26: financial-reconciliation-specialist did not validate three versions and validated commit 35990e5 with an own recalculation"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",

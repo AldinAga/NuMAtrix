@@ -150,3 +150,12 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |
+
+## BATCH-0012
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0012-001](BATCH-0012/TASK-0012-001.json) | Core data model on two engines | postgresql-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0012-002](BATCH-0012/TASK-0012-002.json) | Mapping from ACIS and trial migration | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0012-003](BATCH-0012/TASK-0012-003.json) | Reconciliation with ACIS | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0012-004](BATCH-0012/TASK-0012-004.json) | Decisions, registers and report | master-orchestrator | independent-code-reviewer |  | LOW | ACCEPTED |

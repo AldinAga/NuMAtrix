@@ -56,7 +56,7 @@ Tested on PostgreSQL 18.7, and the portable ones also on Firebird 5.0.4:
 - An address belongs to the partner on the document; the other site of a transfer is not the same site.
 - PostgreSQL only, for now: a posted document with its lines and discounts, movements and reservations cannot be added to, changed, deleted or truncated. Posting therefore writes lines and movements first and sets the status last, in one transaction. The document is locked while a line is written, so another user cannot post it in between; tested with two sessions.
 
-Not kept by the database, so the application must: balance equals the sum of movements, net plus VAT equals gross, no stock below zero where a site forbids it, a movement agrees with its line in quantity, direction and date, a line does not both move and reserve, stock moves only when the document is posted. Links between documents, the kept ACIS marks, tax rates and prices can be changed at any time; whether old prices and rates should be closed is a later decision. The owner of the database can switch the protection off; who may do that belongs to the security design.
+Not kept by the database, so the application must: balance equals the sum of movements, net plus VAT equals gross, stock below zero (`allow_negative` on the site says whether the program refuses or only warns; the owner chose a warning for this company on 2026-12-26), a movement agrees with its line in quantity, direction and date, a line does not both move and reserve, stock moves only when the document is posted. Links between documents, the kept ACIS marks, tax rates and prices can be changed at any time; whether old prices and rates should be closed is a later decision. The owner of the database can switch the protection off; who may do that belongs to the security design.
 
 ## Independent of the database engine
 
@@ -73,7 +73,7 @@ The prototype loader and the reconciliation write to PostgreSQL only.
 
 ## Deliberately left for later
 
-Ledger and VAT books, payments and advances, fiscal receipts, SEF, retail customers (personal data, R-15), promotions, landed cost, foreign currency amounts on lines and the direction of the exchange rate, warehouse places, serial numbers, item variants, production, accounting periods, draft editing, audit trail (ADR-0018). The mapping lists which ACIS columns wait for them.
+Ledger and VAT books, payments and advances (the owner requires at least 30 % paid before delivery starts, so the sales module has to check it), fiscal receipts, SEF, retail customers (personal data, R-15), promotions, landed cost, foreign currency amounts on lines and the direction of the exchange rate, warehouse places, serial numbers, item variants, production, accounting periods, draft editing, audit trail (ADR-0018). The mapping lists which ACIS columns wait for them.
 
 ## Weak points
 

@@ -46,7 +46,7 @@ Marks other than `mapped` and `compared` were assigned by column name and existi
 3. **Reported, not repaired.** A suspicious value is loaded as it is and listed as `REVIEW`. What the model cannot hold is changed as follows, and the old value stands in the message:
    - Left empty: a counter site that does not exist or is the site itself, an address of another partner, an unknown payment method, payment terms below 0 or from 3,660 days, a link to a document that is not loaded, a group parent that does not exist or closes a circle, and a missing tax category.
    - Given a value: a blank name becomes `ACIS-` and the key, an empty net, VAT, gross or cost of a moved item becomes 0, an exchange rate on a document in the base currency becomes 1, and an empty yes/no mark becomes "no". A mark other than 0 and 1 counts as "no" and is listed. A zero byte is removed from a text, and a byte that the character set does not know is replaced by a sign.
-   - Without a message, an empty list price, retail price, discount or price in a price list becomes 0, which the model reads as "no price", and so does a line where both quantities are empty.
+   - Without a message, an empty list price, retail price, retail value, discount, price in a price list, or cost of a line that moves nothing becomes 0, (a price of 0 means "no price"), and so does a line where both quantities are empty.
 
    Only codes that must be unique are changed (`FIX`): a repeated or blank code of an item or unit gets `~` and the ACIS key.
 4. **Keys.** The new row takes the ACIS key and new rows continue after the highest one. Nothing may rely on that: `import_map` is the record. If every year is a separate database (U-07), keys of different years collide and the loader must give new ones.

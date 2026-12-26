@@ -26,7 +26,7 @@ Do odgovora program za prenos ne pogađa: dokument čije značenje ne zna zadrž
 | 17 | Koji su iznosi merodavni kod popisa? ACIS PDV računa od nabavne vrednosti, a pored nje drži i fakturnu | Nabavna vrednost, jer se samo ona slaže sa PDV-om |
 | 18 | Kod uvoza: da li je kurs upisan kao broj dinara za jedan evro ili obrnuto? | Proveriti na nekoliko uvoznih dokumenata na kopiji |
 | 19 | Prenos robe između objekata u ACIS-u nosi PDV, i to različit na dve strane. Treba li nam u izveštajima? | Ne prikazivati ga kao PDV za plaćanje |
-| 20 | Kupuje li se od poljoprivrednika? | Ako da, PDV nadoknadu voditi odvojeno od PDV-a |
+| 20 | Kupuje li se od poljoprivrednika? | Odgovoreno 26.12.2026: ne. Ako se na kopiji ipak pojavi takva stavka, program je ispisuje |
 
 ## Administrator
 
