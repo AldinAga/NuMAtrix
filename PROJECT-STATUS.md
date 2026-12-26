@@ -24,6 +24,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Izvorni kod ili binarni fajlovi starog klijenta | Nedostaju |
 | Arhitektura | Izmereno na izmišljenim podacima ([BATCH-0004](docs/batches/BATCH-0004-REPORT.md)); čeka odluku vlasnika i potvrdu na kopiji |
 | Prijava, trag, backup, rad bez veze | [ADR-0017 do ADR-0020](docs/batches/BATCH-0010-REPORT.md) odobreni 26.12.2026; proba na opremi firme još nije rađena |
+| Nova baza i prenos podataka | [Predlog modela, mapiranje i proba](docs/batches/BATCH-0012-REPORT.md) na izmišljenim podacima; istorija ostaje u ACIS-u, prenosi se [početno stanje](docs/database/new-model/OPENING-STATE.md); ADR-0022 do ADR-0024 čekaju odluku |
 | Organizacija agenata | 58 definicija; delegiranje kroz tri nivoa i zaštita opsega isprobani na računaru vlasnika, čeka se potvrda recenzenta |
 | Produkcijski kod | Ne postoji, namerno |
 

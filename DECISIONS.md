@@ -26,5 +26,8 @@
 | [0020](docs/adr/0020-store-node-and-single-writer.md) | Mali računar u svakoj radnji vodi prodaju i bez veze | Accepted | Odobrio vlasnik 26.12.2026. Ostaje proba na računaru iz radnje; rok od 24 sata produžava samo vlasnik (U-14) |
 | [0021](docs/adr/0021-report-generation-and-delivery.md) | Izveštaj se čuva kao PDF i šalje kroz odlaznu listu sa dnevnikom | Proposed | Izabrana baza, pružalac pošte, odgovori U-40 do U-43 |
 | [0026](docs/adr/0026-sales-channel-adapter.md) | Sajt kao prodajni kanal: ERP vlada cenom i zalihom, sam čita porudžbine | Proposed | Odgovori U-60 do U-64 i proba na kopiji sajta |
+| [0022](docs/adr/0022-core-data-model-and-stock-movements.md) | Jedan dokument sa stanjima; stanje robe samo iz promena koje se ne menjaju | Proposed | Računovođa: ispravka novim dokumentom, obračun nabavne cene; proba na kopiji |
+| [0023](docs/adr/0023-migration-and-reconciliation.md) | Prenos svega iznova, bez pogađanja, uz nezavisno poređenje sa ACIS-om | Proposed | Značenje ACIS šifara (U-47), ko prihvata razlike (U-51) |
+| [0024](docs/adr/0024-opening-state-instead-of-history.md) | Novi sistem počinje početnim stanjem na izabrani dan; istorija ostaje u ACIS-u | Proposed | Dan početka i sadržaj početnog stanja (U-48), konta i avansi (U-53, U-55) |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

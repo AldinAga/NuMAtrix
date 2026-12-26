@@ -1,0 +1,49 @@
+{
+  "id": "TASK-0012-005",
+  "title": "Opening state on a chosen day and special offers",
+  "batch": "BATCH-0012",
+  "parent": "BATCH-0012",
+  "agent": "database-migration-specialist",
+  "objective": "Start the new system without history: prices, offers, stock, open orders and unpaid amounts of a chosen day, compared with ACIS.",
+  "business_context": "2026-12-26, the owner: \"Krećem Blanko 2027, sve ostalo ostaje u ACIS-u\", and special offers are in use. A wrong opening figure stays in the new system.",
+  "inputs": [
+    "TASK-0012-002",
+    "TASK-0012-003",
+    "docs/business-rules/price-selection/",
+    "docs/business-rules/receivables-payables/"
+  ],
+  "allowed_files": [
+    "prototypes/data-model/",
+    "docs/database/new-model/"
+  ],
+  "dependencies": [
+    "TASK-0012-003"
+  ],
+  "expected_output": "opening.py, opening_check.py, plan, ADR-0024, results",
+  "acceptance_criteria": [
+    "The day is a parameter",
+    "No old document is in the new database",
+    "The clean sample gives no LOAD difference in both posting sets",
+    "The sum of open items equals the ledger for each partner and kind",
+    "What is unclear is held back or listed",
+    "Offer prices equal the ACIS procedure in every tried case"
+  ],
+  "required_tests": [
+    "test_opening.py",
+    "offer price test in test_engines.py"
+  ],
+  "risk": "HIGH",
+  "status": "TESTING",
+  "evidence": [
+    "2026-12-26: requested through the coordinator after the owner answered that the new system starts blank in 2027 and that special offers are used",
+    "2026-12-26: first review of commit 47d2978: independent-code-reviewer asked for changes and financial-reconciliation-specialist did not validate; the arithmetic agreed, but gaps in the data were not reported"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Invented data only",
+    "VAT and fiscal receipt number of an advance are not taken over",
+    "All sites open on one day",
+    "The day and the contents await the owner"
+  ]
+}

@@ -1,0 +1,2958 @@
+{
+ "posting_set": "FINAL",
+ "count": {
+  "LOAD": 0,
+  "ACIS": 10,
+  "HELD": 360,
+  "REVIEW": 78
+ },
+ "blocked": 73,
+ "loaded_correctly": true,
+ "nothing_held_back": false,
+ "figures": {
+  "rows": {
+   "JEDINICA_MERE": {
+    "source": 3,
+    "loaded": 3,
+    "held": 0
+   },
+   "TARIFA": {
+    "source": 4,
+    "loaded": 3,
+    "held": 1
+   },
+   "NACIN_PLACANJA": {
+    "source": 2,
+    "loaded": 2,
+    "held": 0
+   },
+   "OBJEKAT": {
+    "source": 7,
+    "loaded": 6,
+    "held": 1
+   },
+   "ARTIKAL_GRUPA": {
+    "source": 5,
+    "loaded": 5,
+    "held": 0
+   },
+   "ARTIKAL": {
+    "source": 60,
+    "loaded": 59,
+    "held": 1
+   },
+   "ARTIKAL_BARKOD": {
+    "source": 61,
+    "loaded": 59,
+    "held": 2
+   },
+   "ARTIKAL_TARIFA": {
+    "source": 60,
+    "loaded": 59,
+    "held": 1
+   },
+   "ARTIKAL_PAKOVANJA": {
+    "source": 3,
+    "loaded": 3,
+    "held": 0
+   },
+   "ARTIKAL_DIMENZIJE": {
+    "source": 20,
+    "loaded": 20,
+    "held": 0
+   },
+   "PP_GRUPA": {
+    "source": 2,
+    "loaded": 2,
+    "held": 0
+   },
+   "POSLOVNI_PARTNER": {
+    "source": 20,
+    "loaded": 20,
+    "held": 0
+   },
+   "PP_OBJEKAT": {
+    "source": 3,
+    "loaded": 3,
+    "held": 0
+   },
+   "VRSTA_DOKUMENTA": {
+    "source": 12,
+    "loaded": 10,
+    "held": 2
+   },
+   "CENOVNIK": {
+    "source": 17,
+    "loaded": 14,
+    "held": 3
+   },
+   "CENOVNIK_DNEVNIK": {
+    "source": 329,
+    "loaded": 314,
+    "held": 15
+   },
+   "AKCIJA_IZLAZ": {
+    "source": 33,
+    "loaded": 15,
+    "held": 18
+   },
+   "AKCIJA_IZLAZ_DNEVNIK": {
+    "source": 32,
+    "loaded": 15,
+    "held": 17
+   },
+   "ZAGLAVLJE": {
+    "source": 340,
+    "loaded": 311,
+    "held": 29
+   },
+   "DNEVNIK": {
+    "source": 898,
+    "loaded": 802,
+    "held": 96
+   }
+  },
+  "stock": {
+   "places": 250,
+   "quantity_equal_in_acis_table": 245,
+   "quantity_equal_in_acis_table_and_new_balance": 171,
+   "set_aside_and_counted_twice_by_acis": {
+    "site 5, item 21": "2",
+    "site 5, item 22": "3",
+    "site 5, item 23": "1",
+    "site 8, item 12": "-4"
+   },
+   "average_cost_equal": 243
+  },
+  "totals": {
+   "groups": 135,
+   "gross": "1595817.0070",
+   "held": {
+    "lines": "95",
+    "net": "425804.50",
+    "vat": "80125.815",
+    "gross": "505930.315",
+    "cost": "417625.8404",
+    "retail": "871396.38"
+   },
+   "held_documents_of_unknown_kind": 2
+  },
+  "documents_by_mark": {
+   "kind 875, PROKNJIZEN 0, STORNO 0": 2,
+   "kind 90001, PROKNJIZEN 0, STORNO 0": 67,
+   "kind 90001, PROKNJIZEN 0, STORNO 1": 1,
+   "kind 90002, PROKNJIZEN 0, STORNO 0": 114,
+   "kind 90003, PROKNJIZEN 0, STORNO 0": 8,
+   "kind 90004, PROKNJIZEN 0, STORNO 0": 19,
+   "kind 90005, PROKNJIZEN 0, STORNO 0": 47,
+   "kind 90006, PROKNJIZEN 0, STORNO 0": 43,
+   "kind 90010, PROKNJIZEN 0, STORNO 0": 13,
+   "kind 90011, PROKNJIZEN 0, STORNO 0": 14,
+   "kind 90015, PROKNJIZEN 0, STORNO 0": 10,
+   "kind 95001, PROKNJIZEN 0, STORNO 0": 1,
+   "kind 95555, PROKNJIZEN 0, STORNO 0": 1
+  },
+  "lines_where_net_plus_vat_is_off_by_rounding": 0,
+  "fields_compared": 23624,
+  "prices": {
+   "entries": 1026,
+   "places": 177,
+   "stock_rows_equal": 248,
+   "partner_rows": 4
+  },
+  "price_rules": {
+   "loaded": 15,
+   "held": 17
+  },
+  "issues": {
+   "BLOCK BARCODE_REPEATED": 1,
+   "BLOCK DOCUMENT_KIND_NOT_IN_CROSSWALK": 2,
+   "BLOCK DOCUMENT_WITHOUT_DATE": 1,
+   "BLOCK DOCUMENT_WITHOUT_SITE": 1,
+   "BLOCK EXCHANGE_RATE_MISSING": 1,
+   "BLOCK ITEM_NOT_LOADED": 44,
+   "BLOCK ITEM_WITHOUT_UNIT": 1,
+   "BLOCK LINE_IN_AND_OUT": 2,
+   "BLOCK LINE_TAX_UNKNOWN": 2,
+   "BLOCK PRICE_LIST_FOR_SUBITEMS": 1,
+   "BLOCK PRICE_NOT_LOADED": 4,
+   "BLOCK PROMOTION_BY_QUANTITY_OR_AMOUNT": 2,
+   "BLOCK PROMOTION_CONDITION_UNCLEAR": 1,
+   "BLOCK PROMOTION_FOR_OTHER_HOLDER": 2,
+   "BLOCK PROMOTION_FOR_OTHER_ITEMS": 1,
+   "BLOCK PROMOTION_REFERENCE_UNKNOWN": 2,
+   "BLOCK PROMOTION_VALUE_UNCLEAR": 2,
+   "BLOCK RESERVATION_FOR_UNKNOWN_SITE": 1,
+   "BLOCK SITE_KIND_NOT_IN_CROSSWALK": 1,
+   "BLOCK TAX_NOT_IN_CROSSWALK": 1,
+   "FIX CODE_BLANK": 1,
+   "FIX CODE_REPEATED": 6,
+   "INFO LINES_IN_ANOTHER_TABLE": 1,
+   "INFO PIECES_DO_NOT_DIVIDE": 4,
+   "INFO PRICE_NOT_LOADED": 3,
+   "INFO PRICE_REPLACED_SAME_DAY": 1,
+   "INFO PROMOTION_WITHOUT_USABLE_LINES": 18,
+   "INFO VAT_DIFFERS_FROM_RATE": 10,
+   "REVIEW ACIS_SKIPS_NULL_COUNTER_SITE": 1,
+   "REVIEW CORRECTION_NOT_COUNTED": 1,
+   "REVIEW COST_EMPTY": 1,
+   "REVIEW COST_SIGN_DIFFERS": 1,
+   "REVIEW COUNTER_SITE_UNUSABLE": 2,
+   "REVIEW DOCUMENT_MARKED_REVERSED": 1,
+   "REVIEW DOCUMENT_NUMBER_DAMAGED": 2,
+   "REVIEW DOCUMENT_NUMBER_REPEATED": 1,
+   "REVIEW DOCUMENT_WITHOUT_LINES": 1,
+   "REVIEW EXCHANGE_RATE_IGNORED": 2,
+   "REVIEW FARMER_COMPENSATION": 1,
+   "REVIEW FLAG_UNUSUAL": 1,
+   "REVIEW FOREIGN_CURRENCY": 1,
+   "REVIEW GROUP_PARENT_BROKEN": 1,
+   "REVIEW LINES_IN_ANOTHER_TABLE": 1,
+   "REVIEW LINE_AMOUNT_EMPTY": 2,
+   "REVIEW LINE_TAX_EMPTY": 5,
+   "REVIEW LINK_TO_MISSING_DOCUMENT": 1,
+   "REVIEW NAME_BLANK": 1,
+   "REVIEW NET_PLUS_VAT_IS_NOT_GROSS": 12,
+   "REVIEW PARTNER_FLAG_UNKNOWN": 1,
+   "REVIEW PARTNER_GROUP_UNKNOWN": 1,
+   "REVIEW PARTNER_PRICE_RANK_UNCLEAR": 2,
+   "REVIEW PAYMENT_TERMS_UNUSUAL": 2,
+   "REVIEW PIECES_DO_NOT_DIVIDE": 1,
+   "REVIEW PRICE_LIST_NOT_FOR_USE": 2,
+   "REVIEW PRICE_REPLACED_SAME_DAY": 7,
+   "REVIEW PROMOTION_NEVER_USED": 7,
+   "REVIEW PROMOTION_ORDER_UNUSUAL": 1,
+   "REVIEW PROMOTION_SAME_DAY": 1,
+   "REVIEW QUANTITY_EMPTY": 1,
+   "REVIEW TEXT_MAY_BE_DAMAGED": 6,
+   "REVIEW VAT_DIFFERS_FROM_RATE": 1
+  },
+  "columns_with_data_not_carried": {
+   "TARIFA.SIFRA": 4,
+   "TARIFA.OD_DATUMA": 1,
+   "TARIFA.DO_DATUMA": 1,
+   "TARIFA.VRSTA_TARIFE": 3,
+   "NACIN_PLACANJA.NEGOTOVINA": 2,
+   "OBJEKAT.TEKST_ZA_STAMPU_ZAGLAVLJA": 1,
+   "OBJEKAT.BROJ_OBJEKTA": 3,
+   "OBJEKAT.GRUPA_NALOGA_ULAZ": 1,
+   "OBJEKAT.GRUPA_NALOGA_IZLAZ": 1,
+   "OBJEKAT.POCETNI_BROJ_DOKUMENTA": 1,
+   "OBJEKAT.VRSTA_DOKUMENTA_ID_PRVO_ZAD": 1,
+   "OBJEKAT.PROD_CENA_SAP_JE_PODRAZUMEVANA": 1,
+   "OBJEKAT.ZA_PRENOS_POSLEDNJA_FAK_CENA": 1,
+   "OBJEKAT.TREBA_STAMPATI_LOGO": 1,
+   "ARTIKAL.ARTIKAL_AKTIVAN": 1,
+   "ARTIKAL.PLANIRANI_KOEFICIJENT_PRODAJE": 1,
+   "ARTIKAL.DATUM_REVIZIJE_NORMATIVA": 1,
+   "ARTIKAL_TARIFA.DO_DATUMA": 1,
+   "POSLOVNI_PARTNER.PP_KATEGORIJA_ID": 1,
+   "POSLOVNI_PARTNER.KONTAKT_ID": 1,
+   "VRSTA_DOKUMENTA.MODUL_ID": 1,
+   "VRSTA_DOKUMENTA.LIMIT_ZA_PRIKAZ_DOK": 1,
+   "ZAGLAVLJE.DATUM_OTPREMNICE": 1,
+   "ZAGLAVLJE.DATUM_PLACANJA": 1,
+   "ZAGLAVLJE.INTERNI_DOK": 2,
+   "ZAGLAVLJE.VREME_ISPORUKE": 339,
+   "ZAGLAVLJE.DATUM_KONTROLE": 1,
+   "ZAGLAVLJE.VREME_KONTROLE": 339,
+   "ZAGLAVLJE.DATUM_UGOVORA": 1,
+   "ZAGLAVLJE.DATUM_NARUDZBENICE": 1,
+   "ZAGLAVLJE.DATUM_OKVIRNOG_SPORAZUMA": 1,
+   "DNEVNIK.CENA_FORMIRANA": 7,
+   "TRENUTNO_STANJE.CENA_IZ_CENOVNIKA_DRUGA_VALUTA": 2,
+   "AKCIJA_IZLAZ.BROJ_AKCIJE": 33,
+   "AKCIJA_USLOV.PRIORITET": 3
+  }
+ },
+ "findings": [
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "TARIFA 4",
+   "detail": "TAX_NOT_IN_CROSSWALK"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "OBJEKAT 6",
+   "detail": "SITE_KIND_NOT_IN_CROSSWALK"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ARTIKAL 58",
+   "detail": "ITEM_WITHOUT_UNIT"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ARTIKAL_BARKOD 100000136",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ARTIKAL_BARKOD 100001661",
+   "detail": "BARCODE_REPEATED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ARTIKAL_TARIFA 100000135",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "VRSTA_DOKUMENTA 95001",
+   "detail": "LINES_IN_ANOTHER_TABLE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "VRSTA_DOKUMENTA 95555",
+   "detail": "DOCUMENT_KIND_NOT_IN_CROSSWALK"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK 22",
+   "detail": "PRICE_LIST_NOT_FOR_USE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK 23",
+   "detail": "PRICE_LIST_FOR_SUBITEMS"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK 27",
+   "detail": "PRICE_LIST_NOT_FOR_USE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100000201",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100000261",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100000321",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001510",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001511",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001512",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001567",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001645",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001646",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001664",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001665",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001666",
+   "detail": "PRICE_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001668",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001710",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001711",
+   "detail": "PRICE_REPLACED_SAME_DAY"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 14",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 15",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 16",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 17",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 18",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 19",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 20",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 21",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 22",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 23",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 24",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 25",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 26",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 27",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 28",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 29",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 30",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ 33",
+   "detail": "PROMOTION_WITHOUT_USABLE_LINES"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 14",
+   "detail": "PROMOTION_FOR_OTHER_HOLDER"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 15",
+   "detail": "PROMOTION_FOR_OTHER_HOLDER"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 16",
+   "detail": "PROMOTION_FOR_OTHER_ITEMS"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 17",
+   "detail": "PROMOTION_NEVER_USED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 18",
+   "detail": "PROMOTION_CONDITION_UNCLEAR"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 19",
+   "detail": "PROMOTION_BY_QUANTITY_OR_AMOUNT"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 20",
+   "detail": "PROMOTION_BY_QUANTITY_OR_AMOUNT"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 21",
+   "detail": "PROMOTION_NEVER_USED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 22",
+   "detail": "PROMOTION_NEVER_USED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 23",
+   "detail": "PROMOTION_NEVER_USED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 24",
+   "detail": "PROMOTION_NEVER_USED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 25",
+   "detail": "PROMOTION_VALUE_UNCLEAR"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 26",
+   "detail": "PROMOTION_VALUE_UNCLEAR"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 27",
+   "detail": "PROMOTION_REFERENCE_UNKNOWN"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 28",
+   "detail": "PROMOTION_REFERENCE_UNKNOWN"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 29",
+   "detail": "PROMOTION_NEVER_USED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 30",
+   "detail": "PROMOTION_NEVER_USED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000409",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000474",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000539",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000604",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000628",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000719",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000724",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000747",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000790",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000795",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001017",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001022",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001073",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001077",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001166",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001203",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001206",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001294",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001420",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001450",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001617",
+   "detail": "DOCUMENT_KIND_NOT_IN_CROSSWALK"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001619",
+   "detail": "DOCUMENT_WITHOUT_SITE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001621",
+   "detail": "DOCUMENT_WITHOUT_DATE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001623",
+   "detail": "LINE_IN_AND_OUT"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001638",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001647",
+   "detail": "RESERVATION_FOR_UNKNOWN_SITE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001670",
+   "detail": "LINES_IN_ANOTHER_TABLE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001672",
+   "detail": "EXCHANGE_RATE_MISSING"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001682",
+   "detail": "LINE_TAX_UNKNOWN"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000410",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000411",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000412",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000413",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000414",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000415",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000416",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000417",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000418",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000475",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000476",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000477",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000478",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000479",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000480",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000481",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000482",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000483",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000540",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000541",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000542",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000543",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000544",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000545",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000546",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000547",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000548",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000605",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000606",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000607",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000608",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000609",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000610",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000611",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000612",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000613",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000629",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000630",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000631",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000720",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000721",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000722",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000723",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000725",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000726",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000727",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000728",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000748",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000749",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000750",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000751",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000791",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000792",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000793",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000794",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000796",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000797",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000798",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100000799",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001018",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001019",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001020",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001021",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001023",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001024",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001025",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001026",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001074",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001075",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001076",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001078",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001079",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001080",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001167",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001168",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001204",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001205",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001207",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001208",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001295",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001421",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001422",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001423",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001424",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001451",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001452",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001618",
+   "detail": "DOCUMENT_KIND_NOT_IN_CROSSWALK"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001620",
+   "detail": "DOCUMENT_WITHOUT_SITE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001622",
+   "detail": "DOCUMENT_WITHOUT_DATE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001624",
+   "detail": "LINE_IN_AND_OUT"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001625",
+   "detail": "LINE_IN_AND_OUT"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001639",
+   "detail": "ITEM_NOT_LOADED"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001648",
+   "detail": "RESERVATION_FOR_UNKNOWN_SITE"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001673",
+   "detail": "EXCHANGE_RATE_MISSING"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001683",
+   "detail": "LINE_TAX_UNKNOWN"
+  },
+  {
+   "check": "R1",
+   "class": "HELD",
+   "what": "DNEVNIK 100001684",
+   "detail": "LINE_TAX_UNKNOWN"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 11",
+   "detail": "held documents carry -2, value -148"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 15",
+   "detail": "held documents carry 3, value 248.7334"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 20",
+   "detail": "held documents carry 10, value 1047.6"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 30",
+   "detail": "held documents carry -1, value -150"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 31",
+   "detail": "held documents carry -1, value -154"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 32",
+   "detail": "held documents carry -5, value -790"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 1, item 32",
+   "detail": "KOLICINA 10, documents give 11"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 1, item 32",
+   "detail": "UKUPAN_IZLAZ 13, documents give 12"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 33",
+   "detail": "held documents carry -1, value -162"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 34",
+   "detail": "held documents carry 1, value 100"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 36",
+   "detail": "held documents carry -2, value -348"
+  },
+  {
+   "check": "R2",
+   "class": "REVIEW",
+   "what": "site 1, item 42",
+   "detail": "ACIS leaves out -1 (no counter site)"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 43",
+   "detail": "held documents carry -2, value -404"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 46",
+   "detail": "held documents carry 9, value 800"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 50",
+   "detail": "held documents carry -2, value -460"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 51",
+   "detail": "held documents carry 45, value 10530"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 52",
+   "detail": "held documents carry 56, value 13328"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 53",
+   "detail": "held documents carry 46, value 11132"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 54",
+   "detail": "held documents carry 58, value 14268"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 55",
+   "detail": "held documents carry 50, value 12500"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 56",
+   "detail": "held documents carry 50, value 12700"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 57",
+   "detail": "held documents carry 56, value 14448"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 58",
+   "detail": "held documents carry 44, value 11492.9762"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 59",
+   "detail": "held documents carry 54, value 14364"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 1, item 9",
+   "detail": "held documents carry 5, value 344.35"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 15",
+   "detail": "held documents carry 7.5, value 683.85"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 19",
+   "detail": "held documents carry 2, value 212"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 31",
+   "detail": "held documents carry 2, value 308"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 37",
+   "detail": "held documents carry 10, value 1736.3"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 44",
+   "detail": "held documents carry 2, value 412"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 2, item 44",
+   "detail": "2 stock rows"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 51",
+   "detail": "held documents carry 49, value 11466"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 52",
+   "detail": "held documents carry 50, value 11900"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 53",
+   "detail": "held documents carry 50, value 12100"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 54",
+   "detail": "held documents carry 35, value 8610"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 55",
+   "detail": "held documents carry 30, value 7500"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 56",
+   "detail": "held documents carry 49, value 12446"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 57",
+   "detail": "held documents carry 55, value 14190"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 58",
+   "detail": "held documents carry 52.5, value 13681.5"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 59",
+   "detail": "held documents carry 31, value 8246"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 2, item 7",
+   "detail": "held documents carry 5, value 271.6"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 10",
+   "detail": "held documents carry -3, value -210"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 11",
+   "detail": "held documents carry 2, value 148"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 3, item 13",
+   "detail": "KOLICINA 62.5, documents give 62.25"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 3, item 13",
+   "detail": "UKUPAN_IZLAZ 0.5, documents give 0.75"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 3, item 13",
+   "detail": "RASPOLOZIVO 62.5, documents give 62.25"
+  },
+  {
+   "check": "R3",
+   "class": "ACIS",
+   "what": "site 3, item 13",
+   "detail": "average 78.6475, documents give 78.9634"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 15",
+   "detail": "held documents carry 2, value 180"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 19",
+   "detail": "held documents carry -2, value -212"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 2",
+   "detail": "held documents carry -3, value -114"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 22",
+   "detail": "held documents carry -3, value -354"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 31",
+   "detail": "held documents carry -2, value -308"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 32",
+   "detail": "held documents carry 2, value 316"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 36",
+   "detail": "held documents carry 2, value 348"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 43",
+   "detail": "held documents carry 2, value 404"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 44",
+   "detail": "held documents carry 5.5, value 1093.925"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 3, item 45",
+   "detail": "KOLICINA 60, documents give 53"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 51",
+   "detail": "held documents carry 55, value 12870"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 52",
+   "detail": "held documents carry 39, value 9282"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 53",
+   "detail": "held documents carry 46, value 11132"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 54",
+   "detail": "held documents carry 28, value 6888"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 55",
+   "detail": "held documents carry 35, value 8750"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 56",
+   "detail": "held documents carry 32, value 8128"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 57",
+   "detail": "held documents carry 47, value 12126"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 58",
+   "detail": "held documents carry 60.5, value 15828.425"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 3, item 59",
+   "detail": "held documents carry 23, value 6118"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 18",
+   "detail": "held documents carry -3, value -306"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 23",
+   "detail": "held documents carry -3, value -366"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 29",
+   "detail": "held documents carry -1, value -146"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 51",
+   "detail": "held documents carry 29, value 6786"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 52",
+   "detail": "held documents carry 25, value 5950"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 53",
+   "detail": "held documents carry 39, value 9438"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 54",
+   "detail": "held documents carry 39, value 9594"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 55",
+   "detail": "held documents carry 31, value 7750"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 56",
+   "detail": "held documents carry 60, value 15240"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 57",
+   "detail": "held documents carry 47, value 12126"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 58",
+   "detail": "held documents carry 44, value 11218"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 4, item 59",
+   "detail": "held documents carry 31, value 8246"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 5, item 25",
+   "detail": "held documents carry 1, value 0"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site 6, item 25",
+   "detail": "held documents reserve 1"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site 6, item 25",
+   "detail": "no stock row, documents give 0"
+  },
+  {
+   "check": "R2",
+   "class": "HELD",
+   "what": "site None, item 32",
+   "detail": "held documents carry -1, value -158"
+  },
+  {
+   "check": "R2",
+   "class": "ACIS",
+   "what": "site None, item 32",
+   "detail": "no stock row, documents give -1"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 1, kind 90001",
+   "detail": "lines 9, net 115790, vat 21731.2, gross 137521.2, cost 115790, retail 239287.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 1, kind 90002",
+   "detail": "lines 3, net 2494, vat 498.8, gross 2992.8, cost 1458, retail 3040.8"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 2, kind 90001",
+   "detail": "lines 9, net 97724, vat 18683.8, gross 116407.8, cost 97724, retail 202546.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 2, kind 90005",
+   "detail": "lines 4, net 1456, vat 291.2, gross 1747.2, cost 1456, retail 3336.96"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 3, kind 90001",
+   "detail": "lines 9, net 87918, vat 16894.8, gross 104812.8, cost 87918, retail 182370.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 3, kind 90006",
+   "detail": "lines 4, net 2780.8, vat 556.16, gross 3336.96, cost 1456, retail 3336.96"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202601, site 4, kind 90001",
+   "detail": "lines 9, net 86396, vat 16319.8, gross 102715.8, cost 86396, retail 178730.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202602, site 1, kind 90006",
+   "detail": "lines 4, net 2542, vat 508.4, gross 3050.4, cost 1464, retail 3050.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202602, site 3, kind 90002",
+   "detail": "lines 4, net 1782, vat 356.4, gross 2138.4, cost 940, retail 2138.4"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202602, site 3, kind 90005",
+   "detail": "lines 4, net 1464, vat 292.8, gross 1756.8, cost 1464, retail 3355.44"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202603, site 1, kind 90001",
+   "detail": "lines 4, net 4398.95, vat 845.355, gross 5244.305, cost 4398.95, retail 9303.5"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202603, site 4, kind 90002",
+   "detail": "lines 4, net 2782, vat 503.6, gross 3285.6, cost 1604, retail 3285.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202604, site 1, kind 90006",
+   "detail": "lines 5, net 3440, vat 627.6, gross 4067.6, cost 1974.8826, retail 4067.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202604, site 3, kind 90001",
+   "detail": "lines 2, net 3448.35, vat 689.67, gross 4138.02, cost 3448.35, retail 8058.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202604, site 3, kind 90005",
+   "detail": "lines 5, net 1996, vat 364.4, gross 2360.4, cost 1980, retail 4474.36"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202605, site 4, kind 90002",
+   "detail": "lines 1, net 433.2, vat 86.64, gross 519.84, cost 262, retail 547.2"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 1, kind 90001",
+   "detail": "lines 3, net 800, vat 160, gross 960, cost 800, retail 3749.76"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 1, kind 90002",
+   "detail": "lines 4, net 1993.2, vat 398.64, gross 2391.84, cost 1188.4078, retail 2499.6"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 2, kind 90001",
+   "detail": "lines 4, net 4583.25, vat 0, gross 4583.25, cost 4583.25, retail 10781.1"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 4, kind 90001",
+   "detail": "lines 1, net 1000, vat 200, gross 1200, cost 1000, retail 2736"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site 5, kind 90005",
+   "detail": "lines 1, net 0, vat 0, gross 0, cost 0, retail 0"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period 202606, site None, kind 90002",
+   "detail": "lines 1, net 287.7, vat 57.54, gross 345.24, cost 158, retail 345.24"
+  },
+  {
+   "check": "R4",
+   "class": "HELD",
+   "what": "period None, site 1, kind 90002",
+   "detail": "lines 1, net 295.05, vat 59.01, gross 354.06, cost 162, retail 354.06"
+  },
+  {
+   "check": "R6",
+   "class": "HELD",
+   "what": "site 1, item 58",
+   "detail": "the newest price is on a list that was held back"
+  },
+  {
+   "check": "R6",
+   "class": "HELD",
+   "what": "site 2, item 10",
+   "detail": "the newest price is on a list that was held back"
+  },
+  {
+   "check": "R6",
+   "class": "HELD",
+   "what": "site 2, item 58",
+   "detail": "the newest price is on a list that was held back"
+  },
+  {
+   "check": "R6",
+   "class": "HELD",
+   "what": "site 3, item 58",
+   "detail": "the newest price is on a list that was held back"
+  },
+  {
+   "check": "R6",
+   "class": "HELD",
+   "what": "site 3, item 6",
+   "detail": "the newest price is on a list that was held back"
+  },
+  {
+   "check": "R6",
+   "class": "HELD",
+   "what": "site 3, item 7",
+   "detail": "the newest price is on a list that was held back"
+  },
+  {
+   "check": "R6",
+   "class": "REVIEW",
+   "what": "site 1, item 16",
+   "detail": "two lists of the newest day: the ACIS stock table shows one and a sale takes the other"
+  },
+  {
+   "check": "R6",
+   "class": "REVIEW",
+   "what": "site 1, item 17",
+   "detail": "two lists of the newest day: the ACIS stock table shows one and a sale takes the other"
+  },
+  {
+   "check": "R6",
+   "class": "REVIEW",
+   "what": "site 2, item 8",
+   "detail": "two lists of the newest day: the ACIS stock table shows one and a sale takes the other"
+  },
+  {
+   "check": "R6",
+   "class": "REVIEW",
+   "what": "site 2, item 9",
+   "detail": "two lists of the newest day: the ACIS stock table shows one and a sale takes the other"
+  },
+  {
+   "check": "R6",
+   "class": "REVIEW",
+   "what": "site 1, item 8",
+   "detail": "ACIS already shows the price that is valid from 2099-01-01; the new system will not"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001633",
+   "detail": "ACIS_SKIPS_NULL_COUNTER_SITE counted here, not in ACIS stock"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ARTIKAL_BARKOD 100001661",
+   "detail": "BARCODE_REPEATED 8600000000001"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001695",
+   "detail": "CORRECTION_NOT_COUNTED empty quantity, not counted by ACIS either"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001707",
+   "detail": "COST_EMPTY price None, value None"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001629",
+   "detail": "COST_SIGN_DIFFERS -2 x 100, value 200"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001635",
+   "detail": "COUNTER_SITE_UNUSABLE 1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001653",
+   "detail": "COUNTER_SITE_UNUSABLE 777"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "VRSTA_DOKUMENTA 95555",
+   "detail": "DOCUMENT_KIND_NOT_IN_CROSSWALK NEW KIND"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001617",
+   "detail": "DOCUMENT_KIND_NOT_IN_CROSSWALK VRSTA_DOKUMENTA_ID 95555"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001716",
+   "detail": "DOCUMENT_MARKED_REVERSED loaded, ACIS still counts it in stock"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100000354",
+   "detail": "DOCUMENT_NUMBER_DAMAGED A1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100000365",
+   "detail": "DOCUMENT_NUMBER_DAMAGED �A2"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001626",
+   "detail": "DOCUMENT_NUMBER_REPEATED number 1, site 1"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001621",
+   "detail": "DOCUMENT_WITHOUT_DATE "
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001671",
+   "detail": "DOCUMENT_WITHOUT_LINES "
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001619",
+   "detail": "DOCUMENT_WITHOUT_SITE OBJEKAT_ID None"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001676",
+   "detail": "EXCHANGE_RATE_IGNORED -1 on a document in RSD loaded as 1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001712",
+   "detail": "EXCHANGE_RATE_IGNORED 117.2 on a document in RSD loaded as 1"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001672",
+   "detail": "EXCHANGE_RATE_MISSING EUR, rate 0"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001690",
+   "detail": "FARMER_COMPENSATION 80 is inside the VAT amount"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "POSLOVNI_PARTNER 17",
+   "detail": "FLAG_UNUSUAL U_PDVU -1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001674",
+   "detail": "FOREIGN_CURRENCY EUR, rate 117.2 as in ACIS, direction not known"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL_GRUPA 3",
+   "detail": "GROUP_PARENT_BROKEN 4"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ARTIKAL_TARIFA 100000135",
+   "detail": "ITEM_NOT_LOADED 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ARTIKAL_BARKOD 100000136",
+   "detail": "ITEM_NOT_LOADED 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000409",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000417",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000474",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000482",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000539",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000547",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000604",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000612",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000628",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000631",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000719",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000722",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000724",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000727",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000747",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000748",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000790",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000792",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100000795",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100000797",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001017",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001020",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001022",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001024",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001073",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001074",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001077",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001078",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001166",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001167",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001203",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001205",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001206",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001208",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001294",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001295",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001420",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001422",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001450",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001452",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001638",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001639",
+   "detail": "ITEM_NOT_LOADED item 58"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ARTIKAL 58",
+   "detail": "ITEM_WITHOUT_UNIT "
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "VRSTA_DOKUMENTA 95001",
+   "detail": "LINES_IN_ANOTHER_TABLE ORDER"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100000642",
+   "detail": "LINE_AMOUNT_EMPTY PROD_V_BEZRAB_BEZP, PROD_V_BEZRAB_SAP loaded as 0"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001698",
+   "detail": "LINE_AMOUNT_EMPTY PLACENI_PDV_ZBIRNO loaded as 0"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001623",
+   "detail": "LINE_IN_AND_OUT 2 in, 1 out"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001625",
+   "detail": "LINE_IN_AND_OUT 2 in, 1 out"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001632",
+   "detail": "LINE_TAX_EMPTY 100 10 120"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001690",
+   "detail": "LINE_TAX_EMPTY 1000 80 1080"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001695",
+   "detail": "LINE_TAX_EMPTY 70 0 70"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001698",
+   "detail": "LINE_TAX_EMPTY 100 0 100"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001704",
+   "detail": "LINE_TAX_EMPTY 100 10 120"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001682",
+   "detail": "LINE_TAX_UNKNOWN 4"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "DNEVNIK 100001684",
+   "detail": "LINE_TAX_UNKNOWN 4"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001714",
+   "detail": "LINK_TO_MISSING_DOCUMENT 100001672"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL 53",
+   "detail": "NAME_BLANK NAZIV"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100000642",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 4416.667 4 5300"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100000778",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 46.667 11.2 56"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100000841",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 82.667 19.84 99.2"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100000932",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 46.667 11.2 56"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100000939",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 350.727 38.58 385.8"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100000941",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 22.667 5.44 27.2"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001112",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 84.667 20.32 101.6"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001300",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 90.667 21.76 108.8"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001302",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 38.667 9.28 46.4"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001478",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 16.667 4 20"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001632",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 100 10 120"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001704",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 100 10 120"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "POSLOVNI_PARTNER 18",
+   "detail": "PARTNER_FLAG_UNKNOWN U_PDVU taken as no"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "POSLOVNI_PARTNER 16",
+   "detail": "PARTNER_GROUP_UNKNOWN 77"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "POSLOVNI_PARTNER 8",
+   "detail": "PARTNER_PRICE_RANK_UNCLEAR rank 1, price list 4 not assigned"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "POSLOVNI_PARTNER 9",
+   "detail": "PARTNER_PRICE_RANK_UNCLEAR rank 10, price list 4 not assigned"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001678",
+   "detail": "PAYMENT_TERMS_UNUSUAL 4000 days, no due date loaded"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001680",
+   "detail": "PAYMENT_TERMS_UNUSUAL -5 days, no due date loaded"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001660",
+   "detail": "PIECES_DO_NOT_DIVIDE 0.0005 / 6"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "CENOVNIK 23",
+   "detail": "PRICE_LIST_FOR_SUBITEMS "
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK 22",
+   "detail": "PRICE_LIST_NOT_FOR_USE "
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK 27",
+   "detail": "PRICE_LIST_NOT_FOR_USE "
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100000201",
+   "detail": "PRICE_NOT_LOADED list 1"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100000261",
+   "detail": "PRICE_NOT_LOADED list 2"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100000321",
+   "detail": "PRICE_NOT_LOADED list 3"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "CENOVNIK_DNEVNIK 100001567",
+   "detail": "PRICE_NOT_LOADED list 5"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001510",
+   "detail": "PRICE_REPLACED_SAME_DAY list 20, line 100001640 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001511",
+   "detail": "PRICE_REPLACED_SAME_DAY list 20, line 100001641 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001512",
+   "detail": "PRICE_REPLACED_SAME_DAY list 20, line 100001642 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001664",
+   "detail": "PRICE_REPLACED_SAME_DAY list 6, line 100001577 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001665",
+   "detail": "PRICE_REPLACED_SAME_DAY list 6, line 100001578 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001710",
+   "detail": "PRICE_REPLACED_SAME_DAY list 29, line 100001708 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "CENOVNIK_DNEVNIK 100001711",
+   "detail": "PRICE_REPLACED_SAME_DAY list 29, line 100001709 was taken"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 19",
+   "detail": "PROMOTION_BY_QUANTITY_OR_AMOUNT 5 9 0 0"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 20",
+   "detail": "PROMOTION_BY_QUANTITY_OR_AMOUNT 0 0 1000 5000"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 18",
+   "detail": "PROMOTION_CONDITION_UNCLEAR NACIN_ISPORUKE"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 14",
+   "detail": "PROMOTION_FOR_OTHER_HOLDER holder kind 2"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 15",
+   "detail": "PROMOTION_FOR_OTHER_HOLDER holder kind 5"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 16",
+   "detail": "PROMOTION_FOR_OTHER_ITEMS kind 3, priority 3"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 17",
+   "detail": "PROMOTION_NEVER_USED kind 8 is not looked up"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 21",
+   "detail": "PROMOTION_NEVER_USED no valid period or an empty limit"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 22",
+   "detail": "PROMOTION_NEVER_USED no valid period or an empty limit"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 23",
+   "detail": "PROMOTION_NEVER_USED no valid period or an empty limit"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 24",
+   "detail": "PROMOTION_NEVER_USED gives nothing"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 29",
+   "detail": "PROMOTION_NEVER_USED holder 1, key 20"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 30",
+   "detail": "PROMOTION_NEVER_USED holder 0, key 7"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "PARAMETAR 520",
+   "detail": "PROMOTION_ORDER_UNUSUAL value 1"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 27",
+   "detail": "PROMOTION_REFERENCE_UNKNOWN ARTIKAL 99999"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 28",
+   "detail": "PROMOTION_REFERENCE_UNKNOWN POSLOVNI_PARTNER 999"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 32",
+   "detail": "PROMOTION_SAME_DAY line 31 was decided on the same day; ACIS sets no order between them"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 25",
+   "detail": "PROMOTION_VALUE_UNCLEAR 0 0 -5 0 0 0 0"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "AKCIJA_IZLAZ_DNEVNIK 26",
+   "detail": "PROMOTION_VALUE_UNCLEAR 0 0 5 0 0 0 0"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001693",
+   "detail": "QUANTITY_EMPTY ACIS leaves the line out of its cost sum"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001647",
+   "detail": "RESERVATION_FOR_UNKNOWN_SITE 6"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "OBJEKAT 6",
+   "detail": "SITE_KIND_NOT_IN_CROSSWALK 7"
+  },
+  {
+   "check": "R8",
+   "class": "HELD",
+   "what": "TARIFA 4",
+   "detail": "TAX_NOT_IN_CROSSWALK rate 8"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "JEDINICA_MERE 3",
+   "detail": "TEXT_MAY_BE_DAMAGED OPIS: ?TAP"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL 39",
+   "detail": "TEXT_MAY_BE_DAMAGED NAZIV: KREVET ?EREMO"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL 49",
+   "detail": "TEXT_MAY_BE_DAMAGED NAZIV: SKU ?_1"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL 50",
+   "detail": "TEXT_MAY_BE_DAMAGED NAZIV: OR"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ARTIKAL 51",
+   "detail": "TEXT_MAY_BE_DAMAGED NAZIV: O�R"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001718",
+   "detail": "TEXT_MAY_BE_DAMAGED NAPOMENA: Ku?a na uglu"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "DNEVNIK 100001701",
+   "detail": "VAT_DIFFERS_FROM_RATE net 100, VAT 10, rate 20"
+  }
+ ]
+}

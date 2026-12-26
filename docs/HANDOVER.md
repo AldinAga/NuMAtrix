@@ -27,6 +27,8 @@ Travel orders for people and vehicles in the white-label prototype. Report: [BAT
 
 ## BATCH-0017, 2026-12-26
 The owner's answers on discounts, delivery, permissions and report recipients are in the prototype. Built on BATCH-0015 (`ReportRecipients.cs`). Report: [BATCH-0017-REPORT.md](batches/BATCH-0017-REPORT.md). A page that not everybody may see needs an entry in `Shell.Needs`; a document with purchase prices or salaries needs one in `Shell.Confidential`. Next step: a try with a salesperson, then U-36 and U-80.
+## BATCH-0012, 2026-12-26
+Proposed data model, mapping of 1,303 ACIS columns, trial migration and reconciliation on an invented company. The owner decided to start blank in 2027, so the plan is an opening state on a chosen day (`docs/database/new-model/OPENING-STATE.md`), not a move of the history. Report: [BATCH-0012-REPORT.md](batches/BATCH-0012-REPORT.md). The engine tests need the MAIN export and do not run on GitHub. Next step: answers to U-47 to U-55 and a run on the isolated copy, which needs the owner's approval because the loader refuses real data on purpose.
 
 ## Unfinished
 1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.
