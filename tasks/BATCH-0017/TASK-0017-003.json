@@ -1,0 +1,37 @@
+{
+  "id": "TASK-0017-003",
+  "title": "Report of the batch",
+  "batch": "BATCH-0017",
+  "parent": "BATCH-0017",
+  "agent": "documentation-agent",
+  "objective": "Record which behavior comes from the owner, which from the site and which is a proposal.",
+  "business_context": "On 2026-12-26 the owner answered the questions on discounts, delivery, permissions and report recipients.",
+  "inputs": [
+    "TASK-0017-001",
+    "TASK-0017-002"
+  ],
+  "allowed_files": [
+    "docs/batches/BATCH-0017-REPORT.md"
+  ],
+  "dependencies": [
+    "TASK-0017-002"
+  ],
+  "expected_output": "docs/batches/BATCH-0017-REPORT.md",
+  "acceptance_criteria": [
+    "The report says what ran and what did not"
+  ],
+  "required_tests": [
+    "validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "Not yet reviewed"
+  ],
+  "reviewer": "knowledge-curator",
+  "validator": null,
+  "known_limitations": [
+    "The guide, PROJECT-STATUS.md, HANDOVER.md, UNKNOWN-DATA.md and RISK-REGISTER.md were updated in the same pull request; they are not listed, because open tasks of BATCH-0009 and BATCH-0015 hold them"
+  ]
+}

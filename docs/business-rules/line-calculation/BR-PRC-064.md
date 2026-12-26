@@ -21,6 +21,8 @@ F = `FAK_VRED_BEZ_P` − r1 − r2 − r3; cs = zbirna carinska stopa.
 
 Nabavna vrednost dobija: zavisni trošak + carina + iznos troška za PDV. Uz 491 = 1 dodaje se i osnovica − neto fakturna vrednost, ako je osnovica veća. Osnovica ulaznog PDV-a = osnovica + carina + iznos troška.
 
+**Uslov za PDV (tip 1, firma u PDV):** ulazni PDV se računa samo ako je strani dobavljač u ACIS-u označen i sa `U_PDVU` = 1. Bez te oznake osnovica, carina i nabavna vrednost su iste, a `PLACENI_PDV1` je 0 (izvršeno, oba skupa, slučaj LIN-029 i isti unos sa `U_PDVU` = 0). Kod ulaza iz magacina (tip 5) oznaka dobavljača se ne gleda i PDV se računa (izvršeno: 220 i uz `U_PDVU` = 0). Da li firma tako označava strane dobavljače nije poznato.
+
 ## Zaokruživanje
 Osnovica R2 u `KALKULACIJA` (promenljiva na 2 decimale), R4 u `KALKULACIJA_DVA`. Izračunati procenat se zaokružuje dvaput: prvo na 4 decimale (promenljiva), pa na 2 (kolona). Procenat / 100 se odseca na 2 decimale jer je kolona `NUMERIC(5,2)`.
 
@@ -28,7 +30,7 @@ Osnovica R2 u `KALKULACIJA` (promenljiva na 2 decimale), R4 u `KALKULACIJA_DVA`.
 491 = 1: uneti `PROC_CARINSKOG_TROSKA` se upisuje bez obračuna, a razlika osnovice ulazi u nabavnu vrednost. Unos `CARINSKI_TROSAK` i `CARINSKA_OSNOVICA` radi isto za svaku vrednost 491. Vrednosti parametara u firmi: UNKNOWN (nisu u DDL-u).
 
 ## Primer
-q = 10, fakturna 100, cs = 10, st = 20, 491 = 0.
+q = 10, fakturna 100, cs = 10, st = 20, 491 = 0, dobavljač strani i `U_PDVU` = 1.
 
 - Početno: osnovica 1000.0000, carina 100.0000, PDV 220.0000, `NAB_VRED_BEZ_P` 1100.0000.
 - `PROC_CARINSKOG_TROSKA` = 5: osnovica 1050.0000, carina 105.0000, PDV 231.0000, nabavna 1105.0000. Zatim `PROC_CARINSKOG_TROSKA` = 0: osnovica 1000 + 105 = 1105.0000, carina 110.5000, PDV 243.1000, nabavna 1110.5000 (treba 1000, 100, 220 i 1100).

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "note": "Actions that a person can be allowed. A package only groups them, so that they can be switched together. Names shown to people are in the language files.",
+  "packages": [
+    { "id": "sales", "permissions": ["sale.create", "order.manage", "order.deliver"] },
+    { "id": "discounts", "permissions": ["discount.give"] },
+    { "id": "approvals", "permissions": ["discount.approve", "refund.approve"] },
+    { "id": "prices", "permissions": ["price.purchase.read"] },
+    { "id": "payroll", "permissions": ["payroll.read"] },
+    { "id": "administration", "permissions": ["user.manage", "reports.recipients.manage"] }
+  ]
+}

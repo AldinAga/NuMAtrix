@@ -28,3 +28,10 @@ obj/
 .vs/
 .idea/
 .claude/worktrees/
+
+# Output of the daily reports prototype (PDF, mail, databases)
+/out/
+/prototypes/daily-reports/**/*.db*
+/prototypes/daily-reports/**/dnevnik-slanja.txt
+/prototypes/daily-reports/**/*.eml
+/prototypes/daily-reports/**/*.pdf

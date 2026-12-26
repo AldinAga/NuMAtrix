@@ -1,7 +1,9 @@
+using NexORIS.Demo;
+
 namespace NexORIS.Desktop;
 
 /// <summary>Invented data for one document of each kind. Amounts are added up from the lines. The tax rate and the periods belong to the samples; they are not rules of the program.</summary>
-internal sealed partial class SampleDocuments(Func<string, string> t)
+internal sealed partial class SampleDocuments(Func<string, string> t, TravelDesk travel)
 {
     private const decimal VatRate = 0.20m;
     private static readonly string VatRateText = Written.Whole(VatRate * 100) + "%";
@@ -30,7 +32,7 @@ internal sealed partial class SampleDocuments(Func<string, string> t)
         Transfer(), PriceChange(), Stocktake(),
         Complaint(), ServiceOrder(), ProductionOrder(), ProductionReceipt(),
         OpenItems(), Offset(), Assignment(), Posting(), Cash(),
-        TravelOrder(), TravelCosts(), VehicleOrder(),
+        TripOrder(Sample<BusinessTrip>()), TripCosts(Sample<BusinessTrip>()), VehiclePaper(Sample<VehicleOrder>()),
         Payslip(), Payroll(),
         AssetInUse(), AssetCard(), Depreciation(), AssetWriteOff(),
         IssuedInvoices(), ReceivedInvoices(), TradeBook(),

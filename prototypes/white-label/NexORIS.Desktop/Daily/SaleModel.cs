@@ -19,7 +19,9 @@ public sealed class SaleLine(DailyWork daily, Item item, Action changed) : Model
     /// <summary>Null while the quantity or the discount cannot be read.</summary>
     public Line? Line => Numbers.Parse(Quantity, 0) is { } quantity and > 0 && (Discount.Trim().Length == 0 ? 0 : Numbers.Parse(Discount, 2)) is { } discount and <= 100
         ? new(item, quantity, discount) : null;
-    public string Amount => Line is { } line ? Numbers.Money(line.Total) : "";
+    public string Amount => Line is { } line ? Numbers.Money((line with { Discount = Math.Max(line.Discount, Quantitative) }).Total) : "";
+    /// <summary>Percent for the quantity of the whole basket.</summary>
+    internal decimal Quantitative { get; set; }
     /// <summary>Set by the basket, which knows whether another line takes the same goods.</summary>
     internal bool Short { get; set; }
     public Notice? Remark => Line is null ? new("Danger", daily["line.wrong"])
@@ -60,10 +62,12 @@ public sealed class SaleModel : Model
     {
         _daily = daily;
         Search = new(daily, Add);
+        Gate = new(daily, () => Readable);
         Payments = [.. daily.PaymentMethods.Select(m => new PaymentRow(m.Value, m.Text, daily["pay.all"], Edited))];
     }
 
     public ItemSearch Search { get; }
+    public DiscountGate Gate { get; }
     public ObservableCollection<SaleLine> Lines { get; } = [];
     public IReadOnlyList<PaymentRow> Payments { get; }
     public Notice? Problem { get; private set; }
@@ -80,8 +84,12 @@ public sealed class SaleModel : Model
     public string LastTitle => Last is null ? "" : _daily.Format("sale.done", Last.Number);
     public string LastChange => Last is null ? "" : _daily.Format("sale.change", Numbers.Money(Last.Change));
     public bool HasLines => Lines.Count > 0;
+    public Visibility OrderVisibility => ShowWhen(_daily.Store.May("order.manage"));
 
-    private decimal Sum => Lines.Sum(l => l.Line?.Total ?? 0);
+    private IReadOnlyList<Line> Readable => [.. Lines.Select(l => l.Line).OfType<Line>()];
+    private decimal Sum => _daily.Store.Priced(Readable).Sum(l => l.Total);
+    public string Quantitative => _daily.Quantitative(Readable);
+    public Visibility QuantitativeVisibility => ShowWhen(Quantitative.Length > 0);
     private decimal NotCash => Payments.Where(p => p.Method != PaymentMethod.Cash).Sum(p => p.Amount ?? 0);
     private decimal Paid => Payments.Sum(p => p.Amount ?? 0);
     public string Total => Numbers.Money(Sum);
@@ -149,6 +157,12 @@ public sealed class SaleModel : Model
     {
         if (Typed() is not { } lines)
             return;
+        // Checked before the basket is emptied: on the page of orders this person could not reach the goods again.
+        if (!_daily.Store.May("order.manage"))
+        {
+            Refuse(new("permission"));
+            return;
+        }
         _daily.Open("orders");
         if (_daily.Orders.Draft is not null)
         {
@@ -208,12 +222,14 @@ public sealed class SaleModel : Model
     /// <summary>What is free changes with every sale and order.</summary>
     internal void Refresh()
     {
-        var shortages = _daily.Store.Shortages(Lines.Select(l => l.Line).OfType<Line>());
+        var shortages = _daily.Store.Shortages(Readable);
+        var percent = _daily.Store.QuantityPercent(Readable);
         foreach (var line in Lines)
         {
-            line.Short = shortages.Contains(line.Item);
+            (line.Short, line.Quantitative) = (shortages.Contains(line.Item), line.Item.Service ? 0 : percent);
             line.Changed();
         }
+        Gate.Changed();
         Changed();
     }
 }

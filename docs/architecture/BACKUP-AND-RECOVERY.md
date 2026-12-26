@@ -1,6 +1,6 @@
 # Backup and recovery of the new system
 
-**TASK-0010-002. Status: PROPOSED.** Decision record: [ADR-0019](../adr/0019-backup-and-recovery.md). It assumes PostgreSQL 18, which is itself only recommended ([PR 8](https://github.com/AldinAga/NuMAtrix/pull/8), ADR-0005). Acceptable loss and downtime are the owner's decision ([U-16](../../UNKNOWN-DATA.md)). Database size, hardware and locations are unknown (U-11, U-12).
+**TASK-0010-002. Status: accepted by the owner on 2026-12-26**, except details marked `PROPOSED`. Decision record: [ADR-0019](../adr/0019-backup-and-recovery.md). It assumes PostgreSQL 18, which is itself only recommended ([PR 8](https://github.com/AldinAga/NuMAtrix/pull/8), ADR-0005). Acceptable loss and downtime are the owner's decision ([U-16](../../UNKNOWN-DATA.md)). Database size, hardware and locations are unknown (U-11, U-12).
 
 This document does not describe the present ACIS backups. What is known about them belongs in the private project chat, not in this repository.
 
@@ -32,7 +32,7 @@ Two more results decide details:
 
 ## Proposed targets
 
-For the owner to confirm. "Loss" for shops assumes [STORE-OFFLINE.md](STORE-OFFLINE.md).
+Loss and downtime for a failed central server were accepted by the owner on 2026-12-26 ([questions](PITANJA-BATCH-0010.md)); the other rows are proposals. "Loss" for shops assumes [STORE-OFFLINE.md](STORE-OFFLINE.md).
 
 | Event | Loss, office | Loss, shop sales | Office works again |
 |---|---|---|---|
@@ -42,7 +42,7 @@ For the owner to confirm. "Loss" for shops assumes [STORE-OFFLINE.md](STORE-OFFL
 | Both servers and backup machine lost or encrypted | Up to 24 hours, if that day's unchangeable copy succeeded | None, if the shop nodes survive | 1 to 2 working days |
 | Wrong deletion by a person | Only the wrong step, taken back from a restored copy beside the live system | None | No interruption |
 
-Shops keep selling during all of this, but not without end: the limit is 24 hours (owner's decision, 2026-12-26). A repair of one or two working days, longer over a weekend, needs one or more extensions by the owner. The recovery procedure therefore names who gives them, also when the owner cannot be reached.
+Shops keep selling during all of this, but not without end: the limit is 24 hours (owner's decision, 2026-12-26). A repair of one or two working days, longer over a weekend, needs one or more extensions by the owner. Nobody else may give them (owner's decision, the same day): if the owner cannot be reached, the shops stop new sales after 24 hours.
 
 "Entry of lost work" is step 8 of the recovery mode below, "normal work" step 10. A second log copy on a separate device at the main location would cover a dead server during a failed link; it is cheap and recommended (PROPOSED).
 

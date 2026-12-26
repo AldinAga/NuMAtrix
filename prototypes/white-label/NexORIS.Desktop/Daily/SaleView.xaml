@@ -70,6 +70,7 @@
             <TextBlock Text="{Binding DataContext[sale.total], ElementName=Heading}" Style="{StaticResource Muted}" />
             <TextBlock x:Name="Total" Text="{Binding Total}" Style="{StaticResource Figure}" FontSize="30" />
             <TextBlock Style="{StaticResource Small}"><Run Text="{Binding DataContext[sale.tax], ElementName=Heading, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Tax, Mode=OneWay}" /></TextBlock>
+            <TextBlock Text="{Binding Quantitative}" Visibility="{Binding QuantitativeVisibility}" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <TextBlock Text="{Binding DataContext[pay.how], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,18,0,8" />
             <ItemsControl x:Name="Payments" ItemsSource="{Binding Payments}" Focusable="False">
               <ItemsControl.ItemTemplate>
@@ -86,12 +87,13 @@
               <TextBlock DockPanel.Dock="Right" Text="{Binding Rest}" Style="{StaticResource Strong}" FontSize="16" />
               <TextBlock Text="{Binding RestName}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
             </DockPanel>
+            <d:DiscountGateView DataContext="{Binding Gate}" Margin="0,12,0,0" />
             <DockPanel Visibility="{Binding ProblemVisibility}" Margin="0,12,0,0">
               <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Problem.Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
               <TextBlock Text="{Binding Problem.Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
             </DockPanel>
             <Button Content="{Binding DataContext[sale.pay], ElementName=Heading}" Click="Pay" Style="{StaticResource Primary}" IsEnabled="{Binding HasLines}" Margin="0,16,0,8" />
-            <Button Content="{Binding DataContext[sale.order], ElementName=Heading}" Click="Order" IsEnabled="{Binding HasLines}" Margin="0,0,0,8" />
+            <Button Content="{Binding DataContext[sale.order], ElementName=Heading}" Click="Order" Visibility="{Binding OrderVisibility}" IsEnabled="{Binding HasLines}" Margin="0,0,0,8" />
             <Button Content="{Binding DataContext[sale.clear], ElementName=Heading}" Click="Clear" Style="{StaticResource Quiet}" IsEnabled="{Binding HasLines}" />
             <TextBlock Text="{Binding DataContext[sale.note], ElementName=Heading}" Style="{StaticResource Small}" Margin="0,8,0,0" />
           </StackPanel>

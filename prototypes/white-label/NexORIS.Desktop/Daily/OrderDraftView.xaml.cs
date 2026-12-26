@@ -39,6 +39,7 @@ public partial class OrderDraftView : UserControl
             "customer" => Customer.Focus(),
             "days" => Days.Focus(),
             "payment" => Advance.Focus(),
+            "agreement" => Agreement.Focus(),
             _ => false,
         };
     }

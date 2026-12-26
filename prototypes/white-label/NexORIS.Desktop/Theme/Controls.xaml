@@ -145,6 +145,28 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <!-- On and off for something that works at once, without a button to save it. -->
+  <Style x:Key="Switch" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent" Width="44" Height="26">
+            <Border x:Name="Track" Margin="0,1" t:Shape.Corner="{DynamicResource IndicatorCorner}" BorderThickness="1.5" BorderBrush="{DynamicResource TextMutedBrush}" Background="{DynamicResource SurfaceBrush}" />
+            <Border x:Name="Thumb" Width="14" Height="14" t:Shape.Corner="{DynamicResource IndicatorCorner}" HorizontalAlignment="Left" Margin="6,0" Background="{DynamicResource TextMutedBrush}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource ActionBrush}" />
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource ActionBrush}" />
+              <Setter TargetName="Thumb" Property="Background" Value="{DynamicResource OnActionBrush}" />
+              <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Track" Property="Opacity" Value="0.5" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style x:Key="NavigationItem" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource OnNavigationBrush}" />
     <Setter Property="FocusVisualStyle" Value="{DynamicResource NavigationFocusRing}" />

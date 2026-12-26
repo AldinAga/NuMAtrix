@@ -120,7 +120,9 @@ Odlučuje vlasnik. Ovo je samo šta nalazi znače; tržište, cene i propisi nis
 | Zadržati ACIS samo za zarade | nema prelaska sada | logika ostaje u klijentu koji ne poznajemo; sumnje ostaju |
 | Obračun kod spoljne knjigovodstvene agencije | bez programa | osetljivi podaci izlaze iz firme |
 
-Zaključak specijaliste (`PROPOSED`): nalazi idu u prilog prvoj varijanti. Pre odluke treba odgovor na Q-78, Q-141 i Q-121 i provera proizvoda na tržištu. Zarade ostaju odvojen modul u svakoj varijanti.
+**Odluka vlasnika, 26.12.2026:** zakonski obračun zarada se kupuje kao gotov program, a učinak i sati se vode u Numatrixu. Proizvod nije izabran.
+
+Raniji zaključak specijaliste (`PROPOSED`): nalazi idu u prilog prvoj varijanti. Pre odluke treba odgovor na Q-78, Q-141 i Q-121 i provera proizvoda na tržištu. Zarade ostaju odvojen modul u svakoj varijanti.
 
 ## Osetljivi lični podaci
 
@@ -136,9 +138,9 @@ Spisak je po nazivu kolone. Da li su popunjene nije poznato; pravnu ocenu daje p
 | slobodan tekst i slike, sadržaj nepoznat | `RADNIK.KRATKA_BIOGRAFIJA`, `RADNIK.SLIKA`, `RADNIK_NAPOMENA`, `RADNIK_DETALJI.OPIS`, `CLAN_PORODICE.O_CLANU_PORODICE`, `CLAN_PORODICE.SLIKA`, `RESENJE.TEKST_RESENJA`, sve `NAPOMENA` |
 | moguća biometrija ili kartica, vrsta nepoznata | `RADNIK.IDENTIFIKACIJA`, `RADNIK.ZAPOSLENI_VRSTA_IDENTIF_ID` |
 
-Ostali podaci koje treba štititi: JMBG (i u `CLAN_PORODICE`, `VIRMAN`, `VIRMAN_SVRHA`, `ZARADA_VIRMAN`), dokumenti, adresa, telefoni, tekući račun, bračno stanje, dugovi i obustave (npr. alimentacija), disciplinske mere, svi iznosi zarade. `RADNIK.ODSUSTVO_LOZINKA` i `PODSETNIK_LOZINKA` su tekstualne kolone za lozinke; ne zna se da li je sadržaj zaštićen.
+Ostali podaci koje treba štititi: JMBG (i u `CLAN_PORODICE`, `VIRMAN`, `VIRMAN_SVRHA`, `ZARADA_VIRMAN`), dokumenti, adresa, telefoni, tekući račun, bračno stanje, dugovi i obustave (npr. alimentacija), disciplinske mere, svi iznosi zarade.
 
-`VW_IZDVAJANJA_RADNIK` u jednom pogledu vraća ime, JMBG, veroispovest, nacionalnost, invalidnost, krvnu grupu, sindikat i lozinke. `VW_CLAN_PORODICE` isto čini za porodicu. Pogledi `ERR_ZARADA_*`, `VW_ZARADA_SATI_RADA` i `VW_ZARADA_OBUSTAVA_OBRACUN` vraćaju ime i JMBG. Pseudonimizacija samo tabele `RADNIK` nije dovoljna (R-15).
+`VW_IZDVAJANJA_RADNIK` u jednom pogledu vraća ime, JMBG, veroispovest, nacionalnost, invalidnost, krvnu grupu i sindikat. `VW_CLAN_PORODICE` isto čini za porodicu. Pogledi `ERR_ZARADA_*`, `VW_ZARADA_SATI_RADA` i `VW_ZARADA_OBUSTAVA_OBRACUN` vraćaju ime i JMBG. Pseudonimizacija samo tabele `RADNIK` nije dovoljna (R-15).
 
 ## Primeri
 

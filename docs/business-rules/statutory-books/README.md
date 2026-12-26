@@ -140,7 +140,7 @@ Zahtevi su iz [VAT-2027](../../compliance/VAT-2027.md); oznake V su odande. Spis
 
 | Potrebno | Knjige imaju | Nedostaje |
 |---|---|---|
-| Polje po kategoriji: S i AE u odeljak 1; Z, SS i O sa šifrom PDV-RS-61 u 3; E u 4; ostale O i R u 5 | osnovicu i PDV za dve stope, oslobođeno „sa pravom“, ino | kategoriju i šifru izuzeća. `TARIFA.SIFRA_KATEGORIJE_PDVA` postoji, ali je procedure ne čitaju |
+| Polje po kategoriji: S i AE u odeljak 1; sve Z, SS samo sa PDV-RS-36b-4 i O samo sa PDV-RS-61 u 3; E u 4; ostale O, kao i R, u 5; ostale SS, OE i N nerešeno | osnovicu i PDV za dve stope, oslobođeno „sa pravom“, ino | kategoriju i šifru izuzeća. `TARIFA.SIFRA_KATEGORIJE_PDVA` postoji, ali je procedure ne čitaju |
 | Razdvajanje AE od S | – | oznaku da je poreski dužnik kupac |
 | Oslobođeno bez prava na odbitak | kolonu koja je uvek prazna | iznos; sada sve ide u „sa pravom“ |
 | Avansi posebno (1.8, 6a.6 i susedna polja) | tip dokumenta 62 / 63 kroz zaglavlje, PDV | osnovicu kada su 228 i 229 = 0; vezu sa konačnim računom |

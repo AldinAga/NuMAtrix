@@ -18,6 +18,8 @@ public sealed class DemoSource : IDaySource
 
     private static readonly Item Delivery = new("900001", "Isporuka", "", "Usluge (demo)", 2_800);
 
+    public static readonly IReadOnlyList<string> ShopIds = ["prodavnica-1", "prodavnica-2", "prodavnica-3", "prodavnica-4"];
+
     private readonly HashSet<(string Shop, DateOnly Day)> open = [];
 
     /// <summary>Makes a shop late with closing its day.</summary>

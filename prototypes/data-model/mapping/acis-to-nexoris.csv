@@ -1,0 +1,1304 @@
+source_table,source_column,disposition,target,rule,note
+JEDINICA_MERE,ID,mapped,unit.id,same,
+JEDINICA_MERE,OZNAKA,mapped,unit.code,custom,A repeated or blank code gets ~ and the ACIS key
+JEDINICA_MERE,OPIS,mapped,unit.name,text,
+JEDINICA_MERE,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+JEDINICA_MERE,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+JEDINICA_MERE,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+JEDINICA_MERE,OSNOVNA_ZAKONSKA_JMERE_ID,later,,,"Warehouse, packaging and serial numbers"
+JEDINICA_MERE,MEDJUNARODNA_OZN_JEDINICE_MERE,later,,,VAT and electronic documents
+TARIFA,ID,mapped,tax_category.id,same,
+TARIFA,SIFRA,open,,,Meaning or use in the firm is not known
+TARIFA,OD_DATUMA,open,,,The start date of a rate comes from the crosswalk
+TARIFA,DO_DATUMA,open,,,Meaning or use in the firm is not known
+TARIFA,STOPA1,mapped,tax_rate.percent,custom,Sum of the three rates; must equal the crosswalk
+TARIFA,STOPA2,mapped,tax_rate.percent,custom,Sum of the three rates; must equal the crosswalk
+TARIFA,STOPA3,mapped,tax_rate.percent,custom,Sum of the three rates; must equal the crosswalk
+TARIFA,SLOVO,open,,,Meaning or use in the firm is not known
+TARIFA,POLJOPRIVREDNA_STOPA,open,,,Meaning or use in the firm is not known
+TARIFA,OPIS,open,,,Meaning or use in the firm is not known
+TARIFA,KONTO_ID,later,,,Accounting and statutory books
+TARIFA,VRSTA_TARIFE,open,,,Meaning or use in the firm is not known
+TARIFA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+TARIFA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+TARIFA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+TARIFA,PODRAZUMEVANA_VREDNOST,open,,,Meaning or use in the firm is not known
+TARIFA,REDOSLED,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+TARIFA,SIFRA_KATEGORIJE_PDVA,later,,,VAT and electronic documents
+TARIFA,PORESKA_STOPA_ID,later,,,VAT and electronic documents
+NACIN_PLACANJA,ID,mapped,payment_method.id,same,
+NACIN_PLACANJA,NAZIV,mapped,payment_method.name,text,
+NACIN_PLACANJA,OPIS,open,,,Meaning or use in the firm is not known
+NACIN_PLACANJA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+NACIN_PLACANJA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+NACIN_PLACANJA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+NACIN_PLACANJA,KORISTI_SE_U_POS_U,later,,,Till and fiscal receipts
+NACIN_PLACANJA,OZNAKA_U_POS_U,later,,,Till and fiscal receipts
+NACIN_PLACANJA,OPIS_U_PORESKOJ_UPRAVI,open,,,Meaning or use in the firm is not known
+NACIN_PLACANJA,GOTOVINA,mapped,payment_method.is_cash,flag,
+NACIN_PLACANJA,NEGOTOVINA,open,,,Meaning or use in the firm is not known
+NACIN_PLACANJA,MEDJUNAROD_OZN_NACINA_PLACANJA,later,,,VAT and electronic documents
+OBJEKAT,ID,mapped,site.id,same,
+OBJEKAT,NAZIV,mapped,site.name,text,
+OBJEKAT,VRSTA_OBJEKTA_ID,mapped,site.kind,custom,Crosswalk; also decides whether a shop sells by the piece
+OBJEKAT,MESTO_ID,later,,,Town of the address (ACIS key to MESTO); with addresses and contacts
+OBJEKAT,ULICA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+OBJEKAT,BROJ_ULICE,later,,,"Addresses, contacts and people (personal data, R-15)"
+OBJEKAT,BROJ_OBJEKTA,open,,,Meaning or use in the firm is not known
+OBJEKAT,DELATNOST_ID,later,,,Accounting and statutory books
+OBJEKAT,PIB,open,,,Meaning or use in the firm is not known
+OBJEKAT,REGISTARSKI_BROJ,open,,,Meaning or use in the firm is not known
+OBJEKAT,MATICNI_BROJ,open,,,Meaning or use in the firm is not known
+OBJEKAT,GRUPA_NALOGA_ULAZ,later,,,Accounting and statutory books
+OBJEKAT,GRUPA_NALOGA_IZLAZ,later,,,Accounting and statutory books
+OBJEKAT,OBJEKAT_NAD_ID,open,,,Meaning or use in the firm is not known
+OBJEKAT,PO_NABAVNIM_CENAMA,later,,,"Pricing, rebates and promotions"
+OBJEKAT,U_FINK_SA_PDV,later,,,Accounting and statutory books
+OBJEKAT,AKTIVAN_CENOVNIK_ID,open,,,Meaning or use in the firm is not known
+OBJEKAT,KONTO_OBJEKTA_ID,later,,,Accounting and statutory books
+OBJEKAT,KONTO2_ID,later,,,Accounting and statutory books
+OBJEKAT,UGOSTITELJ,drop_candidate,,,Another trade; confirm on the copy that it is empty
+OBJEKAT,KOMISION,open,,,Meaning or use in the firm is not known
+OBJEKAT,DODATAK_KONTU,open,,,Meaning or use in the firm is not known
+OBJEKAT,NE_KORISTI_SE,mapped,site.is_active,not_flag,
+OBJEKAT,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,LINIJA_ID,later,,,Delivery and routes
+OBJEKAT,REDOSLED,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,LINIJA_2_ID,later,,,Delivery and routes
+OBJEKAT,REDOLED_2,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,LINIJA_3_ID,later,,,Delivery and routes
+OBJEKAT,REDOSLED_3,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,LINIJA_OTKUPA_ID,later,,,Delivery and routes
+OBJEKAT,REDOSLED_LINIJA_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,LINIJA_2_OKTUPA_ID,later,,,Delivery and routes
+OBJEKAT,REDOSLED_LINIJA_2_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,LINIJA_3_OTKUPA_ID,later,,,Delivery and routes
+OBJEKAT,REDOSLED_LINIJA_3_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+OBJEKAT,DOZVOLJENO_NEGATIVNO_STANJE,mapped,site.allow_negative,flag,
+OBJEKAT,PP_ID_ZA_DNEVNI_PAZAR,open,,,Meaning or use in the firm is not known
+OBJEKAT,AUTOMATSKA_NIVELACIJA_NE_TREBA,open,,,Meaning or use in the firm is not known
+OBJEKAT,AU_NIVELACIJA_GOTOVINA_NE_TREBA,open,,,Meaning or use in the firm is not known
+OBJEKAT,IZLAZNA_NABC_JE_POSLEDNJA_NABC,later,,,Till and fiscal receipts
+OBJEKAT,IZLAZNA_FAKC_JE_POSLEDNJA_FAKC,later,,,Till and fiscal receipts
+OBJEKAT,KONTO_ID_DP_GOTOVINA,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_CEK,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_PLATNA_KARTICA,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_INTERNA_KARTICA,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_TEKUCI_RACUN,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_AVANS,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_PRIZNANICA,later,,,Accounting and statutory books
+OBJEKAT,IZLAZNA_NIVELACIJA_NE_TREBA,open,,,Meaning or use in the firm is not known
+OBJEKAT,E_MAIL,later,,,"Addresses, contacts and people (personal data, R-15)"
+OBJEKAT,DIR_ZA_MAT_P_IZ_UPRAVE,later,,,"Printing, languages and files"
+OBJEKAT,DIR_ZA_MAT_P_IZ_OBJEKTA,later,,,"Printing, languages and files"
+OBJEKAT,DIR_ZA_DOKUMENTA_IZ_UPRAVE,later,,,"Printing, languages and files"
+OBJEKAT,DIR_ZA_DOKUMENTA_IZ_OBJEKTA,later,,,"Printing, languages and files"
+OBJEKAT,DOZVOLJEN_UPIS_MATICNIH_POD,open,,,Meaning or use in the firm is not known
+OBJEKAT,KEPU_KNJIGA_PO_NAB_CENAMA,later,,,Accounting and statutory books
+OBJEKAT,KEPU_KNJIGA_PO_CENAMA_BEZ_P,later,,,Accounting and statutory books
+OBJEKAT,POSTOJE_AKCIJE_IZL_PO_KOLICINI,later,,,"Pricing, rebates and promotions"
+OBJEKAT,POSTOJE_AKCIJE_IZL_PO_IZNOSU,later,,,"Pricing, rebates and promotions"
+OBJEKAT,IZL_AKC_PO_IZNOSU_SA_PDV,later,,,VAT and electronic documents
+OBJEKAT,POSTOJE_AKCIJE_ULAZ_PO_KOLICINI,later,,,"Pricing, rebates and promotions"
+OBJEKAT,POSTOJE_AKCIJE_ULAZ_PO_IZNOSU,later,,,"Pricing, rebates and promotions"
+OBJEKAT,ULAZ_AKC_PO_IZNOSU_SA_PDV,later,,,VAT and electronic documents
+OBJEKAT,PRIMENITI_FIFO_METODU_U_IZ_DOK,open,,,Meaning or use in the firm is not known
+OBJEKAT,FIFO_METODA_VAZI_I_ZA_PROD_CENU,later,,,"Pricing, rebates and promotions"
+OBJEKAT,POCETNI_BROJ_DOKUMENTA,open,,,Meaning or use in the firm is not known
+OBJEKAT,KONTO_ID_NEFISKALNI_PROMET,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_RAZNA_POTRAZIVANJA,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_SPECIFICNE_OBAVEZE,later,,,Accounting and statutory books
+OBJEKAT,KEPU_DRUGI_RED_RUC_I_PDV,later,,,Accounting and statutory books
+OBJEKAT,KORISITI_SE_PRI_SINHRONIZACIJI,open,,,Meaning or use in the firm is not known
+OBJEKAT,RANG_VP_CENE,later,,,"Pricing, rebates and promotions"
+OBJEKAT,RANG_MP_CENE,later,,,"Pricing, rebates and promotions"
+OBJEKAT,RANG_NAB_CENE,later,,,"Pricing, rebates and promotions"
+OBJEKAT,RANG_FAK_CENE,later,,,"Pricing, rebates and promotions"
+OBJEKAT,ZGRADA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+OBJEKAT,SPRAT_U_ZGRADI,later,,,"Addresses, contacts and people (personal data, R-15)"
+OBJEKAT,BROJ_U_ZGRADI,later,,,"Addresses, contacts and people (personal data, R-15)"
+OBJEKAT,NASELJE_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+OBJEKAT,KONTO_ID_DP_GOTOVINA_DIS,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_PRIHOD_DIS,later,,,Accounting and statutory books
+OBJEKAT,VRSTA_DOKUMENTA_ID_PRVO_ZAD,open,,,Meaning or use in the firm is not known
+OBJEKAT,GLAVNA_IZL_CENA_JE_U_DRUGOJ_VAL,later,,,"Pricing, rebates and promotions"
+OBJEKAT,ZALIHE_VODITI_NA_KOMAD,open,,,Meaning or use in the firm is not known
+OBJEKAT,PROCENAT_KONTROLE_NAB_CENE,later,,,"Pricing, rebates and promotions"
+OBJEKAT,PROCENAT_KONTROLE_FAK_CENE,later,,,"Pricing, rebates and promotions"
+OBJEKAT,PROD_CENA_SAP_JE_PODRAZUMEVANA,later,,,"Pricing, rebates and promotions"
+OBJEKAT,KONTO_ID_DP_CEK_DIS,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_KARTICA_DIS,later,,,Accounting and statutory books
+OBJEKAT,ZA_PRENOS_POSLEDNJA_FAK_CENA,later,,,Till and fiscal receipts
+OBJEKAT,ZA_PRENOS_POSLEDNJA_NAB_CENA,later,,,Till and fiscal receipts
+OBJEKAT,KONTO_ID_PRELAZNI_RACUN,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_PRELAZNI_RACUN_DIS,later,,,Accounting and statutory books
+OBJEKAT,ZA_GOT_ULAZNA_DOK_PRAVITI_CENOV,open,,,Meaning or use in the firm is not known
+OBJEKAT,SLIKA,later,,,Catalogue details and web shop
+OBJEKAT,LOGO,later,,,"Printing, languages and files"
+OBJEKAT,SLIKA_MALI_DOKUMENT,later,,,Catalogue details and web shop
+OBJEKAT,LOGO_MALI_DOKUMENT,later,,,"Printing, languages and files"
+OBJEKAT,TEKST_ZA_STAMPU_ZAGLAVLJA,later,,,Catalogue details and web shop
+OBJEKAT,DIGITALNI_POTPIS,later,,,"Printing, languages and files"
+OBJEKAT,FAKSIMIL,later,,,"Printing, languages and files"
+OBJEKAT,SLIKA_PECAT,later,,,Catalogue details and web shop
+OBJEKAT,TREBA_STAMPATI_LOGO,later,,,"Printing, languages and files"
+OBJEKAT,LOGO_2,later,,,"Printing, languages and files"
+OBJEKAT,SLIKA_FORMAT,later,,,Catalogue details and web shop
+OBJEKAT,LOGO_FORMAT,later,,,"Printing, languages and files"
+OBJEKAT,SLIKA_MALI_DOKUMENT_FORMAT,later,,,Catalogue details and web shop
+OBJEKAT,LOGO_MALI_DOKUMENT_FORMAT,later,,,"Printing, languages and files"
+OBJEKAT,DIGITALNI_POTPIS_FORMAT,later,,,"Printing, languages and files"
+OBJEKAT,FAKSIMIL_FORMAT,later,,,"Printing, languages and files"
+OBJEKAT,SLIKA_PECAT_FORMAT,later,,,Catalogue details and web shop
+OBJEKAT,LOGO_2_FORMAT,later,,,"Printing, languages and files"
+OBJEKAT,POSLOVNI_PARTNER_ID,open,,,Meaning or use in the firm is not known
+OBJEKAT,ART_MOZE_IMATI_VISE_SKLADISTA,later,,,"Warehouse, packaging and serial numbers"
+OBJEKAT,FIRMA_OBJEKTA_NIJE_U_PDV_U,later,,,VAT and electronic documents
+OBJEKAT,ZALIHE_BITNE_ZA_ONLINE_PRODAJU,later,,,Catalogue details and web shop
+OBJEKAT,OBUSTAVA_ID,open,,,Meaning or use in the firm is not known
+OBJEKAT,DOBAVLJAC_PERIOD_NARUCIVANJA,later,,,Purchasing and stock limits
+OBJEKAT,KUPAC_PERIOD_NARUCIVANJA,later,,,Purchasing and stock limits
+OBJEKAT,OBJEKAT_TIP_ID,open,,,Meaning or use in the firm is not known
+OBJEKAT,OBJEKAT_KATEGORIJA_ID,open,,,Meaning or use in the firm is not known
+OBJEKAT,CENA_BEZ_PDV_JE_OSNOV_ZA_FISK,later,,,VAT and electronic documents
+OBJEKAT,ZA_FISK_PODACI_ZBIRNO_PO_TAR,later,,,Till and fiscal receipts
+OBJEKAT,NAZIV_ZA_SUF,later,,,Till and fiscal receipts
+OBJEKAT,KONTO_ID_DP_VAUCER,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_OSTALO_GOTOVINA,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_OSTALO_NEGOTOVINA,later,,,Accounting and statutory books
+OBJEKAT,KONTO_ID_DP_INSTANT_PLACANJE,later,,,Accounting and statutory books
+OBJEKAT,GLN_OSNOVNI,open,,,Meaning or use in the firm is not known
+OBJEKAT,LOKALNI_KOD,open,,,Meaning or use in the firm is not known
+OBJEKAT,BANNER,open,,,Meaning or use in the firm is not known
+OBJEKAT,STATUS,open,,,Meaning or use in the firm is not known
+OBJEKAT,PODRAZ_NACIN_PLACANJA_U_POS_U,later,,,Till and fiscal receipts
+OBJEKAT,DP_PO_VRSTIART_IZRAC_U_KONKNJ,later,,,Till and fiscal receipts
+OBJEKAT,OBJEKAT_ID_01_VEZANI_ZA_ZALIHE,open,,,Meaning or use in the firm is not known
+OBJEKAT,OBJEKAT_ID_02_VEZANI_ZA_ZALIHE,open,,,Meaning or use in the firm is not known
+OBJEKAT,OBJEKAT_ID_03_VEZANI_ZA_ZALIHE,open,,,Meaning or use in the firm is not known
+OBJEKAT,OBJEKAT_ID_01_ZA_REZERVACIJE,read,,custom,Decides which documents become reservations and which make no movement
+OBJEKAT,OBJEKAT_ID_02_ZA_REZERVACIJE,open,,,Meaning or use in the firm is not known
+OBJEKAT,OBJEKAT_ID_03_ZA_REZERVACIJE,open,,,Meaning or use in the firm is not known
+OBJEKAT,ACIS_API_OBJEKAT_ID,not_carried,,,Access data of another system; never copied
+OBJEKAT,ACIS_API_KORISNIK,not_carried,,,Access data of another system; never copied
+OBJEKAT,ACIS_API_LOZINKA,not_carried,,,Access data of another system; never copied
+OBJEKAT,KORISTI_SE_ZA_ACIS_API,not_carried,,,Access data of another system; never copied
+OBJEKAT,POTREBNA_PRIJAVA_ZA_POS_RACUN,later,,,Till and fiscal receipts
+OBJEKAT,ACIS_API_OBJEKAT_REDOSLED,not_carried,,,Access data of another system; never copied
+OBJEKAT,ACIS_API_OBJEKAT_NAZIV,not_carried,,,Access data of another system; never copied
+OBJEKAT,ACIS_API_OBJEKAT_ID_ZA_WMS,not_carried,,,Access data of another system; never copied
+OBJEKAT,BOJA_ACIS_API_ZALIHE,not_carried,,,Access data of another system; never copied
+ARTIKAL_GRUPA,ID,mapped,item_group.id,same,
+ARTIKAL_GRUPA,NAZIV,mapped,item_group.name,text,
+ARTIKAL_GRUPA,ARTIKAL_GRUPA_NAD_ID,mapped,item_group.parent_id,ref,
+ARTIKAL_GRUPA,ARTIKAL_GRUPA_POD_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL_GRUPA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_GRUPA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_GRUPA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_GRUPA,ARTIKAL_ID_ZA_GRUPISANJE_DOK,open,,,Meaning or use in the firm is not known
+ARTIKAL_GRUPA,ARTIKAL_VRSTA_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,ID,mapped,item.id,same,
+ARTIKAL,JEDINICA_MERE_ID,mapped,item.unit_id,same,
+ARTIKAL,PROIZVODJAC_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,DOBAVLJAC_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,KATEGORIJA_ARTIKLA_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,SIFRA,mapped,item.code,custom,Repeated or blank codes get ~ID
+ARTIKAL,NAZIV,mapped,item.name,text,
+ARTIKAL,NAZIV_SKRACENI,later,,,"Printing, languages and files"
+ARTIKAL,SIFRA_KOD_PROIZVODJACA,open,,,Meaning or use in the firm is not known
+ARTIKAL,ZEMLJA_POREKLA_ID,later,,,"Import, foreign currency and landed cost"
+ARTIKAL,ZEMLJA_UVOZA,later,,,"Import, foreign currency and landed cost"
+ARTIKAL,ZA_KUHINJU,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,SA_VAGE,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,STRANI_ARTIKAL,open,,,Meaning or use in the firm is not known
+ARTIKAL,ZA_POS,later,,,Till and fiscal receipts
+ARTIKAL,ROK_UPOTREBE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL,DOZER_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,VALUTA_OD_DOBAVLJACA,later,,,"Import, foreign currency and landed cost"
+ARTIKAL,VALUTA_KUPCU,later,,,"Import, foreign currency and landed cost"
+ARTIKAL,UOBICAJENA_MP_MARZA,later,,,"Pricing, rebates and promotions"
+ARTIKAL,UOBICAJENA_VP_MARZA,later,,,"Pricing, rebates and promotions"
+ARTIKAL,ARTIKAL_AKTIVAN,open,,,Meaning or use in the firm is not known
+ARTIKAL,ARTIKAL_NAD_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,ARTIKAL_VRSTA_ID,mapped,item.kind,custom,Crosswalk
+ARTIKAL,PROC_KALO_OTPISA,open,,,Meaning or use in the firm is not known
+ARTIKAL,IMA_RAZLICITA_PAKOVANJA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL,IMA_SERIJSKE_BROJEVE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL,PRATITI_ROK,open,,,Meaning or use in the firm is not known
+ARTIKAL,CASSASCONTO_ID,later,,,"Pricing, rebates and promotions"
+ARTIKAL,OPISNA_SIFRA_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,ARTIKAL_GRUPA_ID,mapped,item.item_group_id,ref,
+ARTIKAL,ARTIKAL_GRUPA_POD_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,STARA_SIFRA,open,,,Meaning or use in the firm is not known
+ARTIKAL,IMA_KATALOSKE_BROJEVE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL,OBJEKAT_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,OBJEKAT_VRSTA_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,NE_KORISTI_SE,mapped,item.is_active,not_flag,
+ARTIKAL,IMA_SAMO_FIKTIVNE_PROMENE,open,,,Meaning or use in the firm is not known
+ARTIKAL,MARZU_PRIMENITI_NA_FAK_CENU,later,,,"Pricing, rebates and promotions"
+ARTIKAL,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL,KORISTI_SE_ZA_HAMILTON,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,GARANTNI_ROK,open,,,Meaning or use in the firm is not known
+ARTIKAL,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL,KOLICINA_IMA_DECIMALE,open,,,Meaning or use in the firm is not known
+ARTIKAL,OSNOVNA_ZAKONSKA_JED_MERE_ID,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL,ARTIKAL_LEK_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,DISTRIBUTER_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,SIFRA_KOD_DOBAVLJACA,open,,,Meaning or use in the firm is not known
+ARTIKAL,SIFRA_KOD_DISTRIBUTERA,open,,,Meaning or use in the firm is not known
+ARTIKAL,IMA_KARAKTERISTIKE,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_1,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_2,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_3,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_4,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_5,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_6,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_7,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_8,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_9,later,,,Catalogue details and web shop
+ARTIKAL,BREND_ID,later,,,Catalogue details and web shop
+ARTIKAL,NAZIV_PRODUZENI,mapped,item.description,text,
+ARTIKAL,PLANIRANI_KOEFICIJENT_PRODAJE,later,,,Purchasing and stock limits
+ARTIKAL,RADNA_SIFRA,open,,,Meaning or use in the firm is not known
+ARTIKAL,ZA_WEB,later,,,Catalogue details and web shop
+ARTIKAL,NE_TREBA_NARUCIVATI,later,,,Purchasing and stock limits
+ARTIKAL,OBAVEZNI_PODACI_UPISANI,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL,OBAVEZNI_PODACI_OPIS_GRESKA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL,OSNOVNI_BARKOD,open,,,Meaning or use in the firm is not known
+ARTIKAL,KATEGORIJA_ARTIKLA_POD_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,OSNOV_ZA_NARUCIVANJE,later,,,Purchasing and stock limits
+ARTIKAL,SERIJSKI_BROJEVI_SU_BROJEVI,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL,CAS_NR,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,EINECS_NR,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,HS_CODE,later,,,"Import, foreign currency and landed cost"
+ARTIKAL,VREME_ISPORUKE_ZA_KUPCA,later,,,Delivery and routes
+ARTIKAL,VREME_ISPORUKE_KOD_DOBAVLJACA,later,,,Delivery and routes
+ARTIKAL,MIN_KOL_ZA_NARUCIVANJE_KUPAC,later,,,Purchasing and stock limits
+ARTIKAL,MIN_KOL_ZA_NARUCIVANJE_DOB,later,,,Purchasing and stock limits
+ARTIKAL,SIGURNOST,open,,,Meaning or use in the firm is not known
+ARTIKAL,BROJ_REVIZIJE_NORMATIVA,later,,,Catalogue details and web shop
+ARTIKAL,DATUM_REVIZIJE_NORMATIVA,later,,,Catalogue details and web shop
+ARTIKAL,ARTIKAL_IZDVOJENA_SLIKA_ID,later,,,Catalogue details and web shop
+ARTIKAL,ARTIKAL_IZDVOJENA_SLIKA_ID_1,later,,,Catalogue details and web shop
+ARTIKAL,ARTIKAL_IZDVOJENA_SLIKA_ID_2,later,,,Catalogue details and web shop
+ARTIKAL,ARTIKAL_IZDVOJENA_SLIKA_ID_3,later,,,Catalogue details and web shop
+ARTIKAL,ARTIKAL_IZDVOJENA_SLIKA_ID_4,later,,,Catalogue details and web shop
+ARTIKAL,ZA_IZVESTAJ_01_NIJE_BITAN,open,,,Meaning or use in the firm is not known
+ARTIKAL,ZA_IZVESTAJ_02_NIJE_BITAN,open,,,Meaning or use in the firm is not known
+ARTIKAL,ZA_IZVESTAJ_03_NIJE_BITAN,open,,,Meaning or use in the firm is not known
+ARTIKAL,ZA_IZVESTAJ_04_NIJE_BITAN,open,,,Meaning or use in the firm is not known
+ARTIKAL,ZA_IZVESTAJ_05_NIJE_BITAN,open,,,Meaning or use in the firm is not known
+ARTIKAL,POTREBAN_ZA_KNJIGU_SANKA,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,ARTIKAL_ID_IZ_NARUDZBENICE,open,,,Meaning or use in the firm is not known
+ARTIKAL,GODINA_PROIZVODNJE,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,GODINA_PRESTANKA_PROIZVODNJE,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,DODATNI_TXT_PODATAK_01,open,,,Meaning or use in the firm is not known
+ARTIKAL,DODATNI_TXT_PODATAK_02,open,,,Meaning or use in the firm is not known
+ARTIKAL,DODATNI_TXT_PODATAK_03,open,,,Meaning or use in the firm is not known
+ARTIKAL,DODATNI_TXT_PODATAK_04,open,,,Meaning or use in the firm is not known
+ARTIKAL,DODATNI_TXT_PODATAK_05,open,,,Meaning or use in the firm is not known
+ARTIKAL,REFERENETNA_VP_CENA,later,,,"Pricing, rebates and promotions"
+ARTIKAL,REFERENTNA_VP_CENA,later,,,"Pricing, rebates and promotions"
+ARTIKAL,REFERENTNA_MP_CENA,later,,,"Pricing, rebates and promotions"
+ARTIKAL,REFERENTNA_GOT_PR_CENA,later,,,"Pricing, rebates and promotions"
+ARTIKAL,REFERENTNA_PLANSKA_CENA,later,,,"Pricing, rebates and promotions"
+ARTIKAL,REFERENTNA_NAB_CENA_BEZ_P,later,,,"Pricing, rebates and promotions"
+ARTIKAL,REFERENTNA_NAB_CENA_SA_P,later,,,"Pricing, rebates and promotions"
+ARTIKAL,KARAK_10,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_11,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_12,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_13,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_14,later,,,Catalogue details and web shop
+ARTIKAL,KARAK_15,later,,,Catalogue details and web shop
+ARTIKAL,POTREBAN_ZA_ONLINE_PRODAJU,later,,,Catalogue details and web shop
+ARTIKAL,POS_PISATI_NAZIV_ISPOD_SLIKE,later,,,Till and fiscal receipts
+ARTIKAL,TEKST_ZA_ISPIS_ISPOD_SLIKE,later,,,Catalogue details and web shop
+ARTIKAL,OBJEKAT_TIP_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,OBJEKAT_KATEGORIJA_ID,open,,,Meaning or use in the firm is not known
+ARTIKAL,ARTIKAL_SEZONA_ID,later,,,Catalogue details and web shop
+ARTIKAL,FELER,open,,,Meaning or use in the firm is not known
+ARTIKAL,BROJ_SASIJE,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,BROJ_MOTORA,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,SNAGA_MOTORA,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,ZAPREMINA_MOTORA,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,MASA,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,BROJ_VRATA_BROJ_SEDISTA,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,ARTIKAL_VOZILO_MARKA_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,ARTIKAL_VOZILO_MODEL_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,ARTIKAL_VOZILO_BOJA_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,ARTIKAL_VOZILO_VRSTA_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,ARTIKAL_VOZILO_STAROST_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,REGISTRACIJA,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ARTIKAL,KATALOSKI_BROJ,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL,ARTIKAL_PREFERENCIJ_POREKLO_ID,later,,,"Import, foreign currency and landed cost"
+ARTIKAL_BARKOD,ID,mapped,import_map.source_id,custom,The barcode itself is the key
+ARTIKAL_BARKOD,ARTIKAL_ID,mapped,item_barcode.item_id,same,
+ARTIKAL_BARKOD,BARKOD,mapped,item_barcode.barcode,text,
+ARTIKAL_BARKOD,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_BARKOD,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_BARKOD,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_BARKOD,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_BARKOD,NE_KORISTI_SE,read,,custom,Retired barcodes are not loaded
+ARTIKAL_BARKOD,PODRAZUMVENA_VREDNOST,mapped,item_barcode.is_primary,flag,
+ARTIKAL_TARIFA,ID,mapped,import_map.source_id,custom,Key is item and date
+ARTIKAL_TARIFA,ARTIKAL_ID,mapped,item_tax.item_id,same,
+ARTIKAL_TARIFA,TARIFA_ID,mapped,item_tax.tax_category_id,same,
+ARTIKAL_TARIFA,OD_DATUMA,mapped,item_tax.valid_from,same,
+ARTIKAL_TARIFA,DO_DATUMA,open,,,Meaning or use in the firm is not known
+ARTIKAL_TARIFA,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_TARIFA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_TARIFA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_TARIFA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_PAKOVANJA,ID,mapped,import_map.source_id,custom,Key is the item
+ARTIKAL_PAKOVANJA,ARTIKAL_ID,mapped,item_packaging.item_id,same,
+ARTIKAL_PAKOVANJA,U_JEDINICI_MERE,mapped,item_packaging.pieces_per_unit,same,
+ARTIKAL_PAKOVANJA,U_PAKETU,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,U_PALETI,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,U_KOMERCIJALNOM_PAKOVANJU,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,TEZINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,ZAPREMINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,TEZINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,ZAPREMINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,TEZINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,ZAPREMINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_PAKOVANJA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_PAKOVANJA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_PAKOVANJA,TEZINA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,ZAPREMINA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,TEZINA_KOM_PAK,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,ZAPREMINA_KOM_PAK,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,KOEFICIJENT_UTOVARA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,KOEFICIJENT_IZRADE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,U_OSNOVNOJ_ZAKONSKOJ_JMERE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,OSNOVNA_ZAKONSKA_JMERE_ID,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,KOM_PAK_U_PAKETU,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,KOM_PAK_NA_OSNOVI_PALETE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,KOM_PAK_NA_PALETI_UKUPNO,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,PAKETA_NA_OSNOVI_PALETE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,PAKETA_NA_PALETI_UKUPNO,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_PAKOVANJA,REDOVA_PAKETA_NA_PALETI,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,ID,mapped,import_map.source_id,custom,Key is item and property
+ARTIKAL_DIMENZIJE,ARTIKAL_ID,mapped,item_attribute.item_id,custom,One row for each filled dimension
+ARTIKAL_DIMENZIJE,DUZINA,mapped,item_attribute.LENGTH,custom,Unit of length is an open question
+ARTIKAL_DIMENZIJE,SIRINA,mapped,item_attribute.WIDTH,custom,Unit of length is an open question
+ARTIKAL_DIMENZIJE,VISINA,mapped,item_attribute.HEIGHT,custom,Unit of length is an open question
+ARTIKAL_DIMENZIJE,DUZINA_KOMADA,open,,,Meaning or use in the firm is not known
+ARTIKAL_DIMENZIJE,SIRINA_KOMADA,open,,,Meaning or use in the firm is not known
+ARTIKAL_DIMENZIJE,VISINA_KOMADA,open,,,Meaning or use in the firm is not known
+ARTIKAL_DIMENZIJE,DUZINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,SIRINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,VISINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,DUZINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,SIRINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,VISINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,NAPOMENA,open,,,Meaning or use in the firm is not known
+ARTIKAL_DIMENZIJE,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_DIMENZIJE,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_DIMENZIJE,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ARTIKAL_DIMENZIJE,PRECNIK,open,,,Meaning or use in the firm is not known
+ARTIKAL_DIMENZIJE,POLUPRECNIK,open,,,Meaning or use in the firm is not known
+ARTIKAL_DIMENZIJE,BROJ_ZUBA_MEHANIKA,open,,,Meaning or use in the firm is not known
+ARTIKAL_DIMENZIJE,DUZINA_KOM_PAK,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,SIRINA_KOM_PAK,later,,,"Warehouse, packaging and serial numbers"
+ARTIKAL_DIMENZIJE,VISINA_KOM_PAK,later,,,"Warehouse, packaging and serial numbers"
+POSLOVNI_PARTNER,ID,mapped,partner.id,same,
+POSLOVNI_PARTNER,MESTO_ID,later,,,Town of the address (ACIS key to MESTO); with addresses and contacts
+POSLOVNI_PARTNER,NAZIV,mapped,partner.name,text,
+POSLOVNI_PARTNER,ULICA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,BROJ_ULICE,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,PIB,mapped,partner.tax_number,text,
+POSLOVNI_PARTNER,MATICNI_BROJ,mapped,partner.registration_number,text,
+POSLOVNI_PARTNER,MARZA,later,,,"Pricing, rebates and promotions"
+POSLOVNI_PARTNER,RABAT,later,,,"Pricing, rebates and promotions"
+POSLOVNI_PARTNER,U_PDVU,mapped,partner.is_vat_registered,flag,
+POSLOVNI_PARTNER,STRANI,mapped,partner.is_foreign,flag,
+POSLOVNI_PARTNER,DELATNOST_ID,later,,,Accounting and statutory books
+POSLOVNI_PARTNER,KONTO_DOB,opening,,,Opening state: an account of one partner alone tells whose amount it is
+POSLOVNI_PARTNER,KONTO_KUP,opening,,,Opening state: an account of one partner alone tells whose amount it is
+POSLOVNI_PARTNER,VLASNIK,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,VRSTA_PRAVNOG_LICA_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,ROK_PLACANJA,later,,,Payments and advances
+POSLOVNI_PARTNER,PDV_BROJ,later,,,VAT and electronic documents
+POSLOVNI_PARTNER,NAPOMENA,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,POLJOPRIVREDNIK,mapped,partner.is_farmer,flag,
+POSLOVNI_PARTNER,STALNI_RABAT_NA_SVE,later,,,"Pricing, rebates and promotions"
+POSLOVNI_PARTNER,MARZA_NA_NAB_CENU,later,,,"Pricing, rebates and promotions"
+POSLOVNI_PARTNER,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,OTKLJUCAN,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,LINIJA_ID,later,,,Delivery and routes
+POSLOVNI_PARTNER,LINIJA_2_ID,later,,,Delivery and routes
+POSLOVNI_PARTNER,LINIJA_3_ID,later,,,Delivery and routes
+POSLOVNI_PARTNER,VANBILANSNO_ZADUZITI,later,,,Accounting and statutory books
+POSLOVNI_PARTNER,CENOVNIK_ID,mapped,partner_price_list.price_list_id,custom,"The list this partner uses, only at the site of the list"
+POSLOVNI_PARTNER,FAKTURE_PO_OBJEKTU,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,NE_PLACA_PDV,later,,,VAT and electronic documents
+POSLOVNI_PARTNER,ZAKON_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,NAPOMENA_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,FAKTURE_VAN_PERIODA,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,IMA_PREPOR_MP_MARZE,later,,,"Pricing, rebates and promotions"
+POSLOVNI_PARTNER,IOS_ULAZ_NE_TREBA,later,,,Accounting and statutory books
+POSLOVNI_PARTNER,IOS_IZLAZ_NE_TREBA,later,,,Accounting and statutory books
+POSLOVNI_PARTNER,LANAC_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,KANAL_PRODAJE_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,PP_KATEGORIJA_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,REGISTARSKI_BROJ,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,KUPAC_ROK_PLACANJA,later,,,Payments and advances
+POSLOVNI_PARTNER,DOBAV_ROK_PLACANJA,later,,,Payments and advances
+POSLOVNI_PARTNER,KREDIT,later,,,Accounting and statutory books
+POSLOVNI_PARTNER,KREDIT_LIMIT,later,,,Accounting and statutory books
+POSLOVNI_PARTNER,EU_REG_KOD,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,LATITUDA,later,,,Delivery and routes
+POSLOVNI_PARTNER,LONGITUDA,later,,,Delivery and routes
+POSLOVNI_PARTNER,RADIUS,later,,,Delivery and routes
+POSLOVNI_PARTNER,DISTRIBUTER,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,INDIREKTNI_DISTRIBUTER,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,SUPER_DISTRIBUTER,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,PRODAJA_NA_TERENU,later,,,Delivery and routes
+POSLOVNI_PARTNER,AKTIVAN,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,RANG_CENE_U_CENOVNIKU,mapped,partner_price_list.tier,custom,"2 and 3 as they are; 0, negative or empty means the first price; others are listed (BR-PRC-008)"
+POSLOVNI_PARTNER,KONTAKT_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,PREFIKS_DOB,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,SUFIKS_DOB,later,,,Till and fiscal receipts
+POSLOVNI_PARTNER,PREFIKS_KUP,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,SUFIKS_KUP,later,,,Till and fiscal receipts
+POSLOVNI_PARTNER,PP_GRUPA_ID,mapped,partner.partner_group_id,ref,
+POSLOVNI_PARTNER,STARA_SIFRA,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,NE_KORISTI_SE,mapped,partner.is_active,not_flag,
+POSLOVNI_PARTNER,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,ZAKLJUCAN,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,TOLERANCIJA_KASNJENJA_KUP,later,,,Payments and advances
+POSLOVNI_PARTNER,TOLERANCIJA_KASNJENJA_DOB,later,,,Payments and advances
+POSLOVNI_PARTNER,REDOSLED,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,REDOSLED_2,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,REDOSLED_3,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,LINIJA_OTKUPA,later,,,Delivery and routes
+POSLOVNI_PARTNER,REDOSLED_LINIJA_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,LINIJA_2_OTKUPA,later,,,Delivery and routes
+POSLOVNI_PARTNER,REDOSLED_LINIJA_2_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,LINIJA_3_OTKUPA,later,,,Delivery and routes
+POSLOVNI_PARTNER,REDOSLED_LINIJA_3_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+POSLOVNI_PARTNER,PP_GRUPA_POD_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,PP_VRSTA_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,NAZIV_SKRACENI,later,,,"Printing, languages and files"
+POSLOVNI_PARTNER,OPISNA_SIFRA_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,KUPAC_NACIN_PLACANJA_ID,later,,,Payments and advances
+POSLOVNI_PARTNER,DOBAV_NACIN_PLACANJA_ID,later,,,Payments and advances
+POSLOVNI_PARTNER,DOBAVLJAC_PERIOD_NARUCIVANJA,later,,,Purchasing and stock limits
+POSLOVNI_PARTNER,DOBAVLJAC_ROK_ISPORUKE,later,,,Delivery and routes
+POSLOVNI_PARTNER,KUPAC_PERIOD_NARUCIVANJA,later,,,Purchasing and stock limits
+POSLOVNI_PARTNER,KUPAC_ROK_ISPORUKE,later,,,Delivery and routes
+POSLOVNI_PARTNER,ZGRADA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,SPRAT_U_ZGRADI,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,BROJ_U_ZGRADI,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,NASELJE_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+POSLOVNI_PARTNER,NAZIV_PRODUZENI,later,,,"Printing, languages and files"
+POSLOVNI_PARTNER,TIP_IDENTIFIKACIJE,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,BROJ_POLJOPRIV_GAZDINSTVA,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,NAZIV_POLJOPRIV_GAZDINSTVA,later,,,"Printing, languages and files"
+POSLOVNI_PARTNER,IDENTIFIKACIJA_VRSTA_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,GLN_OSNOVNI,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,LOKALNI_KOD,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,BANNER,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,STATUS,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,ID,mapped,partner_address.id,same,
+PP_OBJEKAT,PP_ID,mapped,partner_address.partner_id,same,
+PP_OBJEKAT,VRSTA_OBJEKTA_ID,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,NAZIV,mapped,partner_address.name,text,
+PP_OBJEKAT,MESTO_ID,later,,,Town of the address (ACIS key to MESTO); with addresses and contacts
+PP_OBJEKAT,ULICA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,BROJ_ULICE,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,KONTAKT_OSOBA,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,NAPOMENA,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,LINIJA_ID,later,,,Delivery and routes
+PP_OBJEKAT,REDOSLED,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,LINIJA_2_ID,later,,,Delivery and routes
+PP_OBJEKAT,REDOSLED_2,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,LINIJA_3_ID,later,,,Delivery and routes
+PP_OBJEKAT,REDOSLED_3,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,CENOVNIK,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,OBJEKAT_ID,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,NACIN_PLACANJA_ID,later,,,Payments and advances
+PP_OBJEKAT,AGENT_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,PP_ID_GOTOVINSKO_PLACANJE,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,OBJEKAT_ID_GOTOVINSKO_PLACANJE,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,LINIJA_OTKUPA_ID,later,,,Delivery and routes
+PP_OBJEKAT,REDOSLED_LINIJA_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,LINIJA_2_OTKUPA_ID,later,,,Delivery and routes
+PP_OBJEKAT,REDOSLED_LINIJA_2_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,LINIJA_3_OTKUPA_ID,later,,,Delivery and routes
+PP_OBJEKAT,REDOSLED_LINIJA_3_OTKUPA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+PP_OBJEKAT,RANG_CENE_U_CENOVNIKU,later,,,"Pricing, rebates and promotions"
+PP_OBJEKAT,ROK_PLACANJA,later,,,Payments and advances
+PP_OBJEKAT,KUPAC_ROK_PLACANJA,later,,,Payments and advances
+PP_OBJEKAT,DOBAV_ROK_PLACANJA,later,,,Payments and advances
+PP_OBJEKAT,KUPAC_NACIN_PLACANJA_ID,later,,,Payments and advances
+PP_OBJEKAT,DOBAV_NACIN_PLACANJA_ID,later,,,Payments and advances
+PP_OBJEKAT,ZGRADA_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,SPRAT_U_ZGRADI,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,BROJ_U_ZGRADI,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,NASELJE_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+PP_OBJEKAT,SIFRA,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,STARA_SIFRA,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,SIFRA_U_TUDJEM_SISTEMU,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,GLN,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,LOKALNI_KOD,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,BANNER,open,,,Meaning or use in the firm is not known
+PP_OBJEKAT,STATUS,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,ID,mapped,document_kind.id,same,
+VRSTA_DOKUMENTA,NAZIV,read,,custom,Shown in the list of held kinds; the name comes from the crosswalk
+VRSTA_DOKUMENTA,TIP_DOKUMENTA,derived,,,"The crosswalk goes by kind, not by type"
+VRSTA_DOKUMENTA,TREBA_KNJIGA,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NAZIV_ZA_KORISNIKA,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,MODUL_ID,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,PODPROGRAM_ID,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,FIN_NALOG_GRUPA_ID,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NE_KORISTI_SE,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,KNJIZITI_U_FIN_NALOG,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,RM_DOKUMENT,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,TABELA_VRSTA_ID,read,,custom,Kinds whose lines are not in table 3 (DNEVNIK) are held back
+VRSTA_DOKUMENTA,OBAVEZAN_SERIJSKI_BROJ,later,,,"Warehouse, packaging and serial numbers"
+VRSTA_DOKUMENTA,DOKUMENT_UPOTREBA,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,NOMENKLATURA_NA_NIVOU_FIRME,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,UKLJUCI_PREFIKS,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,UKLJUCI_SUFIKS,later,,,Till and fiscal receipts
+VRSTA_DOKUMENTA,KORISTI_SE_TABELA_ZAGLAVLJE,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,TRGOVACKA_KNJIGA,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,KEPU_KNJIGA,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NOMENKLATURA_NA_NIVOU_DANA,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,KNJIGA_PRIHODA_I_RASHODA,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NOMENKLATURA_NA_NIVOU_PORTFOLIO,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NOMENKLATURA_ZA_KES_PLACANJE,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+VRSTA_DOKUMENTA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+VRSTA_DOKUMENTA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+VRSTA_DOKUMENTA,KORISTITI_ZA_POREDJENJE_KOL,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,LIMIT_ZA_PRIKAZ_DOK,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,FIN_NALOG_GRUPA_ID_GOT,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,MARZA_U_DOKUMENTU_UVEK_NULA,later,,,"Pricing, rebates and promotions"
+VRSTA_DOKUMENTA,BR_DOK_NE_FORMIRATI_PO_OBJEKTU,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,POTREBNO_JE_PRATITI_STATUS_DOK,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,UPIS_DETALJA_JE_POS_SISTEM,later,,,Till and fiscal receipts
+VRSTA_DOKUMENTA,NEOPHODNA_CENA_U_CENOVNIKU,later,,,"Pricing, rebates and promotions"
+VRSTA_DOKUMENTA,DOZVOLITI_DVA_ISTA_ARTIKLA,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,GRUPSANJE_ARTIKALA_JE_DRUGACIJE,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,NEOPHODNA_PLANSKA_CENA,later,,,"Pricing, rebates and promotions"
+VRSTA_DOKUMENTA,NE_MOZE_ISTA_OTPRMENICA,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,NE_MOZE_ISTI_BROJ_DOKUMENTA_PP,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,NE_MOZE_ISTA_OTPRMENICA_I_PP,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,NE_MOZE_ISTI_BROJ_DOK_PP_I_PP,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,NAPOMENE_ZA_PDV_U_KIR_ID,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NAPOMENE_ZA_PDV_U_KPR_ID,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,AZUR_NAB_C_VAR_IZBORA_IZVOR_DOK,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,AZUR_NAB_C_VAR_UPISA_CENE_U_DOK,later,,,"Pricing, rebates and promotions"
+VRSTA_DOKUMENTA,KRIERANJEM_AZURIRATI_NAB_CENE,later,,,"Pricing, rebates and promotions"
+VRSTA_DOKUMENTA,OZNAKA_DOK_ZA_NEGOTOVINSKA_DOK,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,OZNAKA_DOK_ZA_GOTOVINSKA_DOK,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,DOZVOLITI_ISTI_BROJ_DOKUMENTA,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,ZA_POS_KORISTITI_KAO_OST_DOK,later,,,Till and fiscal receipts
+VRSTA_DOKUMENTA,NAZIV_BOSANSKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_CRNOGORSKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_HRVATSKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_MAKEDONSKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_TURSKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_ENGLESKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_NEMACKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_ALBANSKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_SLOVENACKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,NAZIV_BUGARSKI_JEZIK,later,,,"Printing, languages and files"
+VRSTA_DOKUMENTA,PROMENE_U_DOK_MENJAJU_ZALIHE,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,POTREBNI_PODACI_O_ELEMENTIMA,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,POCETAK_BROJ_DOK_JE_GODINA,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,UVEK_PROKNJIZITI_DOKUMENT,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NACIN_PLACANJA_ID_ZA_WEB,later,,,Catalogue details and web shop
+VRSTA_DOKUMENTA,MEDJUNARODNA_OZNAKA_DOKUMENTA,later,,,VAT and electronic documents
+VRSTA_DOKUMENTA,ZA_KOND_GRUPISI_ART_PO_NABCENI,open,,,Meaning or use in the firm is not known
+VRSTA_DOKUMENTA,KORISTI_SE_KREIRANJE_IZ_SEFA,later,,,VAT and electronic documents
+VRSTA_DOKUMENTA,UPISATI_U_POJED_EVID_PDV_A,later,,,VAT and electronic documents
+VRSTA_DOKUMENTA,UPISATI_U_ZBIRNU_EVID_PDV_A,later,,,VAT and electronic documents
+VRSTA_DOKUMENTA,IZL_RABAT_RACUNAJ_NA_CENU_SA_P,later,,,"Pricing, rebates and promotions"
+VRSTA_DOKUMENTA,UL_RABAT_RACUNAJ_NA_CENU_SA_P,later,,,"Pricing, rebates and promotions"
+VRSTA_DOKUMENTA,POLJE_SERIJA_PRENETI_U_SL_RED,later,,,"Warehouse, packaging and serial numbers"
+VRSTA_DOKUMENTA,NAPOMENE_ZA_EEPP_U_KPR_ID,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,NAPOMENE_ZA_EEPP_U_KIR_ID,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,U_ZAGLAVLJU_DOK_NEOPHODNA_EEPP,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,U_ZAGLAVLJU_DOK_NEOPHODAN_POPDV,later,,,Accounting and statutory books
+VRSTA_DOKUMENTA,POTREBNI_PODACI_O_REZERVACIJAMA,open,,,Meaning or use in the firm is not known
+CENOVNIK,ID,mapped,import_map.source_id,custom,Lists of one site become one list with dates
+CENOVNIK,BROJ_CENOVNIKA,read,,custom,"On the same day the list with the higher number wins, as when ACIS prices a sale"
+CENOVNIK,DATUM,mapped,price_list_entry.valid_from,custom,The start of validity
+CENOVNIK,OBJEKAT_ID,mapped,site_price_list.site_id,custom,One list for each site
+CENOVNIK,STRANA_VALUTA,mapped,price_list_entry.currency_code,custom,ACIS does not say which currency; crosswalk
+CENOVNIK,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+CENOVNIK,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+CENOVNIK,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+CENOVNIK,VRSTA_DOKUMENTA_ID,open,,,Meaning or use in the firm is not known
+CENOVNIK,ZAKLJUCAN,open,,,Meaning or use in the firm is not known
+CENOVNIK,PROKNJIZEN,later,,,Accounting and statutory books
+CENOVNIK,NE_KORISTITI_SE_U_DOKUMENTU,read,,custom,Held back for review
+CENOVNIK,NAPOMENA,open,,,Meaning or use in the firm is not known
+CENOVNIK,ZA_ARTIKAL_POD,read,,custom,Prices of sub-items are not in the core
+CENOVNIK,NACIN_PLACANJA_ID,read,,custom,"With parameter 171 or 172 on, ACIS keeps lists for each payment method; all lists are then held back"
+CENOVNIK,KURS,later,,,"Import, foreign currency and landed cost"
+CENOVNIK_DNEVNIK,ID,mapped,import_map.source_id,custom,"Key is list, item, tier and date"
+CENOVNIK_DNEVNIK,CENOVNIK_ID,mapped,price_list_entry.price_list_id,custom,Through import_map
+CENOVNIK_DNEVNIK,ARTIKAL_ID,mapped,price_list_entry.item_id,custom,Checked by R6
+CENOVNIK_DNEVNIK,CENA_SA_P,mapped,price_list_entry.price_gross,custom,Tier 1; checked by R6
+CENOVNIK_DNEVNIK,CENA_BEZ_P,mapped,price_list_entry.price_net,custom,Tier 1; checked by R6
+CENOVNIK_DNEVNIK,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+CENOVNIK_DNEVNIK,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+CENOVNIK_DNEVNIK,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+CENOVNIK_DNEVNIK,CENA_2_SA_P,mapped,price_list_entry.price_gross,custom,Tier 2; checked by R6
+CENOVNIK_DNEVNIK,CENA_2_BEZ_P,mapped,price_list_entry.price_net,custom,Tier 2; checked by R6
+CENOVNIK_DNEVNIK,CENA_3_SA_P,mapped,price_list_entry.price_gross,custom,Tier 3; checked by R6
+CENOVNIK_DNEVNIK,CENA_3_BEZ_P,mapped,price_list_entry.price_net,custom,Tier 3; checked by R6
+CENOVNIK_DNEVNIK,ARTIKAL_POD_ID,read,,custom,Not zero: held back
+ZAGLAVLJE,ID,mapped,document.id,same,
+ZAGLAVLJE,VRSTA_DOKUMENTA_ID,mapped,document.document_kind_id,same,
+ZAGLAVLJE,BROJ_DOKUMENTA,mapped,document.display_number,custom,"Prefix, number and suffix joined; repeated numbers are listed"
+ZAGLAVLJE,OZNAKA_DOK,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,POSLOVNI_PARTNER_ID,mapped,document.partner_id,ref,
+ZAGLAVLJE,ADRESA_PP_ID,mapped,document.partner_address_id,ref,
+ZAGLAVLJE,OBJEKAT_ID,mapped,document.site_id,same,
+ZAGLAVLJE,RADNA_JEDINICA_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,DATUM_DOKUMENTA,mapped,document.document_date,same,
+ZAGLAVLJE,DATUM_KNJIZENJA,mapped,document.posting_date,same,
+ZAGLAVLJE,DATUM_PROMETA,mapped,document.supply_date,same,
+ZAGLAVLJE,BROJ_DOKUMENTA_PP,mapped,document.external_number,text,
+ZAGLAVLJE,DATUM_DOK_PP,mapped,document.external_date,same,
+ZAGLAVLJE,OTPREMNICA,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,DATUM_OTPREMNICE,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,ZBIRNI_RABAT1,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,IZNOS_RABATA_1,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,ZBIRNI_RABAT2,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,IZNOS_RABATA_2,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,RABAT2_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,ZBIRNI_RABAT3,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,IZNOS_RABATA_3,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,RABAT3_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,NACIN_PLACANJA_ID,mapped,document.payment_method_id,ref,
+ZAGLAVLJE,ZAKLJUCAN,mapped,import_document_flags.locked,same,
+ZAGLAVLJE,DATUM_PLACANJA,later,,,Payments and advances
+ZAGLAVLJE,NALOG_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,OTVOREN,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,KURS,mapped,document.exchange_rate,custom,"Only for a foreign document, which is held back without it. Direction is open (question 18)"
+ZAGLAVLJE,POKLON,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,TRANSPORT_ID,later,,,Delivery and routes
+ZAGLAVLJE,MEHANIZACIJA_ID,later,,,Delivery and routes
+ZAGLAVLJE,DONACIJA,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,IZ_PROSLE_GODINE,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,SOPSTVENE_POTREBE,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,AVANS,later,,,Payments and advances
+ZAGLAVLJE,PROJEKAT_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,PDV_SE_MOZE_ODBITI,later,,,VAT and electronic documents
+ZAGLAVLJE,ZAGLAVLJE_ID,mapped,document_link.to_document_id,custom,Transfer or derived document; other meanings are open
+ZAGLAVLJE,NAPOMENA,mapped,document.note,text,
+ZAGLAVLJE,INTERNI_DOK,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,INT_OBJEKAT_ID,mapped,document.counter_site_id,ref,
+ZAGLAVLJE,OBJEKAT_POD_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,INT_OBJEKAT_POD_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,PROFITNI_CENTAR_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,PROFITNI_CENTAR_POD_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,MESTO_TROSKA_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,MESTO_TROSKA_POD_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,PORTFOLIO_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,PORTFOLIO_POD_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,RADNA_JEDINICA_POD_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE,PREFIKS,mapped,document.display_number,custom,See BROJ_DOKUMENTA
+ZAGLAVLJE,SUFIKS,mapped,document.display_number,custom,See BROJ_DOKUMENTA
+ZAGLAVLJE,RADNI_NALOG_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,STORNO,mapped,import_document_flags.reversed,same,
+ZAGLAVLJE,VALUTA_ID,mapped,document.currency_code,custom,Crosswalk; the default is 0 in the final and 1 in the initial set
+ZAGLAVLJE,PROKNJIZEN,mapped,import_document_flags.booked,same,
+ZAGLAVLJE,KONTAKT_ID,opening,,,Opening state: an order or amount of a contact without a partner is reported; contacts are not modelled
+ZAGLAVLJE,FIKSNA_MARZA,later,,,"Pricing, rebates and promotions"
+ZAGLAVLJE,ROK_PLACANJA,mapped,document.due_date,custom,Document date plus days
+ZAGLAVLJE,PDV_SE_PLACA,later,,,VAT and electronic documents
+ZAGLAVLJE,RELATIVNO,mapped,import_document_flags.is_relative,same,
+ZAGLAVLJE,OBRADJEN,opening,,,Opening state: an order is open when this is 0; empty is held back
+ZAGLAVLJE,CENOVNIK_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,NACIN_ISPORUKE_ID,later,,,Delivery and routes
+ZAGLAVLJE,LINIJA_PRODAJE_ID,later,,,Delivery and routes
+ZAGLAVLJE,LINIJA_2_PRODAJE_ID,later,,,Delivery and routes
+ZAGLAVLJE,LINIJA_3_PRODAJE_ID,later,,,Delivery and routes
+ZAGLAVLJE,LINIJA_OTKUPA_ID,later,,,Delivery and routes
+ZAGLAVLJE,LINIJA_2_OTKUPA_ID,later,,,Delivery and routes
+ZAGLAVLJE,LINIJA_3_OTKUPA_ID,later,,,Delivery and routes
+ZAGLAVLJE,SMENA_ID,later,,,Till and fiscal receipts
+ZAGLAVLJE,VOZAC_ID,later,,,Delivery and routes
+ZAGLAVLJE,VOZIO_ID,later,,,Delivery and routes
+ZAGLAVLJE,ZATVOREN,mapped,import_document_flags.closed,same,
+ZAGLAVLJE,OBELEZEN,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE,ROK_ISPORUKE,later,,,Delivery and routes
+ZAGLAVLJE,AVANS_PROCENAT,opening,order_terms.advance_percent,,Opening state: agreed share of the advance
+ZAGLAVLJE,AVANS_IZNOS,opening,order_terms.advance_amount,,Opening state: agreed advance; compared with the booked one
+ZAGLAVLJE,DATUM_ISPORUKE,opening,order_terms.delivery_date,,Opening state: ACIS fills it with the day of entry when nobody enters it
+ZAGLAVLJE,MESTO_ISPORUKE_ID,later,,,Delivery and routes
+ZAGLAVLJE,ADRESA_ISPORUKE_ID,later,,,Delivery and routes
+ZAGLAVLJE,ADRESA_ISPORUKE_BROJ,later,,,Delivery and routes
+ZAGLAVLJE,STATUS_DOKUMENTA_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,NE_TREBA_KNJIGA,later,,,Accounting and statutory books
+ZAGLAVLJE,ID_VARIJANTE_PRENOSA_ZAGLAVLJA,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,ID_VARIJANTE_PRENOSA_DETALJA,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,PRAVNI_DOKUMENT_VRSTA_ID,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,ZAKUP_MESTO_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+ZAGLAVLJE,UPISATI_U_KNJIGU_KIR,later,,,Accounting and statutory books
+ZAGLAVLJE,NE_TREBA_UPISATI_U_KNJIGU_KIR,later,,,Accounting and statutory books
+ZAGLAVLJE,OBRAZAC_POPDV_RED_KIR,later,,,Accounting and statutory books
+ZAGLAVLJE,UPISATI_U_KNJIGU_KPR,later,,,Accounting and statutory books
+ZAGLAVLJE,NE_TREBA_UPISATI_U_KNJIGU_KPR,later,,,Accounting and statutory books
+ZAGLAVLJE,OBRAZAC_POPDV_RED_KPR,later,,,Accounting and statutory books
+ZAGLAVLJE,NAPOMENE_ZA_PDV_U_KNJIZI_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,NAPOMENE_ZA_PDV_U_KPR_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,NAPOMENE_ZA_PDV_U_KIR_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,VREME_ISPORUKE,later,,,Delivery and routes
+ZAGLAVLJE,PDV_SE_NE_MOZE_ODBITI,later,,,VAT and electronic documents
+ZAGLAVLJE,PDV_SE_NE_PLACA,later,,,VAT and electronic documents
+ZAGLAVLJE,DATUM_KONTROLE,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,VREME_KONTROLE,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,BARKOD_DOKUMENTA,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,PDV_IZUZECE_NAPOMENE_PDV_ID,later,,,VAT and electronic documents
+ZAGLAVLJE,NE_TREBA_U_CRF,later,,,VAT and electronic documents
+ZAGLAVLJE,PORESKA_OBAVEZA_ID,later,,,VAT and electronic documents
+ZAGLAVLJE,EFAKTURE_BROJ_UGOVORA,later,,,VAT and electronic documents
+ZAGLAVLJE,EFAKTURE_BROJ_NARUDZB_PONUDE,later,,,VAT and electronic documents
+ZAGLAVLJE,EFAKTURE_BR_OKVIRNOG_SPORAZUMA,later,,,VAT and electronic documents
+ZAGLAVLJE,EFAKTURE_SIFRA_OBJEKTA,later,,,VAT and electronic documents
+ZAGLAVLJE,EFAKTURE_INT_BR_ZA_RUTIRANJE,later,,,VAT and electronic documents
+ZAGLAVLJE,EFAKTURE_ID_LOKACIJE_ISPORUKE,later,,,VAT and electronic documents
+ZAGLAVLJE,ROK_ISPORUKE_OD,later,,,Delivery and routes
+ZAGLAVLJE,NE_TREBA_POSLATI_U_SEF,later,,,VAT and electronic documents
+ZAGLAVLJE,TREBA_POJEDINACNA_EVIDENCIJA,later,,,VAT and electronic documents
+ZAGLAVLJE,TREBA_ZBIRNA_EVIDENCIJA,later,,,VAT and electronic documents
+ZAGLAVLJE,DATUM_UGOVORA,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,DATUM_NARUDZBENICE,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,DATUM_OKVIRNOG_SPORAZUMA,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,NAPOMENE_ZA_EEPP_U_KPR_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,NAPOMENE_ZA_EEPP_U_KIR_ID,later,,,Accounting and statutory books
+ZAGLAVLJE,OBRAZAC_EEPP_RED_KPR,later,,,Accounting and statutory books
+ZAGLAVLJE,OBRAZAC_EEPP_RED_KIR,later,,,Accounting and statutory books
+DNEVNIK,ID,mapped,document_line.id,same,
+DNEVNIK,ZAGLAVLJE_ID,mapped,document_line.document_id,same,
+DNEVNIK,ARTIKAL_ID,mapped,document_line.item_id,same,
+DNEVNIK,ULAZ,mapped,document_line.quantity,custom,With direction IN; checked by R2 and R5
+DNEVNIK,IZLAZ,mapped,document_line.quantity,custom,With direction OUT; checked by R2 and R5
+DNEVNIK,FAK_CENA_BEZ_P,mapped,document_line.list_price_net,custom,Purchase side
+DNEVNIK,FAK_CENA_SA_P,mapped,document_line.list_price_gross,custom,Purchase side
+DNEVNIK,FAK_VRED_BEZ_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
+DNEVNIK,FAK_VRED_SA_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
+DNEVNIK,PROC_RAB1,mapped,document_line_discount.percent,custom,Step 1
+DNEVNIK,PROC_RAB2,mapped,document_line_discount.percent,custom,Step 2
+DNEVNIK,PROC_RAB3,mapped,document_line_discount.percent,custom,Step 3
+DNEVNIK,VRED_RAB1,mapped,document_line_discount.amount,custom,Step 1
+DNEVNIK,VRED_RAB2,mapped,document_line_discount.amount,custom,Step 2
+DNEVNIK,VRED_RAB3,mapped,document_line_discount.amount,custom,Step 3
+DNEVNIK,PROC_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK,VRED_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK,NAB_CENA_BEZ_P,mapped,document_line.unit_cost,same,In a stock count also list_price_net
+DNEVNIK,NAB_CENA_SA_P,mapped,document_line.list_price_gross,custom,Stock count only
+DNEVNIK,NAB_VRED_BEZ_P,mapped,document_line.cost_amount,same,In a stock count also net_amount
+DNEVNIK,NAB_VRED_SA_P,mapped,document_line.gross_amount,custom,Stock count only
+DNEVNIK,MARZA,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,PROD_CENA_BEZ_P,mapped,document_line.list_price_net,custom,Sales side
+DNEVNIK,PROD_CENA_SA_P,mapped,document_line.retail_price_gross,same,
+DNEVNIK,PROD_VRED_BEZ_P,mapped,document_line.net_amount,custom,Price change only: new value
+DNEVNIK,PROD_VRED_SA_P,mapped,document_line.retail_amount,same,
+DNEVNIK,TARIFA_ID,mapped,document_line.tax_category_id,custom,Sales side
+DNEVNIK,PLACENI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,PLACENI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,PLACENI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,PLACENI_PDV_ZBIRNO,mapped,document_line.vat_amount,custom,Purchase side
+DNEVNIK,PLACENI_PDV_POLJOP,read,,custom,"Not zero: the line is listed for review, because the compensation is inside the VAT amount"
+DNEVNIK,OBRACUNATI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,OBRACUNATI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,OBRACUNATI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,OBRACUNATI_PDV_POLJ,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,OBRACUNATI_PDV_ZBIRNO,mapped,document_line.vat_amount,custom,Sales side
+DNEVNIK,RACUN_PLACEN,later,,,Payments and advances
+DNEVNIK,GOST_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+DNEVNIK,STO_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+DNEVNIK,CENA_FORMIRANA,later,,,"Pricing, rebates and promotions"
+DNEVNIK,RABAT2_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK,RABAT3_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK,CARINSKA_OSNOVICA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK,CARINSKA_STOPA_ID,later,,,"Import, foreign currency and landed cost"
+DNEVNIK,CARINSKI_TROSAK,later,,,"Import, foreign currency and landed cost"
+DNEVNIK,PROC_CARINSKOG_TROSKA,later,,,Accounting and statutory books
+DNEVNIK,RELATIVNO,open,,,Meaning or use in the firm is not known
+DNEVNIK,FISKALNO,later,,,Till and fiscal receipts
+DNEVNIK,DATUM_ISTEKA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,SERIJA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,PLANSKA_CENA_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK,PLANSKA_CENA_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK,FAKT_CENA_EURO_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK,ROK_PLACANJA,later,,,Payments and advances
+DNEVNIK,PLANIRANA_KOL,later,,,Purchasing and stock limits
+DNEVNIK,ISPORUCENA_KOL,later,,,"Pricing, rebates and promotions"
+DNEVNIK,VRACENA_KOL,later,,,"Pricing, rebates and promotions"
+DNEVNIK,NARUCENA_KOL,later,,,Purchasing and stock limits
+DNEVNIK,VRED_RAZLIKA_U_CENI,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,FAK_C_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,FAK_C_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,FAK_V_BEZRAB_BEZP,mapped,document_line.net_amount,custom,Purchase side
+DNEVNIK,FAK_V_BEZRAB_SAP,mapped,document_line.gross_amount,custom,Purchase side
+DNEVNIK,PROD_C_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,PROD_C_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,PROD_V_BEZRAB_BEZP,mapped,document_line.net_amount,custom,Sales side; old value in a price change
+DNEVNIK,PROD_V_BEZRAB_SAP,mapped,document_line.gross_amount,custom,Sales side; old value in a price change
+DNEVNIK,KOLICINA,mapped,document_line.quantity,custom,Only when ULAZ and IZLAZ are 0
+DNEVNIK,PROJEKAT_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK,PROFITNI_CENTAR_ID,later,,,Accounting and statutory books
+DNEVNIK,PROFITNI_CENTAR_POD_ID,later,,,Accounting and statutory books
+DNEVNIK,MESTO_TROSKA_ID,later,,,Accounting and statutory books
+DNEVNIK,MESTO_TROSKA_POD_ID,later,,,Accounting and statutory books
+DNEVNIK,PORTFOLIO_ID,later,,,Accounting and statutory books
+DNEVNIK,PORTFOLIO_POD_ID,later,,,Accounting and statutory books
+DNEVNIK,RADNA_JEDINICA_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK,RADNA_JEDINICA_POD_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK,RADNI_NALOG_ID,later,,,Accounting and statutory books
+DNEVNIK,STORNO,open,,,Meaning or use in the firm is not known
+DNEVNIK,ZATVOREN,open,,,Meaning or use in the firm is not known
+DNEVNIK,ID_REDA_ZA_ZATVARANJE,open,,,Meaning or use in the firm is not known
+DNEVNIK,RADNIK_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+DNEVNIK,KOLICINA_U_PAKETIMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,KOLICINA_U_PALETAMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,KOLICINA_U_KOM_PAKOVANJIMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,ISKLJUCI_SVE_TRIGERE,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK,ARTIKAL_POD_ID,read,,custom,Not zero: the document is held back
+DNEVNIK,PROC_RAB4,mapped,document_line_discount.percent,custom,Step 4
+DNEVNIK,VRED_RAB4,mapped,document_line_discount.amount,custom,Step 4
+DNEVNIK,RABAT4_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK,PROC_RAB5,mapped,document_line_discount.percent,custom,Step 5
+DNEVNIK,VRED_RAB5,mapped,document_line_discount.amount,custom,Step 5
+DNEVNIK,RABAT5_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK,FAKT_CENA_EURO_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK,PROC_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
+DNEVNIK,IZNOS_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
+DNEVNIK,MARZA_NA_FAK_CENU,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,TARIFA_ULAZ_ID,mapped,document_line.tax_category_id,custom,Purchase and stock count side; empty stays empty and is listed
+DNEVNIK,FAKT_VRED_EURO_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK,FAKT_VRED_EURO_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK,FAK_C_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,FAK_V_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,FAK_C_EURO_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,FAK_V_EURO_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK,NAPOMENA,mapped,document_line.note,text,
+DNEVNIK,OSL_PROMET_SA_PRAVOM_NA_ODBPDV,later,,,VAT and electronic documents
+DNEVNIK,OSL_PROMET_BEZ_PRAVA_NA_ODBPDV,later,,,VAT and electronic documents
+DNEVNIK,OSLOBODJEN_PROMET,later,,,VAT and electronic documents
+DNEVNIK,NIJE_OSLOBODJEN_PROMET,later,,,VAT and electronic documents
+DNEVNIK,PROMET_U_INOSTRANSTVU,later,,,VAT and electronic documents
+DNEVNIK,NAPOMENE_ZA_PDV_U_KIR_ID,later,,,Accounting and statutory books
+DNEVNIK,NAPOMENE_ZA_PDV_U_KPR_ID,later,,,Accounting and statutory books
+DNEVNIK,OZNACITI_KAO_POSEBAN_PROMET,later,,,VAT and electronic documents
+DNEVNIK,OZNACENA_KOLICINA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,OZNAKA_PAKING_LISTE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,OZNAKA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,OZNAKA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,TEZINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,TEZINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,TEZINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,ZAPREMINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,ZAPREMINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,ZAPREMINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK,PDV_IZUZECE_NAPOMENE_PDV_ID,later,,,VAT and electronic documents
+TRENUTNO_STANJE,ID,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,ARTIKAL_ID,compared,stock_balance.item_id,custom,Compared by R2
+TRENUTNO_STANJE,OBJEKAT_ID,compared,stock_balance.site_id,custom,Compared by R2
+TRENUTNO_STANJE,PROD_CENA_BEZ_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROD_CENA_SA_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,NABAVNA_CENA_BEZ_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,NABAVNA_CENA_SA_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,FAKTURNA_CENA_BEZ_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,FAKTURNA_CENA_SA_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROSECNA_PROD_CENA_BEZ_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROSECNA_PROD_CENA_SA_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROSECNA_NAB_CENA_BEZ_P,compared,stock_balance.cost_amount,custom,Not loaded; compared by R3
+TRENUTNO_STANJE,PROSECNA_NAB_CENA_SA_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROSECNA_FAK_CENA_BEZ_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROSECNA_FAK_CENA_SA_P,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROSECAN_KURS,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,KOLICINA,compared,stock_balance.quantity,custom,Not loaded; compared by R2
+TRENUTNO_STANJE,UKUPAN_ULAZ,compared,stock_balance.quantity,custom,Not loaded; compared by R2
+TRENUTNO_STANJE,UKUPAN_IZLAZ,compared,stock_balance.quantity,custom,Not loaded; compared by R2
+TRENUTNO_STANJE,UKUPAN_ULAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,UKUPAN_IZLAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,MINIMALNA_ZALIHA,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,MAXIMALNA_ZALIHA,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,OPTIMALNO_OD,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,OPTIMALNO_DO,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,PLANSKA_CENA_BEZ_PDV,later,,,VAT and electronic documents
+TRENUTNO_STANJE,PLANSKA_CENA_SA_PDV,later,,,VAT and electronic documents
+TRENUTNO_STANJE,REZERVISANO_ULAZ,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,REZERVISANO_IZLAZ,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,REZERVISANO_ULAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,REZERVISANO_IZLAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,DOZVOLJENO_NEGATIVNO_STANJE,open,,,Meaning or use in the firm is not known
+TRENUTNO_STANJE,MARZU_PRIMENITI_NA_FAK_CENU,later,,,"Pricing, rebates and promotions"
+TRENUTNO_STANJE,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+TRENUTNO_STANJE,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+TRENUTNO_STANJE,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+TRENUTNO_STANJE,UOBICAJENA_MARZA,later,,,"Pricing, rebates and promotions"
+TRENUTNO_STANJE,MINIMALNA_MARZA,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,MAKSIMALNA_MARZA,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,UOBICAJENI_RABAT,later,,,"Pricing, rebates and promotions"
+TRENUTNO_STANJE,MINIMALNI_RABAT,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,MAKSIMALNI_RABAT,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,ROK_PLACANJA_OD_DOBAVLJACA,later,,,Payments and advances
+TRENUTNO_STANJE,ROK_PLACANJA_ZA_KUPCA,later,,,Payments and advances
+TRENUTNO_STANJE,NARUCENO_ULAZ,compared,,,Opening state: compared with the open orders
+TRENUTNO_STANJE,NARUCENO_IZLAZ,compared,,,Opening state: compared with the open orders
+TRENUTNO_STANJE,NARUCENO_ULAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,NARUCENO_IZLAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,CENOVNIK_CENA_BEZ_P,compared,price_list_entry,custom,Not loaded; compared by R6
+TRENUTNO_STANJE,CENOVNIK_CENA_SA_P,compared,price_list_entry,custom,Not loaded; compared by R6
+TRENUTNO_STANJE,CENOVNIK_CENA_2_BEZ_P,compared,price_list_entry,custom,Not loaded; compared by R6
+TRENUTNO_STANJE,CENOVNIK_CENA_2_SA_P,compared,price_list_entry,custom,Not loaded; compared by R6
+TRENUTNO_STANJE,CENOVNIK_CENA_3_BEZ_P,compared,price_list_entry,custom,Not loaded; compared by R6
+TRENUTNO_STANJE,CENOVNIK_CENA_3_SA_P,compared,price_list_entry,custom,Not loaded; compared by R6
+TRENUTNO_STANJE,CENA_IZ_CENOVNIKA_DRUGA_VALUTA,later,,,"Import, foreign currency and landed cost"
+TRENUTNO_STANJE,POSLEDNJA_ULAZNA_MARZA,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,PROSECNA_ULAZNA_MARZA,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,IZLAZ_MINIMALNO,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,IZLAZ_MAKSIMALNO,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,IZLAZ_OPTIMALNO_OD,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,IZLAZ_OPTIMALNO_DO,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,ULAZ_MINIMANLNO,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,ULAZ_MAKSIMALNO,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,ULAZ_OPTIMALNO_OD,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,ULAZ_OTPIMALNO_DO,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,MIN_KOLICINA_ZA_NARUCIVANJE,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,MAKS_KOLICINA_ZA_NARUCIVANJE,later,,,Purchasing and stock limits
+TRENUTNO_STANJE,REZERVISANO,compared,stock_reservation.quantity,custom,Not loaded; compared by R2
+TRENUTNO_STANJE,RASPOLOZIVO,compared,,custom,Balance less reserved; not stored
+PP_GRUPA,ID,mapped,partner_group.id,same,
+PP_GRUPA,NAZIV,mapped,partner_group.name,text,
+PP_GRUPA,TOLERANCIJA_KASNJENJA_KUP,later,,,Days of tolerance for late payment; receivables
+PP_GRUPA,TOLERANCIJA_KASNJENJA_DOB,later,,,Days of tolerance for late payment; payables
+PP_GRUPA,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+PP_GRUPA,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+PP_GRUPA,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+PP_GRUPA,PP_GRUPA_NAD_ID,open,,,Whether groups have a parent in the firm is not known
+AKCIJA_IZLAZ,ID,read,,,Joins the lines to their offer
+AKCIJA_IZLAZ,BROJ_AKCIJE,later,,,Number shown to people; not needed for the price
+AKCIJA_IZLAZ,DATUM,mapped,price_rule.decided_on,custom,The newest offer wins
+AKCIJA_IZLAZ,VRSTA_AKCIJE_ID,mapped,price_rule.scope,custom,"1 item, 5 item group, 10 all items; the others are held back"
+AKCIJA_IZLAZ,NOSIOC_AKCIJE,mapped,price_rule.audience,custom,"1 partner, 3 everyone, 4 partner group; the others are held back. NOSIOC_AKCIJE_ID in the initial set"
+AKCIJA_IZLAZ,OBJEKAT_ID,mapped,price_rule.site_id,custom,
+AKCIJA_IZLAZ,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ,NOSIOC_ID,mapped,price_rule.partner_id,custom,Or partner_group_id
+AKCIJA_IZLAZ,AKCIJA_USLOV_ID,mapped,price_rule.payment_method_id,custom,1 is the general condition
+AKCIJA_IZLAZ,NAPOMENA,mapped,price_rule.note,custom,
+AKCIJA_IZLAZ,PROKNJIZEN,open,,,ACIS does not look at it when it prices a sale
+AKCIJA_IZLAZ,ZAKLJUCAN,open,,,ACIS does not look at it when it prices a sale
+AKCIJA_IZLAZ,STRANA_VALUTA,mapped,price_rule.currency_code,custom,ACIS notes only that the currency is foreign
+AKCIJA_IZLAZ,NOSIOC_ID_NAZIV,derived,,,"Name of the holder, repeated"
+AKCIJA_IZLAZ_DNEVNIK,ID,mapped,price_rule.id,custom,
+AKCIJA_IZLAZ_DNEVNIK,AKCIJA_ID,read,,,Joins the line to its offer
+AKCIJA_IZLAZ_DNEVNIK,ID_ARTIKAL_PROIZ_DOB_GRUPA,mapped,price_rule.item_id,custom,Or item_group_id
+AKCIJA_IZLAZ_DNEVNIK,POCETAK_AKCIJE,mapped,price_rule.valid_from,custom,With OD_VREMENA
+AKCIJA_IZLAZ_DNEVNIK,KRAJ_AKCIJE,mapped,price_rule.valid_to,custom,With DO_VREMENA
+AKCIJA_IZLAZ_DNEVNIK,OD_KOLICINE,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,DO_KOLICINE,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,OD_IZNOSA,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,DO_IZNOSA,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,CENA_BEZ_P,mapped,price_rule.price_net,custom,0 is stored as no price
+AKCIJA_IZLAZ_DNEVNIK,CENA_SA_P,mapped,price_rule.price_gross,custom,0 is stored as no price
+AKCIJA_IZLAZ_DNEVNIK,RABAT,mapped,price_rule_discount.percent,custom,Step 1
+AKCIJA_IZLAZ_DNEVNIK,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ_DNEVNIK,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ_DNEVNIK,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ_DNEVNIK,DOZVOLJENA_ISPRAVKA_U_DOKUMENTU,open,,,Whether a clerk may change the price; a permission in the new system
+AKCIJA_IZLAZ_DNEVNIK,RABAT_2,mapped,price_rule_discount.percent,custom,Step 2
+AKCIJA_IZLAZ_DNEVNIK,RABAT_2_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 2
+AKCIJA_IZLAZ_DNEVNIK,RABAT_3,mapped,price_rule_discount.percent,custom,Step 3
+AKCIJA_IZLAZ_DNEVNIK,RABAT_3_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 3
+AKCIJA_IZLAZ_DNEVNIK,RABAT_4,mapped,price_rule_discount.percent,custom,Step 4
+AKCIJA_IZLAZ_DNEVNIK,RABAT_4_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 4
+AKCIJA_IZLAZ_DNEVNIK,RABAT_5,mapped,price_rule_discount.percent,custom,Step 5
+AKCIJA_IZLAZ_DNEVNIK,RABAT_5_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 5
+AKCIJA_IZLAZ_DNEVNIK,OD_VREMENA,mapped,price_rule.valid_from,custom,
+AKCIJA_IZLAZ_DNEVNIK,DO_VREMENA,mapped,price_rule.valid_to,custom,
+AKCIJA_USLOV,ID,read,,,1 is the general condition
+AKCIJA_USLOV,NAZIV,derived,,,Name of the condition
+AKCIJA_USLOV,USLOV_VREDNOST_ID,read,,,Key of the payment method
+AKCIJA_USLOV,TABELA_ZA_USLOV,read,,,Only NACIN_PLACANJA is loaded
+AKCIJA_USLOV,NAPOMENA,open,,,Meaning or use in the firm is not known
+AKCIJA_USLOV,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_USLOV,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_USLOV,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_USLOV,PRIORITET,open,,,Order of conditions when a document meets two; payment and delivery
+VRSTA_AKCIJE,ID,read,,,Kind of offer
+VRSTA_AKCIJE,NAZIV,derived,,,Name of the kind
+VRSTA_AKCIJE,PRIORITET,read,,,"Must be equal to ID, or the kind is held back"
+VRSTA_AKCIJE,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+VRSTA_AKCIJE,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+VRSTA_AKCIJE,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+DNEVNIK_PRIV,ID,opening,document_line.id,,Opening state: line of an open order
+DNEVNIK_PRIV,ZAGLAVLJE_ID,opening,document_line.document_id,,Opening state: line of an open order
+DNEVNIK_PRIV,ARTIKAL_ID,opening,document_line.item_id,,Opening state: line of an open order
+DNEVNIK_PRIV,ULAZ,opening,document_line.quantity,,Opening state: line of a purchase order
+DNEVNIK_PRIV,IZLAZ,opening,document_line.quantity,,Opening state: line of a sales order
+DNEVNIK_PRIV,FAK_CENA_BEZ_P,opening,document_line.list_price_net,,Opening state: line of a purchase order
+DNEVNIK_PRIV,FAK_CENA_SA_P,opening,document_line.list_price_gross,,Opening state: line of a purchase order
+DNEVNIK_PRIV,FAK_VRED_BEZ_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
+DNEVNIK_PRIV,FAK_VRED_SA_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
+DNEVNIK_PRIV,PROC_RAB1,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,PROC_RAB2,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,PROC_RAB3,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB1,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB2,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB3,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,PROC_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,VRED_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,NAB_CENA_BEZ_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,NAB_CENA_SA_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,NAB_VRED_BEZ_P,opening,document_line.net_amount,,Opening state: line of a purchase order
+DNEVNIK_PRIV,NAB_VRED_SA_P,opening,document_line.gross_amount,,Opening state: line of a purchase order
+DNEVNIK_PRIV,MARZA,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PROD_CENA_BEZ_P,opening,document_line.list_price_net,,Opening state: line of a sales order
+DNEVNIK_PRIV,PROD_CENA_SA_P,opening,document_line.list_price_gross,,Opening state: line of a sales order
+DNEVNIK_PRIV,PROD_VRED_BEZ_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,PROD_VRED_SA_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,TARIFA_ID,opening,document_line.tax_category_id,,Opening state: line of a sales order
+DNEVNIK_PRIV,PLACENI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PLACENI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PLACENI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PLACENI_PDV_ZBIRNO,opening,document_line.vat_amount,,Opening state: line of a purchase order
+DNEVNIK_PRIV,PLACENI_PDV_POLJOP,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,OBRACUNATI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV_POLJ,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV_ZBIRNO,opening,document_line.vat_amount,,Opening state: line of a sales order
+DNEVNIK_PRIV,RACUN_PLACEN,later,,,Payments and advances
+DNEVNIK_PRIV,GOST_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+DNEVNIK_PRIV,STO_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+DNEVNIK_PRIV,CENA_FORMIRANA,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,RABAT2_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,RABAT3_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,CARINSKA_OSNOVICA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,CARINSKA_STOPA_ID,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,CARINSKI_TROSAK,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,PROC_CARINSKOG_TROSKA,later,,,Accounting and statutory books
+DNEVNIK_PRIV,RELATIVNO,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,FISKALNO,later,,,Till and fiscal receipts
+DNEVNIK_PRIV,DATUM_ISTEKA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,SERIJA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,PLANSKA_CENA_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,PLANSKA_CENA_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,FAKT_CENA_EURO_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,ROK_PLACANJA,later,,,Payments and advances
+DNEVNIK_PRIV,PLANIRANA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,ISPORUCENA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,VRACENA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,NARUCENA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,VRED_RAZLIKA_U_CENI,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_C_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_C_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_V_BEZRAB_BEZP,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,FAK_V_BEZRAB_SAP,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,PROD_C_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PROD_C_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PROD_V_BEZRAB_BEZP,opening,document_line.net_amount,,Opening state: line of a sales order
+DNEVNIK_PRIV,PROD_V_BEZRAB_SAP,opening,document_line.gross_amount,,Opening state: line of a sales order
+DNEVNIK_PRIV,KOLICINA,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,PROFITNI_CENTAR_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PROFITNI_CENTAR_POD_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,MESTO_TROSKA_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,MESTO_TROSKA_POD_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PORTFOLIO_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PORTFOLIO_POD_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PROJEKAT_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,RADNA_JEDINICA_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,RADNA_JEDINICA_POD_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,RADNI_NALOG_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,STORNO,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,ZATVOREN,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,ID_REDA_ZA_ZATVARANJE,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,RADNIK_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+DNEVNIK_PRIV,KOLICINA_U_PAKETIMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,KOLICINA_U_PALETAMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,KOLICINA_U_KOM_PAKOVANJIMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ISKLJUCI_SVE_TRIGERE,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,ARTIKAL_POD_ID,opening,,,Opening state: a line with a sub-item is held back
+DNEVNIK_PRIV,PROC_RAB4,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB4,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,RABAT4_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,PROC_RAB5,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB5,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,RABAT5_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,FAKT_CENA_EURO_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,PROC_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
+DNEVNIK_PRIV,IZNOS_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
+DNEVNIK_PRIV,MARZA_NA_FAK_CENU,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,TARIFA_ULAZ_ID,opening,document_line.tax_category_id,,Opening state: line of a purchase order
+DNEVNIK_PRIV,FAK_C_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_V_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_C_EURO_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_V_EURO_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAKT_VRED_EURO_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,FAKT_VRED_EURO_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,NAPOMENA,opening,document_line.note,,Opening state: line of an open order
+DNEVNIK_PRIV,OSL_PROMET_SA_PRAVOM_NA_ODBPDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,OSL_PROMET_BEZ_PRAVA_NA_ODBPDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,OSLOBODJEN_PROMET,later,,,VAT and electronic documents
+DNEVNIK_PRIV,NIJE_OSLOBODJEN_PROMET,later,,,VAT and electronic documents
+DNEVNIK_PRIV,PROMET_U_INOSTRANSTVU,later,,,VAT and electronic documents
+DNEVNIK_PRIV,NAPOMENE_ZA_PDV_U_KIR_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,NAPOMENE_ZA_PDV_U_KPR_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,OZNACITI_KAO_POSEBAN_PROMET,later,,,VAT and electronic documents
+DNEVNIK_PRIV,OZNACENA_KOLICINA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,OZNAKA_PAKING_LISTE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,OZNAKA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,OZNAKA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,TEZINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,TEZINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,TEZINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ZAPREMINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ZAPREMINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ZAPREMINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,PDV_IZUZECE_NAPOMENE_PDV_ID,later,,,VAT and electronic documents
+FIN_NALOG_DNEVNIK,ID,opening,open_item.id,,Opening state: the lowest number of the rows that make one amount
+FIN_NALOG_DNEVNIK,FIN_NALOG_ID,opening,,,"Opening state: leads to the journal, for its date"
+FIN_NALOG_DNEVNIK,DATUM,opening,open_item.item_date,,Opening state: rows from the day on do not count
+FIN_NALOG_DNEVNIK,KONTO_ID,opening,open_item.kind,,Opening state: by the crosswalk of accounts
+FIN_NALOG_DNEVNIK,OPIS,opening,open_item.reference,,Opening state: when there is no document
+FIN_NALOG_DNEVNIK,ZAGLAVLJE_ID,opening,open_item.reference,,"Opening state: number of the document, its partner and terms"
+FIN_NALOG_DNEVNIK,DUGUJE,opening,open_item.amount,,Opening state: debit
+FIN_NALOG_DNEVNIK,POTRAZUJE,opening,open_item.amount,,Opening state: credit
+FIN_NALOG_DNEVNIK,OBJEKAT_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,OBJEKAT_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KONTO_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DATUM_PLACANJA,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,KURS,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROFITNI_CENTAR_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROFITNI_CENTAR_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,MESTO_TROSKA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,MESTO_TROSKA_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,RADNA_JEDINICA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,RADNA_JEDINICA_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PORTFOLIO_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PORTFOLIO_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROJEKAT_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,STORNO,opening,,,"Opening state: counted as in the sums of ACIS, and reported"
+FIN_NALOG_DNEVNIK,ZATVOREN,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,ID_REDA_ZA_ZATVARANJE,opening,,,Opening state: rows that close each other make one amount
+FIN_NALOG_DNEVNIK,IZNOS_ZATVOREN,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,IZNOS_PREOSTALO,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,RED_RUCNO_PROKNJIZEN,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,PROKNJIZITI_U_KEPU_KNJIGU,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROKNJIZI_U_TRGOVACKU_KNJIGU,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KNJIZI_U_KNJIGU_PRIHODA_I_RASH,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DATUM_ZATVARANJA,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,ISKLJUCI_SVE_TRIGERE,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,GOTOVINA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ARTIKAL_VRSTA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,VALUTA_ID,opening,open_item.foreign_currency,,Opening state: currency of the amount
+FIN_NALOG_DNEVNIK,BANKA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,NALOG_BANKE,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,NAPOMENA_UZ_KNJIZENJE,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KNJIZENJE_VARIJANTA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,TABELA_ZA_SPECIFICNA_KNJIZENJA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ID_U_TABELI_ZA_SPECIFICNA_KNJIZ,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KONTAKT_ID,opening,,,Opening state: named when an amount has no partner
+FIN_NALOG_DNEVNIK,KONTO_GRUPA_PODKONTA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DUGUJE_DRUGA_VALUTA,opening,open_item.foreign_amount,,Opening state: debit
+FIN_NALOG_DNEVNIK,POTRAZUJE_DRUGA_VALUTA,opening,open_item.foreign_amount,,Opening state: credit
+FIN_NALOG_DNEVNIK,PERIOD_POSMATRANJA_OD,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PERIOD_POSMATRANJA_DO,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PERIOD_INTERVAL_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PERIOD_KOLICINA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DUGUJE_ZA_JEDINICU_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,POTRAZUJE_ZA_JEDINICU_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DUGUJE_DRUGA_VAL_JED_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,POTRAZUJE_DRUGA_VAL_JED_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,RED_USLUGA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ZAKUP_MESTO_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PP_OBJEKAT_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PDA_UREDJAJ_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ID_U_BAZI_NA_PDA_UREDJAJU,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG,ID,opening,,,Opening state: key of the journal
+FIN_NALOG,FIN_GRUPA_NALOGA_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,BROJ,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,DATUM,opening,,,Opening state: date of a row that has none
+FIN_NALOG,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG,ZAKLJUCAN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,STORNO,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,NAPOMENA,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,OTVOREN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,OBRADJEN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,ZATVOREN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,PROKNJIZEN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,NACIN_PLACANJA_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,OBJEKAT_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,BANKA_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,IZVOD_BANKE,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,PDA_UREDJAJ_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,BARKOD_DOKUMENTA,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,VALUTA_ID,not_carried,,,The ledger stays in ACIS
+ZAGLAVLJE_VEZA,ID,opening,,,Opening state: which document was made from which order
+ZAGLAVLJE_VEZA,ZAGLAVLJE_ID,opening,,,Opening state: which document was made from which order
+ZAGLAVLJE_VEZA,KREIRAN_OD_ZAGLAVLJE_ID,opening,,,Opening state: which document was made from which order
+ZAGLAVLJE_VEZA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE_VEZA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE_VEZA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE_VEZA,NAPOMENA,not_carried,,,The document that it explains stays in ACIS
+KONTO,ID,opening,,,Opening state: key of the account
+KONTO,OZNAKA,opening,,,Opening state: the crosswalk goes by its first digits
+KONTO,NAZIV,later,,,Chart of accounts: finance module
+KONTO,KONTO_NAD_ID,later,,,Chart of accounts: finance module
+KONTO,UVEK_SE_KNJIZI_NA_STRANI,later,,,Chart of accounts: finance module
+KONTO,PROTIV_KONTO_ID,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_PROFITNI_CENTAR,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_MESTO_TROSKA,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_PORTFOLIO,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_RADNA_JEDINICA,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_OBJEKAT,later,,,Chart of accounts: finance module
+KONTO,NE_KORISTI_SE,later,,,Chart of accounts: finance module
+KONTO,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,IZVRSENA_PROMENA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,OZNAKA_PRE_IZMENE,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_PDV_U_KNJIZI_ID,later,,,Chart of accounts: finance module
+KONTO,STRANA_KNJIZENJA_ZA_POPDV,later,,,Chart of accounts: finance module
+KONTO,U_POPDV_SE_POPUNJAVA_OSNOVICA,later,,,Chart of accounts: finance module
+KONTO,U_POPDV_SE_POPUNJAVA_PDV,later,,,Chart of accounts: finance module
+KONTO,IZNOS_SE_ODNOSI_NA_NIZU_STOPU,later,,,Chart of accounts: finance module
+KONTO,ZA_POS,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_PDV_U_KPR_ID,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_PDV_U_KIR_ID,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_EEPP_U_KPR_ID,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_EEPP_U_KIR_ID,later,,,Chart of accounts: finance module
+KONTO,STRANA_KNJIZENJA_ZA_EEPP,later,,,Chart of accounts: finance module
+KONTO,U_EEPP_SE_POPUNJAVA_OSNOVICA,later,,,Chart of accounts: finance module
+KONTO,U_EEPP_SE_POPUNJAVA_PDV,later,,,Chart of accounts: finance module
+KONTO,IZNOS_ZA_EPPP_SE_ODNOSI_NA_NS,later,,,Chart of accounts: finance module

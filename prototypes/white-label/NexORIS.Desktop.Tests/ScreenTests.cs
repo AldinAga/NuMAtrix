@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using NexORIS.Branding;
+using NexORIS.Demo;
 using NexORIS.Desktop.Theme;
 
 namespace NexORIS.Desktop.Tests;
@@ -11,7 +12,7 @@ namespace NexORIS.Desktop.Tests;
 /// <summary>Rules that every screen must keep in every brand, theme and language.</summary>
 public class ScreenTests(Ui ui)
 {
-    private static readonly string[] Pages = ["executive", "sale", "orders", "stock", "card", "branding", "modules", "document", "login", "components"];
+    private static readonly string[] Pages = ["executive", "sale", "orders", "stock", "card", "travels", "requests", "users", "recipients", "branding", "modules", "document", "login", "components"];
 
     public static TheoryData<string, bool, string> Looks()
     {
@@ -38,9 +39,11 @@ public class ScreenTests(Ui ui)
             foreach (var (size, page, document) in new[] { opened, new Size(window.MinWidth, window.MinHeight) }.SelectMany(s => Pages.Select(p => (s, p, shell.Documents[0])))
                 .Concat(shell.Documents.Skip(1).Select(d => (opened, "document", d))))
             {
+                if (page == "document")
+                    shell.SignIn("direktor"); // May see every document.
                 shell.Document = document;
                 (window.Width, window.Height) = (size.Width, size.Height);
-                shell.Page = page;
+                shell.OpenAs(page);
                 Ui.Settle();
                 var texts = Ui.Visible<TextBlock>(window).Where(t => t.Text.Length > 0).ToList();
                 Assert.Contains(texts, t => t.Text == shell[page == "executive" ? "exec.sub" : "nav." + page]);
@@ -82,14 +85,34 @@ public class ScreenTests(Ui ui)
             daily.Sale.Search.Query = "qqq";
             Look("search without result");
             (daily.Sale.Search.Query, daily.Sale.Lines[1].Quantity) = ("", "2");
+            Look("discount without permission");
+            daily.Sale.Gate.Ask();
+            shell.CloseNotice();
+            Look("discount asked for");
+            daily.Store.Access.Switch("superadmin", "prodavac-1", "price.purchase.read", true);
+            shell.SignIn("direktor");
+            shell.Page = "requests";
+            Look("request");
+            daily.Requests.Answer(daily.Requests.Waiting[0], true);
+            shell.CloseNotice();
+            Look("answered request");
+            shell.SignIn("prodavac-1");
+            shell.Page = "sale";
+            Look("approved discount");
             daily.Sale.Order();
             var draft = daily.Orders.Draft!;
+            draft.Settlement = draft.Settlements[^1];
             draft.Lines[0].Quantity = "0";
             draft.Save();
             Look("refused order");
             (draft.Lines[0].Quantity, draft.Customer, draft.Lines[1].Note) = ("5", "Kupac", string.Join(' ', Enumerable.Repeat("Napomena", 30)));
+            (draft.Agreement, draft.Advance) = ("Ostatak u tri dela, svakog prvog u mesecu", draft.Total);
             draft.Save();
             Assert.Null(daily.Orders.Draft);
+            var owing = daily.Store.PlaceOrder("Kupac", "", "", 7, [new(new(daily.Store.Items[0], 1), "", null)], new(daily.Store.Today, PaymentMethod.Cash, daily.Store.Items[0].Price / 2), settlement: Settlement.Other, agreement: draft.Agreement);
+            daily.Store.Complete(owing);
+            daily.Store.Dispatch(owing);
+            daily.Store.Deliver(owing);
             shell.CloseNotice();
             Look("saved order");
             daily.Orders.Filter = daily.Orders.Filters[^1];
@@ -108,6 +131,75 @@ public class ScreenTests(Ui ui)
                 daily.OpenCard(item);
                 Look("card of " + item.Name);
             }
+            shell.OpenAs("users");
+            foreach (var user in daily.Users.Users)
+            {
+                daily.Users.SelectedUser = user;
+                Look("permissions of " + user);
+            }
+            daily.Users.SelectedUser = daily.Users.Users[0];
+            daily.Users.Active.On = false;
+            Look("blocked user");
+            shell.Page = "recipients";
+            daily.Recipients.Add();
+            Look("new recipient");
+            daily.Recipients.Save();
+            daily.Recipients.Selected!.EveryShop.On = false;
+            shell.CloseNotice();
+            Look("refused recipients");
+            Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
+        });
+    });
+
+    /// <summary>Travel orders in every state, the three forms filled in and refused, and the paper of each order.</summary>
+    [Theory]
+    [MemberData(nameof(Looks))]
+    public void Travel_orders_stay_complete_and_readable_while_they_are_written(string profile, bool dark, string language) => ui.Run(() =>
+    {
+        var shell = ui.Shell(profile, dark, "travels", language);
+        var travel = shell.Daily.Travel;
+        var window = new MainWindow(shell);
+        Ui.With(window, () =>
+        {
+            var problems = new List<string>();
+            void Look(string state)
+            {
+                foreach (var width in new[] { 1280, window.MinWidth })
+                {
+                    (window.Width, window.Height) = (width, width == 1280 ? 820 : window.MinHeight);
+                    Ui.Settle();
+                    problems.AddRange(Problems(window).Select(p => $"{state} at {width:0}: {p}"));
+                    Assert.DoesNotContain(Names(window), n => profile == "numanovic" && n.Contains("nexoris", StringComparison.OrdinalIgnoreCase));
+                }
+            }
+            travel.Filter = travel.Filters[^1];
+            foreach (var row in travel.Rows)
+            {
+                shell.Page = "travels";
+                travel.Select(row.Paper);
+                Look(row.ToString());
+                travel.Print();
+                Look("paper of " + row.Number);
+            }
+            shell.Page = "travels";
+            travel.StartTrip();
+            var trip = travel.Trip!;
+            trip.Save();
+            Look("refused trip");
+            (trip.Place, trip.Purpose, trip.LeaveDate, trip.ReturnDate, trip.Estimate, trip.Advance) = ("Mesto", string.Join(' ', Enumerable.Repeat("Zadatak", 30)), "28.12.2026.", "30.12.2026.", "123.456,78", "999.999");
+            (trip.Transport, trip.Lodging, trip.FreeMeals) = (trip.Transports[2], trip.Lodgings[2], true);
+            trip.Save();
+            Look("trip with too large an advance");
+            travel.StartVehicle();
+            travel.Vehicle!.Save();
+            Look("refused vehicle");
+            travel.Filter = travel.Filters.Single(f => f.Value == NexORIS.Desktop.Daily.TravelFilter.Late);
+            travel.StartSettlement();
+            var costs = travel.Settlement!;
+            costs.Add();
+            costs.Add();
+            costs.Save();
+            Look("refused settlement");
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         });
     });
@@ -125,7 +217,8 @@ public class ScreenTests(Ui ui)
                 foreach (var page in window is MainWindow ? Pages : ["executive"])
                     foreach (var document in page == "document" ? shell.Documents : [shell.Documents[0]])
                     {
-                        (shell.Page, shell.Document) = (page, document);
+                        shell.OpenAs(page);
+                        shell.Document = document;
                         Ui.Settle();
                         Assert.DoesNotContain(Names(window), t => t.Contains("nexoris", StringComparison.OrdinalIgnoreCase));
                     }
@@ -177,7 +270,7 @@ public class ScreenTests(Ui ui)
 
     private static IEnumerable<string> Problems(Window window) =>
         Ui.Visible<TextBlock>(window).Where(t => t.Text.Length > 0).SelectMany(t => new[] { Clipped(t), CutOff(t, window), Unreadable(t) })
-            .Concat(Ui.Visible<Control>(window).Select(Unnamed)).Concat(Ui.Visible<TextBox>(window).Select(Stretched)).Concat(Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Select(CutEdge)).OfType<string>();
+            .Concat(Ui.Visible<Control>(window).Select(Unnamed)).Concat(Ui.Visible<TextBox>(window).SelectMany(f => new[] { Stretched(f), Narrow(f) })).Concat(Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Select(CutEdge)).OfType<string>();
 
     /// <summary>Everything that a person or a screen reader gets to read.</summary>
     private static List<string> Names(Window window) => [.. Ui.Visible<TextBlock>(window).Select(t => t.Text).Append(window.Title).Concat(Ui.Visible<TextBox>(window).Select(t => t.Text))
@@ -186,6 +279,10 @@ public class ScreenTests(Ui ui)
     /// <summary>A field for one line that grew with the row around it.</summary>
     private static string? Stretched(TextBox field) =>
         field.TextWrapping == TextWrapping.NoWrap && field.ActualHeight > 48 ? $"Field is {field.ActualHeight:0} high: {field.Text}" : null;
+
+    /// <summary>A date or an amount that does not fit into its field. Longer texts may be scrolled.</summary>
+    private static string? Narrow(TextBox field) =>
+        field.Text.Length is > 0 and <= 12 && field.TextWrapping == TextWrapping.NoWrap && field.ExtentWidth > field.ViewportWidth + 0.5 ? $"Field is too narrow: {field.Text} ({field.ViewportWidth:0} of {field.ExtentWidth:0})" : null;
 
     private static string? Clipped(TextBlock t)
     {

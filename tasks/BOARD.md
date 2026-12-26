@@ -147,6 +147,60 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0011-002](BATCH-0011/TASK-0011-002.json) | Prototype: reports as PDF | reporting-printing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0011-003](BATCH-0011/TASK-0011-003.json) | Prototype: schedule, retries and delivery log | reporting-printing-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
 | [TASK-0011-004](BATCH-0011/TASK-0011-004.json) | Proposed decision on report generation and delivery | adr-agent | independent-code-reviewer |  | LOW | ACCEPTED |
-| [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
-| [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
-| [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | COMPLETED |
+| [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | COMPLETED |
+| [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | COMPLETED |
+
+## BATCH-0012
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0012-001](BATCH-0012/TASK-0012-001.json) | Core data model on two engines | postgresql-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0012-002](BATCH-0012/TASK-0012-002.json) | Mapping from ACIS and trial migration | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0012-003](BATCH-0012/TASK-0012-003.json) | Reconciliation with ACIS | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0012-004](BATCH-0012/TASK-0012-004.json) | Decisions, registers and report | master-orchestrator | independent-code-reviewer |  | LOW | ACCEPTED |
+| [TASK-0012-005](BATCH-0012/TASK-0012-005.json) | Opening state on a chosen day and special offers | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+
+## BATCH-0013
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0013-001](BATCH-0013/TASK-0013-001.json) | Web shop connection: specification and questions | integration-architect | independent-code-reviewer | financial-reconciliation-specialist | HIGH | REVIEW |
+| [TASK-0013-002](BATCH-0013/TASK-0013-002.json) | Local mock shop with failure tests | api-backend-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | REVIEW |
+| [TASK-0013-003](BATCH-0013/TASK-0013-003.json) | ADR-0026: web shops as sales channels | adr-agent | independent-code-reviewer |  | MEDIUM | REVIEW |
+| [TASK-0013-004](BATCH-0013/TASK-0013-004.json) | Batch report and registers | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
+
+## BATCH-0014
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0014-001](BATCH-0014/TASK-0014-001.json) | Correct the regulatory documents | security-compliance-director | independent-code-reviewer | legal-compliance-specialist | HIGH | ACCEPTED |
+| [TASK-0014-002](BATCH-0014/TASK-0014-002.json) | Correct six rule cards | financial-accounting-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0014-003](BATCH-0014/TASK-0014-003.json) | Bring registers, ADR-0009 and case notes in step | master-orchestrator | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+
+## BATCH-0015
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0015-001](BATCH-0015/TASK-0015-001.json) | Prototype: recipients from the settings | reporting-printing-specialist | independent-code-reviewer | cybersecurity-specialist | HIGH | ACCEPTED |
+| [TASK-0015-002](BATCH-0015/TASK-0015-002.json) | Describe the list and its rules | integration-architect | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0015-003](BATCH-0015/TASK-0015-003.json) | Update the records | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0015-004](BATCH-0015/TASK-0015-004.json) | Add the list to ADR-0021 | adr-agent | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0015-005](BATCH-0015/TASK-0015-005.json) | Narrow open question U-40 | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
+
+## BATCH-0016
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0016-001](BATCH-0016/TASK-0016-001.json) | Rules for travel orders in memory | csharp-dotnet-specialist | independent-code-reviewer | legal-compliance-specialist | MEDIUM | ACCEPTED |
+| [TASK-0016-002](BATCH-0016/TASK-0016-002.json) | Travel orders screen and papers | wpf-desktop-specialist | independent-code-reviewer |  | LOW | ACCEPTED |
+| [TASK-0016-003](BATCH-0016/TASK-0016-003.json) | Guide, sources and questions for travel orders | ux-ui-director | legal-compliance-specialist |  | LOW | ACCEPTED |
+
+## BATCH-0017
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0017-001](BATCH-0017/TASK-0017-001.json) | Rules for permissions, discounts and delivery in the demo company | csharp-dotnet-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0017-002](BATCH-0017/TASK-0017-002.json) | Screens for requests, users and permissions, and report recipients | wpf-desktop-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0017-003](BATCH-0017/TASK-0017-003.json) | Report of the batch | documentation-agent | knowledge-curator |  | LOW | REVIEW |
+| [TASK-0017-004](BATCH-0017/TASK-0017-004.json) | Catalogue of permissions and packages | company-configuration-specialist | independent-code-reviewer |  | LOW | ACCEPTED |

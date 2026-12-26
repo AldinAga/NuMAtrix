@@ -1,8 +1,8 @@
 # ADR-0017: Personal accounts in the ERP, permissions with place and limit
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-26
-- Decider: owner
+- Decider: owner (approved 2026-12-26; buying equipment and going live are separate decisions)
 
 ## Context
 The new system needs personal accounts and roles by function and premises (`SECURITY.md`). Whether the company has a Windows domain is `UNKNOWN`. Shops must be able to sign in without the centre (ADR-0020). Trying all six-digit PINs against a copied store would take about half an hour on 16 cores (calculated from the measured cost of one attempt).
@@ -27,3 +27,8 @@ Windows sign-in only; a separate identity server or cloud service; shared accoun
 
 ## Validation
 The owner's list of real roles and limits; TPM or a tested substitute on the shop computers; independent security test before the pilot.
+
+## Later answers by the owner
+2026-12-26, after acceptance; they narrow the decision and replace the last consequence above:
+- No exception for a shop with one person. Nobody in a shop approves a refund or discount alone; the request goes to the director or a deputy.
+- Only the owner switches permissions, per user, as a package or one by one.

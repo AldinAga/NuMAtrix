@@ -1,0 +1,34 @@
+{
+  "id": "TASK-0015-005",
+  "title": "Narrow open question U-40",
+  "batch": "BATCH-0015",
+  "parent": "BATCH-0015",
+  "agent": "knowledge-curator",
+  "objective": "Close the answered part of U-40.",
+  "business_context": "The owner wants to choose in the SuperAdministrator settings who gets the daily reports.",
+  "inputs": [
+    "Owner's answer of 2026-12-26 on daily reports",
+    "docs/integrations/daily-reports/DELIVERY.md"
+  ],
+  "allowed_files": [
+    "UNKNOWN-DATA.md"
+  ],
+  "dependencies": [
+    "TASK-0015-002"
+  ],
+  "expected_output": "UNKNOWN-DATA.md",
+  "acceptance_criteria": [
+    "The answered part of U-40 is closed, the rest stays open"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started"
+  ]
+}

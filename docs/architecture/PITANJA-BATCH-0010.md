@@ -1,19 +1,27 @@
 # Pitanja: bezbednost, backup i rad bez veze
 
-BATCH-0010, 26.12.2026. Uz svako pitanje stoji predlog, pa je dovoljno odgovoriti „može" ili napisati šta se menja. **Odgovore administratora o sadašnjem stanju slati u privatni razgovor projekta, ne u ovaj repozitorijum, jer je javan.** Lozinke, PIN i ključeve ne slati nikome.
+BATCH-0010, 26.12.2026. **Odgovore administratora o sadašnjem stanju slati u privatni razgovor projekta, ne u ovaj repozitorijum, jer je javan.** Lozinke, PIN i ključeve ne slati nikome.
 
 ## Vlasnik
 
-| # | Pitanje | Predlog |
+**Vlasnik je 26.12.2026. prihvatio predložene odgovore („Može"), a rok od 24 sata izabrao posebno.** Istog dana je odobrio i ADR-0017 do ADR-0020. Tri podatka koja predlozi nisu sadržali dopunio je kasnije istog dana, i ti odgovori važe umesto ranijih predloga:
+
+1. **Prodaju posle 24 sata produžava samo vlasnik.** Kada on nije dostupan, ne produžava niko.
+2. **Zarade vide** obračun zarada, direktor i zamenici direktora. Vlasnik svakom korisniku uključuje i isključuje dozvole, kao paket ili pojedinačno.
+3. **Niko u radnji ne odobrava sam** povraćaj ili popust, već šalje upit direktoru ili zameniku. Popust do 5 % daju šef salona i menadžer maloprodaje bez upita, a veći ide kao upit.
+
+Popust po vrednosti ugovora sa sajta (preko 300.000 RSD 3 %, preko 600.000 RSD 5 %, preko 900.000 RSD 7 %) važi samo u beogradskim salonima (vlasnik, 26.12.2026). Program ga računa sam, pa je tumačenje da ne traži upit. Popusti se ne sabiraju (vlasnik, 26.12.2026), ni uz upit. Predlog: kada su moguća oba, važi veći. Tumačenje da svaki povraćaj ide direktoru ili zameniku potvrđuje vlasnik.
+
+| # | Pitanje | Prihvaćen odgovor |
 |---|---|---|
-| 1 | Šta radnja mora da može kada pukne veza sa centralom? (U-14) | Prodaja robe iz radnje, nova porudžbina sa avansom, još jedan avans i obična isporuka za porudžbinu koju vodi ta radnja, kopija sopstvenog računa, povraćaj sopstvenog računa uz poslovođu, povraćaj avansa kupcu uz poslovođu, veći popust uz poslovođu, račun za avans uplaćen preko banke kada centrala javi telefonom, popis kase, prijem najavljene robe. Povraćaj i kopija računa koji je imao avans stoje i kada veza radi, dok ne odgovore Poreska uprava i računovođa. Ostalo čeka vezu |
-| 2 | Koliko dugo najviše? (U-14) | **Odgovoreno 26.12.2026: do 24 sata.** Posle toga nove prodaje staju dok vlasnik ne produži; započeto se završava uz poslovođu. Ostaje pitanje: ko produžava kada vlasnik nije dostupan? Ako nema ni interneta, L-PFR može da stane ranije, kod jednog proizvoda posle 48 sati |
+| 1 | Šta radnja mora da može kada pukne veza sa centralom? (U-14) | Prodaja robe iz radnje, nova porudžbina sa avansom, još jedan avans i obična isporuka za porudžbinu koju vodi ta radnja, kopija sopstvenog računa, povraćaj sopstvenog računa, povraćaj avansa kupcu i popust uz odobrenje iz tačke 3 (način, telefonom i jednokratnim kodom, je predlog), račun za avans uplaćen preko banke kada centrala javi telefonom, popis kase, prijem najavljene robe. Povraćaj i kopija računa koji je imao avans stoje i kada veza radi, dok ne odgovore Poreska uprava i računovođa. Ostalo čeka vezu |
+| 2 | Koliko dugo najviše? (U-14) | **Odgovoreno 26.12.2026: do 24 sata.** Posle toga nove prodaje staju dok vlasnik ne produži; započeto se završava uz poslovođu. Ako nema ni interneta, L-PFR može da stane ranije, kod jednog proizvoda posle 48 sati |
 | 3 | Sme li se kupcu bez veze obećati roba iz centralnog magacina? | Da, uz napomenu da se rok naknadno potvrđuje |
 | 4 | Koliko unetog posla u kancelariji sme da se izgubi kada centralni server otkaže, i koliko sme da stoji? (U-16) | Najviše 5 minuta posla, a ako je pre toga pukla veza između dve lokacije, onda sve od tog prekida. Unos se nastavlja u roku od 1 sata u radno vreme, redovan rad istog dana posle provere zbirova. Prodaja u radnjama se ne prekida |
-| 5 | Mogu li se obezbediti drugi server, zasebna mašina za kopije i druga lokacija? | Da, oba u drugom objektu firme, i da mašinu za kopije održava druga osoba, ne administrator baze. Zakon o računovodstvu za elektronski čuvane isprave traži rezervnu bazu na drugoj lokaciji |
-| 6 | Koja radna mesta postoje i ko danas odobrava popust, povraćaj gotovine, storno, razliku na popisu i plaćanje? | Početni spisak uloga je u [IDENTITY-ACCESS-AUDIT.md](IDENTITY-ACCESS-AUDIT.md) |
-| 7 | Ko sme da vidi nabavne cene i maržu, a ko zarade? | Nabavne cene: nabavka, cene, računovodstvo, direktor. Zarade: samo obračun zarada i osoba koju vlasnik odredi |
-| 8 | Ima li radnji u kojima radi samo jedna osoba, pa nema ko drugi da odobri? | Dozvoliti do određenog iznosa, uz dnevni spisak vlasniku |
+| 5 | Mogu li se obezbediti drugi server, zasebna mašina za kopije i druga lokacija? | Da, oba u drugom objektu firme (koji objekat i oprema, utvrđuje se sa administratorom), i da mašinu za kopije održava druga osoba, ne administrator baze. Zakon o računovodstvu za elektronski čuvane isprave traži rezervnu bazu na drugoj lokaciji |
+| 6 | Koja radna mesta postoje i ko danas odobrava popust, povraćaj gotovine, storno, razliku na popisu i plaćanje? | Počinje se od spiska uloga u [IDENTITY-ACCESS-AUDIT.md](IDENTITY-ACCESS-AUDIT.md). Ko danas šta odobrava, proverava se sa zaposlenima |
+| 7 | Ko sme da vidi nabavne cene i maržu, a ko zarade? | Nabavne cene: nabavka, cene, računovodstvo, direktor. Prodavac ih ne vidi. Zarade: vidi tačku 2 |
+| 8 | Ima li radnji u kojima radi samo jedna osoba, pa nema ko drugi da odobri? | Bez izuzetka: upit ide direktoru ili zameniku (tačka 3) |
 | 9 | Kada se računar radnje pokvari, a na fiskalnoj kartici ima račun koji rezervni računar ne poznaje: sme li poslovođa da odobri nove prodaje pre nego što se taj račun pronađe? | Ne. Radnja čeka dok se račun ne pronađe, jer bi ista prodaja mogla da se izda dva puta |
 
 ## Administrator

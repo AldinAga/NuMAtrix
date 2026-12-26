@@ -1,0 +1,36 @@
+{
+  "id": "TASK-0015-003",
+  "title": "Update the records",
+  "batch": "BATCH-0015",
+  "parent": "BATCH-0015",
+  "agent": "documentation-agent",
+  "objective": "Update status, handover and the batch report.",
+  "business_context": "The owner wants to choose in the SuperAdministrator settings who gets the daily reports.",
+  "inputs": [
+    "Owner's answer of 2026-12-26 on daily reports",
+    "docs/integrations/daily-reports/DELIVERY.md"
+  ],
+  "allowed_files": [
+    "PROJECT-STATUS.md",
+    "docs/HANDOVER.md",
+    "docs/batches/BATCH-0015-REPORT.md"
+  ],
+  "dependencies": [
+    "TASK-0015-002"
+  ],
+  "expected_output": "docs/batches/BATCH-0015-REPORT.md",
+  "acceptance_criteria": [
+    "The report says what ran and what did not"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started"
+  ]
+}

@@ -23,5 +23,6 @@ public partial class OrdersView : UserControl
     private void Pay(object sender, RoutedEventArgs e) => Model.Pay();
     private void PayAll(object sender, RoutedEventArgs e) => Model.PayAll();
     private void Complete(object sender, RoutedEventArgs e) => Model.Complete();
+    private void Dispatch(object sender, RoutedEventArgs e) => Model.Dispatch();
     private void Deliver(object sender, RoutedEventArgs e) => Model.Deliver();
 }

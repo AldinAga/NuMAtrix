@@ -1,0 +1,46 @@
+{
+  "id": "TASK-0012-003",
+  "title": "Reconciliation with ACIS",
+  "batch": "BATCH-0012",
+  "parent": "BATCH-0012",
+  "agent": "database-migration-specialist",
+  "objective": "Compare the loaded model with ACIS so that no difference goes unnoticed or unexplained.",
+  "business_context": "The pilot counts only if 30 days pass without an unexplained difference (ROADMAP phase 3).",
+  "inputs": [
+    "TASK-0012-002",
+    "docs/business-rules/stock-valuation/"
+  ],
+  "allowed_files": [
+    "prototypes/data-model/reconcile.py",
+    "prototypes/data-model/tests/test_engines.py",
+    "prototypes/data-model/results/",
+    "docs/database/new-model/RECONCILIATION.md"
+  ],
+  "dependencies": [
+    "TASK-0012-002"
+  ],
+  "expected_output": "Program, plan and results",
+  "acceptance_criteria": [
+    "The clean sample reconciles in both posting sets with no unexplained difference",
+    "Every planted fault is found by the intended check",
+    "Errors of migration are separate from errors inside ACIS"
+  ],
+  "required_tests": [
+    "test_every_planted_fault_is_noticed",
+    "test_damage_is_held_back_or_reported_and_the_rest_still_agrees"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: 25 tests with PostgreSQL 18.7, Firebird 3 and Firebird 5 pass on commit 35990e5; output in prototypes/data-model/results/",
+    "2026-12-26: independent-code-reviewer rejected three versions and approved commit 35990e5",
+    "2026-12-26: financial-reconciliation-specialist did not validate three versions and validated commit 35990e5 with an own recalculation"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Errors in the crosswalk or mapping file are not found by it",
+    "The list of accepted differences is not built"
+  ]
+}

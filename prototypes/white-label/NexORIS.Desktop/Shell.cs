@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NexORIS.Branding;
 using NexORIS.Core;
+using NexORIS.Demo;
 using NexORIS.Desktop.Daily;
 using NexORIS.Desktop.Theme;
 
@@ -78,10 +79,17 @@ public sealed class Shell : INotifyPropertyChanged
         _data = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexORIS.Prototype");
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
-        Daily = new(key => this[key], Notify, opened => Page = opened);
-        Documents = new SampleDocuments(key => this[key]).All();
-        DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) } };
+        Daily = new(DemoCompany.Create(PermissionCatalog.Load(Path.Combine(Home, "config/defaults/permissions.json"))), key => this[key], Notify, opened => Page = opened);
+        var papers = new SampleDocuments(key => this[key], Daily.Store.Travel);
+        Documents = papers.All();
+        Daily.Print = paper =>
+        {
+            Document = papers.Of(paper);
+            Page = "document";
+        };
+        DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) }, Filter = d => Allows((SampleDocument)d) };
         Document = Documents[0];
+        OpenAs(page);
         Profiles = ["nexoris", .. Directory.GetDirectories(Path.Combine(Home, "config/company-profiles")).Select(d => Path.GetFileName(d)!).Order()];
         ProfileId = profile.Length > 0 ? profile : Profiles.Count == 2 ? Profiles[1] : Profiles[0];
     }
@@ -127,9 +135,55 @@ public sealed class Shell : INotifyPropertyChanged
         get => _page;
         set
         {
+            if (!Allows(value))
+            {
+                Notify("Warning", this["e.permission"]);
+                return;
+            }
             _page = value;
+            // The person or the permissions may have changed since the list was shown.
+            if (!Allows(Document))
+                Document = Documents[0];
+            DocumentList.Refresh();
             Refresh();
         }
+    }
+
+    /// <summary>A person needs one of these to see the page; the other pages are open to everybody.</summary>
+    private static readonly Dictionary<string, string[]> Needs = new()
+    {
+        ["sale"] = ["sale.create"], ["orders"] = ["order.manage", "order.deliver"], ["requests"] = ["discount.approve"], ["users"] = [AccessBook.Manage], ["recipients"] = [ReportRecipients.Manage],
+    };
+
+    public bool Allows(string page) => !Needs.TryGetValue(page, out var permissions) || permissions.Any(Daily.Store.May);
+
+    /// <summary>Documents that show purchase prices or salaries, with the permission that opens them.</summary>
+    private static readonly Dictionary<string, string> Confidential = new()
+    {
+        ["purchase"] = "price.purchase.read", ["return"] = "price.purchase.read", ["costing"] = "price.purchase.read", ["finished"] = "price.purchase.read", ["kpr"] = "price.purchase.read",
+        ["assetinuse"] = "price.purchase.read", ["assetcard"] = "price.purchase.read", ["depreciation"] = "price.purchase.read", ["assetwriteoff"] = "price.purchase.read",
+        ["payslip"] = "payroll.read", ["payroll"] = "payroll.read",
+    };
+
+    public bool Allows(SampleDocument document) => !Confidential.TryGetValue(document.Id, out var permission) || Daily.Store.May(permission);
+
+    public string UserName => Daily.Store.User.Name;
+    public string UserButton => $"{this["user.now"]}: {UserName}";
+    public string DeskOf(UserAccount user) => user.Title == user.Name.Replace(" (demo)", "") ? user.Name : $"{user.Name}, {user.Title}";
+
+    /// <summary>Only the demo changes the person without a password.</summary>
+    public void SignIn(string user)
+    {
+        Daily.SignIn(user);
+        Page = Allows(_page) ? _page : new[] { "sale", "orders", "requests", "users", "recipients" }.FirstOrDefault(Allows) ?? "stock";
+    }
+
+    /// <summary>Opens the page as the first person who may see it.</summary>
+    public void OpenAs(string page)
+    {
+        if (!Allows(page))
+            Daily.SignIn(Daily.Store.Access.Users.First(u => Needs[page].Any(p => Daily.Store.Access.May(u.Id, p))).Id);
+        Page = page;
     }
 
     // What the active profile gives to the window
@@ -179,6 +233,9 @@ public sealed class Shell : INotifyPropertyChanged
         get;
         set
         {
+            // The list reports null whenever it is filled again or the document was filled in from an order; that is not a choice of the person.
+            if (value is null || !Allows(value))
+                return;
             field = value;
             Refresh();
         }

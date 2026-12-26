@@ -28,7 +28,7 @@ Nema parametara sa efektom.
 ## Primer
 Ulaz 1.000 bez PDV, rabat 100, 20 % i 500 bez PDV, 10 %: račun 1.400 / 1.630, `PDV_ODBITI` 230, osnovice 900 i 500, PDV 180 i 50.
 
-Tip 55, 1.000 bez PDV, 20 %: račun −1.000 / −1.200, `PDV_ODBITI` −200, osnovica −1.000, PDV −200.
+Tip 55, 1.000 bez PDV, 20 %: račun −1.000 / −1.200, `PDV_ODBITI` −200, osnovica −1.000, PDV −200. Iznosi su upisani direktno; običan unos stavke daje osnovicu 0 i PDV iz nabavne cene na stavci, podrazumevano prosečne (primer u [BR-TAX-013](BR-TAX-013.md#primer)).
 
 ## Dokazi
 `P_UPIS_U_KPD` 65–166 (tip 55: 99–115; izmena 124; unos 149), početni od 167.
