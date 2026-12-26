@@ -37,10 +37,10 @@ Izmišljena firma je uneta u praznu ACIS bazu, preneta u novu i upoređena polje
 | Namerno pokvarena nova baza | Otkrivena je svaka od 58 pripremljenih izmena, i izmena vrednosti u svakoj koloni nove baze koja nosi prenete podatke, kao i nestala, lažna ili drugačije označena poruka za prenete redove, po jedna od svake vrste |
 | Prodajna cena | Ista kao u ACIS proceduri za 20 kupaca, 3 objekta, 60 artikala i 3 datuma. Važi kada cenovnik ima cenu za taj dan. Kada je nema, ACIS uzima trenutnu cenu iz tabele stanja, a model cenu objekta na dan dokumenta ili nijednu. |
 | Cena sa akcijama | Cena i popusti isti kao u ACIS proceduri za 8 partnera, 2 objekta, 2 načina plaćanja, 5 dana i 16 artikala |
-| Početno stanje | Stanje 236 mesta, 3 otvorene porudžbine, avansi i neplaćeni iznosi: nijedna razlika nije nastala u prenosu, u oba skupa. Zbirovi po partneru jednaki su glavnoj knjizi. Provereno i za 1.1.2027, kada više nema važećih akcija. Program staje ako pomoćna baza ne odgovara ACIS kopiji, a kontrola ne prolazi ako je bilo koji dokument zadržan, konto partnera nije na spisku ili je knjiga zatvorena |
+| Početno stanje | Stanje 236 mesta, 3 otvorene porudžbine, avansi i neplaćeni iznosi: nijedna razlika nije nastala u prenosu, u oba skupa. Zbirovi po partneru jednaki su glavnoj knjizi. Provereno i za 1.1.2027, kada više nema važećih akcija. Program staje ako pomoćna baza ne odgovara ACIS kopiji, a kontrola ne prolazi ako je bilo koji dokument zadržan, konto partnera nije na spisku ili u knjizi nema nijednog otvorenog iznosa |
 | Veći obim | 90.900 dokumenata i 255.900 stavki: prenos 53 sekunde, poređenje 106 sekundi, po jedno merenje na računaru u oblaku. Mereno pre dodavanja akcija i početnog stanja, i nije ponovljeno |
 | Kolone | Sve 1.303 kolone iz 28 tabela imaju upisanu odredbu; 157 se prenosi, 22 odlučuju o postupku, 57 služi samo početnom stanju, a za 221 značenje nije poznato |
-| Nezavisna provera | Tri kruga su tražila ispravke (rezervacije, iznosi popisa, izbor cenovnika, prazna polja, poruke). Posle njih su pregled koda i provera iznosa potvrdili tu verziju, pre akcija i početnog stanja. Provera je sopstvenim računom dobila iste iznose, količine i stanje, bez razlike. Proveravali su AI agenti, ne računovođa |
+| Nezavisna provera | Tri kruga su tražila ispravke (rezervacije, iznosi popisa, izbor cenovnika, prazna polja, poruke). Posle njih su pregled koda i provera iznosa potvrdili tu verziju. Akcije i početno stanje su provereni posebno: iznosi su se slagali od početka, a tri kruga su tražila da se svaki nedostatak u podacima prijavi. Četvrti krug je potvrdio izmenu c13beb4. Provera je sopstvenim računom dobila iste iznose, količine i stanje, bez razlike. Proveravali su AI agenti, ne računovođa |
 
 Izlaz programa: [results](../../prototypes/data-model/results/).
 
@@ -63,7 +63,7 @@ Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima n
 ## Šta nije dokazano
 
 - Maloprodajna vrednost na početku može da se razlikuje od zbira starih dokumenata. U probi je za jedan objekat 961.762,10 prema 750.816,33, jer stara dokumenta čuvaju cenu svog dana. Računovođa bira od koje se počinje (pitanje 28).
-- Program ne može da dokaže da je knjiga potpuna. Ispisuje račune i prijeme koji nisu proknjiženi; u izmišljenoj firmi ih je većina.
+- Program ne može da dokaže da je knjiga potpuna. Delimično zatvorena ili delimično proknjižena knjiga ne može da se prepozna. Program ispisuje račune i prijeme koji nisu proknjiženi; u izmišljenoj firmi ih je većina.
 - Kako ACIS program u praksi povezuje isporuke i rezervacije sa porudžbinom nije poznato (bez rada u samom programu).
 - PDV avansa i broj avansnog fiskalnog računa se ne prenose (pitanje 25).
 - Početno stanje se otvara za sve objekte istog dana. Kretanje prodavnica jedne po jedne nije rešeno.

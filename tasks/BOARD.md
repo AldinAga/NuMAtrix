@@ -159,7 +159,7 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0012-002](BATCH-0012/TASK-0012-002.json) | Mapping from ACIS and trial migration | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0012-003](BATCH-0012/TASK-0012-003.json) | Reconciliation with ACIS | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0012-004](BATCH-0012/TASK-0012-004.json) | Decisions, registers and report | master-orchestrator | independent-code-reviewer |  | LOW | ACCEPTED |
-| [TASK-0012-005](BATCH-0012/TASK-0012-005.json) | Opening state on a chosen day and special offers | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | TESTING |
+| [TASK-0012-005](BATCH-0012/TASK-0012-005.json) | Opening state on a chosen day and special offers | database-migration-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 
 ## BATCH-0013
 

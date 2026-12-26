@@ -111,3 +111,4 @@ Puna pitanja sa predlozima: [PITANJA-BATCH-0012.md](docs/database/new-model/PITA
 | U-53 | Konta potraživanja, obaveza i avansa, i da li se u ACIS-u uplate vežu za račune | Proba koristi 204, 435, 430 i 150 |
 | U-54 | Kako se označava završena porudžbina i jesu li kupci u prodavnicama partneri ili kontakti | Uzima se polje „obrađen"; kontakt se ne prenosi |
 | U-55 | Kako se u novom sistemu izdaje konačan račun za avans naplaćen u ACIS-u (PDV avansa i broj avansnog fiskalnog računa) | Ne prenosi se; predlog je završiti takve porudžbine u ACIS-u |
+| U-56 | Kako ACIS program povezuje isporuku, rezervaciju i povraćaj sa porudžbinom | Računaju se prodaje i prijemi napravljeni iz porudžbine; ostalo se ispisuje |

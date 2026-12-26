@@ -150,25 +150,25 @@
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90001",
-   "detail": "DOCUMENTS_NOT_BOOKED 50 documents, gross 1804727.4300"
+   "detail": "DOCUMENTS_NOT_BOOKED 50 documents, gross 1804727.4300, 0 name a contact"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90002",
-   "detail": "DOCUMENTS_NOT_BOOKED 102 documents, gross 167066.0120"
+   "detail": "DOCUMENTS_NOT_BOOKED 102 documents, gross 167066.0120, 0 name a contact"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90003",
-   "detail": "DOCUMENTS_NOT_BOOKED 7 documents, gross 1356.0000"
+   "detail": "DOCUMENTS_NOT_BOOKED 7 documents, gross 1356.0000, 0 name a contact"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90004",
-   "detail": "DOCUMENTS_NOT_BOOKED 19 documents, gross 6720.5500"
+   "detail": "DOCUMENTS_NOT_BOOKED 19 documents, gross 6720.5500, 0 name a contact"
   }
  ]
 }

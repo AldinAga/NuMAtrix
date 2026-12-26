@@ -50,6 +50,7 @@ Do odgovora program za prenos ne pogađa: dokument čije značenje ne zna zadrž
 | 33 | Knjiže li se zatvaranja konta 31.12. pre nego što bi se uzelo početno stanje? | Početno stanje uzeti pre tih knjiženja, inače su svi saldi nula |
 | 34 | Da li su svi računi i prijemi proknjiženi pre dana početka? | Program ispisuje šta nije; proknjižiti pre početka |
 | 35 | Kod prodaje na komad ACIS umanjuje vrednost zalihe za punu cenu paketa po svakom komadu. Ispraviti vrednost pre početka? | Da, u ACIS-u, uz popis |
+| 36 | Kako se u ACIS-u pravi isporuka, rezervacija i povraćaj za porudžbinu, i da li kupac posle povraćaja i dalje čeka robu? | Isporuka se pravi iz porudžbine; povraćaj ponovo otvara količinu, a program svaki takav slučaj ispisuje |
 | 30 | Kako se u ACIS-u označava da je porudžbina završena? | Proba uzima polje „obrađen". Ako se ne popunjava, stare porudžbine bi se pojavile kao otvorene |
 | 31 | Jesu li kupci u prodavnicama upisani kao partneri ili kao kontakti? | Kontakti još nisu u modelu, pa bi porudžbina ostala bez kupca |
 | 16 | Kada klijent preračunava trenutno stanje, i da li to neko pokreće ručno? | Objašnjava razlike između stanja i dokumenata |

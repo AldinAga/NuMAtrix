@@ -33,10 +33,13 @@
     "offer price test in test_engines.py"
   ],
   "risk": "HIGH",
-  "status": "TESTING",
+  "status": "ACCEPTED",
   "evidence": [
     "2026-12-26: requested through the coordinator after the owner answered that the new system starts blank in 2027 and that special offers are used",
-    "2026-12-26: first review of commit 47d2978: independent-code-reviewer asked for changes and financial-reconciliation-specialist did not validate; the arithmetic agreed, but gaps in the data were not reported"
+    "2026-12-26: first review of commit 47d2978: independent-code-reviewer asked for changes and financial-reconciliation-specialist did not validate; the arithmetic agreed, but gaps in the data were not reported",
+    "2026-12-26: all 40 tests with PostgreSQL 18.7, Firebird 3 and Firebird 5 passed on commit b149048; the 14 opening tests and 7 static tests again on c13beb4, which changes only the opening programs, their samples and tests",
+    "2026-12-26: independent-code-reviewer asked for changes three times and approved commit c13beb4",
+    "2026-12-26: financial-reconciliation-specialist did not validate three versions and validated commit c13beb4 with an own recalculation of three samples on two days"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",
