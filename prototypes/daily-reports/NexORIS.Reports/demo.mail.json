@@ -1,0 +1,8 @@
+{
+  "timeZone": "Europe/Belgrade",
+  "sender": "izvestaji@numatrix.test",
+  "smtpHost": "127.0.0.1",
+  "smtpPort": 0,
+  "catchUpDays": 7,
+  "waitMinutes": 60
+}

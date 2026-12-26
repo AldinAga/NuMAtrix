@@ -15,5 +15,5 @@ public static class Setup
         return BrandProfile.Compose(Json("defaults/branding.json"), profile == "nexoris" ? null : Json($"company-profiles/{profile}/branding.json"));
     }
 
-    public static ScheduleBook DemoBook => ScheduleBook.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "demo.schedules.json")));
+    public static MailSettings DemoMail => MailSettings.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "demo.mail.json")));
 }

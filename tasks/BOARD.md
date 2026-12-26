@@ -147,9 +147,9 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0011-002](BATCH-0011/TASK-0011-002.json) | Prototype: reports as PDF | reporting-printing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0011-003](BATCH-0011/TASK-0011-003.json) | Prototype: schedule, retries and delivery log | reporting-printing-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
 | [TASK-0011-004](BATCH-0011/TASK-0011-004.json) | Proposed decision on report generation and delivery | adr-agent | independent-code-reviewer |  | LOW | ACCEPTED |
-| [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
-| [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
-| [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | COMPLETED |
+| [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | COMPLETED |
+| [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | COMPLETED |
 
 ## BATCH-0013
 
@@ -167,3 +167,13 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0014-001](BATCH-0014/TASK-0014-001.json) | Correct the regulatory documents | security-compliance-director | independent-code-reviewer | legal-compliance-specialist | HIGH | ACCEPTED |
 | [TASK-0014-002](BATCH-0014/TASK-0014-002.json) | Correct six rule cards | financial-accounting-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0014-003](BATCH-0014/TASK-0014-003.json) | Bring registers, ADR-0009 and case notes in step | master-orchestrator | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+
+## BATCH-0015
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0015-001](BATCH-0015/TASK-0015-001.json) | Prototype: recipients from the settings | reporting-printing-specialist | independent-code-reviewer | cybersecurity-specialist | HIGH | ACCEPTED |
+| [TASK-0015-002](BATCH-0015/TASK-0015-002.json) | Describe the list and its rules | integration-architect | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0015-003](BATCH-0015/TASK-0015-003.json) | Update the records | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0015-004](BATCH-0015/TASK-0015-004.json) | Add the list to ADR-0021 | adr-agent | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0015-005](BATCH-0015/TASK-0015-005.json) | Narrow open question U-40 | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
