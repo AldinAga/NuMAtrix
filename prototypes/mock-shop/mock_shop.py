@@ -1,7 +1,7 @@
 """A local stand-in for the part of a WooCommerce shop that the ERP touches. Loopback only, invented data.
 
-Marks: DOC = stated by the official WooCommerce documentation; ASSUMED = our guess, listed in SWITCHES where a
-test can turn it. contract_probe.py asks the same questions of this mock and of a real local WooCommerce.
+Marks: DOC = stated by the official WooCommerce documentation; SEEN = answered so by a local WooCommerce 11.4.1;
+ASSUMED = our guess. contract_probe.py asks the same questions of this mock and of a real local WooCommerce.
 """
 import base64
 import hashlib
@@ -16,11 +16,11 @@ from urllib.parse import parse_qs, urlsplit
 EPOCH = datetime(2026, 1, 1)
 API = "/wp-json/wc/v3/"
 REDUCES = ("on-hold", "processing", "completed")          # DOC: stock is reduced in these states
-RESTORES = ("cancelled", "pending")                       # DOC for cancelled, ASSUMED for pending
+RESTORES = ("cancelled", "pending", "failed")             # DOC for cancelled, SEEN for the others
 STATUSES = ("pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed", "trash")
 SWITCHES = {
-    "modified_after_inclusive": False,                    # ASSUMED: the text only says "after"
-    "webhook_failures_allowed": 5,                        # DOC, contradictory: "5 consecutive" or "the seventh"
+    "modified_after_inclusive": False,                    # SEEN: it does not find the same second
+    "webhook_failures_allowed": 5,                        # DOC is contradictory; the code of 11.4.1: the seventh
 }
 
 
@@ -175,7 +175,11 @@ class MockShop:
                 raise Refusal(404, f"woocommerce_rest_{kind[:-1]}_invalid_id")
             if method in ("PUT", "POST"):
                 row = save(row, body)
+            elif method == "DELETE" and kind == "orders":  # SEEN: to the bin; no longer listed, still readable
+                row["status"] = "trash"
             return 200, row, {}
+        if kind == "orders" and path[2:] == ["refunds"] and method == "POST" and int(path[1]) in store:
+            return 201, self.refund(store[int(path[1])], body["amount"])["refunds"][-1], {}
         raise Refusal(404, "rest_no_route")
 
     def _batch(self, store, save, body):
@@ -195,7 +199,7 @@ class MockShop:
         return json.loads(json.dumps(answer))
 
     def _list(self, kind, store, query):
-        rows = list(store.values())
+        rows = [r for r in store.values() if r["status"] != "trash"]
         if "sku" in query:
             wanted = [s.strip().lower() for s in query["sku"].split(",")]
             rows = [r for r in rows if r["sku"].lower() in wanted]
@@ -229,7 +233,7 @@ class MockShop:
                            "stock_status": "instock"})
         new.update(body)
         if new["sale_price"] and Decimal(new["sale_price"]) >= Decimal(new["regular_price"] or 0):
-            new["sale_price"] = ""                         # ASSUMED: silently dropped, no error
+            new["sale_price"] = ""                         # SEEN: silently dropped, no error
         if new["manage_stock"]:
             new["stock_quantity"] = int(new["stock_quantity"] or 0)
             new["stock_status"] = "instock" if new["stock_quantity"] > 0 else "outofstock"
@@ -273,7 +277,8 @@ class MockShop:
         if "line_items" in body:
             if row["_reduced"]:
                 self._move_stock(row, +1)
-            row["line_items"] = [self._line(line) for line in body["line_items"]]
+            old = {line["id"]: line for line in row["line_items"]}
+            row["line_items"] = [self._line({**old.get(line.get("id"), {}), **line}) for line in body["line_items"]]
             if row["_reduced"]:
                 self._move_stock(row, -1)
         row["total"] = money(sum(Decimal(l["total"]) + Decimal(l["total_tax"])

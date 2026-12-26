@@ -31,4 +31,4 @@ The ERP must later connect to the company's WooCommerce site, and NexORIS is mea
 - **File import by hand:** remains the fallback when the connection is off.
 
 ## Validation
-`prototypes/mock-shop` tests the failures against a local stand-in. Still open: a copy of the real site with its extensions, load on its hosting, and the owner's answers U-60 to U-64.
+`prototypes/mock-shop` tests the failures against a local stand-in, and the main sequences against an empty local WooCommerce 11.4.1. Still open: a copy of the real site with its extensions, load on its hosting, and the owner's answers U-60 to U-64.

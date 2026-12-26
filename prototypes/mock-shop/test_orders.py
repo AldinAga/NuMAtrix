@@ -700,6 +700,35 @@ class Orders(ShopCase):
         self.go()
         self.assertEqual((self.order(order)["state"], self.stock("A")), ("MANUAL", 3))
 
+    def test_order_paid_during_a_long_first_reading(self):
+        self.start(orders_from="2026-01-05T00:00:00", page_size=1)
+        self.client.db.execute("DELETE FROM cursor")
+        orders = [self.shop.order(("A", 2), status="pending") for _ in range(3)]
+        reads = []
+
+        def slow(method, path):
+            if path == "orders":
+                reads.append(path)
+                if len(reads) == 3:
+                    self.shop.change(orders[0], status="processing")
+                    self.clock.advance(1000)
+            return slow if len(reads) < 3 else None
+        self.shop.before = slow
+        self.go()
+        self.assertEqual((self.order(orders[0])["state"], self.stock("A")), ("MANUAL", 3))
+
+    def test_order_put_in_the_bin(self):
+        """The list no longer shows it, but it can still be read by its number."""
+        order = self.shop.order(("A", 2))
+        self.go()
+        self.client.call("DELETE", f"orders/{order['id']}")
+        self.go()
+        self.assertEqual(self.order(order)["state"], "NEW")
+        self.client.reconcile()
+        self.go()
+        self.assertEqual((self.order(order)["state"], self.stock("A")), ("CLOSED", 5))
+        self.alerted("trash in the shop, the reservation is released")
+
     def test_line_without_a_code_can_be_settled(self):
         order = self.shop.order(("A", 1), ("XYZ", 1))
         order["line_items"][1]["sku"] = None

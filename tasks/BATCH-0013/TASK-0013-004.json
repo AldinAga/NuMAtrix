@@ -22,7 +22,9 @@
   ],
   "risk": "LOW",
   "status": "REVIEW",
-  "evidence": [],
+  "evidence": [
+    "docs/batches/BATCH-0013-REPORT.md"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": [

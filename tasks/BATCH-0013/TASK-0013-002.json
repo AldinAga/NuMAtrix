@@ -24,10 +24,15 @@
   ],
   "risk": "HIGH",
   "status": "REVIEW",
-  "evidence": [],
+  "evidence": [
+    "120 tests and 60 random days pass: python -m unittest discover -s prototypes/mock-shop",
+    "contract_probe.py: same answers from the mock and from a local WooCommerce 11.4.1; real_run.py seeds 1 to 3 without a difference",
+    "Client accepted by independent-code-reviewer and validated by financial-reconciliation-specialist at a892dd9 after three rejected rounds"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",
   "known_limitations": [
-    "Shows behaviour against a local mock"
+    "Shows behaviour against a local mock",
+    "Mock changes and real_run.py after a892dd9 were not reviewed again"
   ]
 }

@@ -50,12 +50,27 @@ The counters of both order tables are 0 in the export, and no routine in the dat
 | Orders | Filters `modified_after`, `dates_are_gmt`; `orderby=modified`. States pending, processing, on-hold, completed, cancelled, refunded, failed, trash. `order_key` | [Orders](https://developer.woocommerce.com/docs/apis/rest-api/v3/orders/) |
 | Stock and states | Pending may hold goods for a set time; on-hold and processing reduce stock; cancelled returns it | [Order statuses](https://woocommerce.com/document/managing-orders/order-statuses/), [Products settings](https://woocommerce.com/document/configuring-woocommerce-settings/products/) |
 | Webhook | Signed with HMAC-SHA256 of the body, base64. **No retry is described** | [Webhooks API](https://developer.woocommerce.com/docs/apis/rest-api/v3/webhooks/) |
-| Webhook switched off after failures | **Contradiction:** "5 consecutive" non-2xx in the API text, the seventh in the user text for version 11.4, where 200 to 302 count as success | same, and [Webhooks](https://woocommerce.com/document/webhooks/) |
+| Webhook switched off after failures | **The texts disagree:** "5 consecutive" non-2xx in the API text, the seventh in the user text for version 11.4, where 200 to 302 count as success. The code of 11.4.1 follows the user text | same, and [Webhooks](https://woocommerce.com/document/webhooks/) |
 | Refund | `api_refund` is **true by default** and sends money back through the payment provider; `api_restock` is also true by default | [Order refunds](https://developer.woocommerce.com/docs/apis/rest-api/v3/order-refunds/) |
 | Sign-in | Key and secret over HTTPS | [REST API](https://woocommerce.github.io/woocommerce-rest-api-docs/) |
 | Repeated request, change only if unchanged | No such feature found in the pages read | |
 
 The pages were read through a text extraction tool, so wording is not quoted here.
+
+**Seen on a real WooCommerce 11.4.1** (WordPress 7.2, empty local installation, taxes off, no extensions, 2026-12-26; `contract_probe.py`), `VERIFIED` for that installation only:
+
+| Question | Answer |
+|---|---|
+| Same code twice, also in other letters | Refused, `product_invalid_sku` |
+| Sale price equal to the regular one | Dropped without an error |
+| More than 100 in a batch | Refused, 413; one bad entry does not stop the others and carries its ID |
+| Stock after an order | Taken for on-hold, processing, completed. Returned for cancelled, pending **and failed**. Not returned for refunded |
+| `modified_after` | Does **not** find the same second, so the overlap is needed |
+| Same state written again | Moves the change time |
+| Partial refund | State and total stay the same, `refunds` lists it, the change time moves |
+| Order in the bin | Not listed, but still readable by ID with state `trash` |
+| Order of 3 with stock 1 through the API | Accepted, stock becomes -2 |
+| Dated sale | The price shown changes on time even without the scheduled job; the sale fields stayed filled |
 
 ## 2. Who owns what
 
@@ -128,7 +143,7 @@ Before each batch the ERP reads the products that it is about to change. If the 
 | `on-hold`, `processing` | NEW: number and reservation |
 | `completed` without our decision | Reservation, and MANUAL: someone closed it in the shop, or the ERP lost its decision in a restore |
 | `cancelled`, `refunded`, `failed` before we decided, or back to `pending` | Reservation released, reported if it had one. If it returns later it is MANUAL |
-| `trash` | Probably not listed at all (`HYPOTHESIS`, probe on a copy); then only the nightly comparison notices that the order is gone |
+| `trash` | Not listed, so only the nightly comparison notices it, by asking for the ID. Reservation released, reported |
 | Unknown state from an extension | Reservation, and MANUAL |
 
 **MANUAL** means that a person decides. It is reported once while it lasts, and again when it ends and comes back:

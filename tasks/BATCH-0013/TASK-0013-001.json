@@ -30,7 +30,9 @@
   ],
   "risk": "HIGH",
   "status": "REVIEW",
-  "evidence": [],
+  "evidence": [
+    "Answers of a local WooCommerce 11.4.1 recorded in SPEC.md section 1; test names in section 7 exist"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",
   "known_limitations": [
