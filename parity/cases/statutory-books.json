@@ -386,7 +386,7 @@
       ["call", "P_UPIS_U_KEPU", ["@e", "$rm", 1, 0]],
       ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@e", "$rm", 1, 0]],
       ["check", {"~KEPU[ZAGLAVLJE_ID=@e].RAZDUZENJE": "1200", "~KEPU[ZAGLAVLJE_ID=@e].RBR_U_KEPU": 2}],
-      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "1200", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@e].RAZDUZENJE": "1200"}]
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "1200", "~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "1200", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@e].RAZDUZENJE": "1200"}]
     ]
   },
   {
@@ -980,6 +980,52 @@
       ["line", "l0", "d", {"ARTIKAL_ID": 8, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
       ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
       ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBNEUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBNEUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].PDV_NE_ODBITI": "0", "~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "0", "~KPR[ZAGLAVLJE_ID=@d].OSLOBODJENE_NABAVKE": "0", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0"}]
+    ]
+  },
+  {
+    "id": "BOK-050",
+    "title": "Purchase from a farmer with the remark POLJOPRIVREDA-PDV, parameter 246 = 1",
+    "rules": ["BR-TAX-010"],
+    "note": "As in the case without a remark, ACIS writes a gross account of 1,080 and PDV_ODBITI of 80 for a line entered column by column. Card BR-TAX-010 gives 1,000 and only the ordinary VAT, here 0. Neither column is checked.",
+    "parameters": {"246": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
+      ["insert", "tariff8", "TARIFA", {"ID": 8, "SIFRA": "8", "STOPA1": 0, "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 0, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["article", 9, 8],
+      ["insert", "farmer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 1, "STRANI": 0, "NE_PLACA_PDV": 0, "POLJOPRIVREDNIK": 1}]
+    ],
+    "steps": [
+      ["update", "tariff8", {"POLJOPRIVREDNA_STOPA": "8"}],
+      ["doc", "d", {"type": 1, "POSLOVNI_PARTNER_ID": 5, "NAPOMENA": "POLJOPRIVREDA-PDV"}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 9, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_POLJ_STOPA": "0", "~KPR[ZAGLAVLJE_ID=@d].PDV_POLJ_STOPA": "80"}]
+    ]
+  },
+  {
+    "id": "BOK-051",
+    "title": "Purchase from a farmer with the remark KNJIZENJE PDV-A U KPR, parameter 246 = 0",
+    "rules": ["BR-TAX-010"],
+    "note": "As in the case without a remark, ACIS writes a gross account of 1,080 and PDV_ODBITI of 80 for a line entered column by column. Card BR-TAX-010 gives 1,000 and only the ordinary VAT, here 0. Neither column is checked.",
+    "parameters": {"246": 0},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
+      ["insert", "tariff8", "TARIFA", {"ID": 8, "SIFRA": "8", "STOPA1": 0, "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 0, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["article", 9, 8],
+      ["insert", "farmer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 1, "STRANI": 0, "NE_PLACA_PDV": 0, "POLJOPRIVREDNIK": 1}]
+    ],
+    "steps": [
+      ["update", "tariff8", {"POLJOPRIVREDNA_STOPA": "8"}],
+      ["doc", "d", {"type": 1, "POSLOVNI_PARTNER_ID": 5, "NAPOMENA": "KNJIZENJE PDV-A U KPR"}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 9, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_POLJ_STOPA": "0", "~KPR[ZAGLAVLJE_ID=@d].PDV_POLJ_STOPA": "80"}]
     ]
   }
 ]

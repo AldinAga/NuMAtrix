@@ -15,13 +15,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import bench, compare, coverage, store  # noqa: E402
 
 # Only a bench built from this export may be recorded in the public repository.
-EXPORT = "ddl sha256 602ac48fb22355580e39db22a546d7d494c342e18fccebe32ebea4f559f1ce55"
+EXPORT = f"ddl sha256 {bench.EXPORT_SHA256}"
 COVERAGE = store.HERE / "COVERAGE.md"
 
 
 def build(args) -> int:
     if args.ddl:
-        done = bench.build_from_ddl(args.ddl, args.bench, args.isql)
+        done = bench.build_from_ddl(args.ddl, args.bench, args.isql, args.sha256)
     else:
         done = bench.build_from_copy(args.copy, args.bench, args.gbak)
     print(json.dumps(done))
@@ -160,6 +160,7 @@ def main(argv=None) -> int:
     origin.add_argument("--copy", help="read-only copy restored by the isolated-copy kit")
     sub.add_argument("--bench", required=True)
     sub.add_argument("--isql", default="isql-fb")
+    sub.add_argument("--sha256", default=bench.EXPORT_SHA256, help="hash of another script that you have read")
     sub.add_argument("--gbak", default="gbak")
 
     sub = command("settings", settings, "read the parameters of the real copy into a file outside the repository")

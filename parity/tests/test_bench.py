@@ -1,4 +1,5 @@
 """The harness on a small invented schema. Skipped where Firebird 3 is not installed."""
+import hashlib
 import importlib.util
 import os
 import shutil
@@ -14,6 +15,8 @@ from harness import bench, store  # noqa: E402
 
 # CI sets PARITY_NEEDS_FIREBIRD, so a missing engine fails there instead of skipping silently.
 READY = os.environ.get("PARITY_NEEDS_FIREBIRD") or importlib.util.find_spec("fdb") and shutil.which("isql-fb") and shutil.which("gbak")
+SCHEMA = Path(__file__).with_name("schema.sql")
+SCHEMA_SHA256 = hashlib.sha256(SCHEMA.read_bytes()).hexdigest()
 FIXTURE = {"document_defaults": {}, "kind_defaults": {}, "steps": [],
            "line_tables": {"~DNEVNIK": {"TABELA_VRSTA_ID": 3, "types": [2]}}}
 
@@ -32,7 +35,7 @@ class Bench(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory()
         cls.folder = Path(cls.temporary.name)
         cls.bench = cls.folder / "bench.fdb"
-        bench.build_from_ddl(Path(__file__).with_name("schema.sql"), cls.bench)
+        bench.build_from_ddl(SCHEMA, cls.bench, sha256=SCHEMA_SHA256)
 
     @classmethod
     def tearDownClass(cls):
@@ -83,7 +86,7 @@ class Bench(unittest.TestCase):
 
     def test_a_bench_is_never_overwritten_and_strangers_are_refused(self):
         with self.assertRaises(bench.Refused):
-            bench.build_from_ddl(Path(__file__).with_name("schema.sql"), self.bench)
+            bench.build_from_ddl(SCHEMA, self.bench, sha256=SCHEMA_SHA256)
         for marker, read_only in ((False, False), (False, True), (True, False)):
             stranger = self.copy_database(f"stranger{marker}{read_only}.fdb", marker, read_only)
             before = stranger.read_bytes()

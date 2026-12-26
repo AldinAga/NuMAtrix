@@ -13,7 +13,7 @@ Karakterizacioni testovi iz [ADR-0008](../docs/adr/0008-characterization-tests-d
 
 ## Šta je potrebno
 
-Python 3.11 ili noviji, `pip install fdb==2.0.4` i Firebird 3 (Debian/Ubuntu: `firebird3.0-server firebird3.0-utils`). Server ne treba da radi: alat otvara fajl direktno. Slučajevi rade na privremenim kopijama; `record` iz same baze čita samo njeno poreklo. Izvoz `MAIN` nije u repozitorijumu, jer je repozitorijum javan.
+Python 3.11 ili noviji, `pip install fdb==2.0.4` i Firebird 3 (Debian/Ubuntu: `firebird3.0-server firebird3.0-utils`). Alat pokreće samo izvoz čiji otisak poznaje; drugu skriptu treba prvo pročitati, pa navesti njen otisak sa `--sha256`. Server ne treba da radi: alat otvara fajl direktno. Slučajevi rade na privremenim kopijama; `record` iz same baze čita samo njeno poreklo. Izvoz `MAIN` nije u repozitorijumu, jer je repozitorijum javan.
 
 ## Rad
 
@@ -47,7 +47,7 @@ Prvo poređenje pokazuje da li se kod u firmi razlikuje od izvoza. Drugo pokazuj
 
 ## Poređenje sa novim sistemom
 
-Novi sistem izvrši iste slučajeve i upiše fajlove istog oblika. Umesto izmena (`changes`) sme da da celo stanje posle koraka: `"state": [{"table": "~KIR", "row": "~KIR#1", "set": {…}}]`. Poređenje traži ista stanja posle svakog koraka. Brojevi se porede kao brojevi, prazno i nula su isto, a razlika od jedne pare je razlika. U tekstualnim kolonama, navedenim u `defaults.json` pod `text`, oznake 3.1 i 3.10 su različite. U rezultatima procedura (`result`) vrsta kolone nije zapisana, pa se tamo porede kao brojevi.
+Novi sistem izvrši iste slučajeve i upiše fajlove istog oblika. Umesto izmena (`changes`) sme da da celo stanje posle koraka: `"state": [{"table": "~KIR", "row": "~KIR#1", "set": {…}}]`. Poređenje traži ista stanja posle svakog koraka. Brojevi se porede kao brojevi, prazno i nula su isto, a razlika od jedne pare je razlika. U tekstualnim kolonama, navedenim u `defaults.json` pod `text`, oznake 3.1 i 3.10 su različite, a prazno i „0“ nisu isto. U rezultatima procedura (`result`) vrsta kolone nije zapisana, pa se tamo porede kao brojevi.
 
 Folder novog sistema mora imati i `MANIFEST.json` sa otiscima slučajeva (`fingerprints`) koje je izvršio, prepisanim iz `recorded/MANIFEST.json`. Bez otiska, ili sa otiskom druge verzije slučaja, poređenje se odbija.
 

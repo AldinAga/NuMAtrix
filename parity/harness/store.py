@@ -135,7 +135,7 @@ def write_recordings(folder: Path, recordings: dict, defaults: dict, cases: dict
 
 def check_folder(folder: Path) -> list[Path]:
     """The files a new recording replaces. A folder with anything else in it is refused."""
-    files = [p for p in folder.rglob("*") if not p.is_dir()] if folder.exists() else []
+    files = [p for p in folder.rglob("*") if p.is_symlink() or not p.is_dir()] if folder.exists() else []
     if not files:
         return []
     refusal = UnsafeFolder(f"{folder} is not empty and does not hold only recordings; choose a new folder")
@@ -143,7 +143,10 @@ def check_folder(folder: Path) -> list[Path]:
         manifest = json.loads((folder / "MANIFEST.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raise refusal from None
-    if not isinstance(manifest, dict) or not MANIFEST_KEYS <= set(manifest):
+    if not isinstance(manifest, dict) or not MANIFEST_KEYS <= set(manifest) \
+            or not isinstance(manifest["contents"], dict):
+        raise refusal
+    if any(path.is_symlink() for path in files) or len({path.stem for path in files}) != len(files):
         raise refusal
     for path in files:
         place = path.relative_to(folder)
@@ -197,6 +200,9 @@ def read_recordings(folder: Path) -> tuple[dict, dict, dict]:
         if recording.get("id") != path.stem:
             raise BadRecording(f"{path} holds case {recording.get('id')}")
         recordings[path.stem] = recording
+    for name in ("defaults.json", "MANIFEST.json"):
+        if not (folder / name).is_file():
+            raise BadRecording(f"{folder} has no {name}")
     defaults = json.loads((folder / "defaults.json").read_text(encoding="utf-8"))
     manifest = json.loads((folder / "MANIFEST.json").read_text(encoding="utf-8"))
     return recordings, defaults, manifest

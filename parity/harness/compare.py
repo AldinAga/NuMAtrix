@@ -16,6 +16,7 @@ from . import runner, store
 SCOPE = store.HERE / "scope.json"
 DIFFERENCES = store.HERE / "differences.json"
 REQUIRED = ("id", "cases", "table", "row", "values", "reason", "approved_by", "approved_on")
+ALLOWED = {*REQUIRED, "column", "accountant", "set"}
 MISSING = "<no row>"
 UNKNOWN = "<not recorded>"
 PARTIAL = "<partial>"  # marks a row whose other columns were never recorded
@@ -35,8 +36,12 @@ def load_scope(path: Path = SCOPE) -> dict:
 
 def load_register(path: Path, scope: dict) -> list[dict]:
     entries = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+        raise BadRegister(f"{path} must be a list of entries")
     seen = set()
     for entry in entries:
+        if unknown := sorted(set(entry) - ALLOWED):
+            raise BadRegister(f"{entry.get('id', '?')}: unknown field {', '.join(unknown)}")
         absent = [field for field in REQUIRED if not entry.get(field)]
         if absent:
             raise BadRegister(f"{entry.get('id', '?')}: missing {', '.join(absent)}")
@@ -62,12 +67,14 @@ def _check_entry(entry: dict) -> None:
     cases, pairs = entry["cases"], entry["values"]
     if not isinstance(cases, list) or not all(isinstance(c, str) and re.fullmatch(r"[A-Z]+-\d+", c) for c in cases):
         wrong("name the cases one by one in a list")
-    if not isinstance(pairs, list) or not all(isinstance(p, list) and len(p) == 2 for p in pairs):
+    if not isinstance(pairs, list) or not all(
+            isinstance(p, list) and len(p) == 2 and not any(isinstance(v, (list, dict)) for v in p) for p in pairs):
         wrong("values must be a list of [ACIS, new system] pairs")
     if entry.get("set", "final") not in runner.SETS:
         wrong("set must be final or initial")
     try:
-        datetime.date.fromisoformat(entry["approved_on"])
+        if datetime.date.fromisoformat(entry["approved_on"]).isoformat() != entry["approved_on"]:
+            raise ValueError
     except (TypeError, ValueError):
         wrong("approved_on must be a date, YYYY-MM-DD")
 

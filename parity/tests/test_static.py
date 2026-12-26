@@ -155,7 +155,8 @@ class Compare(unittest.TestCase):
     def test_register_refuses_unapproved_and_blanket_entries(self):
         for change in ({"approved_by": ""}, {"reason": ""}, {"values": []}, {"accountant": ""}, {"cases": "*"},
                        {"row": ""}, {"cases": "X-001"}, {"values": ["56"]}, {"reason": " "},
-                       {"approved_by": " "}, {"approved_on": "x"}, {"accountant": " "}, {"set": "both"}, {"table": "other~KIR", "accountant": ""}):
+                       {"approved_by": " "}, {"approved_on": "x"}, {"accountant": " "}, {"set": "both"}, {"sets": "final"},
+                       {"approved_on": "20300101"}, {"values": [[{}, []]]}, {"table": "other~KIR", "accountant": ""}):
             with self.assertRaises(compare.BadRegister, msg=change):
                 self.register({**self.ENTRY, **change})
         with self.assertRaises(compare.BadRegister):
@@ -180,9 +181,17 @@ class Limits(unittest.TestCase):
                     "ALTER DATABASE ADD FILE 'y';", "CREATE USER U PASSWORD 'p';", "CREATE GLOBAL MAPPING M USING ANY PLUGIN;",
                     "EXECUTE BLOCK AS BEGIN END;", "BLOBDUMP 0:0 'y';", "COPY A B 'y';", "INSERT INTO T VALUES (1);", "COMMITS;",
                     "CREATE PROCEDURE P AS BEGIN EXECUTE STATEMENT 'x' ON EXTERNAL 'y'; END;", "CREATE TABLE T (A INTEGER)",
-                    "COMMIT; CONNECT 'y"):
+                    "COMMIT; CONNECT 'y", "\nSET TERM^ ;\nCOMMIT; SHELL ls;^", "\nSET TERM\xa0^ ;\n", "SET\x85TERM ^ ;",
+                    "\nSET  TERM ^ ;\n", "CREATE TRIGGER T ON CONNECT AS BEGIN EXECUTE STATEMENT 'x'; END;",
+                    "CREATE TRIGGER T AFTER CREATE TABLE AS BEGIN END;"):
             with self.assertRaises(bench.Refused, msg=bad):
                 bench.check_script(good + bad)
+        with self.assertRaises(bench.Refused):
+            bench.check_script("CREATE DATABASE 'x' FILE 'y' STARTING AT PAGE 2000;")
+
+    def test_only_the_known_export_is_run(self):
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(bench.Refused, "not the known export"):
+            bench.build_from_ddl(Path(__file__).with_name("schema.sql"), Path(folder, "x.fdb"))
 
     def test_output_never_replaces_a_foreign_folder(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -198,6 +207,17 @@ class Limits(unittest.TestCase):
                 store.write_recordings(place, *recorded)
             self.assertTrue(foreign.is_file())
             foreign.unlink()
+            twin = place / "u" / "X-001.json"
+            twin.parent.mkdir()
+            twin.write_text("mine")
+            with self.assertRaises(store.UnsafeFolder):
+                store.write_recordings(place, *recorded)
+            twin.unlink()
+            twin.parent.rmdir()
+            (place / "t").rename(Path(folder, "elsewhere"))
+            (place / "t").symlink_to(Path(folder, "elsewhere"), target_is_directory=True)
+            with self.assertRaises(store.UnsafeFolder):
+                store.write_recordings(place, *recorded)
             for manifest in ("{}", '{"name": "foreign"}', "[]", "not json"):
                 Path(place, "MANIFEST.json").write_text(manifest)
                 with self.assertRaises(store.UnsafeFolder, msg=manifest):

@@ -20,7 +20,9 @@ USER = "SYSDBA"  # embedded access checks no password; nothing listens on the ne
 CHARSET = "WIN1250"
 COPY_MARKER = "NXR_ISOLATED_COPY"  # table created by tools/verification/isolated-copy
 BENCH_MARKER = "NXR_PARITY_BENCH"
-TOKEN = re.compile(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'|\"[^\"]*\"|\w+|\S", re.S)
+# The one export this harness was written for. Another script runs only by its own hash.
+EXPORT_SHA256 = "602ac48fb22355580e39db22a546d7d494c342e18fccebe32ebea4f559f1ce55"
+TOKEN = re.compile(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'|\"[^\"]*\"|[\w$]+|\S", re.S)
 # The only statements a script may hold: they create objects inside the one new database.
 ALLOWED = re.compile(r"SET (TERM|SQL DIALECT|NAMES|GENERATOR)|CREATE (DATABASE|TABLE|TRIGGER|GENERATOR|SEQUENCE|"
                      r"VIEW|PROCEDURE|DOMAIN|EXCEPTION|(UNIQUE )?((ASC|DESC)(ENDING)? )?INDEX)|"
@@ -94,10 +96,15 @@ def _new_file(path: str | Path) -> Path:
     return target
 
 
-def build_from_ddl(ddl: Path, target: str | Path, isql_path: str = "isql-fb") -> dict:
+def build_from_ddl(ddl: Path, target: str | Path, isql_path: str = "isql-fb",
+                   sha256: str = EXPORT_SHA256) -> dict:
     """Create the bench from the exported DDL. Any failed statement is an error."""
     bench = _new_file(target)
     raw = Path(ddl).read_bytes()
+    actual = hashlib.sha256(raw).hexdigest()
+    if actual != sha256:
+        raise Refused(f"{ddl} is not the known export (sha256 {actual}); isql runs whatever a script says, "
+                      "so read it first and then name its hash with --sha256")
     # latin-1 keeps every source byte unchanged; the database itself is WIN1250.
     sql, renamed = shorten_long_names(DESCRIPTION.sub("", raw.decode("latin-1")))
     sql, created = CREATE_DATABASE.subn(lambda _: f"CREATE DATABASE '{bench}'", sql, count=1)
@@ -107,12 +114,12 @@ def build_from_ddl(ddl: Path, target: str | Path, isql_path: str = "isql-fb") ->
     with tempfile.TemporaryDirectory(prefix="parity-") as folder:
         script = Path(folder, "ddl.sql")
         script.write_text(sql, encoding="latin-1")
-        output = isql(isql_path, "-i", str(script))
+        output = isql(isql_path, "-b", "-i", str(script))
     failed = output.count("Statement failed")
     if failed:
         bench.unlink(missing_ok=True)
         raise RuntimeError(f"{failed} statements failed:\n{output[:2000]}")
-    source = f"ddl sha256 {hashlib.sha256(raw).hexdigest()}"
+    source = f"ddl sha256 {actual}"
     _mark(bench, source)
     return {"source": source, "renamed_identifiers": len(renamed)}
 
@@ -120,6 +127,7 @@ def build_from_ddl(ddl: Path, target: str | Path, isql_path: str = "isql-fb") ->
 def check_script(sql: str) -> None:
     """Refuse a script that could reach anything besides the one new database.
 
+    This is the second barrier; the first is the hash of the script in build_from_ddl.
     isql obeys abbreviated commands (INP, OUTP) and reads quotes its own way, so the check
     names what is allowed instead of what is forbidden, and refuses unusual quoting.
     """
@@ -129,7 +137,9 @@ def check_script(sql: str) -> None:
         if not (allowed := ALLOWED.match(start)) or not (start + " ").startswith(allowed[0] + " "):
             raise Refused(f"the DDL holds a statement this harness does not run: {start}")
         created += words[:2] == ["CREATE", "DATABASE"]
-        if "EXTERNAL" in words or "AUTONOMOUS" in words:
+        # a trigger without a table fires for the whole database, already when it is opened
+        loose = words[:2] == ["CREATE", "TRIGGER"] and words[3:4] != ["FOR"]
+        if loose or {"EXTERNAL", "AUTONOMOUS"} & set(words) or words[1:2] == ["DATABASE"] and "FILE" in words:
             raise Refused(f"the DDL reaches outside the new database: {start}")
     if created != 1:
         raise Refused(f"the DDL creates {created} databases, expected one")
@@ -137,6 +147,11 @@ def check_script(sql: str) -> None:
 
 def statements(sql: str):
     """Yield the upper-case words of each statement, without comments and literals."""
+    if stray := re.search(r"[^\S \t\r\n]|[\x00-\x08\x0e-\x1f\x7f-\xa0]", re.sub(r"'(?:[^']|'')*'", "", sql)):
+        raise Refused(f"the DDL has an unusual blank or control character: {stray[0]!r}")
+    # isql knows SET TERM only in its plain form and otherwise goes on with the old terminator
+    if len(re.findall(r"\bSET\s*TERM", sql, re.I)) != len(re.findall(r"^SET TERM (?:\^ ;|; \^)[ \t\r]*$", sql, re.M)):
+        raise Refused("the DDL changes the statement terminator in an unusual way")
     terminator, words, previous = ";", [], None
     for match in TOKEN.finditer(sql):
         token = match.group()
