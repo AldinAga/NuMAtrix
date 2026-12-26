@@ -17,7 +17,7 @@ The fiscal specification already proposes one local issuing service per shop wit
 
 | Failure | Tills | Receipts to the Tax Administration | What ends the work |
 |---|---|---|---|
-| VPN or central server down, shop internet works | Work | Continue, if the L-PFR has its own way to the internet | Our own limit, proposed 72 h |
+| VPN or central server down, shop internet works | Work | Continue, if the L-PFR has its own way to the internet | Our own limit, 24 h (owner's decision) |
 | Shop internet down as well | Work; bank card terminals depend on their own line | Stored in the L-PFR | The first of: 5 days per receipt (law), the amount limit of the card, the clock check: one product stops after 48 h (REPORTED), storage |
 | Shop node down | **No new receipts through the ERP** | Not affected | Spare node, below |
 | One till down | Others work | Not affected | |
@@ -111,7 +111,7 @@ flowchart LR
 |---|---|---|
 | First alert to manager and administrator | 15 minutes | PROPOSED |
 | Daily reconciliation of the shop | Runs locally; the central part runs after reconnection | PROPOSED |
-| Longest work without the centre | **72 hours**: covers a failure on Saturday until Tuesday. Shorter, if the owner wants. After that **new** sales and orders stop. Finishing an owed receipt, recovery, printing, refund of an open mistake and readout stay possible. Finishing work then needs a manager. The owner can extend the time with a code given by telephone | PROPOSED, owner |
+| Longest work without the centre | **24 hours**, then **new** sales and orders stop until the owner extends the time. A failure on Saturday therefore needs an extension on Sunday, so the alert about the approaching end goes to the owner and a deputy 4 hours before it (alert PROPOSED). Finishing an owed receipt, recovery, printing, refund of an open mistake and readout stay possible. Finishing work then needs a manager. The extension is a code given by telephone (PROPOSED) | Owner's decision, 2026-12-26 |
 | Longest work without **internet** | Plan for 48 hours, until the L-PFR vendor denies the clock stop | REPORTED for one product |
 
 ## When the node itself fails
