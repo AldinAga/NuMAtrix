@@ -16,7 +16,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | White-label prototip | Dva brenda iz istog programa, testovi prolaze; nije produkcijski kod |
 | Ekrani za svakodnevni rad | Prototip prodaje, narudžbina, zaliha i kartice artikla na izmišljenim podacima; čeka ocenu [vlasnika i zaposlenih](docs/ux/SVAKODNEVNI-RAD.md) |
 | Dnevni izveštaji i slanje na mejl | Specifikacija i prototip na izmišljenim podacima, samo lokalno test sanduče; ADR-0021 čeka odluku vlasnika |
-| Veza sa sajtom | [Specifikacija i lokalna proba](docs/batches/BATCH-0013-REPORT.md), i na praznom WooCommerce-u; čeka odgovor vlasnika da li se na sajtu kupuje (U-61) |
+| Veza sa sajtom | [Specifikacija i lokalna proba](docs/batches/BATCH-0013-REPORT.md), i na praznom WooCommerce-u; sajt ostaje katalog sa upitom, pa se povezuju samo cene i dostupnost |
 | Izolacija firmi, podešavanja, licence, propisi | Predlozi ADR-0012 do ADR-0016, čekaju odluku vlasnika |
 | Infrastruktura | Nema dokaza u dostavljenom paketu |
 | Izvorni kod ili binarni fajlovi starog klijenta | Nedostaju |

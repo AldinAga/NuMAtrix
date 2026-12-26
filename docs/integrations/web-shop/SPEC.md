@@ -26,7 +26,7 @@ BATCH-0013. Read 2026-12-26. Everything under "Design" is `PROPOSED`; the real c
 | The shop runs on WooCommerce | Project goal set by the owner; the pages themselves do not show it | REPORTED |
 | WooCommerce version, theme, extensions, stock management on or off, who updates the site | U-60 | UNKNOWN |
 
-**Consequence.** There is probably no stream of web orders to connect today. The useful first step is correct prices and availability. Orders are a second step, needed only if the owner wants to sell online (U-61).
+**Consequence.** There is probably no stream of web orders to connect today. The useful first step is correct prices and availability. **Owner's decision, 2026-12-26: the site stays a catalogue with inquiries (U-61).** Stages 0 to 2 in section 10 apply; sections 4 to 6 stay as the specification for a later change or another company.
 
 ### ACIS
 

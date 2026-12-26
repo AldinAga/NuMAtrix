@@ -1,10 +1,12 @@
 # Pitanja: veza sa sajtom
 
-BATCH-0013, 26.12.2026. Ništa od ovoga nije hitno. Prva dva pitanja određuju obim posla. Pristupne podatke ne upisivati ovde.
+BATCH-0013, 26.12.2026. Ništa od ovoga nije hitno. Pristupne podatke ne upisivati ovde.
 
 Javne strane sajta pokazuju cene, šifru i oznaku „Na zalihama", ali na pregledanim stranama nema korpe. Kupac zove salon ili šalje upit mejlom.
 
 ## Vlasnik
+
+**Odgovoreno 26.12.2026, pitanje 1:** sajt ostaje **katalog sa upitom**. ERP šalje samo cene i dostupnost. Pitanja 7, 8, 9 i 13 zato sada ne traže odgovor.
 
 | # | Pitanje | Zašto | Predlog dok nema odgovora |
 |---|---|---|---|

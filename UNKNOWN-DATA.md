@@ -81,7 +81,7 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | ID | Pitanje | Dok ne stigne odgovor |
 |---|---|---|
 | U-60 | Verzija WooCommerce-a, dodaci i probna kopija sajta; ko danas menja cene i kako | Samo lokalna proba |
-| U-61 | Da li se na sajtu kupuje, ili sajt ostaje katalog sa upitom; ako se kupuje, plaćanje, isporuka i rad kada je ERP nedostupan | Predlog je katalog: samo cene i dostupnost |
+| U-61 | Rešeno 26.12.2026: vlasnik je izabrao katalog sa upitom, bez kupovine na sajtu | ERP šalje samo cene i dostupnost |
 | U-62 | Koji magacin, koje radnje i koja cena važe za sajt; izložbeni komadi | Prikaz „dostupno / proverite", bez broja komada |
 | U-63 | Da li je šifra na sajtu ista kao šifra artikla u ACIS-u | Prvo samo poređenje, bez upisa |
 | U-64 | Pravnik: precrtana cena po članu 37 Zakona o trgovini, čuvanje podataka kupca sa sajta | ERP pamti istoriju ponuđenih cena |

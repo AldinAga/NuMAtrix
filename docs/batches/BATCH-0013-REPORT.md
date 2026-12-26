@@ -42,7 +42,7 @@ Veza je opisana i isprobana sa izmišljenim podacima: na lokalnoj zameni za prod
 
 ## Potrebno od vlasnika
 
-Prvih šest pitanja u [PITANJA](../integrations/web-shop/PITANJA.md). Najvažnije je prvo: katalog sa upitom, ili prodaja preko sajta.
+Pitanja 2 do 6 u [PITANJA](../integrations/web-shop/PITANJA.md). Na prvo je vlasnik odgovorio 26.12.2026: sajt ostaje katalog sa upitom, pa se povezuju samo cene i dostupnost.
 
 ## Sledeće
 
