@@ -207,7 +207,7 @@ class Run:
                 number = self.count[table] = self.count.get(table, 0) + 1
                 alias = f"{shown}#{number}"
             self.rows_of[alias] = (table, key)
-            if len(key) == 1 and isinstance(key[0], int) and key[0] >= FIRST_GENERATED:
+            if len(key) == 1 and _generated(key[0]):
                 self.names.setdefault(key[0], alias)
 
     def name_loose_keys(self, tables: dict) -> None:
@@ -402,9 +402,11 @@ class Run:
     def set_up(self) -> None:
         for step in self.fixture["steps"]:
             self.perform(step)
-        company = self.fixture.get("settings", {}).get("parameters", {})
-        for number, value in {**company, **self.case.get("parameters", {})}.items():
-            self.insert(f"parameter{number}", "PARAMETAR", {"ID": int(number), "VREDNOST": value})
+        self.changes()  # the shared master data is in cases/fixture.json, not in every recording
+        parameters = dict(self.fixture.get("settings", {}).get("parameters", {}))
+        parameters.update({n: {"VREDNOST": v} for n, v in self.case.get("parameters", {}).items()})
+        for number, values in parameters.items():
+            self.insert(f"parameter{number}", "PARAMETAR", {"ID": int(number), **values})
         kinds = {kind_of(t): {"TIP_DOKUMENTA": t} for t in types_used(self.case)}
         for number, values in self.case.get("kinds", {}).items():
             kinds.setdefault(int(number), {}).update(values)
@@ -419,7 +421,6 @@ class Run:
                     continue
                 step = step[2]
             self.perform(step)
-        self.changes()
 
     def run(self) -> list[dict]:
         import fdb
@@ -429,7 +430,7 @@ class Run:
                 self.set_up()
             except fdb.DatabaseError as error:
                 raise CaseError(f"setup: {_flat(error)}") from error
-            recorded = []
+            recorded = [{"step": 0, "changes": self.changes()}]  # the rows the case starts from
             for number, step in enumerate(self.case["steps"], 1):
                 where = f"step {number} {step[0]} {step[1] if isinstance(step[1], str) else ''}".strip()
                 if step[0] == "check":
@@ -454,6 +455,8 @@ class Run:
                     if not fails:
                         raise CaseError(f"{where}: {_flat(error)}") from error
                     entry["error"] = {"sqlcode": error.args[1], "gdscode": error.args[2]}
+                    if name := re.search(r"exception \d+\s*-\s*(\w+)", _flat(error)):
+                        entry["error"]["exception"] = name[1]
                 else:
                     if fails:
                         raise CaseError(f"{where}: ACIS accepted a step that the case expects to fail")
@@ -500,20 +503,23 @@ def shown_default(default):
     return default
 
 
+NUMBER = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
+
+
 def same(left, right) -> bool:
-    """Equal as numbers when both are numbers, as text otherwise."""
+    """Equal as numbers when both are plain numbers, as text otherwise; '0012' is a code."""
     if left is None or right is None:
         return left is right
     if "<clock>" in (left, right):
         return {left, right} <= {"<clock>", "<today>", "<now>"}
-    try:
-        return decimal.Decimal(str(left)) == decimal.Decimal(str(right))
-    except decimal.InvalidOperation:
-        return str(left) == str(right)
+    texts = str(left), str(right)
+    if all(NUMBER.fullmatch(text) for text in texts):
+        return decimal.Decimal(texts[0]) == decimal.Decimal(texts[1])
+    return texts[0] == texts[1]
 
 
 def _generated(key) -> bool:
-    return isinstance(key, int) and key >= FIRST_GENERATED
+    return isinstance(key, int) and key >= FIRST_CASE_ID
 
 
 def _order(value):

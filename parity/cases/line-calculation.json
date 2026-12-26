@@ -123,13 +123,20 @@
     "title": "Final and initial set calculate document type 56 differently",
     "rules": ["BR-DOC-007"],
     "setup": [
-      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6", "NABAVNA_CENA_BEZ_P": "60", "NABAVNA_CENA_SA_P": "72", "FAKTURNA_CENA_BEZ_P": "60", "FAKTURNA_CENA_SA_P": "72"}],
+      ["insert", "p1", "~CENOVNIK", {"BROJ_CENOVNIKA": 1, "DATUM": "2025-07-01", "OBJEKAT_ID": 1, "STRANA_VALUTA": 0, "NACIN_PLACANJA_ID": 0, "NE_KORISTITI_SE_U_DOKUMENTU": 0, "ZA_ARTIKAL_POD": 0}],
+      ["insert", "p1d", "~CENOVNIK_DNEVNIK", {"CENOVNIK_ID": "@p1", "ARTIKAL_ID": 1, "ARTIKAL_POD_ID": 0, "CENA_BEZ_P": "60", "CENA_SA_P": "72"}]
     ],
     "steps": [
       ["doc", "d", {"type": 56}],
       ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "5"}],
-      ["update", "l", {"PROD_CENA_SA_P": "180"}]
-    ]
+      ["check", {"l.PROD_VRED_BEZ_P": "300", "l.PROD_VRED_SA_P": "360", "l.PROD_V_BEZRAB_BEZP": "0", "l.OBRACUNATI_PDV1": "60", "l.NAB_VRED_BEZ_P": "300"}, "final"],
+      ["check", {"l.PROD_VRED_BEZ_P": "500", "l.PROD_VRED_SA_P": "600", "l.PROD_V_BEZRAB_BEZP": "500", "l.OBRACUNATI_PDV1": "100", "l.NAB_VRED_BEZ_P": "300"}, "initial"],
+      ["update", "l", {"PROD_CENA_SA_P": "180"}],
+      ["check", {"l.PROD_VRED_BEZ_P": "750", "l.PROD_V_BEZRAB_BEZP": "0", "l.MARZA": "150"}, "final"],
+      ["check", {"l.PROD_VRED_BEZ_P": "750", "l.PROD_V_BEZRAB_BEZP": "750", "l.MARZA": "0"}, "initial"]
+    ],
+    "note": "The later price list applies to purchases only (BR-PRC-015), which gives 60 as the purchase side price and 100 as the sale side price. The final set takes the last invoice price as the purchase price, so that price is 60 here too."
   },
   {
     "id": "LIN-010",

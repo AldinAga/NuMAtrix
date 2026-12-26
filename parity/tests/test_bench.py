@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import parity  # noqa: E402
 from harness import bench, store  # noqa: E402
 
 # CI sets PARITY_NEEDS_FIREBIRD, so a missing engine fails there instead of skipping silently.
@@ -46,10 +47,10 @@ class Bench(unittest.TestCase):
                                              ["check", {"count ~KNJIGA[]": 1}]])
         self.assertEqual(failures, {})
         self.assertEqual(recording["initial"], store.SAME)
-        line = recording["final"][1]["changes"]
+        line = recording["final"][2]["changes"]
         self.assertEqual(line, [{"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {
             "ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "2", "CENA": "1.5", "VREDNOST": "3"}}])
-        self.assertEqual(recording["final"][2]["changes"], [{"table": "~KNJIGA", "row": "~KNJIGA#1", "op": "insert",
+        self.assertEqual(recording["final"][3]["changes"], [{"table": "~KNJIGA", "row": "~KNJIGA#1", "op": "insert",
                          "set": {"ID": "~KNJIGA#1", "OPIS": "red ~KNJIGA#1", "IZNOS": "3"}}])
 
     def test_a_wrong_card_value_and_an_unexpected_error_fail_the_case(self):
@@ -64,28 +65,42 @@ class Bench(unittest.TestCase):
     def test_a_refused_step_is_recorded_and_leaves_no_change(self):
         recording, failures = self.run_case([*DOCUMENT, ["fails", ["update", "l", {"IZLAZ": -1}]], ["delete", "l"]])
         self.assertEqual(failures, {})
-        self.assertEqual(recording["final"][2]["changes"], [])
-        self.assertIn("error", recording["final"][2])
-        self.assertEqual(recording["final"][3]["changes"], [{"table": "~DNEVNIK", "row": "l", "op": "delete"}])
+        self.assertEqual(recording["final"][3]["changes"], [])
+        self.assertEqual(recording["final"][3]["error"]["exception"], "NEGATIVNO")
+        self.assertEqual(recording["final"][4]["changes"], [{"table": "~DNEVNIK", "row": "l", "op": "delete"}])
 
     def test_rows_without_a_key_are_kept_apart(self):
         rows = [["insert", None, "BEZ_KLJUCA", {"ID": n, "IZNOS": v}] for n, v in ((7, 1), (7, 2), (None, 3))]
         recording, failures = self.run_case(rows)
         self.assertEqual(failures, {})
-        self.assertEqual([len(s["changes"]) for s in recording["final"]], [1, 1, 1])
+        self.assertEqual([len(s["changes"]) for s in recording["final"][1:]], [1, 1, 1])
 
     def test_company_parameters_are_used_unless_the_case_sets_them(self):
-        fixture = {**FIXTURE, "settings": {"parameters": {"1": 5, "2": 6}}}
+        fixture = {**FIXTURE, "settings": {"parameters": {"1": {"VREDNOST": 5, "NUM_VREDNOST": 70}, "2": {"VREDNOST": 6}}}}
         steps = [["read", "PARAMETAR", {"ID": 1}], ["read", "PARAMETAR", {"ID": 2}]]
         recording, _ = self.run_case(steps, fixture=fixture, parameters={"2": 9})
-        self.assertEqual([s["result"][0]["VREDNOST"] for s in recording["final"]], [5, 9])
+        self.assertEqual([s["result"][0]["VREDNOST"] for s in recording["final"][1:]], [5, 9])
 
     def test_a_bench_is_never_overwritten_and_strangers_are_refused(self):
         with self.assertRaises(bench.Refused):
             bench.build_from_ddl(Path(__file__).with_name("schema.sql"), self.bench)
-        stranger = self.copy_database("stranger.fdb", marker=False, read_only=False)
-        with self.assertRaises(bench.Refused):
-            bench.build_from_copy(stranger, self.folder / "never.fdb")
+        for marker, read_only in ((False, False), (False, True), (True, False)):
+            stranger = self.copy_database(f"stranger{marker}{read_only}.fdb", marker, read_only)
+            before = stranger.read_bytes()
+            with self.assertRaises(bench.Refused):
+                bench.build_from_copy(stranger, self.folder / "never.fdb")
+            self.assertEqual(stranger.read_bytes(), before)
+
+    def test_the_rows_a_case_starts_from_are_step_zero(self):
+        recording, _ = self.run_case([["delete", "l"]], setup=DOCUMENT)
+        self.assertIn("l", [c["row"] for c in recording["final"][0]["changes"]])
+        self.assertEqual(recording["final"][1]["changes"], [{"table": "~DNEVNIK", "row": "l", "op": "delete"}])
+
+    def test_the_company_copy_is_not_recorded_into_the_repository(self):
+        source = self.folder / "company.fdb"
+        bench.build_from_copy(self.copy_database("company-copy.fdb"), source)
+        with self.assertRaises(SystemExit):
+            parity.main(["record", "--bench", str(source)])
 
     def copy_database(self, name, marker=True, read_only=True):
         path = bench.working_copy(self.bench, self.folder / name)
@@ -95,11 +110,9 @@ class Bench(unittest.TestCase):
         if marker:
             cursor.execute(f"CREATE TABLE {bench.COPY_MARKER} (A INTEGER)")
         connection.commit()
-        cursor.execute("INSERT INTO PARAMETAR VALUES (1, 4)")
+        cursor.execute("INSERT INTO PARAMETAR VALUES (1, 4, 40)")
         connection.commit()
         connection.close()
-        with self.assertRaises(bench.Refused):
-            bench.open_bench(path)
         if read_only:
             subprocess.run(["gfix", "-user", bench.USER, "-mode", "read_only", str(path)], check=True)
         return path
@@ -110,7 +123,7 @@ class Bench(unittest.TestCase):
         copy, target = self.copy_database("copy.fdb"), self.folder / "from-copy.fdb"
         before = copy.read_bytes()
         bench.build_from_copy(copy, target)
-        self.assertEqual(bench.read_settings(copy), {"parameters": {"1": 4}})
+        self.assertEqual(bench.read_settings(copy), {"parameters": {"1": {"VREDNOST": 4, "NUM_VREDNOST": 40}}})
         self.assertEqual(copy.read_bytes(), before)
         connection = bench.open_bench(target)
         self.assertEqual(bench.tables_with_rows(connection), [bench.BENCH_MARKER])

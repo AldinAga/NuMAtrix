@@ -19,7 +19,7 @@
     ["insert", null, "OSNOVNI_PODACI", {"ID": 1, "FIRMA_JE_U_PDVU": 1, "GODINA_RADA": 2025}],
     ["insert", null, "TARIFA", {"ID": 1, "SIFRA": "20", "STOPA1": "20", "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 1, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
     ["insert", null, "TARIFA", {"ID": 2, "SIFRA": "10", "STOPA1": "10", "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 2, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
-    ["insert", null, "TARIFA", {"ID": 3, "SIFRA": "0", "STOPA1": 0, "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 3, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+    ["insert", null, "TARIFA", {"ID": 3, "SIFRA": "0", "STOPA1": 0, "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 0, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
     ["insert", null, "VRSTA_OBJEKTA", {"ID": 1, "NAZIV": "KIND OF SITE 1"}],
     ["insert", null, "VRSTA_OBJEKTA", {"ID": 2, "NAZIV": "KIND OF SITE 2"}],
     ["insert", "site1", "OBJEKAT", {"ID": 1, "NAZIV": "SITE 1", "VRSTA_OBJEKTA_ID": 2, "PROD_CENA_SAP_JE_PODRAZUMEVANA": 1}],

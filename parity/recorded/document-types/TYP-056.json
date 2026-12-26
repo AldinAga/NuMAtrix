@@ -1,6 +1,11 @@
 {
  "id": "TYP-056",
  "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock7", "op": "insert", "set": {"ID": "stock7", "ARTIKAL_ID": 7, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90056]", "op": "insert", "set": {"ID": 90056, "NAZIV": "KIND 90056", "TIP_DOKUMENTA": 56, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
   {"step": 1,
    "changes": [
     {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90056, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
@@ -55,6 +60,11 @@
     {"table": "~KNJIGA_TRGOVACKA", "row": "~KNJIGA_TRGOVACKA#1", "op": "delete"},
     {"table": "~ZAGLAVLJE", "row": "doc", "op": "delete"}]}],
  "initial": [
+  {"step": 0,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock7", "op": "insert", "set": {"ID": "stock7", "ARTIKAL_ID": 7, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90056]", "op": "insert", "set": {"ID": 90056, "NAZIV": "KIND 90056", "TIP_DOKUMENTA": 56, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
   {"step": 1,
    "changes": [
     {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90056, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},

@@ -58,6 +58,8 @@ def render(cases: dict, recordings: dict) -> str:
              "Pravi je `python parity/parity.py coverage`. Ne menjati ručno.", "",
              f"- Slučajeva: {len(cases)}, sa {sum(map(checked_values, cases.values()))} vrednosti prepisanih iz "
              "kartica pravila ili izračunatih ručno.",
+             f"- Slučajeva bez takve vrednosti: {sum(not checked_values(c) for c in cases.values())}. Oni samo "
+             "snimaju ponašanje ili proveravaju da ACIS odbija unos.",
              f"- Tipovi dokumenata koje kod ACIS-a imenuje: {sum(map(bool, types.values()))} od {len(types)}.",
              f"- Kartice pravila: {len(covered)} od {len(cards)}.", "",
              "Pokriven tip znači da je dokument tog tipa unet i menjan na praznoj bazi. "

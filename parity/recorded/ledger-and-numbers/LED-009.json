@@ -1,6 +1,9 @@
 {
  "id": "LED-009",
  "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "NOMENKLATURA_NA_NIVOU_DANA": 1, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
   {"step": 1,
    "error": {"sqlcode": -802, "gdscode": 335544321},
    "changes": []}],

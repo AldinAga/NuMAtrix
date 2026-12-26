@@ -43,7 +43,7 @@ python parity/parity.py record --bench iz-kopije.fdb --settings ../parametri.jso
 python parity/parity.py compare parity/recorded ../snimak-firme
 ```
 
-Prvo poređenje pokazuje da li se kod u firmi razlikuje od izvoza. Drugo pokazuje šta menjaju podešavanja firme. Sa parametrima firme neki slučajevi mogu stati na proveri vrednosti, jer kartica važi za drugo podešavanje; tada `record` ispiše koji i ne piše snimak. Iz kopije se čitaju samo `PARAMETAR.ID` i `VREDNOST`. Vrste dokumenata firme se ne prenose.
+Prvo poređenje pokazuje da li se kod u firmi razlikuje od izvoza. Drugo pokazuje šta menjaju podešavanja firme. Sa parametrima firme neki slučajevi mogu stati na proveri vrednosti, jer kartica važi za drugo podešavanje; tada `record` ispiše koji i ne piše snimak. Iz kopije se čitaju samo `PARAMETAR.ID`, `VREDNOST` i `NUM_VREDNOST`. Vrste dokumenata firme se ne prenose. Snimak sa podešavanjima firme alat ne upisuje u repozitorijum.
 
 ## Poređenje sa novim sistemom
 
@@ -54,7 +54,8 @@ Razlika je prihvaćena samo ako stoji u `differences.json`:
 | Polje | Značenje |
 |---|---|
 | `id`, `reason` | Oznaka i pisani razlog |
-| `cases`, `table`, `column` | Tačno gde, bez džokera |
+| `cases`, `table`, `row`, `column` | Tačno gde, bez džokera. Prazna `column` znači ceo red koji postoji samo na jednoj strani |
+| `set` | Nije obavezno: `final` ili `initial`, ako razlika važi samo za jedan skup |
 | `values` | Parovi [ACIS, novi sistem]. Druga vrednost u istoj koloni je nova razlika |
 | `approved_by`, `approved_on` | Vlasnik i datum |
 | `accountant` | Obavezno za tabele iz `scope.json` pod `financial` |
@@ -66,13 +67,16 @@ Unos sme da napravi samo vlasnikovo odobrenje.
 Svaki slučaj radi u jednoj transakciji koja se na kraju poništava, posebno u konačnom i u početnom (`RM_`) skupu tabela.
 
 - `~DNEVNIK` je `DNEVNIK` u konačnom, a `RM_DNEVNIK` u početnom skupu. `other~` u snimku znači da je ACIS pisao u drugi skup.
+- Korak 0 je početno stanje koje slučaj sam unosi (cene, zalihe, dodatni partneri).
 - Imena (`d`, `l1`) zamenjuju ključeve, `~KIR#1` je prvi red koji je baza sama dodala, a `<today>` i `<now>` su datum i vreme rada.
 - Koraci: `doc`, `line` (prvo artikal, pa kolona po kolona, kao pri kucanju), `insert`, `update`, `delete`, `call`, `read`, `price`, `stock`. `fails` očekuje odbijanje, `only` važi za jedan skup, a `check` navodi vrednost iz kartice.
 - Snimak navodi samo kolone koje nemaju podrazumevanu vrednost. Podrazumevane su u `recorded/defaults.json`.
 
 ## Ograničenja
 
+- GitHub pokreće samo testove alata. `verify` traži izvoz `MAIN`, pa se pokreće ručno; bez njega niko ne primećuje da se snimak i ACIS razlikuju.
 - Baza je prazna i podaci su izmišljeni. Vrste dokumenata su napravljene po tipu, sa neutralnim podešavanjem.
 - Snima se samo ono što radi baza. Redosled poziva procedura je naš, a ne snimljen iz klijenta. Knjiženje u glavnu knjigu, zatvaranje uplata i raspodela troška nisu u bazi (BATCH-0006), pa ih nema ni ovde.
 - Slučaj proverava red po red u jednoj transakciji. Istovremeni rad dva korisnika nije obuhvaćen.
+- Deo slučajeva samo snima ponašanje, bez vrednosti iz kartice. Broj je u [COVERAGE.md](COVERAGE.md).
 - Pravila bez slučaja su popisana u [COVERAGE.md](COVERAGE.md).

@@ -7,8 +7,10 @@ restored. This module never writes to that copy and never opens a remote databas
 import hashlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "verification"))
@@ -18,6 +20,9 @@ USER = "SYSDBA"  # embedded access checks no password; nothing listens on the ne
 CHARSET = "WIN1250"
 COPY_MARKER = "NXR_ISOLATED_COPY"  # table created by tools/verification/isolated-copy
 BENCH_MARKER = "NXR_PARITY_BENCH"
+# isql commands that leave the new database, at the start of a statement
+LEAVES_DATABASE = re.compile(r"(?:^|[;^])\s*(CONNECT|SHELL|INPUT|IN|OUTPUT|OUT|EDIT|DROP\s+DATABASE|"
+                             r"CREATE\s+(?:DATABASE|SCHEMA))\b", re.I)
 CREATE_DATABASE = re.compile(r"CREATE DATABASE '[^']*'(\s+USER '[^']*' PASSWORD '[^']*')?")
 
 
@@ -46,9 +51,22 @@ def has_table(connection, name: str) -> bool:
     return cursor.fetchone()[0] == 1
 
 
+def mentions(path: Path, marker: str) -> bool:
+    """Look for a table name in the file itself: attaching would already write to a stranger."""
+    wanted, tail = marker.encode(), b""
+    with path.open("rb") as file:
+        while block := file.read(1 << 20):
+            if wanted in tail + block:
+                return True
+            tail = block[-len(wanted):]
+    return False
+
+
 def open_bench(path: str | Path):
     if not local_path(path).is_file():
         raise Refused(f"no such bench: {path}")
+    if not mentions(local_path(path), BENCH_MARKER):
+        raise Refused(f"{path} was not built by this harness")
     connection = connect(path)
     if not has_table(connection, BENCH_MARKER):
         connection.close()
@@ -83,14 +101,11 @@ def build_from_ddl(ddl: Path, target: str | Path, isql_path: str = "isql-fb") ->
     sql, created = CREATE_DATABASE.subn(lambda _: f"CREATE DATABASE '{bench}'", sql, count=1)
     if not created:
         raise Refused("the DDL has no CREATE DATABASE statement to redirect")
-    if re.search(r"^\s*CONNECT\s", sql, re.M | re.I):
-        raise Refused("the DDL connects to another database")
-    script = bench.with_suffix(".ddl.sql")
-    try:
+    check_script(sql)
+    with tempfile.TemporaryDirectory(prefix="parity-") as folder:
+        script = Path(folder, "ddl.sql")
         script.write_text(sql, encoding="latin-1")
         output = isql(isql_path, "-i", str(script))
-    finally:
-        script.unlink(missing_ok=True)
     failed = output.count("Statement failed")
     if failed:
         bench.unlink(missing_ok=True)
@@ -98,6 +113,17 @@ def build_from_ddl(ddl: Path, target: str | Path, isql_path: str = "isql-fb") ->
     source = f"ddl sha256 {hashlib.sha256(raw).hexdigest()}"
     _mark(bench, source)
     return {"source": source, "renamed_identifiers": len(renamed)}
+
+
+def check_script(sql: str) -> None:
+    """Refuse a script that would reach anything besides the one new database."""
+    plain = re.sub(r"'(?:[^']|'')*'", "''", sql)
+    terminators = {t.strip() for t in re.findall(r"\bSET\s+TERM\s+(\S+)", plain, re.I)}
+    if terminators - {"^", ";"}:
+        raise Refused("the DDL uses an unexpected statement terminator")
+    found = [" ".join(match.upper().split()) for match in LEAVES_DATABASE.findall(plain)]
+    if found != ["CREATE DATABASE"] or re.search(r"\bON\s+EXTERNAL\b", plain, re.I):
+        raise Refused(f"the DDL reaches outside the new database: {found}")
 
 
 def build_from_copy(copy: str | Path, target: str | Path, gbak: str = "gbak") -> dict:
@@ -108,16 +134,14 @@ def build_from_copy(copy: str | Path, target: str | Path, gbak: str = "gbak") ->
     """
     source, bench = local_path(copy), _new_file(target)
     check_copy(source)
-    backup = bench.with_suffix(".meta.fbk")
-    try:
+    with tempfile.TemporaryDirectory(prefix="parity-") as folder:
+        backup = Path(folder, "structure.fbk")
         for arguments in (["-b", "-m", "-g", str(source), str(backup)],
                           ["-c", "-mode", "read_write", str(backup), str(bench)]):
             done = subprocess.run([gbak, "-user", USER, *arguments], capture_output=True,
                                   encoding="latin-1")
             if done.returncode:
                 raise RuntimeError(f"gbak failed: {done.stdout}{done.stderr}"[:2000])
-    finally:
-        backup.unlink(missing_ok=True)
     connection = connect(bench)
     try:
         filled = tables_with_rows(connection)
@@ -130,15 +154,26 @@ def build_from_copy(copy: str | Path, target: str | Path, gbak: str = "gbak") ->
     return {"source": "structure of an isolated copy"}
 
 
+def read_only(source: Path) -> bool:
+    """The read-only flag of a Firebird 3 file, from its header page: Firebird has no other way
+    to ask without attaching, and attaching to a writable file changes it."""
+    with source.open("rb") as file:
+        header = file.read(44)
+    if len(header) < 44 or header[0] != 1 or struct.unpack_from("<H", header, 18)[0] != 0x800C:
+        raise Refused(f"{source} is not a Firebird 3 database")
+    return bool(struct.unpack_from("<H", header, 42)[0] & 0x20)
+
+
 def check_copy(source: Path) -> None:
+    """Both checks read the file only; a database that is refused was never attached."""
     if not source.is_file():
         raise Refused(f"no such file: {source}")
-    connection = connect(source)
+    if not read_only(source):
+        raise Refused("the copy is not read-only")
+    if not mentions(source, COPY_MARKER):
+        raise Refused("the copy does not carry the isolated-copy marker")
+    connection = connect(source)  # read-only, so attaching changes nothing
     try:
-        cursor = connection.cursor()
-        cursor.execute("SELECT MON$READ_ONLY FROM MON$DATABASE")
-        if cursor.fetchone()[0] != 1:
-            raise Refused("the copy is not read-only")
         if not has_table(connection, COPY_MARKER):
             raise Refused("the copy does not carry the isolated-copy marker")
     finally:
@@ -180,13 +215,14 @@ def describe(path: str | Path) -> tuple[str, str]:
 
 
 def read_settings(copy: str | Path) -> dict:
-    """The numeric parameters of the real copy. Text columns are never read."""
+    """The two numeric columns of the parameters. Text columns are never read."""
     source = local_path(copy)
     check_copy(source)
     connection = connect(source)
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT ID, VREDNOST FROM PARAMETAR WHERE VREDNOST IS NOT NULL ORDER BY ID")
-        return {"parameters": {str(number): value for number, value in cursor.fetchall()}}
+        cursor.execute("SELECT ID, VREDNOST, NUM_VREDNOST FROM PARAMETAR ORDER BY ID")
+        return {"parameters": {str(number): {"VREDNOST": value, "NUM_VREDNOST": other}
+                               for number, value, other in cursor.fetchall()}}
     finally:
         connection.close()

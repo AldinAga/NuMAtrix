@@ -15,8 +15,10 @@
       ["line", "l1", "d", {"ARTIKAL_ID": 7, "IZLAZ": "1"}],
       ["line", "l2", "d", {"ARTIKAL_ID": 8, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "100"}],
       ["check", {"~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "1500", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "1730", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "900", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "180", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_POSEBNA_STOPA": "500", "~KIR[ZAGLAVLJE_ID=@d].PDV_POSEBNA_STOPA": "50"}],
-      ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]],
+      ["check", {"~KID[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "1500", "~KID[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "1730", "~KID[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "900", "~KID[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "180", "~KID[ZAGLAVLJE_ID=@d].OSNOVICA_POSEBNA_STOPA": "500", "~KID[ZAGLAVLJE_ID=@d].PDV_POSEBNA_STOPA": "50"}]
     ]
   },
   {
@@ -37,6 +39,7 @@
       ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
       ["update", "l0", {"IZLAZ": "2"}],
       ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "2400", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "2810", "~KIR[ZAGLAVLJE_ID=@d].OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "100"}],
       ["check", {"count ~KIR[ZAGLAVLJE_ID=@d]": 1}],
       ["check", {"~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "1800", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "360"}]
     ]
@@ -55,7 +58,9 @@
       ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 3}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
-      ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]]
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "0", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "1000", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "1000", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "0", "~KIR[ZAGLAVLJE_ID=@d].INO_POSEDUJE_PRAVO": "1000"}],
+      ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]],
+      ["check", {"~KID[ZAGLAVLJE_ID=@d].OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "1000", "~KID[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "1000", "~KID[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "1000", "~KID[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0", "~KID[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "0", "~KID[ZAGLAVLJE_ID=@d].INO_POSEDUJE_PRAVO": "1000"}]
     ]
   },
   {
@@ -72,27 +77,32 @@
       ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 3}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "1000", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "1000", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "0", "~KIR[ZAGLAVLJE_ID=@d].INO_POSEDUJE_PRAVO": "1000"}],
       ["update", "d", {"POSLOVNI_PARTNER_ID": 1}],
       ["update", "l0", {"IZLAZ": "2"}],
       ["update", "l0", {"IZLAZ": "1"}],
-      ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].INO_POSEDUJE_PRAVO": "1000", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "1200", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "1000", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "200"}]
     ]
   },
   {
     "id": "BOK-005",
-    "title": "Buyer outside VAT, VAT marked as not payable",
+    "title": "Exempt domestic buyer, VAT not payable",
     "rules": ["BR-TAX-002"],
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
       ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
       ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
-      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}]
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
+      ["insert", "buyer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "NE_PLACA_PDV": 1, "U_PDVU": 1, "STRANI": 0}]
     ],
     "steps": [
-      ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 2, "PDV_SE_PLACA": 0}],
+      ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 5, "PDV_SE_PLACA": 0}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "2"}],
       ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
-      ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]]
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "2000", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "2000", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "0", "~KIR[ZAGLAVLJE_ID=@d].OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "2000", "~KIR[ZAGLAVLJE_ID=@d].INO_POSEDUJE_PRAVO": "0"}],
+      ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]],
+      ["check", {"~KID[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "2000", "~KID[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "0", "~KID[ZAGLAVLJE_ID=@d].OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "2000", "~KID[ZAGLAVLJE_ID=@d].INO_POSEDUJE_PRAVO": "2000"}]
     ]
   },
   {
@@ -135,38 +145,47 @@
   },
   {
     "id": "BOK-008",
-    "title": "Purchase from a supplier outside VAT",
+    "title": "Purchase entered with VAT, then moved to a supplier outside VAT, parameters 343 and 244 on",
     "rules": ["BR-TAX-009"],
-    "parameters": {"244": 1},
+    "parameters": {"244": 1, "343": 1},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
       ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
       ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
-      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}]
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
+      ["insert", "supplier", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 0, "STRANI": 0, "NE_PLACA_PDV": 0}]
     ],
     "steps": [
-      ["doc", "d", {"type": 1, "POSLOVNI_PARTNER_ID": 2}],
-      ["line", "l0", "d", {"ARTIKAL_ID": 8, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
-      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]]
+      ["doc", "d", {"type": 1}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000"}],
+      ["update", "d", {"POSLOVNI_PARTNER_ID": 5}],
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBNEUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBNEUPDV": "1200", "~KPR[ZAGLAVLJE_ID=@d].PDV_NE_ODBITI": "200", "~KPR[ZAGLAVLJE_ID=@d].OSLOBODJENE_NABAVKE": "1200", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "1000"}]
     ]
   },
   {
     "id": "BOK-009",
     "title": "Purchase from a farmer",
     "rules": ["BR-TAX-010"],
+    "parameters": {"246": 0},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
       ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
       ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
       ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
-      ["insert", "tariff8", "TARIFA", {"ID": 8, "SIFRA": "8", "STOPA1": 0, "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 3, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
-      ["article", 9, 8]
+      ["insert", "tariff8", "TARIFA", {"ID": 8, "SIFRA": "8", "STOPA1": 0, "STOPA2": 0, "STOPA3": 0, "VRSTA_TARIFE": 0, "POLJOPRIVREDNA_STOPA": 0, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["article", 9, 8],
+      ["insert", "farmer", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "U_PDVU": 1, "STRANI": 0, "NE_PLACA_PDV": 0, "POLJOPRIVREDNIK": 1}]
     ],
     "steps": [
       ["update", "tariff8", {"POLJOPRIVREDNA_STOPA": "8"}],
-      ["doc", "d", {"type": 1, "POSLOVNI_PARTNER_ID": 4}],
+      ["doc", "d", {"type": 1, "POSLOVNI_PARTNER_ID": 5}],
       ["line", "l0", "d", {"ARTIKAL_ID": 9, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
-      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_POLJ_STOPA": "1000", "~KPR[ZAGLAVLJE_ID=@d].PDV_POLJ_STOPA": "80"}],
+      ["update", "parameter246", {"VREDNOST": 1}],
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_POLJ_STOPA": "1000", "~KPR[ZAGLAVLJE_ID=@d].PDV_POLJ_STOPA": "0"}]
     ]
   },
   {
@@ -184,7 +203,9 @@
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000"}],
       ["update", "l0", {"CARINSKA_OSNOVICA": "1100"}],
       ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
-      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]]
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "1100", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBUPDV": "1100", "~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "0", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0"}],
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "0"}]
     ]
   },
   {
@@ -238,8 +259,10 @@
       ["doc", "d", {"type": 62}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000"}],
       ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBUPDV": "1200", "~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "200", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0", "~KPR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "200"}],
       ["update", "parameter229", {"VREDNOST": 1}],
-      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "1000", "~KPR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "200"}]
     ]
   },
   {
@@ -257,6 +280,7 @@
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["line", "l1", "d", {"ARTIKAL_ID": 7, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "-1500", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "-1750", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "-1000", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "-200", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_POSEBNA_STOPA": "-500", "~KIR[ZAGLAVLJE_ID=@d].PDV_POSEBNA_STOPA": "-50"}],
       ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]]
     ]
   },
@@ -275,7 +299,9 @@
       ["doc", "d", {"type": 4}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["line", "l1", "d", {"ARTIKAL_ID": 7, "IZLAZ": "1"}],
-      ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "-1500", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "-1750", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "0", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "0"}],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "900", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBUPDV": "1050", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "1000", "~KPR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "200", "~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_POSEBNA_STOPA": "500", "~KPR[ZAGLAVLJE_ID=@d].PDV_POSEBNA_STOPA": "50", "~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "450"}]
     ]
   },
   {
@@ -292,7 +318,9 @@
     "steps": [
       ["doc", "d", {"type": 3}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000"}],
-      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "-1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBUPDV": "-1200", "~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "-200"}],
+      ["check", {"count ~KIR[ZAGLAVLJE_ID=@d]": 0}]
     ]
   },
   {
@@ -309,7 +337,9 @@
     "steps": [
       ["doc", "d", {"type": 3}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000"}],
-      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "-1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBUPDV": "-1000", "~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "0"}],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "-1000", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "-200"}]
     ]
   },
   {
@@ -325,13 +355,18 @@
     "steps": [
       ["doc", "d", {"type": 55}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
+      ["update", "l0", {"ISKLJUCI_SVE_TRIGERE": 1, "FAK_VRED_BEZ_P": "1000", "FAK_VRED_SA_P": "1200", "FAK_V_BEZRAB_BEZP": "1000", "FAK_V_BEZRAB_SAP": "1200", "PLACENI_PDV1": "200", "PLACENI_PDV_ZBIRNO": "200"}],
       ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
-      ["call", "P_UPIS_U_KPD", ["@d", "$rm", 1]]
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_BEZ_PDV_DOBUPDV": "-1000", "~KPR[ZAGLAVLJE_ID=@d].RACUN_SA_PDV_DOBUPDV": "-1200"}],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "-200", "~KPR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "200"}, "initial"],
+      ["check", {"~KPR[ZAGLAVLJE_ID=@d].PDV_ODBITI": "200", "~KPR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "200"}, "final"],
+      ["call", "P_UPIS_U_KPD", ["@d", "$rm", 1]],
+      ["check", {"~KPD[ZAGLAVLJE_ID=@d].PDV_ODBITI": "-200", "~KPD[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "-200"}]
     ]
   },
   {
     "id": "BOK-019",
-    "title": "Retail books: receipt, then sale, numbering per site",
+    "title": "Retail books: receipt, then sale, running number",
     "rules": ["BR-FIN-002", "BR-FIN-005", "BR-FIN-010"],
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -373,7 +408,7 @@
   {
     "id": "BOK-021",
     "title": "Retail books: document type 6, parameter 251 = 0",
-    "rules": ["BR-FIN-007", "BR-FIN-008"],
+    "rules": ["BR-FIN-008"],
     "parameters": {"251": 0},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -385,13 +420,15 @@
       ["doc", "d", {"type": 6}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]]
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "0", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "1200"}],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "0", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].RAZDUZENJE": "1200"}]
     ]
   },
   {
     "id": "BOK-022",
     "title": "Retail books: document type 6, parameter 251 = 1",
-    "rules": ["BR-FIN-007", "BR-FIN-008"],
+    "rules": ["BR-FIN-008"],
     "parameters": {"251": 1},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -403,13 +440,15 @@
       ["doc", "d", {"type": 6}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]]
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "-1200", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "-1200", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}]
     ]
   },
   {
     "id": "BOK-023",
-    "title": "Retail books: document type 11, parameter 234 = 1",
-    "rules": ["BR-FIN-007", "BR-FIN-008"],
+    "title": "Retail books: document type 11, parameter 234 = 1, no row for parameter 240",
+    "rules": ["BR-FIN-008"],
     "parameters": {"234": 1},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -421,13 +460,15 @@
       ["doc", "d", {"type": 11}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]]
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "1200", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "1200", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}]
     ]
   },
   {
     "id": "BOK-024",
     "title": "Retail books: document type 4, parameter 384 = 0",
-    "rules": ["BR-FIN-007", "BR-FIN-008"],
+    "rules": ["BR-FIN-008"],
     "parameters": {"384": 0},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -439,13 +480,15 @@
       ["doc", "d", {"type": 4}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]]
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "0", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "-1200"}],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "0", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].RAZDUZENJE": "-1200"}]
     ]
   },
   {
     "id": "BOK-025",
     "title": "Retail books: document type 4, parameter 384 = 1",
-    "rules": ["BR-FIN-007", "BR-FIN-008"],
+    "rules": ["BR-FIN-008"],
     "parameters": {"384": 1},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -457,13 +500,15 @@
       ["doc", "d", {"type": 4}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]]
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "1200", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "1200", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}]
     ]
   },
   {
     "id": "BOK-026",
     "title": "Retail books: document type 55, parameter 251 = 0",
-    "rules": ["BR-FIN-007", "BR-FIN-008"],
+    "rules": ["BR-FIN-008"],
     "parameters": {"251": 0},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -475,13 +520,15 @@
       ["doc", "d", {"type": 55}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]]
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "0", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "1200"}],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "0", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].RAZDUZENJE": "1200"}]
     ]
   },
   {
     "id": "BOK-027",
     "title": "Retail books: document type 55, parameter 251 = 1",
-    "rules": ["BR-FIN-007", "BR-FIN-008"],
+    "rules": ["BR-FIN-008"],
     "parameters": {"251": 1},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -493,13 +540,15 @@
       ["doc", "d", {"type": 55}],
       ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]]
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "-1200", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].ZADUZENJE": "-1200", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}]
     ]
   },
   {
     "id": "BOK-028",
     "title": "Goods and a service on one invoice",
-    "rules": ["BR-FIN-009", "BR-FIN-011", "BR-TAX-003"],
+    "rules": ["BR-FIN-009", "BR-FIN-011", "BR-FIN-012", "BR-TAX-003"],
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
       ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -514,7 +563,8 @@
       ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]],
       ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
       ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
-      ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]]
+      ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d,RED_USLUGA=0].UK_NAKNADA_SA_P": "1200", "~KIR[ZAGLAVLJE_ID=@d,RED_USLUGA=1].UK_NAKNADA_SA_P": "240", "~KIR[ZAGLAVLJE_ID=@d,RED_USLUGA=1].OSNOVICA_OPSTA_STOPA": "200", "~KIR[ZAGLAVLJE_ID=@d,RED_USLUGA=1].PDV_OPSTA_STOPA": "40", "~KID[ZAGLAVLJE_ID=@d,RED_USLUGA=0].UK_NAKNADA_SA_P": "1200", "~KID[ZAGLAVLJE_ID=@d,RED_USLUGA=1].UK_NAKNADA_SA_P": "240", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,RED_USLUGA=0].RAZDUZENJE": "1200", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,RED_USLUGA=1].RAZDUZENJE": "240"}]
     ]
   },
   {
@@ -556,7 +606,7 @@
   },
   {
     "id": "BOK-031",
-    "title": "Posting a purchase in the sales book is not refused",
+    "title": "A purchase posted in the sales book is accepted",
     "rules": ["BR-FIN-001"],
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -788,6 +838,125 @@
       ["insert", "cost", "~KPR", {"ZAGLAVLJE_ID": "@d", "ZAGLAVLJE_TROSAK_ID": 77, "RACUN_BEZ_PDV_DOBUPDV": "50", "RACUN_SA_PDV_DOBUPDV": "60", "PDV_ODBITI": "10", "OSNOVICA_OPSTA_STOPA": "50", "PDV_OPSTA_STOPA": "10"}],
       ["call", "P_UPIS_U_KPR", ["@d", "$rm", 1]],
       ["check", {"cost.PDV_ODBITI": "230", "cost.RACUN_BEZ_PDV_DOBUPDV": "1400", "cost.ZAGLAVLJE_TROSAK_ID": 0}]
+    ]
+  },
+  {
+    "id": "BOK-043",
+    "title": "KID: goods are left out when the service row came first",
+    "rules": ["BR-FIN-012"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
+      ["line", "srv", "d", {"ARTIKAL_ID": 10, "IZLAZ": "1", "PROD_CENA_BEZ_P": "1000"}],
+      ["call", "P_UPIS_U_KID_USLUGA", ["@d", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@d", "$rm", 1]],
+      ["check", {"count ~KID[ZAGLAVLJE_ID=@d]": 1, "~KID[ZAGLAVLJE_ID=@d].RED_USLUGA": 1, "~KID[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "1200"}]
+    ]
+  },
+  {
+    "id": "BOK-044",
+    "title": "Second row for margin and VAT: sale with a rebate",
+    "rules": ["BR-FIN-007"],
+    "parameters": {"223": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
+      ["update", "site1", {"KEPU_DRUGI_RED_RUC_I_PDV": 1}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1", "PROC_RAB1": "10"}],
+      ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].RAZDUZENJE": "1080", "~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "480", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].RAZDUZENJE": "1080", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "480"}],
+      ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].RAZDUZENJE": "1080", "~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "480", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].RAZDUZENJE": "1080", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "480"}]
+    ]
+  },
+  {
+    "id": "BOK-045",
+    "title": "Second row for margin and VAT: type 55, parameter 251 = 0",
+    "rules": ["BR-FIN-007"],
+    "parameters": {"251": 0, "223": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
+      ["update", "site1", {"KEPU_DRUGI_RED_RUC_I_PDV": 1}],
+      ["update", "stock1", {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "450", "PROSECNA_NAB_CENA_SA_P": "540", "PROSECNA_FAK_CENA_BEZ_P": "450", "PROSECNA_FAK_CENA_SA_P": "540"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 55}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "2", "PROC_RAB1": "10"}],
+      ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].RAZDUZENJE": "2160", "~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "1260", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].RAZDUZENJE": "2160", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "1260"}]
+    ]
+  },
+  {
+    "id": "BOK-046",
+    "title": "Second row for margin and VAT: type 55, parameter 251 = 1",
+    "rules": ["BR-FIN-007"],
+    "parameters": {"251": 1, "223": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}],
+      ["update", "site1", {"KEPU_DRUGI_RED_RUC_I_PDV": 1}],
+      ["update", "stock1", {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "450", "PROSECNA_NAB_CENA_SA_P": "540", "PROSECNA_FAK_CENA_BEZ_P": "450", "PROSECNA_FAK_CENA_SA_P": "540"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 55}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "2", "PROC_RAB1": "10"}],
+      ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].ZADUZENJE": "-2400", "~KEPU[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "1260", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=0].ZADUZENJE": "-2400", "~KNJIGA_TRGOVACKA[ZAGLAVLJE_ID=@d,DRUGI_RED_ZA_ISTI_DOKUMENT=1].ZADUZENJE": "1260"}]
+    ]
+  },
+  {
+    "id": "BOK-047",
+    "title": "Write-off with parameters 234 = 1 and 240 = 0",
+    "rules": ["BR-FIN-008"],
+    "parameters": {"234": 1, "240": 0},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 11}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "1"}],
+      ["call", "P_UPIS_U_KEPU", ["@d", "$rm", 1, 0]],
+      ["check", {"~KEPU[ZAGLAVLJE_ID=@d].ZADUZENJE": "-1200", "~KEPU[ZAGLAVLJE_ID=@d].RAZDUZENJE": "0"}]
+    ]
+  },
+  {
+    "id": "BOK-048",
+    "title": "Foreign buyer who pays VAT",
+    "rules": ["BR-TAX-002"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 2, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}],
+      ["price", 8, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "POSLOVNI_PARTNER_ID": 3, "PDV_SE_PLACA": 1}],
+      ["line", "l0", "d", {"ARTIKAL_ID": 1, "IZLAZ": "2"}],
+      ["call", "P_UPIS_U_KIR", ["@d", "$rm", 1]],
+      ["check", {"~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_BEZ_P": "2000", "~KIR[ZAGLAVLJE_ID=@d].UK_NAKNADA_SA_P": "2400", "~KIR[ZAGLAVLJE_ID=@d].OSNOVICA_OPSTA_STOPA": "2000", "~KIR[ZAGLAVLJE_ID=@d].PDV_OPSTA_STOPA": "400", "~KIR[ZAGLAVLJE_ID=@d].INO_POSEDUJE_PRAVO": "0"}]
     ]
   }
 ]

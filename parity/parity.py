@@ -43,12 +43,13 @@ def _record(args, seed=None):
 def record(args) -> int:
     if (args.only or args.settings) and args.out.resolve() == store.RECORDED:
         raise SystemExit("a part of the cases, or the company's settings, need another --out")
-    if args.settings:
-        refuse_repository(args.out)
+    engine, source = bench.describe(args.bench)
+    if args.settings or not source.startswith("ddl sha256 "):
+        refuse_repository(args.out)  # what the company's own copy shows stays outside the public repository
+    store.check_folder(args.out)
     cases, fixture, recordings, failures, defaults = _record(args)
     if failures:
         return 1
-    engine, source = bench.describe(args.bench)
     store.write_recordings(args.out, recordings, defaults, cases, fixture, engine, source)
     print(f"{len(recordings)} cases recorded in {args.out}")
     return 0
@@ -64,7 +65,9 @@ def verify(args) -> int:
         changed = [number for number in cases if recordings.get(number) != expected[number]]
         for number in changed:
             print(f"run {run}: {number} differs from the recording")
-        same_defaults = bool(args.only) or new_defaults == defaults
+        same_defaults = all(table in full and full[table] == columns for which in new_defaults
+                            for full in [compare.defaults_of(defaults, which)]
+                            for table, columns in compare.defaults_of(new_defaults, which).items())
         if not same_defaults:
             print(f"run {run}: column defaults differ from the recording")
         print(f"run {run}: {len(cases) - len(changed)} of {len(cases)} cases identical")
@@ -75,7 +78,16 @@ def verify(args) -> int:
 def compare_command(args) -> int:
     scope = compare.load_scope()
     register = compare.load_register(args.register, scope)
-    sides = [store.read_recordings(folder)[:2] for folder in (args.left, args.right)]
+    if args.report:
+        refuse_repository(args.report)
+    sides, manifests = [], []
+    for folder in (args.left, args.right):
+        recordings, defaults, manifest = store.read_recordings(folder)
+        sides.append((recordings, defaults))
+        manifests.append(manifest.get("fingerprints", {}))
+    stale = sorted(n for n in set(manifests[0]) & set(manifests[1]) if manifests[0][n] != manifests[1][n])
+    if stale:
+        raise compare.BadRecording(f"recorded from different versions of the case: {', '.join(stale[:10])}")
     if args.only:
         sides = [({n: r for n, r in rows.items() if n.startswith(tuple(args.only))}, d) for rows, d in sides]
     if not sides[0][0]:
@@ -92,6 +104,8 @@ def compare_command(args) -> int:
         print(f"... and {len(still_open) - args.show} more")
     print(f"{len(still_open)} open differences in {len(Counter(d['case'] for d in still_open))} cases, "
           f"{len(explained)} explained, {len(sides[0][0])} cases compared")
+    if not args.everything and (skipped := compare.skipped_tables(*sides, scope)):
+        print("tables outside scope.json also differ: " + ", ".join(skipped))
     if unused:
         print("register entries without a difference: " + ", ".join(unused))
     return int(bool(still_open))
@@ -120,7 +134,7 @@ def settings(args) -> int:
 def refuse_repository(path: Path) -> None:
     """The company's settings stay out of the public repository."""
     if path.resolve().is_relative_to(store.HERE.parent):
-        raise SystemExit(f"{path} is inside the repository; the company's settings must stay outside it")
+        raise SystemExit(f"{path} is inside the repository; what comes from the company must stay outside it")
 
 
 def main(argv=None) -> int:
@@ -170,7 +184,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (bench.Refused, compare.BadRegister) as error:
+    except (bench.Refused, store.UnsafeFolder, compare.BadRegister, compare.BadRecording) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2
 

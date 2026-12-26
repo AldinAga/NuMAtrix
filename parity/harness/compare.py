@@ -13,8 +13,15 @@ from . import runner, store
 
 SCOPE = store.HERE / "scope.json"
 DIFFERENCES = store.HERE / "differences.json"
-REQUIRED = ("id", "cases", "table", "column", "values", "reason", "approved_by", "approved_on")
+REQUIRED = ("id", "cases", "table", "row", "values", "reason", "approved_by", "approved_on")
 MISSING = "<no row>"
+UNKNOWN = "<not recorded>"
+PARTIAL = "<partial>"  # marks a row whose other columns were never recorded
+DELETED = "<deleted>"
+
+
+class BadRecording(Exception):
+    """A recording names the same step or row twice, so it cannot be compared."""
 
 
 class BadRegister(Exception):
@@ -32,31 +39,46 @@ def load_register(path: Path, scope: dict) -> list[dict]:
         absent = [field for field in REQUIRED if not entry.get(field)]
         if absent:
             raise BadRegister(f"{entry.get('id', '?')}: missing {', '.join(absent)}")
+        if "column" not in entry:
+            raise BadRegister(f"{entry['id']}: missing column (empty when the whole row is the difference)")
         if entry["id"] in seen:
             raise BadRegister(f"{entry['id']}: used twice")
         seen.add(entry["id"])
         if entry["cases"] == "*" or "*" in entry["cases"]:
             raise BadRegister(f"{entry['id']}: name the cases one by one")
-        if entry["table"] in scope["financial"] and not entry.get("accountant"):
+        if own_name(entry["table"]) in scope["financial"] and not entry.get("accountant"):
             raise BadRegister(f"{entry['id']}: {entry['table']} is financial, the accountant must be named")
     return entries
 
 
+def own_name(table: str) -> str:
+    """'other~X' is table X of the other set; it matters as much as '~X'."""
+    return table.removeprefix("other")
+
+
 def states(steps: list[dict], defaults: dict):
     """Yield (step number, rows after the step, result, error); rows are (table, row) -> columns."""
-    rows = {}
+    rows, seen = {}, set()
     for step in steps:
+        if step["step"] in seen:
+            raise BadRecording(f"step {step['step']} is given twice")
+        seen.add(step["step"])
         if "state" in step:
-            rows = {(r["table"], r["row"]): dict(r["set"]) for r in step["state"]}
+            keys = [(r["table"], r["row"]) for r in step["state"]]
+            if len(keys) != len(set(keys)):
+                raise BadRecording(f"step {step['step']} lists a row twice")
+            rows = {key: dict(r["set"]) for key, r in zip(keys, step["state"])}
         for change in step.get("changes", []):
             key = change["table"], change["row"]
             if change["op"] == "delete":
-                rows.pop(key, None)
+                if rows.pop(key, None) is None:
+                    rows[key] = {DELETED: True}
             elif change["op"] == "insert":
+                if key in rows and DELETED not in rows[key]:
+                    raise BadRecording(f"step {step['step']} inserts {key[1]} twice")
                 rows[key] = {**defaults.get(change["table"], {}), **change["set"]}
             else:
-                # a row that existed before the case: only its changed columns are known
-                rows.setdefault(key, {}).update(change["set"])
+                rows.setdefault(key, {PARTIAL: True}).update(change["set"])
         yield step["step"], {k: dict(v) for k, v in rows.items()}, step.get("result", []), step.get("error")
 
 
@@ -71,11 +93,11 @@ def compare(left: tuple, right: tuple, scope: dict | None) -> list[dict]:
             if None in sides:
                 found.append(_entry(number, which, 0, "", "", "", *("recorded" if s else "not recorded" for s in sides)))
                 continue
-            found += _compare_set(number, which, sides, [_defaults(s[1], which) for s in (left, right)], scope)
+            found += _compare_set(number, which, sides, [defaults_of(s[1], which) for s in (left, right)], scope)
     return found
 
 
-def _defaults(defaults: dict, which: str) -> dict:
+def defaults_of(defaults: dict, which: str) -> dict:
     return defaults["final"] if which == "final" else {**defaults["final"], **defaults["initial"]}
 
 
@@ -98,7 +120,7 @@ def _compare_set(number, which, sides, defaults, scope):
             found.append(_entry(number, which, step, "", "", "refused", error is not None, error2 is not None))
         for key in sorted(set(rows) | set(rows2)):
             table, row = key
-            if scope and table not in scope["tables"]:
+            if scope and own_name(table) not in scope["tables"]:
                 continue
             for column, a, b in _columns(rows.get(key), rows2.get(key), scope):
                 mark = key, column, str(a), str(b)
@@ -113,8 +135,13 @@ def _columns(a: dict | None, b: dict | None, scope: dict | None):
     if a is None or b is None:
         yield "", *("row" if side is not None else MISSING for side in (a, b))
         return
+    partial = PARTIAL in a or PARTIAL in b
     for column in sorted(set(a) | set(b)):
-        if scope and column in scope["technical_columns"]:
+        if column == PARTIAL or scope and column in scope["technical_columns"]:
+            continue
+        if partial and (column not in a or column not in b):
+            # what the other side knows is a change; the missing value must not pass as zero
+            yield column, a.get(column, UNKNOWN), b.get(column, UNKNOWN)
             continue
         x, y = a.get(column), b.get(column)
         if not equal(x, y, scope):
@@ -142,6 +169,18 @@ def equal(x, y, scope: dict | None) -> bool:
     return runner.same(x, y)
 
 
+def skipped_tables(left: tuple, right: tuple, scope: dict) -> list[str]:
+    """Tables outside the scope that nevertheless differ, so the skip is never silent."""
+    whole = {**scope, "tables": _Everything()}
+    return sorted({d["table"] for d in compare(left, right, whole)
+                   if d["table"] and d["table"] != "result" and own_name(d["table"]) not in scope["tables"]})
+
+
+class _Everything:
+    def __contains__(self, _):
+        return True
+
+
 def explain(found: list[dict], register: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
     """Split differences into (explained, open) and name the register entries nobody needed.
 
@@ -152,6 +191,7 @@ def explain(found: list[dict], register: list[dict]) -> tuple[list[dict], list[d
     for difference in found:
         entry = next((e for e in register if difference["case"] in e["cases"]
                       and e["table"] == difference["table"] and e["column"] == difference["column"]
+                      and e["row"] == difference["row"] and e.get("set", difference["set"]) == difference["set"]
                       and any(runner.same(difference["left"], a) and runner.same(difference["right"], b)
                               for a, b in e["values"])), None)
         if entry:

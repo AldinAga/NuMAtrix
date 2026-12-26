@@ -2,7 +2,8 @@
 
 Pravi je `python parity/parity.py coverage`. Ne menjati ručno.
 
-- Slučajeva: 201, sa 395 vrednosti prepisanih iz kartica pravila ili izračunatih ručno.
+- Slučajeva: 208, sa 641 vrednosti prepisanih iz kartica pravila ili izračunatih ručno.
+- Slučajeva bez takve vrednosti: 57. Oni samo snimaju ponašanje ili proveravaju da ACIS odbija unos.
 - Tipovi dokumenata koje kod ACIS-a imenuje: 57 od 57.
 - Kartice pravila: 110 od 162.
 
@@ -15,7 +16,7 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | Tip | Baza računa | Slučajevi |
 |---|---|---|
 | 1 | da | TYP-001, TYP-032, LIN-019, LIN-020, LIN-021, LIN-022, LIN-023, LIN-024, LIN-029, PRC-023, PRD-001, PRD-002, PRD-004, PRD-005, PUR-001, PUR-002, PUR-003, PUR-004, PUR-005, PUR-006, PUR-007, PUR-008, RET-001, RET-002, RET-003, RET-004, RET-005, RET-006, RET-007, BOK-006, BOK-007, BOK-008, BOK-009, BOK-010, BOK-019, BOK-031, BOK-042, INV-001, INV-002, INV-003, INV-004, INV-005, INV-006, INV-007, INV-008, INV-009, INV-010, INV-011, INV-012 |
-| 2 | da | TYP-002, LED-005, LED-007, LED-008, LED-009, LED-011, LED-012, LED-013, LIN-001, LIN-002, LIN-003, LIN-004, LIN-005, LIN-006, LIN-008, LIN-010, LIN-011, LIN-012, LIN-013, LIN-014, LIN-015, LIN-016, LIN-017, LIN-018, PRC-001, PRC-002, PRC-003, PRC-004, PRC-005, PRC-006, PRC-007, PRC-008, PRC-009, PRC-010, PRC-011, PRC-012, PRC-013, PRC-014, PRC-015, PRC-016, PRC-017, PRC-018, PRC-019, PRC-020, PRC-021, PRC-022, RET-001, RET-002, RET-005, RET-006, RET-007, BOK-001, BOK-002, BOK-003, BOK-004, BOK-005, BOK-019, BOK-020, BOK-028, BOK-029, BOK-030, BOK-032, BOK-033, BOK-034, BOK-035, BOK-036, BOK-037, BOK-038, BOK-039, BOK-040, BOK-041, INV-001, INV-002, INV-003, INV-004, INV-008, INV-009, INV-012 |
+| 2 | da | TYP-002, LED-005, LED-007, LED-008, LED-009, LED-011, LED-012, LED-013, LIN-001, LIN-002, LIN-003, LIN-004, LIN-005, LIN-006, LIN-008, LIN-010, LIN-011, LIN-012, LIN-013, LIN-014, LIN-015, LIN-016, LIN-017, LIN-018, PRC-001, PRC-002, PRC-003, PRC-004, PRC-005, PRC-006, PRC-007, PRC-008, PRC-009, PRC-010, PRC-011, PRC-012, PRC-013, PRC-014, PRC-015, PRC-016, PRC-017, PRC-018, PRC-019, PRC-020, PRC-021, PRC-022, RET-001, RET-002, RET-005, RET-006, RET-007, BOK-001, BOK-002, BOK-003, BOK-004, BOK-005, BOK-019, BOK-020, BOK-028, BOK-029, BOK-030, BOK-032, BOK-033, BOK-034, BOK-035, BOK-036, BOK-037, BOK-038, BOK-039, BOK-040, BOK-041, BOK-043, BOK-044, BOK-048, INV-001, INV-002, INV-003, INV-004, INV-008, INV-009, INV-012 |
 | 3 | da | TYP-003, PUR-007, BOK-016, BOK-017 |
 | 4 | da | TYP-004, LIN-007, RET-001, RET-002, RET-003, RET-004, RET-005, RET-007, BOK-014, BOK-015, BOK-024, BOK-025 |
 | 5 | da | TYP-005, LIN-030, PRD-004, PRD-005, INV-006 |
@@ -24,7 +25,7 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | 8 | da | TYP-008 |
 | 9 | ne | TYP-009 |
 | 10 | da | TYP-010, LIN-025, INV-007, INV-012 |
-| 11 | da | TYP-011, RET-005, BOK-023, INV-007 |
+| 11 | da | TYP-011, RET-005, BOK-023, BOK-047, INV-007 |
 | 12 | da | TYP-012 |
 | 13 | da | TYP-013 |
 | 14 | da | TYP-014 |
@@ -59,7 +60,7 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | 51 | ne | TYP-051 |
 | 52 | ne | TYP-052 |
 | 53 | ne | TYP-053 |
-| 55 | da | TYP-055, BOK-018, BOK-026, BOK-027 |
+| 55 | da | TYP-055, BOK-018, BOK-026, BOK-027, BOK-045, BOK-046 |
 | 56 | samo početni | TYP-056, LIN-009 |
 | 57 | da | TYP-057 |
 | 58 | da | TYP-058 |
@@ -85,7 +86,7 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | [BR-FIN-102](../docs/business-rules/general-ledger/BR-FIN-102.md) | Stavka naloga, zbir i ravnoteža | LED-003 |
 | [BR-FIN-103](../docs/business-rules/general-ledger/BR-FIN-103.md) | Šta baza ne sprečava: zaključan nalog, datum, konto | LED-004 |
 | [BR-FIN-111](../docs/business-rules/general-ledger/BR-FIN-111.md) | Veza dokumenta i finansijskog naloga | LED-005 |
-| [BR-DOC-001](../docs/business-rules/line-calculation/BR-DOC-001.md) | Redosled trigera i tip dokumenta | TYP-001, TYP-002, TYP-003, TYP-004, TYP-005, TYP-006, TYP-007, TYP-008, TYP-009, TYP-010, TYP-011, TYP-012, TYP-013, TYP-014, TYP-015, TYP-016, TYP-017, TYP-018, TYP-019, TYP-020, TYP-023, TYP-024, TYP-025, TYP-026, TYP-027, TYP-028, TYP-029, TYP-030, TYP-031, TYP-032, TYP-033, TYP-034, TYP-035, TYP-036, TYP-037, TYP-040, TYP-043, TYP-045, TYP-047, TYP-048, TYP-049, TYP-051, TYP-052, TYP-053, TYP-055, TYP-056, TYP-057, TYP-058, TYP-060, TYP-062, TYP-063, TYP-064, TYP-065, TYP-070, TYP-077, TYP-078, LED-007, LED-008, LED-009 |
+| [BR-DOC-001](../docs/business-rules/line-calculation/BR-DOC-001.md) | Redosled trigera i tip dokumenta | TYP-001, TYP-002, TYP-003, TYP-004, TYP-005, TYP-006, TYP-007, TYP-008, TYP-009, TYP-010, TYP-011, TYP-012, TYP-013, TYP-014, TYP-015, TYP-016, TYP-017, TYP-018, TYP-019, TYP-020, TYP-023, TYP-024, TYP-025, TYP-026, TYP-027, TYP-028, TYP-029, TYP-030, TYP-031, TYP-032, TYP-033, TYP-034, TYP-035, TYP-036, TYP-037, TYP-040, TYP-043, TYP-045, TYP-047, TYP-048, TYP-049, TYP-051, TYP-052, TYP-053, TYP-055, TYP-056, TYP-057, TYP-058, TYP-060, TYP-062, TYP-063, TYP-064, TYP-065, TYP-070, TYP-077, TYP-078 |
 | [BR-DOC-002](../docs/business-rules/line-calculation/BR-DOC-002.md) | Poslednja promenjena kolona određuje obračun | LIN-002 |
 | [BR-DOC-003](../docs/business-rules/line-calculation/BR-DOC-003.md) | ZATVOREN kao jednokratna brava | LIN-003 |
 | [BR-DOC-004](../docs/business-rules/line-calculation/BR-DOC-004.md) | ISKLJUCI_SVE_TRIGERE gasi obračun reda | LIN-004 |
@@ -115,9 +116,9 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | [BR-PRC-072](../docs/business-rules/line-calculation/BR-PRC-072.md) | Nivelacija: unos marže, razlike i stare cene | TYP-015 |
 | [BR-PRC-073](../docs/business-rules/line-calculation/BR-PRC-073.md) | Početne cene ulaznog reda | LIN-019 |
 | [BR-PRC-074](../docs/business-rules/line-calculation/BR-PRC-074.md) | Početne cene izlaznog reda | LIN-001 |
-| [BR-PAY-001](../docs/business-rules/payroll/BR-PAY-001.md) | Šta baza računa, a šta ne | PAY-001, PAY-003 |
-| [BR-PAY-002](../docs/business-rules/payroll/BR-PAY-002.md) | Iznos reda zarade: sati, dani i procenat | PAY-001 |
-| [BR-PAY-003](../docs/business-rules/payroll/BR-PAY-003.md) | Koji ugovor i koji koeficijent važe | PAY-002 |
+| [BR-PAY-001](../docs/business-rules/payroll/BR-PAY-001.md) | Šta baza računa, a šta ne | PAY-001 |
+| [BR-PAY-002](../docs/business-rules/payroll/BR-PAY-002.md) | Iznos reda zarade: sati, dani i procenat | PAY-001, PAY-003 |
+| [BR-PAY-003](../docs/business-rules/payroll/BR-PAY-003.md) | Koji ugovor i koji koeficijent važe | PAY-005 |
 | [BR-PAY-004](../docs/business-rules/payroll/BR-PAY-004.md) | Ponovni obračun i ručna izmena reda | PAY-002, PAY-004 |
 | [BR-PAY-005](../docs/business-rules/payroll/BR-PAY-005.md) | Bolovanje, porodiljsko i vrste po proseku | PAY-004 |
 | [BR-PAY-008](../docs/business-rules/payroll/BR-PAY-008.md) | Zbirovi obračuna i po radniku | TYP-044 |
@@ -156,16 +157,16 @@ Kolona "Baza računa" kaže da li je baza sama upisala neku vrednost na stavku. 
 | [BR-FIN-004](../docs/business-rules/statutory-books/BR-FIN-004.md) | Zbirovi dokumenta koji ulaze u knjige | BOK-001 |
 | [BR-FIN-005](../docs/business-rules/statutory-books/BR-FIN-005.md) | KEPU, roba: iznos i strana knjige | BOK-019, BOK-020 |
 | [BR-FIN-006](../docs/business-rules/statutory-books/BR-FIN-006.md) | KEPU, roba: maloprodaja, dnevni pazar i sopstvene potrebe | BOK-036, BOK-037, BOK-038, BOK-039, BOK-040 |
-| [BR-FIN-007](../docs/business-rules/statutory-books/BR-FIN-007.md) | KEPU: drugi red za razliku u ceni i PDV | BOK-021, BOK-022, BOK-023, BOK-024, BOK-025, BOK-026, BOK-027 |
-| [BR-FIN-008](../docs/business-rules/statutory-books/BR-FIN-008.md) | KEPU, roba: povraćaj, interni izlaz, otpis i nivelacija | BOK-021, BOK-022, BOK-023, BOK-024, BOK-025, BOK-026, BOK-027 |
+| [BR-FIN-007](../docs/business-rules/statutory-books/BR-FIN-007.md) | KEPU: drugi red za razliku u ceni i PDV | BOK-044, BOK-045, BOK-046 |
+| [BR-FIN-008](../docs/business-rules/statutory-books/BR-FIN-008.md) | KEPU, roba: povraćaj, interni izlaz, otpis i nivelacija | BOK-021, BOK-022, BOK-023, BOK-024, BOK-025, BOK-026, BOK-027, BOK-047 |
 | [BR-FIN-009](../docs/business-rules/statutory-books/BR-FIN-009.md) | KEPU, usluge | BOK-028 |
 | [BR-FIN-010](../docs/business-rules/statutory-books/BR-FIN-010.md) | Trgovačka knjiga, roba | BOK-019, BOK-020 |
 | [BR-FIN-011](../docs/business-rules/statutory-books/BR-FIN-011.md) | Trgovačka knjiga, usluge | BOK-028 |
-| [BR-FIN-012](../docs/business-rules/statutory-books/BR-FIN-012.md) | KID, roba | BOK-001 |
+| [BR-FIN-012](../docs/business-rules/statutory-books/BR-FIN-012.md) | KID, roba | BOK-001, BOK-028, BOK-043 |
 | [BR-FIN-013](../docs/business-rules/statutory-books/BR-FIN-013.md) | KID, usluge | BOK-041 |
 | [BR-FIN-014](../docs/business-rules/statutory-books/BR-FIN-014.md) | KPD | BOK-006, BOK-018 |
 | [BR-TAX-001](../docs/business-rules/statutory-books/BR-TAX-001.md) | KIR, roba: domaći obveznik | BOK-001 |
-| [BR-TAX-002](../docs/business-rules/statutory-books/BR-TAX-002.md) | KIR, roba: strani i oslobođeni kupac | BOK-003, BOK-005 |
+| [BR-TAX-002](../docs/business-rules/statutory-books/BR-TAX-002.md) | KIR, roba: strani i oslobođeni kupac | BOK-003, BOK-005, BOK-048 |
 | [BR-TAX-003](../docs/business-rules/statutory-books/BR-TAX-003.md) | KIR, usluge | BOK-028, BOK-029 |
 | [BR-TAX-004](../docs/business-rules/statutory-books/BR-TAX-004.md) | KIR: avansni račun i storno avansa | BOK-011, BOK-012 |
 | [BR-TAX-005](../docs/business-rules/statutory-books/BR-TAX-005.md) | KIR: napomena ELEKTRONSKA DOPUNA | BOK-032, BOK-033 |

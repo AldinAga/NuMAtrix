@@ -27,7 +27,7 @@
   {
     "id": "PAY-002",
     "title": "Hourly wage: manual amount lost, processed row recalculated",
-    "rules": ["BR-PAY-003", "BR-PAY-004"],
+    "rules": ["BR-PAY-004"],
     "note": "The wage line exists only in the initial set of tables.",
     "sets": ["initial"],
     "setup": [
@@ -55,7 +55,7 @@
   {
     "id": "PAY-003",
     "title": "Contract with both a monthly and an hourly wage",
-    "rules": ["BR-PAY-001"],
+    "rules": ["BR-PAY-002"],
     "note": "The wage line exists only in the initial set of tables.",
     "sets": ["initial"],
     "setup": [
@@ -96,6 +96,28 @@
       ["check", {"p.IZNOS_UKUPNO": "100000"}],
       ["update", "p", {"SATI_UKUPNO": 80}],
       ["check", {"p.IZNOS_UKUPNO": "80000"}]
+    ]
+  },
+  {
+    "id": "PAY-005",
+    "title": "Coefficients of a contract, then a second valid contract",
+    "rules": ["BR-PAY-003"],
+    "note": "The wage line exists only in the initial set of tables.",
+    "sets": ["initial"],
+    "setup": [
+      ["insert", null, "ZARADA_OBRACUN_SETUP", {"ID": 1, "PROCENAT": "100", "RACUNA_SE_KOEFICIJENT": 1, "RACUNA_SE_PROCENAT": 0}],
+      ["insert", null, "ZARADA_OBRACUN_SETUP", {"ID": 2, "PROCENAT": "65", "RACUNA_SE_KOEFICIJENT": 0, "RACUNA_SE_PROCENAT": 1}],
+      ["insert", null, "ZARADA_VRSTA", {"ID": 1, "NAZIV": "WAGE", "ZARADA_OBRACUN_SETUP_ID": 1}],
+      ["insert", null, "ZARADA_VRSTA", {"ID": 90, "NAZIV": "AT 65", "ZARADA_OBRACUN_SETUP_ID": 2}],
+      ["insert", "w", "RADNIK", {"IME": "WORKER", "PREZIME": "ONE"}],
+      ["insert", "k", "RM_RADNIK_ZARADA_OSNOVNO", {"RADNIK_ID": "@w", "ZARADA_VRSTA_ID": 1, "OD_DATUMA": "2025-01-01", "DO_DATUMA": "2025-12-31", "UGOVORENA_MESECNA_ZARADA": "100000", "KOEFICIJENT_OPSTI": "1.2", "KOEFICIJENT_OSNOVNI": "0.0345", "KOEFICIJENT_ZVANJE": "0", "KOEFICIJENT_SPECIJALIZACIJA": "0", "KOEFICIJENT_RUKOVODECA_FUNKCIJA": "0", "KOEFICIJENT_POSEBNI_USLOVI_RADA": "0", "KOEFICIJENT_OSTALI_USLOVI": "0"}]
+    ],
+    "steps": [
+      ["insert", "p", "RM_RADNIK_ZARADA", {"RADNIK_ID": "@w", "ZARADA_VRSTA_ID": 1, "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": 160, "SATI_UKUPNO": 160}],
+      ["check", {"p.IZNOS_UKUPNO": "123450.01"}],
+      ["insert", "k2", "RM_RADNIK_ZARADA_OSNOVNO", {"RADNIK_ID": "@w", "ZARADA_VRSTA_ID": 1, "OD_DATUMA": "2025-01-01", "DO_DATUMA": "2025-12-31", "KOEFICIJENT_OPSTI": "1.2", "KOEFICIJENT_OSNOVNI": "0", "KOEFICIJENT_ZVANJE": "0", "KOEFICIJENT_SPECIJALIZACIJA": "0", "KOEFICIJENT_RUKOVODECA_FUNKCIJA": "0", "KOEFICIJENT_POSEBNI_USLOVI_RADA": "0", "KOEFICIJENT_OSTALI_USLOVI": "0"}],
+      ["insert", "q", "RM_RADNIK_ZARADA", {"RADNIK_ID": "@w", "ZARADA_VRSTA_ID": 1, "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": 160, "SATI_UKUPNO": 160}],
+      ["check", {"q.IZNOS_UKUPNO": "243450"}]
     ]
   }
 ]

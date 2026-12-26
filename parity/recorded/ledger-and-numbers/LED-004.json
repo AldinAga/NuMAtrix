@@ -1,6 +1,23 @@
 {
  "id": "LED-004",
  "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "FIN_NALOG_GRUPA", "row": "FIN_NALOG_GRUPA[1]", "op": "insert", "set": {"ID": 1, "OZNAKA": 1, "NAZIV": "GROUP 1"}},
+    {"table": "FIN_NALOG_GRUPA", "row": "FIN_NALOG_GRUPA[2]", "op": "insert", "set": {"ID": 2, "OZNAKA": 2, "NAZIV": "GROUP 2"}},
+    {"table": "KONTO", "row": "KONTO[1]", "op": "insert", "set": {"ID": 1, "OZNAKA": "2040", "NAZIV": "ACCOUNT 2040", "KONTO_NAD_ID": 1}},
+    {"table": "KONTO", "row": "KONTO[2]", "op": "insert", "set": {"ID": 2, "OZNAKA": "6040", "NAZIV": "ACCOUNT 6040", "KONTO_NAD_ID": 2}},
+    {"table": "KONTO", "row": "KONTO[3]", "op": "insert", "set": {"ID": 3, "OZNAKA": "4700", "NAZIV": "ACCOUNT 4700", "KONTO_NAD_ID": 3}},
+    {"table": "KONTO_NAD", "row": "KONTO_NAD[1]", "op": "insert", "set": {"ID": 1, "OZNAKA": "204", "VRSTA_KONTO_NAD_ID": 1}},
+    {"table": "KONTO_NAD", "row": "KONTO_NAD[2]", "op": "insert", "set": {"ID": 2, "OZNAKA": "604", "VRSTA_KONTO_NAD_ID": 1}},
+    {"table": "KONTO_NAD", "row": "KONTO_NAD[3]", "op": "insert", "set": {"ID": 3, "OZNAKA": "470", "VRSTA_KONTO_NAD_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#21", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#21", "NAZIV_TABELE": "KONTO_NAD", "IZMENJENI_ID_U_TABELI": 1, "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#22", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#22", "NAZIV_TABELE": "KONTO_NAD", "IZMENJENI_ID_U_TABELI": 2, "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#23", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#23", "NAZIV_TABELE": "KONTO_NAD", "IZMENJENI_ID_U_TABELI": 3, "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#24", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#24", "NAZIV_TABELE": "KONTO", "IZMENJENI_ID_U_TABELI": 1, "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#25", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#25", "NAZIV_TABELE": "KONTO", "IZMENJENI_ID_U_TABELI": 2, "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#26", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#26", "NAZIV_TABELE": "KONTO", "IZMENJENI_ID_U_TABELI": 3, "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}},
+    {"table": "VRSTA_KONTO_NAD", "row": "VRSTA_KONTO_NAD[1]", "op": "insert", "set": {"ID": 1, "NAZIV": "KIND"}}]},
   {"step": 1,
    "changes": [
     {"table": "~FIN_NALOG", "row": "n", "op": "insert", "set": {"ID": "n", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 1, "DATUM": "2025-06-15", "ZAKLJUCAN": 1, "ZATVOREN": 1, "PROKNJIZEN": 1}}]},

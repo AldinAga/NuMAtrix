@@ -70,7 +70,8 @@
       ["doc", "b2", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
       ["line", "bl2", "b2", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "120"}],
       ["stock", 1],
-      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "7"}]
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "7"}],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "7", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "128.5714"}]
     ]
   },
   {
@@ -124,7 +125,7 @@
   },
   {
     "id": "INV-008",
-    "title": "Full recalculation of the outgoing cost",
+    "title": "Outgoing cost recalculated after a late price correction",
     "rules": ["BR-INV-006", "BR-INV-007"],
     "steps": [
       ["doc", "b1", {"type": 1, "DATUM_DOKUMENTA": "2025-06-01", "OBJEKAT_ID": 1}],
@@ -134,8 +135,10 @@
       ["line", "sl1", "s1", {"ARTIKAL_ID": 1, "IZLAZ": "6"}],
       ["stock", 1],
       ["update", "bl1", {"FAK_CENA_BEZ_P": "130"}],
-      ["read", "P_IZRACUNAJ_PROSECNE_CENE", null, [1, 1, "$rm", "2025-06-30", 0]],
-      ["stock", 1]
+      ["call", "P_AZUR_NAB_C_ART_PO_OBJ", ["$rm"]],
+      ["check", {"sl1.NAB_CENA_BEZ_P": "130"}],
+      ["stock", 1],
+      ["check", {"~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].KOLICINA": "4", "~TRENUTNO_STANJE[ARTIKAL_ID=1,OBJEKAT_ID=1].PROSECNA_NAB_CENA_BEZ_P": "130"}]
     ]
   },
   {

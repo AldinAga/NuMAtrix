@@ -21,6 +21,10 @@ class DuplicateCase(Exception):
     pass
 
 
+class UnsafeFolder(Exception):
+    """The output folder holds something that is not a set of recordings."""
+
+
 def load_fixture(cases: Path = CASES) -> dict:
     return json.loads((cases / "fixture.json").read_text(encoding="utf-8"))
 
@@ -41,7 +45,8 @@ def load_cases(cases: Path = CASES) -> dict[str, dict]:
 def fingerprint(case: dict, fixture: dict) -> str:
     """Changes when anything that decides the outcome of the case changes."""
     decisive = {k: case[k] for k in ("parameters", "kinds", "setup", "steps", "sets") if k in case}
-    text = json.dumps([fixture, decisive], sort_keys=True, ensure_ascii=False)
+    shared = {k: v for k, v in fixture.items() if k != "settings"}
+    text = json.dumps([shared, decisive], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
@@ -104,15 +109,35 @@ def tables_of(steps: list[dict]) -> set[str]:
 # -- files --------------------------------------------------------------------
 def write_recordings(folder: Path, recordings: dict, defaults: dict, cases: dict, fixture: dict,
                      engine: str, source: str) -> None:
-    shutil.rmtree(folder, ignore_errors=True)
+    check_folder(folder)
+    if folder.exists():
+        shutil.rmtree(folder)
     for number, recording in recordings.items():
         path = folder / cases[number]["theme"] / f"{number}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render(recording), encoding="utf-8", newline="\n")
     _write(folder / "defaults.json", defaults)
     _write(folder / "MANIFEST.json", {
-        "structure": source, "engine": engine, "cases": len(recordings),
-        "fingerprints": {number: fingerprint(cases[number], fixture) for number in recordings}})
+        "structure": source, "engine": engine, "company_settings": "settings" in fixture,
+        "cases": len(recordings), "defaults": content_hash(defaults),
+        "fingerprints": {number: fingerprint(cases[number], fixture) for number in recordings},
+        "contents": {number: content_hash(recording) for number, recording in recordings.items()}})
+
+
+def check_folder(folder: Path) -> None:
+    """Accept a new or empty folder, or one that holds only recordings."""
+    if not folder.exists():
+        return
+    own = {"defaults.json", "MANIFEST.json"}
+    foreign = [p for p in folder.rglob("*") if p.is_file()
+               and p.relative_to(folder).as_posix() not in own
+               and not (p.suffix == ".json" and len(p.relative_to(folder).parts) == 2)]
+    if any(folder.iterdir()) and (foreign or not (folder / "MANIFEST.json").is_file()):
+        raise UnsafeFolder(f"{folder} is not empty and does not hold only recordings; choose a new folder")
+
+
+def content_hash(content) -> str:
+    return hashlib.sha256(json.dumps(content, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
 def _write(path: Path, content) -> None:
@@ -134,7 +159,8 @@ def render(recording: dict) -> str:
         steps = []
         for step in recording[which]:
             fields = [f'"step": {step["step"]}']
-            fields += [f'"{k}": {line(step[k])}' for k in ("error",) if k in step]
+            if "error" in step:
+                fields.append(f'"error": {line(step["error"])}')
             for key in ("result", "changes"):
                 if key in step:
                     rows = ",\n".join("    " + line(row) for row in step[key])

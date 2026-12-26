@@ -1,6 +1,13 @@
 {
  "id": "BOK-001",
  "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "insert", "set": {"ID": "stock1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock2", "op": "insert", "set": {"ID": "stock2", "ARTIKAL_ID": 2, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock7", "op": "insert", "set": {"ID": "stock7", "ARTIKAL_ID": 7, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "500", "PROD_CENA_SA_P": "550", "PROSECNA_NAB_CENA_BEZ_P": "300", "PROSECNA_NAB_CENA_SA_P": "330", "PROSECNA_FAK_CENA_BEZ_P": "300", "PROSECNA_FAK_CENA_SA_P": "330"}},
+    {"table": "~TRENUTNO_STANJE", "row": "stock8", "op": "insert", "set": {"ID": "stock8", "ARTIKAL_ID": 8, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "60", "PROSECNA_FAK_CENA_BEZ_P": "60", "PROSECNA_FAK_CENA_SA_P": "60"}},
+    {"table": "VRSTA_DOKUMENTA", "row": "VRSTA_DOKUMENTA[90002]", "op": "insert", "set": {"ID": 90002, "NAZIV": "KIND 90002", "TIP_DOKUMENTA": 2, "MODUL_ID": 1, "TABELA_VRSTA_ID": 3, "ZA_KOND_GRUPISI_ART_PO_NABCENI": 0}}]},
   {"step": 1,
    "changes": [
     {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
@@ -15,8 +22,8 @@
     {"table": "~DNEVNIK", "row": "l2", "op": "insert", "set": {"ID": "l2", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 8, "IZLAZ": "1", "FAK_CENA_BEZ_P": "60", "FAK_CENA_SA_P": "60", "FAK_VRED_BEZ_P": "60", "FAK_VRED_SA_P": "60", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "60", "NAB_VRED_BEZ_P": "60", "NAB_VRED_SA_P": "60", "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "100", "PROD_VRED_BEZ_P": "100", "PROD_VRED_SA_P": "100", "TARIFA_ID": 3, "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "40", "FAK_C_BEZRAB_BEZP": "60", "FAK_C_BEZRAB_SAP": "60", "PROD_C_BEZRAB_BEZP": "100", "PROD_C_BEZRAB_SAP": "100", "PROD_V_BEZRAB_BEZP": "100", "PROD_V_BEZRAB_SAP": "100", "TARIFA_ULAZ_ID": 3}}]},
   {"step": 5,
    "changes": [
-    {"table": "~KIR", "row": "~KIR#1", "op": "insert", "set": {"ID": "~KIR#1", "ZAGLAVLJE_ID": "d", "UK_NAKNADA_BEZ_P": "1500", "UK_NAKNADA_SA_P": "1730", "OSNOVICA_OPSTA_STOPA": "900", "PDV_OPSTA_STOPA": "180", "OSNOVICA_POSEBNA_STOPA": "500", "PDV_POSEBNA_STOPA": "50", "UK_PROMET_SA_PRAVOM_NA_ODBITAK": "1500", "KORISNIK_ID": 1}}]},
-  {"step": 7,
+    {"table": "~KIR", "row": "~KIR#1", "op": "insert", "set": {"ID": "~KIR#1", "ZAGLAVLJE_ID": "d", "UK_NAKNADA_BEZ_P": "1500", "UK_NAKNADA_SA_P": "1730", "OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "100", "OSNOVICA_OPSTA_STOPA": "900", "PDV_OPSTA_STOPA": "180", "OSNOVICA_POSEBNA_STOPA": "500", "PDV_POSEBNA_STOPA": "50", "UK_PROMET_SA_PRAVOM_NA_ODBITAK": "1500", "KORISNIK_ID": 1}}]},
+  {"step": 8,
    "changes": [
     {"table": "~KID", "row": "~KID#1", "op": "insert", "set": {"ID": "~KID#1", "ZAGLAVLJE_ID": "d", "UK_NAKNADA_BEZ_P": "1500", "UK_NAKNADA_SA_P": "1730", "OSNOVICA_OPSTA_STOPA": "900", "PDV_OPSTA_STOPA": "180", "OSNOVICA_POSEBNA_STOPA": "500", "PDV_POSEBNA_STOPA": "50", "UK_PROMET_SA_PRAVOM_NA_ODBITAK": "1500", "KORISNIK_ID": 1}}]}],
  "initial": "same as final"

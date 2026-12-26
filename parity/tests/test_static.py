@@ -18,9 +18,15 @@ class Repository(unittest.TestCase):
     def test_every_case_has_a_current_recording(self):
         self.assertEqual(sorted(CASES), sorted(RECORDINGS))
         self.assertEqual(MANIFEST["fingerprints"], {n: store.fingerprint(c, FIXTURE) for n, c in sorted(CASES.items())})
+        self.assertTrue(MANIFEST["structure"].startswith("ddl sha256 "), "the public set comes from the export")
+        self.assertFalse(MANIFEST["company_settings"])
         for number, case in CASES.items():
             self.assertTrue((store.RECORDED / case["theme"] / f"{number}.json").is_file(), number)
             self.assertEqual(set(RECORDINGS[number]) - {"id"}, set(case.get("sets", runner.SETS)), number)
+
+    def test_recordings_were_not_edited_by_hand(self):
+        self.assertEqual(MANIFEST["contents"], {n: store.content_hash(r) for n, r in sorted(RECORDINGS.items())})
+        self.assertEqual(MANIFEST["defaults"], store.content_hash(DEFAULTS))
 
     def test_every_document_type_is_covered(self):
         covered = set().union(*map(coverage.types_of, CASES.values()))
@@ -29,7 +35,7 @@ class Repository(unittest.TestCase):
     def test_cases_name_existing_rule_cards(self):
         cards = coverage.rule_cards()
         for number, case in CASES.items():
-            self.assertTrue(case["rules"], number)
+            self.assertTrue(case["rules"] or (store.HERE.parent / case["source"]).is_file(), number)
             self.assertEqual(set(case["rules"]) - set(cards), set(), number)
 
     def test_coverage_document_is_current(self):
@@ -93,7 +99,30 @@ class Compare(unittest.TestCase):
         self.assertEqual(self.differences(side(row), ({}, {"final": {}, "initial": {}})),
                          [(0, "", "", "recorded", "not recorded")])
 
-    ENTRY = {"id": "D-1", "cases": ["X-001"], "table": "~KIR", "column": "PDV", "values": [["5", "6"]],
+    def test_a_change_of_a_row_nobody_recorded_is_not_taken_for_zero(self):
+        left = side(step(1, ("~KIR", "k", "update", {"PDV": "0"})), step(2, ("~KIR", "z", "delete")))
+        right = side(step(1, ("~KIR", "k", "update", {})), step(2))
+        self.assertEqual(self.differences(left, right), [(1, "~KIR", "PDV", "0", compare.UNKNOWN),
+                                                         (2, "~KIR", "", "row", compare.MISSING)])
+
+    def test_the_other_set_counts_and_skipped_tables_are_named(self):
+        left = side(step(1, ("other~KIR", "k", "insert", {"PDV": "1"}), ("~OTHER", "o", "insert", {"A": 1})))
+        right = side(step(1, ("other~KIR", "k", "insert", {"PDV": "2"})))
+        self.assertEqual(self.differences(left, right), [(1, "other~KIR", "PDV", "1", "2")])
+        self.assertEqual(compare.skipped_tables(left, right, SCOPE), ["~OTHER"])
+
+    def test_codes_are_compared_as_text(self):
+        for a, b, expected in (("0012", "12", False), ("1e2", "100", False), ("1.50", "1.5", True), (-2, "-2.0", True)):
+            self.assertEqual(runner.same(a, b), expected, (a, b))
+
+    def test_a_row_or_step_given_twice_is_refused(self):
+        row = {"table": "~KIR", "row": "k", "set": {}}
+        for bad in (side({"step": 1, "state": [row, row]}), side(step(1), step(1)),
+                    side(step(1, ("~KIR", "k", "insert", {}), ("~KIR", "k", "insert", {})))):
+            with self.assertRaises(compare.BadRecording):
+                compare.compare(bad, bad, SCOPE)
+
+    ENTRY = {"id": "D-1", "cases": ["X-001"], "table": "~KIR", "row": "k", "column": "PDV", "values": [["5", "6"]],
              "reason": "r", "approved_by": "owner", "approved_on": "2030-01-01", "accountant": "a"}
 
     def register(self, *entries):
@@ -111,7 +140,8 @@ class Compare(unittest.TestCase):
             self.assertEqual((len(explained), len(still_open), unused), expected)
 
     def test_register_refuses_unapproved_and_blanket_entries(self):
-        for change in ({"approved_by": ""}, {"reason": ""}, {"values": []}, {"accountant": ""}, {"cases": "*"}):
+        for change in ({"approved_by": ""}, {"reason": ""}, {"values": []}, {"accountant": ""}, {"cases": "*"},
+                       {"row": ""}, {"table": "other~KIR", "accountant": ""}):
             with self.assertRaises(compare.BadRegister, msg=change):
                 self.register({**self.ENTRY, **change})
         with self.assertRaises(compare.BadRegister):
@@ -125,6 +155,27 @@ class Limits(unittest.TestCase):
             with self.assertRaises(bench.Refused, msg=name):
                 bench.local_path(name)
         bench.local_path("C:\\copies\\x.fdb")
+
+    def test_a_script_that_leaves_its_database_is_refused(self):
+        good = "CREATE DATABASE 'x'; CREATE TABLE T (A INTEGER); INSERT INTO T VALUES ('; CONNECT ');"
+        bench.check_script(good)
+        for bad in ("COMMIT; CONNECT 'y';", "\nCREATE DATABASE 'y';", "SHELL ls;", "INPUT 'y';",
+                    "SET TERM ! ;", "SET TERM ^ ; COMMIT^ CONNECT 'y'^"):
+            with self.assertRaises(bench.Refused, msg=bad):
+                bench.check_script(good + bad)
+
+    def test_output_never_replaces_a_foreign_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store.check_folder(Path(folder))
+            store.check_folder(Path(folder, "new"))
+            Path(folder, "MANIFEST.json").write_text("{}")
+            store.check_folder(Path(folder))
+            Path(folder, "notes.txt").write_text("mine")
+            with self.assertRaises(store.UnsafeFolder):
+                store.check_folder(Path(folder))
+        for ancestor in (store.HERE, store.HERE.parent):
+            with self.assertRaises(store.UnsafeFolder):
+                store.check_folder(ancestor)
 
     def test_company_settings_stay_outside_the_repository(self):
         with self.assertRaises(SystemExit):

@@ -1,6 +1,9 @@
 {
  "id": "PRD-003",
  "final": [
+  {"step": 0,
+   "changes": [
+    {"table": "other~TRENUTNO_STANJE", "row": "stk", "op": "insert", "set": {"ID": "stk", "ARTIKAL_ID": 2, "OBJEKAT_ID": 1, "PROSECNA_NAB_CENA_BEZ_P": "100", "PROSECNA_NAB_CENA_SA_P": "120", "KOLICINA": "100"}}]},
   {"step": 1,
    "changes": [
     {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "insert", "set": {"ID": "n3", "ARTIKAL_ID": 4, "MATERIJAL_ID": 2, "KOLICINA": "2", "STVARNA_CENA_BEZ_P": "100", "STVARNA_CENA_SA_P": "120", "OD_DATUMA": "2009-01-01", "OBJEKAT_ID": 1}},
@@ -12,6 +15,9 @@
    "changes": [
     {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "update", "set": {"KOLICINA": "3", "STVARNA_VRED_BEZ_P": "300", "STVARNA_VRED_SA_P": "360"}}]}],
  "initial": [
+  {"step": 0,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "stk", "op": "insert", "set": {"ID": "stk", "ARTIKAL_ID": 2, "OBJEKAT_ID": 1, "PROSECNA_NAB_CENA_BEZ_P": "100", "PROSECNA_NAB_CENA_SA_P": "120", "KOLICINA": "100"}}]},
   {"step": 1,
    "changes": [
     {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "insert", "set": {"ID": "n3", "ARTIKAL_ID": 4, "MATERIJAL_ID": 2, "KOLICINA": "2", "STVARNA_CENA_BEZ_P": "100", "STVARNA_CENA_SA_P": "120", "OD_DATUMA": "2009-01-01", "OBJEKAT_ID": 1}},
