@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "profileId": "nexoris",
+  "identity": {
+    "productName": "NexORIS",
+    "taglines": {
+      "en": "Enterprise Intelligence",
+      "sr-Latn-RS": "Celokupno poslovanje. Jedan sistem."
+    }
+  },
+  "assets": {
+    "logoLight": "nexoris/NexORIS-light.svg",
+    "logoDark": "nexoris/NexORIS-dark.svg",
+    "logoMono": "nexoris/NexORIS-mono.svg",
+    "icon": "nexoris/NexORIS-icon.svg",
+    "windowsIcon": "nexoris/NexORIS.ico"
+  },
+  "palette": {
+    "primary": "#101827",
+    "secondary": "#0D9488",
+    "accent": "#22C6B7"
+  },
+  "themes": {
+    "light": {
+      "background": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EEF2F7",
+      "text": "#101827",
+      "textMuted": "#64748B",
+      "border": "#D5DCE6",
+      "action": "#101827",
+      "onAction": "#FFFFFF",
+      "navigation": "#101827",
+      "onNavigation": "#F8FAFC",
+      "navigationAccent": "#22C6B7",
+      "focus": "#0D9488",
+      "success": "#15803D",
+      "warning": "#B45309",
+      "danger": "#B91C1C",
+      "series1": "#0D9488",
+      "series2": "#4F63C6"
+    },
+    "dark": {
+      "background": "#101827",
+      "surface": "#182235",
+      "surfaceAlt": "#293750",
+      "text": "#F8FAFC",
+      "textMuted": "#A3B1C6",
+      "border": "#2C3A54",
+      "action": "#22C6B7",
+      "onAction": "#101827",
+      "navigation": "#0B1120",
+      "onNavigation": "#F8FAFC",
+      "navigationAccent": "#22C6B7",
+      "focus": "#22C6B7",
+      "success": "#4ADE80",
+      "warning": "#FBBF24",
+      "danger": "#F87171",
+      "series1": "#14A396",
+      "series2": "#6F80DD"
+    }
+  },
+  "typography": {
+    "family": "Segoe UI",
+    "licenseConfirmed": true,
+    "fallbacks": [
+      "Segoe UI",
+      "Arial"
+    ],
+    "weights": {
+      "light": 300,
+      "book": 400,
+      "medium": 600,
+      "bold": 700
+    }
+  },
+  "corners": {
+    "window": 8,
+    "card": 8,
+    "control": 6,
+    "small": 4,
+    "navigation": 6,
+    "indicator": 6
+  },
+  "spacing": {
+    "page": 28,
+    "card": 18,
+    "gap": 12,
+    "controlX": 16,
+    "controlY": 8
+  },
+  "motion": {
+    "enabled": true,
+    "fast": 120,
+    "normal": 200
+  },
+  "splash": {
+    "title": "{product}",
+    "subtitle": "{tagline}"
+  },
+  "login": {
+    "title": "{product}"
+  },
+  "windowTitle": "{module} | {product}",
+  "documents": {
+    "letterhead": "split",
+    "reportHeader": "{company}",
+    "reportFooter": "{product} | {page}/{pages}",
+    "invoiceTemplate": "standard",
+    "contractTemplate": "standard",
+    "emailTemplate": "standard",
+    "pdfShowLogo": true
+  },
+  "dashboard": {
+    "title": "{product} Executive"
+  },
+  "moduleNames": {},
+  "support": {}
+}

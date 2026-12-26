@@ -1,0 +1,37 @@
+{
+  "id": "TASK-0003-017",
+  "title": "Automate the user interface tests",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Check every page in both brands, themes and languages, and the behavior of components.",
+  "business_context": "The owner asked for one rounded Numatrix design in every module, replaceable per company.",
+  "inputs": [
+    "Owner's request of 2026-12-23: Numatrix brand identity and rounded design system"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop.Tests/"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop.Tests/",
+  "acceptance_criteria": [
+    "A cut-off text, missing name, low contrast or wrong corner fails the run"
+  ],
+  "required_tests": [
+    "NexORIS.Desktop.Tests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "35 of 35 pass under Wine 9",
+    "The card edge check failed on the defective layout and passed after the fix",
+    "35 of 35 pass on Windows in CI: https://github.com/AldinAga/NuMAtrix/actions/runs/51393946309"
+  ],
+  "reviewer": "qa-director",
+  "validator": null,
+  "known_limitations": [
+    "Real screen readers and display scaling are not covered"
+  ]
+}

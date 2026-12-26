@@ -1,0 +1,50 @@
+{
+  "id": "TASK-0003-021",
+  "title": "Company edition without platform names, new invoice and daily report",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Show only Numatrix and NUMANOVIĆ in the company edition, and give the sample invoice and a daily report a complete A4 layout.",
+  "business_context": "The owner asked on 2026-12-23 to leave the platform branding out of the NUMANOVIĆ version and to improve the documents, with an old ACIS daily report as the example.",
+  "inputs": [
+    "Owner's message of 2026-12-23",
+    "Example of an ACIS daily report, kept outside the repository because it names customers and employees"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Branding/",
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Desktop.Tests/",
+    "prototypes/white-label/NexORIS.Prototype.Tests/BrandingTests.cs"
+  ],
+  "dependencies": [
+    "TASK-0003-020"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/",
+  "acceptance_criteria": [
+    "No screen of the company edition shows the name of the platform",
+    "Totals are added up from the lines and the sections of the report agree",
+    "Documents are readable in both themes and fit on one A4 page",
+    "No data from the ACIS example is in the repository"
+  ],
+  "required_tests": [
+    "BrandingTests",
+    "ScreenTests",
+    "BehaviorTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "129 of 129 tests and 43 of 43 user interface tests pass (Wine)",
+    "Independent review by separate read-only subagents on 2026-12-23: first round CHANGES REQUESTED, fixed; second round APPROVED",
+    "The report was then completed with the items per supplier, contract numbers per salesperson and delivery term; review of that change: CHANGES REQUESTED (the term is a value of its own, not a date difference), fixed, APPROVED",
+    "The matching values in config/ belong to TASK-0003-005 and TASK-0003-018"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "The executable, its file icon and the local data folder still carry the technical name",
+    "One sample page; page breaks of long documents are not part of the prototype",
+    "The content of the invoice needs the accountant's confirmation"
+  ]
+}

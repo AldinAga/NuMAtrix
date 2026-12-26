@@ -1,0 +1,32 @@
+{
+  "id": "TASK-0003-003",
+  "title": "Define the Numatrix edition",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "product-architecture-specialist",
+  "objective": "Task 5: describe the first edition as configuration.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "docs/product/NUMATRIX-EDITION.md"
+  ],
+  "dependencies": [],
+  "expected_output": "docs/product/NUMATRIX-EDITION.md",
+  "acceptance_criteria": [
+    "Missing data is listed, not invented"
+  ],
+  "required_tests": [
+    "Compare with the owner's request"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

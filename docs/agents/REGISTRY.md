@@ -2,7 +2,7 @@
 
 Generated from `registry.json` by `tools/governance/validate.py --write`. Do not edit.
 
-50 permanent agents. A gate is a condition that must be met before the agent does the gated work.
+58 permanent agents. A gate is a condition that must be met before the agent does the gated work.
 
 Closed paths, for every agent: `src/`, `tests/`.
 
@@ -10,7 +10,7 @@ Closed paths, for every agent: `src/`, `tests/`.
 
 | ID | Agent | Role | Reports to | May write | Gate |
 |---|---|---|---|---|---|
-| AGT-001 | [master-orchestrator](../../.claude/agents/master-orchestrator.md) | Master Orchestrator | owner | `**` |  |
+| AGT-001 | [master-orchestrator](../../.claude/agents/master-orchestrator.md) | NexORIS Master Orchestrator | owner | `**` |  |
 
 ## Architecture
 
@@ -105,3 +105,16 @@ Closed paths, for every agent: `src/`, `tests/`.
 | AGT-048 | [documentation-agent](../../.claude/agents/knowledge/documentation-agent.md) | Documentation Agent | master-orchestrator | `README.md`<br>`PROJECT-STATUS.md`<br>`docs/batches/`<br>`docs/HANDOVER.md` |  |
 | AGT-049 | [knowledge-curator](../../.claude/agents/knowledge/knowledge-curator.md) | Project Knowledge Curator | master-orchestrator | `UNKNOWN-DATA.md`<br>`RISK-REGISTER.md`<br>`docs/discovery/` |  |
 | AGT-050 | [adr-agent](../../.claude/agents/knowledge/adr-agent.md) | Architecture Decision Records Agent | master-orchestrator | `docs/adr/`<br>`DECISIONS.md` |  |
+
+## Product
+
+| ID | Agent | Role | Reports to | May write | Gate |
+|---|---|---|---|---|---|
+| AGT-051 | [product-architecture-specialist](../../.claude/agents/product/product-architecture-specialist.md) | Product Architecture Specialist | chief-software-architect | `docs/product/`<br>`docs/plans/` |  |
+| AGT-052 | [white-label-architecture-specialist](../../.claude/agents/product/white-label-architecture-specialist.md) | White-Label Architecture Specialist | chief-software-architect | `docs/architecture/`<br>`config/schemas/`<br>`config/defaults/`<br>`prototypes/` | Design work is open. Implementation follows Phase 2 exit approved by the owner (ADR-0001). Before that: evaluation notes and throwaway prototypes only. |
+| AGT-053 | [branding-design-system-specialist](../../.claude/agents/product/branding-design-system-specialist.md) | Branding and Design System Specialist | ux-ui-director | `docs/branding/`<br>`docs/ux/`<br>`assets/branding/`<br>`config/company-profiles/` |  |
+| AGT-054 | [company-configuration-specialist](../../.claude/agents/product/company-configuration-specialist.md) | Company Configuration Specialist | engineering-director | `docs/architecture/`<br>`config/`<br>`tools/config/`<br>`prototypes/` | Design work is open. Implementation follows Phase 2 exit approved by the owner (ADR-0001). Before that: evaluation notes and throwaway prototypes only. |
+| AGT-055 | [multi-tenant-security-specialist](../../.claude/agents/product/multi-tenant-security-specialist.md) | Multi-Tenant Security Specialist | security-compliance-director | `docs/architecture/`<br>`docs/testing/`<br>`prototypes/` | Design work is open. Implementation follows Phase 2 exit approved by the owner (ADR-0001). Before that: evaluation notes and throwaway prototypes only. |
+| AGT-056 | [localization-specialist](../../.claude/agents/product/localization-specialist.md) | Localization Specialist | engineering-director | `docs/architecture/`<br>`docs/ux/`<br>`prototypes/` | Design work is open. Implementation follows Phase 2 exit approved by the owner (ADR-0001). Before that: evaluation notes and throwaway prototypes only. |
+| AGT-057 | [commercial-licensing-specialist](../../.claude/agents/product/commercial-licensing-specialist.md) | Commercial Licensing Specialist | product-architecture-specialist | `docs/product/` | Design of extension points only. Implementation requires a business model approved by the owner. |
+| AGT-058 | [product-release-specialist](../../.claude/agents/product/product-release-specialist.md) | Product Release Engineering Specialist | devops-director | `docs/product/`<br>`infrastructure/` | Plans only. Release automation follows Phase 2 exit approved by the owner (ADR-0001). |

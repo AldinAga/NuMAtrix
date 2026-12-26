@@ -1,0 +1,40 @@
+{
+  "id": "TASK-0003-023",
+  "title": "Catalogue of document kinds",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "branding-design-system-specialist",
+  "objective": "List the kinds of documents with their traces in ACIS and the legal content to confirm.",
+  "business_context": "On 2026-12-23 the owner asked to apply the look of the invoice and the daily report to all other documents.",
+  "inputs": [
+    "Owner's message of 2026-12-23",
+    "Names of tables, triggers and views in data/catalog",
+    "Results of TASK-0002-008 in pull request 4"
+  ],
+  "allowed_files": [
+    "docs/branding/"
+  ],
+  "dependencies": [
+    "TASK-0003-022"
+  ],
+  "expected_output": "docs/branding/DOCUMENT-CATALOG.md",
+  "acceptance_criteria": [
+    "The catalogue separates what ACIS proves from what is inferred, and names what the accountant must confirm"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "Checked against the sources by a separate legal-compliance subagent and reviewed twice by a read-only reviewer on 2026-12-23; findings fixed",
+    "The orchestrator updated the shared registers, the batch report and the consumer protection lines of docs/compliance/REGULATORY-BASELINE.md, which belong to TASK-0003-018"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "The list of kinds is inferred until the table VRSTA_DOKUMENTA arrives",
+    "Legal content was read in extracts, partly from a secondary source, and needs the accountant and a lawyer"
+  ]
+}

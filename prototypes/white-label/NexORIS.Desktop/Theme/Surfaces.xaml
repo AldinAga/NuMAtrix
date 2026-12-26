@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime" xmlns:t="clr-namespace:NexORIS.Desktop.Theme">
+  <Style x:Key="FocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-3" BorderBrush="{DynamicResource FocusBrush}" BorderThickness="2" CornerRadius="{DynamicResource ControlCorner}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The navigation has its own background, so its ring uses the accent that is checked against it. -->
+  <Style x:Key="NavigationFocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-3" BorderBrush="{DynamicResource NavigationAccentBrush}" BorderThickness="2" CornerRadius="{DynamicResource NavigationCorner}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CardCorner}" />
+    <Setter Property="Padding" Value="{DynamicResource CardPadding}" />
+  </Style>
+  <!-- Floats above the page: dialog, notification, menu. -->
+  <DropShadowEffect x:Key="Shadow" BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.22" />
+  <Style x:Key="Raised" TargetType="Border" BasedOn="{StaticResource Card}">
+    <Setter Property="Effect" Value="{StaticResource Shadow}" />
+  </Style>
+  <!-- Status: icon, color and words together. Tag names the kind: Success, Warning, Danger or Neutral. -->
+  <Style x:Key="StatusIcon" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Width" Value="15" />
+    <Setter Property="Height" Value="15" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Path x:Name="Icon" Data="{DynamicResource NeutralIcon}" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
+                StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="Success">
+              <Setter TargetName="Icon" Property="Data" Value="{DynamicResource SuccessIcon}" />
+              <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource SuccessBrush}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Warning">
+              <Setter TargetName="Icon" Property="Data" Value="{DynamicResource WarningIcon}" />
+              <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource WarningBrush}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Danger">
+              <Setter TargetName="Icon" Property="Data" Value="{DynamicResource DangerIcon}" />
+              <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource DangerBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Badge" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Border Background="{DynamicResource SurfaceAltBrush}" t:Shape.Corner="{DynamicResource IndicatorCorner}" Padding="8,3,10,3">
+            <StackPanel Orientation="Horizontal">
+              <ContentControl Style="{StaticResource StatusIcon}" Tag="{TemplateBinding Tag}" Margin="0,0,6,0" />
+              <TextBlock Text="{TemplateBinding Content}" FontSize="12" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

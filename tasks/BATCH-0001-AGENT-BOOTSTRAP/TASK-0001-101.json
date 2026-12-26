@@ -25,11 +25,12 @@
   "evidence": [
     "Official documentation read on 2026-12-23, linked in DELEGATION.md",
     "Test run: a subagent in a cloud thread had no Agent tool; CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1",
-    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE"
+    "Independent review of 2026-12-23: first verdict REJECT with 4 blocking findings, fixed; second verdict APPROVE",
+    "Reported by the thread that ran it: on the owner's Windows computer, 2026-12-23, clone at a5fc4fd, Claude Code 2.1.357, three layers ran: master-orchestrator, database-director, sql-business-logic-specialist"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": [
-    "Delegation over two or three layers has not been run successfully yet; it needs a local session"
+    "No separate reviewer has confirmed the live run; its transcript is on the owner's computer"
   ]
 }

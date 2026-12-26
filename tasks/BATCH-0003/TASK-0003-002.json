@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0003-002",
+  "title": "Set the canonical product identity",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "master-orchestrator",
+  "objective": "Tasks 4 and 5: make NexORIS, Numatrix, NUMANOVIĆ and ACIS distinct in the canonical documents.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "CLAUDE.md",
+    "AGENTS.md",
+    "README.md",
+    "MASTERPLAN.md",
+    "ARCHITECTURE.md",
+    "ROADMAP.md",
+    "SECURITY.md",
+    "DECISIONS.md",
+    ".claude/agents/master-orchestrator.md",
+    "docs/adr/0012-product-identity-and-single-codebase.md"
+  ],
+  "dependencies": [],
+  "expected_output": "CLAUDE.md, AGENTS.md, README.md, MASTERPLAN.md, ARCHITECTURE.md, ROADMAP.md, SECURITY.md, DECISIONS.md, .claude/agents/master-orchestrator.md, docs/adr/0012-product-identity-and-single-codebase.md",
+  "acceptance_criteria": [
+    "The four names have one meaning each and exact capitalization"
+  ],
+  "required_tests": [
+    "Read the changed documents",
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0003-010",
+  "title": "Build the two-brand desktop prototype",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Task 12.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/README.md",
+    "prototypes/white-label/Directory.Build.props",
+    "prototypes/white-label/WhiteLabel.slnx",
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Core/NexORIS.Core.csproj",
+    "prototypes/white-label/NexORIS.Prototype.Tests/NexORIS.Prototype.Tests.csproj",
+    "prototypes/white-label/NexORIS.Prototype.Tests/Repo.cs"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/README.md, prototypes/white-label/Directory.Build.props, prototypes/white-label/WhiteLabel.slnx, prototypes/white-label/NexORIS.Desktop/, prototypes/white-label/NexORIS.Core/NexORIS.Core.csproj, prototypes/white-label/NexORIS.Prototype.Tests/NexORIS.Prototype.Tests.csproj, prototypes/white-label/NexORIS.Prototype.Tests/Repo.cs",
+  "acceptance_criteria": [
+    "Both brands run from the same build"
+  ],
+  "required_tests": [
+    "Run the client in both brands and themes; publish, refuse and roll back a change"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "Both brands run from one executable under Wine 9; pictures in docs/branding/images",
+    "35 of 35 pass on Windows in CI: https://github.com/AldinAga/NuMAtrix/actions/runs/51393946309"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "Seen on Windows by automated tests only; nobody has looked at it on a Windows 11 desktop"
+  ]
+}

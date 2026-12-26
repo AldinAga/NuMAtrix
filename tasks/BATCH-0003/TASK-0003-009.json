@@ -1,0 +1,32 @@
+{
+  "id": "TASK-0003-009",
+  "title": "Define module activation and licensing extension points",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "commercial-licensing-specialist",
+  "objective": "Task 11.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "docs/product/PRODUCT-LICENSING-STRATEGY.md"
+  ],
+  "dependencies": [],
+  "expected_output": "docs/product/PRODUCT-LICENSING-STRATEGY.md",
+  "acceptance_criteria": [
+    "Reading and export never depend on a licence"
+  ],
+  "required_tests": [
+    "ExtensionPointTests"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}

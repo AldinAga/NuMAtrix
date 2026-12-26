@@ -1,0 +1,44 @@
+{
+  "id": "TASK-0003-026",
+  "title": "Fiscal receipt in the shared look",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Show the fiscal receipt in the design of the other documents, with every element that the law requires.",
+  "business_context": "On 2026-12-23 the owner commented on the picture: the receipt need not look like a till roll; a code for verification and the details of the company and till are what matters.",
+  "inputs": [
+    "Owner's comment of 2026-12-23",
+    "Technical instruction of the Tax Administration, version 1.17, chapter 16"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Desktop.Tests/"
+  ],
+  "dependencies": [
+    "TASK-0003-024",
+    "TASK-0003-025"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/SampleDocuments.Office.cs",
+  "acceptance_criteria": [
+    "All elements of Article 5 of the Act that apply to the sample are shown",
+    "The warning is at least twice as large as the data and the place of the code measures 40 to 50 mm",
+    "The sample carries no code that can be scanned"
+  ],
+  "required_tests": [
+    "ScreenTests",
+    "BehaviorTests"
+  ],
+  "risk": "LOW",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "63 behavior and 14 screen tests pass (Wine)",
+    "Independent check by a separate read-only fiscalization subagent on 2026-12-23: the free layout is confirmed; missing company name, time format, heading and size of the closing note were fixed, and the author checked the result"
+  ],
+  "reviewer": "ux-ui-director",
+  "validator": null,
+  "known_limitations": [
+    "A sample of a layout; no connection to PFR",
+    "The narrow layout for a thermal printer is not part of it"
+  ]
+}

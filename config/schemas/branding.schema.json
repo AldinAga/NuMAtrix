@@ -1,0 +1,569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NexORIS branding profile",
+  "description": "A profile is a JSON Merge Patch (RFC 7396) over config/defaults/branding.json: an omitted value is inherited, null removes the inherited value.",
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "$ref": "#/$defs/color"
+        },
+        "surface": {
+          "$ref": "#/$defs/color"
+        },
+        "surfaceAlt": {
+          "$ref": "#/$defs/color"
+        },
+        "text": {
+          "$ref": "#/$defs/color"
+        },
+        "textMuted": {
+          "$ref": "#/$defs/color"
+        },
+        "border": {
+          "$ref": "#/$defs/color"
+        },
+        "action": {
+          "$ref": "#/$defs/color"
+        },
+        "onAction": {
+          "$ref": "#/$defs/color"
+        },
+        "navigation": {
+          "$ref": "#/$defs/color"
+        },
+        "onNavigation": {
+          "$ref": "#/$defs/color"
+        },
+        "navigationAccent": {
+          "$ref": "#/$defs/color"
+        },
+        "focus": {
+          "$ref": "#/$defs/color"
+        },
+        "success": {
+          "$ref": "#/$defs/color"
+        },
+        "warning": {
+          "$ref": "#/$defs/color"
+        },
+        "danger": {
+          "$ref": "#/$defs/color"
+        },
+        "series1": {
+          "$ref": "#/$defs/color"
+        },
+        "series2": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "logo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)+\\.svg$",
+      "description": "Vector file under assets/branding"
+    },
+    "paperLogo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)+\\.(svg|png)$",
+      "description": "File under assets/branding for documents. Companies often have their logo only as a picture, so PNG is accepted here"
+    },
+    "windowsIcon": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)+\\.ico$"
+    },
+    "font": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]{0,59}$",
+      "description": "A family name, never a path or an address"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "profileId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,39}$"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "editionName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "companyName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "taglines": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "pattern": "^[a-z]{2}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "exactNames": {
+          "description": "Names that must be written exactly like this in every text of the profile",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logoLight": {
+          "$ref": "#/$defs/logo"
+        },
+        "logoDark": {
+          "$ref": "#/$defs/logo"
+        },
+        "logoMono": {
+          "$ref": "#/$defs/logo"
+        },
+        "icon": {
+          "$ref": "#/$defs/logo"
+        },
+        "windowsIcon": {
+          "$ref": "#/$defs/windowsIcon"
+        },
+        "splashImage": {
+          "$ref": "#/$defs/logo"
+        },
+        "loginImage": {
+          "$ref": "#/$defs/logo"
+        },
+        "companyLogo": {
+          "$ref": "#/$defs/paperLogo"
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/color"
+        },
+        "secondary": {
+          "$ref": "#/$defs/color"
+        },
+        "accent": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "themes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/theme"
+        },
+        "dark": {
+          "$ref": "#/$defs/theme"
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/font"
+        },
+        "licenseConfirmed": {
+          "type": "boolean"
+        },
+        "fallbacks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/font"
+          }
+        },
+        "weights": {
+          "description": "Font weight of each role",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "book": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "medium": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "bold": {
+              "type": "integer",
+              "enum": [
+                100,
+                200,
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            }
+          }
+        }
+      }
+    },
+    "corners": {
+      "description": "Corner radius in device-independent pixels. A radius above half the height gives a pill.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "control": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "small": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "navigation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "indicator": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "spacing": {
+      "description": "Distances in device-independent pixels",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 48
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 40
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 32
+        },
+        "controlX": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 32
+        },
+        "controlY": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 20
+        }
+      }
+    },
+    "motion": {
+      "description": "Animation. The Windows setting that turns animations off always wins.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "fast": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "normal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        }
+      }
+    },
+    "splash": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "login": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "windowTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reportHeader": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "reportFooter": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "invoiceTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "contractTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "emailTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "emailSignature": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "pdfShowLogo": {
+          "type": "boolean"
+        },
+        "letterhead": {
+          "enum": [
+            "split",
+            "centered"
+          ],
+          "description": "split: logo left, details right, line below. centered: logo in the middle, company details below it"
+        }
+      }
+    },
+    "dashboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      }
+    },
+    "moduleNames": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      }
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "hours": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "website": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https://"
+    },
+    "copyright": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "profileId"
+  ]
+}

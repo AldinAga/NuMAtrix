@@ -1,0 +1,39 @@
+{
+  "id": "TASK-0003-007",
+  "title": "Prepare the tenant isolation decision",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "multi-tenant-security-specialist",
+  "objective": "Tasks 9 and 13.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    "docs/architecture/TENANT-ISOLATION.md",
+    "prototypes/white-label/NexORIS.Core/Tenancy.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/TenantIsolationTests.cs"
+  ],
+  "dependencies": [],
+  "expected_output": "docs/architecture/TENANT-ISOLATION.md, prototypes/white-label/NexORIS.Core/Tenancy.cs, prototypes/white-label/NexORIS.Prototype.Tests/TenantIsolationTests.cs",
+  "acceptance_criteria": [
+    "Every implemented rule has a test"
+  ],
+  "required_tests": [
+    "TenantIsolationTests"
+  ],
+  "risk": "HIGH",
+  "status": "TESTING",
+  "evidence": [
+    "The work was done by the main session, which followed the definition of this agent; the agent itself was not started",
+    "Independent review by separate read-only subagents on 2026-12-23: two rounds of CHANGES REQUESTED, all blocking findings fixed; the third round confirmed the code fixes",
+    "TenantIsolationTests pass (part of 119 of 119)",
+    "Security review subagent on 2026-12-23 judged ADR-0013 sound; it requested changes to the session type, which were made and confirmed"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "cybersecurity-specialist",
+  "known_limitations": [
+    "Shown on SQLite files only; the real database, a hosted application and database logins are not tested",
+    "The cybersecurity-specialist agent itself has not signed off"
+  ]
+}

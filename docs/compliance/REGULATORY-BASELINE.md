@@ -41,6 +41,14 @@ ESIR i L-PFR prolaze postupak odobravanja Poreske uprave. **Strateška odluka:**
 - Obaveza između privatnih firmi počinje **1.10.2027.** Prema javnom sektoru važi od 1.1.2026. Maloprodaja po propisima o fiskalizaciji je izuzeta. Sekundarno: [pregled izmjena](https://knjigovodstvene-usluge.rs/e-otpremnica-izmene-septembar-2026/).
 - ACIS šema **već ima pripremu za eOtpremnicu**: tabelu `RM_ZAGLAVLJE_OTPREMNICA` (adrese otpreme i isporuke, GLN, vozači, opasne materije) i oznake u `NACIN_ISPORUKE`. Brojač te tabele je 0, pa se u ovoj bazi još nije koristila. Od Art Computera tražiti potvrdu da li je funkcija završena.
 
+## Zaštita potrošača
+
+Dodato u BATCH-0003, 23.12.2026. Novi Zakon o zaštiti potrošača objavljen je u Sl. glasniku RS 35/2026. Sekundarno: [Paragraf](https://www.paragraf.rs/propisi/zakon-o-zastiti-potrosaca-2026.html). Objavljen je 23.4.2026, a primenjuje se [od 2.8.2026.](https://www.paragraf.rs/dnevne-vesti/080626/080626-vest1.html), osim čl. 4 st. 1 i čl. 6, koji važe od stupanja na snagu. Zvanični tekst još treba pročitati u celini.
+
+- Reklamacije (čl. 63): odgovor u roku od 8 dana, rešavanje do 15 dana, a **za nameštaj i tehničku robu do 30 dana**. Rok se produžava jednom, uz saglasnost potrošača. Evidencija se čuva najmanje dve godine.
+- Zakon je [stupio na snagu 1.5.2026](https://biznis.kurir.rs/novcanik/9989699/novi-zakon-o-zastiti-potrosaca-akcije-trgovaca), tri meseca pre početka primene, pa se izvori ne protivreče. Šta traži od programa i ugovora: U-34.
+- Prema istom članku menjaju se i pravila isticanja sniženja: najniža cena u prethodnih 30 dana.
+
 ## Ostalo za provjeru
 
 | Tema | Šta utvrditi |

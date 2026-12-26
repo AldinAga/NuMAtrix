@@ -1,6 +1,8 @@
-# ACIS Next Gen
+![NexORIS](assets/branding/nexoris/NexORIS-light.svg)
 
-Postepena modernizacija ERP sistema NuMatrix za firmu NUMANOVIĆ.
+# NexORIS ERP
+
+NexORIS je samostalna modularna ERP platforma za više firmi. Prvo izdanje je **Numatrix**, za firmu NUMANOVIĆ, gde postepeno zamenjuje postojeći sistem ACIS. NexORIS nije proizvod firme Art Computer niti je sa njom povezan.
 
 > **Faza: Discovery.** U repozitoriju nema produkcijske aplikacije i ne smije je biti dok vlasnik ne odobri kraj faza Discovery i Architecture Validation.
 
@@ -8,6 +10,7 @@ Postepena modernizacija ERP sistema NuMatrix za firmu NUMANOVIĆ.
 
 | Želim znati | Dokument |
 |---|---|
+| Šta je NexORIS, a šta Numatrix | [Identitet proizvoda](docs/product/PRODUCT-IDENTITY.md), [izdanje Numatrix](docs/product/NUMATRIX-EDITION.md) |
 | Dokle smo stigli i šta je blokirano | [PROJECT-STATUS.md](PROJECT-STATUS.md) |
 | Šta je pokazao prvi batch | [Izvještaj BATCH-0001](docs/batches/BATCH-0001-REPORT.md) |
 | Cilj, obim i pravila projekta | [MASTERPLAN.md](MASTERPLAN.md) |
@@ -20,6 +23,16 @@ Postepena modernizacija ERP sistema NuMatrix za firmu NUMANOVIĆ.
 | Ko su agenti i šta smeju | [Registar agenata](docs/agents/REGISTRY.md), [delegiranje](docs/agents/DELEGATION.md) |
 | Zadaci i njihov status | [Tabla zadataka](tasks/BOARD.md) |
 | Gde nastaviti rad | [Primopredaja](docs/HANDOVER.md) |
+
+## Proizvod i platforma
+
+- [Moduli](docs/product/PRODUCT-MODULES.md)
+- [Put do komercijalnog proizvoda](docs/product/COMMERCIALIZATION-ROADMAP.md) i [licenciranje](docs/product/PRODUCT-LICENSING-STRATEGY.md)
+- [White-label arhitektura](docs/architecture/WHITE-LABEL-ARCHITECTURE.md) i [specifikacija brenda](docs/branding/BRANDING-SPECIFICATION.md)
+- [Podešavanja firme](docs/architecture/COMPANY-CONFIGURATION.md)
+- [Izolacija firmi](docs/architecture/TENANT-ISOLATION.md)
+- [Jezici i propisi država](docs/architecture/LOCALIZATION-STRATEGY.md)
+- [Prototip tema](prototypes/white-label/README.md)
 
 ## Analize i planovi
 
@@ -37,12 +50,15 @@ Postepena modernizacija ERP sistema NuMatrix za firmu NUMANOVIĆ.
 
 ## Alati
 
-`tools/metadata` čita DDL eksport kao tekst i pravi katalog u `data/catalog`. Ne spaja se na bazu. Potreban je samo Python 3.10+.
+`tools/metadata` čita DDL eksport kao tekst i pravi katalog u `data/catalog`. Ne spaja se na bazu. Potreban je samo Python 3.10+. Prototip traži .NET 10 SDK.
 
 ```bash
 python -m unittest discover -s tools/metadata/tests
 python -m unittest discover -s tools/governance/tests
 python tools/governance/validate.py --write
+pip install jsonschema && python tools/config/validate_config.py
+python -m unittest discover -s tools/config/tests
+dotnet test prototypes/white-label/NexORIS.Prototype.Tests
 python tools/metadata/build_catalog.py --main MAIN.sql --suf SUF.sql --out data/catalog
 python tools/metadata/verify_catalog.py --main MAIN.sql --suf SUF.sql --csv <03-Technical-Analysis>
 ```
@@ -51,4 +67,4 @@ Izvorni SQL eksporti nisu u Gitu ([ADR-0007](docs/adr/0007-legacy-material-outsi
 
 ## Jezik
 
-Dokumenti za vlasnika su na bosanskom, latinicom. ADR zapisi, `ARCHITECTURE.md`, pravila za agente, kod i commit poruke su na engleskom.
+Dokumenti za vlasnika su na srpskom, latinicom; stariji su na bosanskom dok se ne menjaju. ADR zapisi, `docs/architecture`, `docs/branding`, `ARCHITECTURE.md`, pravila za agente, kod i commit poruke su na engleskom.

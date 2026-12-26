@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "note": "Names come from the owner. Scope descriptions and dependencies are PROPOSED.",
+  "modules": [
+    {
+      "id": "executive",
+      "name": "Executive",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "Management overview and daily briefing"
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "General ledger, receivables, payables, statutory books"
+    },
+    {
+      "id": "treasury",
+      "name": "Treasury",
+      "requires": [
+        "finance"
+      ],
+      "alwaysOn": false,
+      "scope": "Bank accounts, payment planning, liquidity"
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "Items, stock ledger, warehouses"
+    },
+    {
+      "id": "retail",
+      "name": "Retail",
+      "requires": [
+        "inventory",
+        "pricing",
+        "fiscal"
+      ],
+      "alwaysOn": false,
+      "scope": "Store sales and tills"
+    },
+    {
+      "id": "wholesale",
+      "name": "Wholesale",
+      "requires": [
+        "inventory",
+        "pricing"
+      ],
+      "alwaysOn": false,
+      "scope": "Quotes, orders, deliveries, invoices"
+    },
+    {
+      "id": "procurement",
+      "name": "Procurement",
+      "requires": [
+        "inventory"
+      ],
+      "alwaysOn": false,
+      "scope": "Suppliers, purchase orders, receipts"
+    },
+    {
+      "id": "claims",
+      "name": "Claims",
+      "requires": [
+        "inventory"
+      ],
+      "alwaysOn": false,
+      "scope": "Complaints, warranty, returns"
+    },
+    {
+      "id": "pricing",
+      "name": "Pricing",
+      "requires": [
+        "inventory"
+      ],
+      "alwaysOn": false,
+      "scope": "Price lists, discounts, promotions"
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "HR and payroll"
+    },
+    {
+      "id": "fiscal",
+      "name": "Fiscal",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "Fiscal receipts through a jurisdiction pack"
+    },
+    {
+      "id": "insights",
+      "name": "Insights",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "Reports and analysis"
+    },
+    {
+      "id": "connect",
+      "name": "Connect",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "E-invoicing, web shop and other integrations"
+    },
+    {
+      "id": "control",
+      "name": "Control",
+      "requires": [],
+      "alwaysOn": true,
+      "scope": "Administration, audit, approvals"
+    },
+    {
+      "id": "intelligence",
+      "name": "Intelligence",
+      "requires": [],
+      "alwaysOn": false,
+      "scope": "Forecasts and assisted analysis"
+    },
+    {
+      "id": "production",
+      "name": "Production",
+      "requires": [
+        "inventory"
+      ],
+      "alwaysOn": false,
+      "scope": "Bills of material and work orders"
+    },
+    {
+      "id": "logistics",
+      "name": "Logistics",
+      "requires": [
+        "inventory"
+      ],
+      "alwaysOn": false,
+      "scope": "Delivery planning and vehicles"
+    }
+  ]
+}

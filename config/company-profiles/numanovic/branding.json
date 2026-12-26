@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "profileId": "numanovic",
+  "identity": {
+    "productName": "Numatrix",
+    "editionName": "NUMANOVIĆ Edition",
+    "companyName": "NUMANOVIĆ",
+    "taglines": {
+      "en": null,
+      "sr-Latn-RS": "Celokupno poslovanje. Jedan sistem."
+    },
+    "exactNames": [
+      "Numatrix",
+      "NUMANOVIĆ"
+    ]
+  },
+  "assets": {
+    "logoLight": "numatrix/Numatrix-light.svg",
+    "logoDark": "numatrix/Numatrix-dark.svg",
+    "logoMono": "numatrix/Numatrix-mono-black.svg",
+    "icon": "numatrix/Numatrix-icon.svg",
+    "windowsIcon": "numatrix/Numatrix.ico",
+    "companyLogo": "numanovic/NUMANOVIC-wide.png"
+  },
+  "palette": {
+    "primary": "#593B7A",
+    "secondary": "#8A6BB1",
+    "accent": "#C7A96B"
+  },
+  "themes": {
+    "light": {
+      "background": "#F7F5F2",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EFEBF3",
+      "text": "#1C1A20",
+      "textMuted": "#625C6B",
+      "border": "#DDD7E0",
+      "action": "#593B7A",
+      "onAction": "#FFFFFF",
+      "navigation": "#593B7A",
+      "onNavigation": "#FFFFFF",
+      "navigationAccent": "#C7A96B",
+      "focus": "#8A6BB1",
+      "success": "#2F7D4F",
+      "warning": "#A65E0A",
+      "danger": "#B3261E",
+      "series1": "#7A55A6",
+      "series2": "#B07F1E"
+    },
+    "dark": {
+      "background": "#1C1A20",
+      "surface": "#26222C",
+      "surfaceAlt": "#393243",
+      "text": "#F7F5F2",
+      "textMuted": "#B5ADBF",
+      "border": "#3D3647",
+      "action": "#C7A96B",
+      "onAction": "#1C1A20",
+      "navigation": "#151318",
+      "onNavigation": "#F7F5F2",
+      "navigationAccent": "#C7A96B",
+      "focus": "#C7A96B",
+      "success": "#7BCB98",
+      "warning": "#E5B567",
+      "danger": "#F2938C",
+      "series1": "#9574C4",
+      "series2": "#B98B2E"
+    }
+  },
+  "typography": {
+    "family": "Gotham Rounded",
+    "licenseConfirmed": false,
+    "fallbacks": [
+      "Nunito",
+      "Segoe UI",
+      "Arial"
+    ]
+  },
+  "corners": {
+    "window": 20,
+    "card": 20,
+    "control": 14,
+    "small": 6,
+    "navigation": 14,
+    "indicator": 100
+  },
+  "spacing": {
+    "card": 20,
+    "gap": 14
+  },
+  "login": {
+    "message": "{edition}"
+  },
+  "documents": {
+    "letterhead": "centered",
+    "reportHeader": null,
+    "reportFooter": "{company} | {product} | {page}/{pages}"
+  },
+  "website": "https://numanovic.com"
+}

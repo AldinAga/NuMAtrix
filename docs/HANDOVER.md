@@ -1,21 +1,26 @@
 # Handover
 
-Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0001-AGENT-BOOTSTRAP**.
+Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0003**.
 
-- **Last completed batch:** BATCH-0001 (discovery bootstrap), awaiting the owner's review. BATCH-0001-AGENT-BOOTSTRAP is delivered as a pull request.
-- **Decisions:** ADR-0011 is Proposed. No other architecture decision changed.
-- **Tests:** results are in the [batch report](batches/BATCH-0001-AGENT-BOOTSTRAP-REPORT.md).
+- **Last batch:** BATCH-0003, product rebranding and white-label foundation, delivered as a pull request. Report: [BATCH-0003-REPORT.md](batches/BATCH-0003-REPORT.md).
+- **In parallel:** BATCH-0002 part A (inventory analysis) runs in its own thread and branch. Read `tasks/BATCH-0002` there before touching its files.
+- **Decisions:** ADR-0011 to ADR-0016 are Proposed. Only the owner accepts them.
+- **Tests:** commands in [QUALITY-GATES.md](testing/QUALITY-GATES.md), results in the batch report.
+- **Changed areas:** `config/`, `assets/`, `prototypes/white-label/`, `docs/{product,architecture,branding}`, root documents, eight product specialists in `.claude/agents/product/`.
 
 ## Unfinished
-1. TASK-0001-101, 103 and 106 are in TESTING. In a local clone, run `claude` once and accept the trust question, then start `claude --agent master-orchestrator` and check three things: a director starts a specialist, an edit outside a scope is refused, and a `src/` file is refused. Record the result as evidence.
-2. TASK-0001-108 is in TESTING: GitHub did not start the CI job, for a reason outside the code. Once Actions is available, re-run the checks on the pull request.
-3. BATCH-0002 waits for the owner's approval. Part A needs nothing else; part B also needs the isolated copy (U-01).
+1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.
+2. TASK-0003-007 is in TESTING: the pattern must be repeated on the chosen database (ADR-0005) before a security sign-off.
+3. TASK-0001-101, 103 and 106 are in TESTING. The live run succeeded, but a separate reviewer must confirm it: repeat `claude -p --agent master-orchestrator` in the local clone and check the three layers and the two refusals.
+4. The remaining BATCH-0003 tasks are ACCEPTED and become COMPLETED when the owner merges the pull request. CI is green, including the Windows job `user-interface`.
 
 ## Blockers and warnings
-- Blockers B1 to B4 in `PROJECT-STATUS.md` are unchanged.
+- Blockers B1 to B5 are in `PROJECT-STATUS.md`. Data that only the owner has: U-27 to U-35 in `UNKNOWN-DATA.md`.
 - The VAT change of 1 January 2027 needs the vendor's written confirmation (R-01, U-08).
-- Two batches share the number 0001; see `tasks/README.md`.
-- Cloud project threads load the agent definitions but allow one layer of subagents and do not run the scope guard. There the main session starts every agent itself, and scope is checked by reviewer and validator.
+- The repository is public and is named `AldinAga/NuMAtrix`; the old address redirects. The product name is still NexORIS.
+- Do not add the Gotham Rounded font files, company data or credentials.
+- The prototype under `prototypes/` is disposable. `src/` stays closed until the owner approves the exit of Phase 2.
+- Cloud project threads allow one layer of subagents and do not run the scope guard. There the main session starts every agent itself, and scope is checked by reviewer and validator.
 
 ## Next step
-After approval: remove the approval condition from the tasks, then set TASK-0002-009, 008, 004 and 003 to READY, and run at most three at once.
+Merge BATCH-0003, then continue BATCH-0002 part A.

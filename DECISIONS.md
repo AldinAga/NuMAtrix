@@ -15,5 +15,10 @@
 | [0009](docs/adr/0009-isolated-regulatory-adapters.md) | Fiskalizacija i SEF kroz odvojene adaptere sa outbox redom | Proposed | Prototip u demo okruženjima |
 | [0010](docs/adr/0010-money-and-rounding.md) | Decimalni tipovi i eksplicitna pravila zaokruživanja | Proposed | Analiza obračuna iz BATCH-0002 |
 | [0011](docs/adr/0011-agent-organization.md) | Organizacija agenata definisana u repozitorijumu | Proposed | Odobrenje vlasnika; iskustvo iz BATCH-0002 |
+| [0012](docs/adr/0012-product-identity-and-single-codebase.md) | NexORIS kao samostalan proizvod sa jednim kodom; Numatrix je izdanje | Accepted | Zahtev vlasnika, 23.12.2026. |
+| [0013](docs/adr/0013-tenant-isolation.md) | Posebna baza po firmi, najpre posebna instalacija po kupcu | Proposed | Testovi na izabranoj bazi |
+| [0014](docs/adr/0014-configuration-and-branding-engine.md) | Podešavanja sa verzijama i odvojen brending | Proposed | Pregled vlasnika i računovođe |
+| [0015](docs/adr/0015-jurisdiction-packs-and-localization.md) | Paket propisa po državi, odvojen od jezika | Proposed | Pregled vlasnika |
+| [0016](docs/adr/0016-module-activation-and-licensing.md) | Moduli se proveravaju na serveru; licenciranje je samo tačka proširenja | Proposed | Pregled vlasnika, poslovni model |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

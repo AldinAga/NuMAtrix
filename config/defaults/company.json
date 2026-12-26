@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "companyId": "new-company",
+  "lifecycle": "draft",
+  "identity": {
+    "commercialName": "New company",
+    "legalName": null,
+    "registeredAddress": null,
+    "taxId": null,
+    "registrationNumber": null,
+    "vatRegistered": null,
+    "bankAccounts": [],
+    "legalRepresentatives": []
+  },
+  "organization": {
+    "locations": [],
+    "organizationalUnits": [],
+    "costCenters": []
+  },
+  "regional": {
+    "language": "en",
+    "timeZone": "UTC",
+    "dateFormat": "yyyy-MM-dd",
+    "numberFormat": {
+      "decimalSeparator": ".",
+      "groupSeparator": ","
+    },
+    "decimals": {
+      "money": 2,
+      "unitPrice": 4,
+      "quantity": 3
+    },
+    "fiscalYearStart": null
+  },
+  "operational": {
+    "enabledModules": null,
+    "documentTypes": [],
+    "numbering": {},
+    "approvalWorkflows": [],
+    "paymentTermsDays": [],
+    "warehousePolicy": {
+      "allowNegativeStock": false
+    },
+    "inventoryValuation": null,
+    "pricingPolicy": null,
+    "discountPolicy": {
+      "maxPercentWithoutApproval": null
+    },
+    "reportingTemplates": [],
+    "notificationRules": [],
+    "emailSchedules": [],
+    "dashboardWidgets": [],
+    "roles": {}
+  },
+  "integrations": {
+    "fiscalization": {
+      "environment": "none",
+      "credential": null
+    },
+    "eInvoicing": {
+      "environment": "none",
+      "credential": null
+    }
+  }
+}

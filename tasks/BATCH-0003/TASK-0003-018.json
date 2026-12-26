@@ -1,0 +1,50 @@
+{
+  "id": "TASK-0003-018",
+  "title": "Integrate shared files of the batch",
+  "batch": "BATCH-0003",
+  "parent": "BATCH-0003",
+  "agent": "master-orchestrator",
+  "objective": "Files that cross the scope of one specialist: decisions, registers, CI, module gate, fonts and pictures.",
+  "business_context": "NexORIS must serve several companies from one codebase without delaying the replacement of ACIS at NUMANOVIĆ.",
+  "inputs": [
+    "Owner's request of 2026-12-23: platform identity, white-label architecture and product governance"
+  ],
+  "allowed_files": [
+    ".github/workflows/checks.yml",
+    "RISK-REGISTER.md",
+    "UNKNOWN-DATA.md",
+    "assets/fonts/",
+    "config/defaults/modules.json",
+    "docs/adr/0013-tenant-isolation.md",
+    "docs/adr/0014-configuration-and-branding-engine.md",
+    "docs/adr/0015-jurisdiction-packs-and-localization.md",
+    "docs/adr/0016-module-activation-and-licensing.md",
+    "docs/branding/images/",
+    "docs/compliance/REGULATORY-BASELINE.md",
+    "docs/testing/QUALITY-GATES.md",
+    "prototypes/white-label/NexORIS.Core/Modules.cs",
+    "prototypes/white-label/NexORIS.Prototype.Tests/ExtensionPointTests.cs",
+    "tasks/",
+    "tools/branding/"
+  ],
+  "dependencies": [],
+  "expected_output": ".github/workflows/checks.yml, RISK-REGISTER.md, UNKNOWN-DATA.md, assets/fonts/, config/defaults/modules.json, docs/adr/0013-tenant-isolation.md, docs/adr/0014-configuration-and-branding-engine.md, docs/adr/0015-jurisdiction-packs-and-localization.md, docs/adr/0016-module-activation-and-licensing.md, docs/branding/images/, docs/compliance/REGULATORY-BASELINE.md, docs/testing/QUALITY-GATES.md, prototypes/white-label/NexORIS.Core/Modules.cs, prototypes/white-label/NexORIS.Prototype.Tests/ExtensionPointTests.cs, tasks/, tools/branding/",
+  "acceptance_criteria": [
+    "Every changed file belongs to a task; CI runs the new checks"
+  ],
+  "required_tests": [
+    "ExtensionPointTests",
+    "tools/governance/validate.py",
+    "CI run on the pull request"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Done by the main session as master orchestrator",
+    "Independent review by separate read-only subagents on 2026-12-23: blocking findings fixed, code fixes confirmed in the third round",
+    "ExtensionPointTests pass (part of 119 of 119)"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": []
+}
