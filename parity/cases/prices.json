@@ -415,7 +415,7 @@
       ["check", {"l0.PROC_RAB1": "0", "l1.PROC_RAB1": "0", "l2.PROC_RAB1": "0", "l3.PROC_RAB1": "0"}, "final"]
     ],
     "parameters": {"260": 1},
-    "note": "Line amounts with VAT are 999.975, 1,000, 5,000 and 5,000.025 against limits of 1,000 and 5,000. The initial set writes the rebate but leaves the amounts and VAT without it."
+    "note": "Line amounts with VAT are 999.975, 1,000, 5,000 and 5,000.025 against limits of 1,000 and 5,000. The initial set writes the rebate but leaves the amounts and VAT without it. In the final set ACIS writes no rebate (suspicion D-05); card BR-PRC-013 gives 10 for the lines of 1,000 and 5,000. The zeros checked there are ACIS behaviour."
   },
   {
     "id": "PRC-014",
