@@ -47,12 +47,13 @@ These are judgements, not measurements. What was tested is at the end.
 | Sale of goods that stand in the shop | Yes | Own stock, one writer |
 | Card payment | Yes, if the terminal works | Separate device and line |
 | New customer order with an advance | Yes | Money received needs a receipt at once (FR-01, FR-06) |
-| Another advance for an order **held by this shop** | Yes | The whole chain is in the node |
+| Another advance for an order **held by this shop** | Yes, for the plain case | The whole chain is in the node. Stops when a newer group of tax rates applies (PFR-PROTOCOL.md section 5) |
 | Delivery and final receipt for such an order | Yes, for the plain case | Stops, online too: order fully prepaid, tax rate changed since the advance, partial delivery, an advance refunded earlier in the chain, old advances without evidence (PFR-PROTOCOL.md section 5, RULES.md section 6) |
 | Advance paid by bank transfer | Only when the centre reports it by telephone | The receipt is due the next working day (RULES.md section 6). The centre sees the money, the shop does not: the centre raises an alert and somebody calls the shop |
 | Any of this for an order held elsewhere, or from ACIS and not yet assigned to a shop | No | The open balance is not known here |
-| Refund of a receipt **issued here** | Yes, with a manager | The right to refund it is held here |
-| Refund of another shop's receipt | No | It could be refunded in both |
+| Refund of a receipt **whose right this shop holds**: its own, unless it was passed on | Yes, with a manager | One holder |
+| Refund of any other receipt | No | It could be refunded in both shops |
+| Return of an advance to the customer | As the order: only where it is held, with a manager | The stops for advances apply |
 | Copy of a receipt issued here | Yes | |
 | Sale from the central warehouse | Order only, "delivery date to be confirmed" | Stock elsewhere is not known |
 | Discount above the cashier's limit | Yes, with a manager of this shop | Approval is recorded ([IDENTITY-ACCESS-AUDIT.md](IDENTITY-ACCESS-AUDIT.md)) |
@@ -80,11 +81,11 @@ flowchart LR
 
 **Upload.** The centre says up to which number it has the journal, and the shop sends what follows, in order. The shop does not remember "sent": so a lost reply, a repeated upload and a centre restored from a backup are the same simple case.
 
-**Deletion.** A shop keeps an event until **every copy of the centre that may still be restored** contains it, including the offline one. Being in the newest copy is not enough: when an older copy had to be restored, the prototype lost events. In practice the node keeps at least 90 days (PROPOSED), longer than the 35 days of daily copies in [BACKUP-AND-RECOVERY.md](BACKUP-AND-RECOVERY.md). Restoring anything older, such as a month-end copy, needs the shops' journals exported first. Open operations and data needed for refunds are never deleted by this rule.
+**Deletion.** A shop keeps an event until **every copy of the centre that may still be restored** contains it, including the offline one. Being in the newest copy is not enough: when an older copy had to be restored, the prototype lost events. In practice the node keeps at least 90 days (PROPOSED), longer than the 35 days of daily copies in [BACKUP-AND-RECOVERY.md](BACKUP-AND-RECOVERY.md). Restoring anything older, such as a month-end copy, brings back a centre whose gap the shops can no longer fill, because they have deleted those events. Such a copy is for reading old data, not for continuing work; if it is the only one left, the loss is accepted or typed from paper. Open operations and data needed for refunds are never deleted by this rule.
 
-**Rights.** The balance of an advance chain and the unrefunded part of a receipt each have one holder. Moving a right to another shop: the holder releases it in its journal, the centre passes it on, the new shop receives it. This needs both shops online at some moment, not at the same time. Between release and receipt nobody can use it. Receipts and advances from ACIS have no holder until one is assigned.
+**Rights.** The balance of an advance chain and the unrefunded part of a receipt each have one holder. Moving a right to another shop: the holder releases it in its journal, the centre passes it on, the new shop receives it. This needs both shops online at some moment, not at the same time. Between release and receipt nobody can use it. After the centre was restored it gives out no right until **every** shop has reported: another shop may have used it meanwhile. Receipts and advances from ACIS have no holder until one is assigned.
 
-**Open fiscal attempts.** Before a request goes to the L-PFR, the node writes the intent and reserves the right, also on the second computer when it is connected. The reservation ends when the receipt is `SIGNED`, or with `NOT_SIGNED`, `REJECTED` or `CANCELLED` (PFR-PROTOCOL.md section 9). Until then, also in `UNKNOWN`, `HUMAN_REVIEW` and `SIGNED_NOT_RECOVERED`, the right cannot be used again or moved. The same holds while a final receipt is owed after a signed Advance-Refund.
+**Open fiscal attempts.** Before a request goes to the L-PFR, the node writes the intent and reserves the right, also on the second computer when it is connected. The reservation ends when the receipt is `SIGNED`, or with `NOT_SIGNED`, `REJECTED` or `CANCELLED` (PFR-PROTOCOL.md section 9). Until then, also in `UNKNOWN`, `HUMAN_REVIEW` and `SIGNED_NOT_RECOVERED`, the right cannot be used again or moved. The same holds while a final receipt is owed after a signed Advance-Refund. `NOT_SIGNED` and `REJECTED` can still turn out to be signed later (PFR-PROTOCOL.md section 9). So a right with such an attempt is moved only when the last number was read from the card again and every number is explained. If an unexplained number appears afterwards, the right is frozen at its present holder until it is settled.
 
 **Document numbers.** Each shop has its own series, given by the node. No number waits for the centre. This agrees with the proposal of BATCH-0002 to number by kind, premises and year. The accountant confirms the form and whether gaps are allowed.
 
@@ -100,7 +101,7 @@ flowchart LR
 | Item sold, but blocked or repriced by the centre meanwhile | The sale stands: the receipt was issued. It appears on a list for the office |
 | Order promised, warehouse has no goods | The order is marked "date to be confirmed"; the shop calls the customer |
 | User was blocked during the outage | Their work is listed for the manager |
-| Same number with other content: somebody sold on an old copy without the takeover below | The shop is blocked until a person carries out the takeover. The sales made on the old copy are sent again under the new series and nothing is overwritten. If a right was used twice, both uses are stored and an alert names it: the money has already moved |
+| Same number with other content: somebody sold on an old copy without the takeover below | The shop is blocked until a person carries out the takeover. The sales made on the old copy are sent again under the new series and nothing is overwritten. If a right was used twice, both uses are stored and an alert names it: the money has already moved. **This contact shows only work that had been uploaded.** For the rest see the card check below |
 | Gap or damaged event | Upload stops at that point and raises an alert; earlier events stay |
 | Event uses a right that the centre has not passed on yet | It waits. This happens only after the centre was restored |
 
@@ -110,27 +111,30 @@ flowchart LR
 |---|---|---|
 | First alert to manager and administrator | 15 minutes | PROPOSED |
 | Daily reconciliation of the shop | Runs locally; the central part runs after reconnection | PROPOSED |
-| Longest work without the centre | **72 hours**: covers a failure on Saturday until Tuesday. After that **new** sales and orders stop. Finishing an owed receipt, recovery, printing, refund of an open mistake and readout stay possible. The owner can extend the time with a code given by telephone | PROPOSED, owner |
+| Longest work without the centre | **72 hours**: covers a failure on Saturday until Tuesday. Shorter, if the owner wants. After that **new** sales and orders stop. Finishing an owed receipt, recovery, printing, refund of an open mistake and readout stay possible. The owner can extend the time with a code given by telephone | PROPOSED, owner |
 | Longest work without **internet** | Plan for 48 hours, until the L-PFR vendor denies the clock stop | REPORTED for one product |
 
 ## When the node itself fails
 
 A second computer in the shop keeps a copy of the journal, written with every event. If it is away, the shop works with one copy and shows a warning. That copy may be old when it is needed, so taking over is a fixed procedure:
 
-1. A person confirms that the former node is off. Two active nodes would break the rule of one writer.
-2. The spare compares the last receipt number on each card with its own. A higher number means missing sales (F-21): it stays blocked until step 3.
-3. **It opens a new series**, so no number can be used twice.
-4. **All rights it held before are frozen.** The card cannot show that a right was passed to another shop, because that issues no receipt. New sales and new advances work.
-5. An open fiscal attempt becomes `UNKNOWN`. The lock was broken, so counter proof is not valid (PFR-PROTOCOL.md section 9, R4). That card issues nothing until a person has settled the attempt.
-6. After contact with the centre it fetches the events that it lacks. Receipts that no store has are looked up in the L-PFR or at the Tax Administration and entered with their numbers.
-7. When every number is explained, the centre's list of rights replaces the frozen ones.
-8. The former node returns only as an empty computer with a fresh copy.
+1. A person confirms that the former node is off. Two active nodes would break the rule of one writer, and nothing technical prevents them completely.
+2. The spare compares the last receipt number on each card with its own. This is not left to memory: the same check stands before **every** receipt (PFR-PROTOCOL.md section 9, Issuing, step 2), so a spare started without this procedure is stopped at its first receipt.
+3. **It opens a new series** with a mark of this computer in it, so that two spares, one after the other, cannot choose the same one.
+4. **All rights it held before are frozen**, and rights arriving from the centre wait too. The card cannot show that a right was passed to another shop, because that issues no receipt.
+5. After contact with the centre it fetches the events that it lacks. That explains the numbers which had been uploaded.
+6. An open fiscal attempt becomes `UNKNOWN`. It is settled **only after step 5**, because the former node may have finished it. The lock was broken, so counter proof is not valid (PFR-PROTOCOL.md section 9, R4).
+7. Every number still missing is looked up in the L-PFR or at the Tax Administration and recorded **under its own sale** (F-21).
+8. When the centre has everything, and after a restore of the centre also every other shop has reported, the centre's list of rights replaces the frozen ones.
+9. The former node returns only as an empty computer with a fresh copy.
+
+**When may it sell again?** New sales and new advances: at once after step 4, if the card shows no unknown number and no attempt is open. Otherwise **this card issues nothing until steps 5 to 7 are done**: the cashier could type a signed sale again, and no counter would show the second receipt. Without a link to the centre this means a standstill, unless the shop has another card with a clean check. Users sign in on the spare with check values prepared for it in advance ([IDENTITY-ACCESS-AUDIT.md](IDENTITY-ACCESS-AUDIT.md)).
 
 Further points:
 
 - If the L-PFR runs on the same computer, both fail together, and **receipts not yet sent to the Tax Administration may be lost as well**. Prefer separate devices.
 - A shop with one computer and no copy loses the links to orders and stock for everything since the last upload; they are typed again from the receipts.
-- **No node and no spare:** typing into the approved ESIR by hand is allowed only for new sales without an advance, never for a sale that was in progress, a refund, a closing or a copy. Each PFR number is written down and entered before the node issues again (F-17, F-21). Otherwise the shop stops selling. Lawyer and vendor confirm this procedure.
+- **No node and no spare:** typing into the approved ESIR by hand is allowed only for new sales without an advance, never for a sale that was in progress, a refund, a closing or a copy. The last number on the card is written down before the first such receipt, and a card that may have an open attempt is not used. Each PFR number is written down and entered before the node issues again (F-17, F-21). Otherwise the shop stops selling. Lawyer and vendor confirm this procedure.
 - After a restart of the L-PFR somebody must enter the PIN, so each shift needs a person who has it.
 - A power cut needs a UPS for node, L-PFR and router.
 
@@ -140,15 +144,17 @@ Prototype and output: [`prototypes/resilience`](../../prototypes/resilience/READ
 
 | Question | Result |
 |---|---|
-| Three shops, 150 random sequences of 100 steps: cut links, lost replies, rights moved between shops, a centre restored to any of three kept copies, a node replaced by an old spare | No event lost or doubled, no right used beyond its balance |
+| Three shops, 150 random sequences of 100 steps: cut links, lost replies, rights moved, a centre restored to any of three kept copies, a node that dies with unsent work and is replaced by an old spare | No event lost or doubled, no right used beyond its balance, provided that people found every missing receipt (287 in these runs) |
 | Shops delete events once the **newest** copy has them, then an older copy is restored | Events lost |
-| Two tills use the same advance at the same moment | One succeeds, the others are refused |
-| Old spare started **without** the procedure | Not prevented: an advance was used twice. Noticed at the first contact, all sales arrived, an alert named the advance |
-| Each of 16 rules removed, one at a time | The tests failed each time |
+| Two tills start to use the same advance at the same moment | One succeeds, the others are refused |
+| Old spare started without the procedure, first use of an advance **already uploaded** | The advance was used twice. Noticed at the first contact; both sales are stored |
+| The same, first use **not uploaded** | **Nothing at the centre showed it.** Only the card number does; with that check the spare was stopped |
+| Shop and centre fail together, and the transfer of a right is in no copy | The right stays frozen and an alert appears. A person must solve it |
+| Each of 23 rules removed, one at a time | A test failed each time |
 
-The first version of this design was wrong in three places that the review found: when a shop may delete events, what a spare computer may do, and who holds rights after a takeover. A fourth gap appeared in the random runs: a spare must also fetch older events from the centre, because the centre itself may be restored later.
+Two rounds of independent review changed this design. The first version was wrong about when a shop may delete events, what a spare may do, and who holds rights after a takeover. The second allowed new sales while a receipt number was unexplained, trusted an old open attempt, and released rights before every shop had reported.
 
-Not tested: real power cuts and disks, the second copy itself, a shop and the centre failing at the same time before either has recovered, fiscal states in detail (PR 7 tests them), missing receipts entered wrongly by a person, speed, journal size, real links.
+Not tested: real power cuts and disks, the writing of the second copy, two nodes active at the same time, fiscal states in detail (PR 7 tests them), several cards in one shop, missing receipts entered wrongly by a person, speed, journal size, real links.
 
 ## Effect on other decisions
 

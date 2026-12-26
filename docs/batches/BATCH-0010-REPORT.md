@@ -19,7 +19,7 @@ Pitanja sa predlozima odgovora: [PITANJA-BATCH-0010.md](../architecture/PITANJA-
 
 1. **Vraćena baza se pokreće normalno i kada nije ispravna.** To se desilo i kada je nedostajao jedan fajl dnevnika promena i kada je jedan bit u kopiji bio oštećen. Zato se kopija računa tek posle probe koja sve pročita i uporedi zbirove.
 2. **Radnja ne sme da obriše svoje podatke čim ih centrala primi, ni čim uđu u najnoviju kopiju.** Kada se centrala vrati na stariju kopiju, te prodaje nestaju. Zato ih radnja čuva najmanje 90 dana.
-3. **Rezervni računar sa starom kopijom može drugi put da iskoristi isti avans ili povraćaj.** Predložen je tačan redosled preuzimanja, i proba bez njega je zaista napravila duplu upotrebu.
+3. **Rezervni računar sa starom kopijom može drugi put da iskoristi isti avans ili povraćaj**, i proba bez zaštite je to pokazala. Predložen je tačan redosled preuzimanja. Dok fiskalna kartica ima račun koji rezervni računar ne poznaje, na njoj se ne izdaje ništa.
 4. **Dva servera koja čekaju jedan drugog** zaustavljaju rad kada otkaže bilo koji. Zato drugi server prati prvi, ali ga ne čeka.
 5. **PIN od šest cifara** iz ukradene baze radnje pogađa se za oko pola sata na jačem računaru, prema izračunatom vremenu. Mora da bude vezan za čip u računaru.
 6. **Administrator baze može da prepravi trag, ako su i otisci samo u bazi.**
@@ -30,15 +30,15 @@ Zakon o računovodstvu (član 28) za isprave koje se čuvaju elektronski traži 
 
 | Provera | Rezultat |
 |---|---|
-| Model radnje i centrale | 18 testova prolazi; 150 nasumičnih nizova po 100 koraka bez izgubljene ili duple prodaje |
-| Testovi primećuju grešku | Uklonjeno je jedno po jedno od 16 pravila, i svaki put je bar jedan test pao |
+| Model radnje i centrale | 24 testa prolaze. U 150 nasumičnih nizova po 100 koraka nema izgubljene ni duple prodaje, uz uslov da ljudi pronađu svaki račun koji nedostaje (287 u ovim probama) |
+| Testovi primećuju grešku | Uklonjeno je jedno po jedno od 23 pravila, i svaki put je bar jedan test pao |
 | PostgreSQL 18.7: gubitak, oštećenje, prebacivanje, trag o izmenama | Izvršeno, izlaz je u [results](../../prototypes/resilience/results/) |
-| Nezavisan pregled | Prvi krug: sva četiri pregleda tražila su ispravke. Drugi krug je u toku |
+| Nezavisan pregled | Dva kruga: u oba su tražene ispravke. Završna provera je u toku |
 
 ## Šta nije dokazano
 
 - Ništa nije probano na računarima firme, sa stvarnom vezom, nestankom struje, L-PFR-om ili stvarnom količinom podataka.
-- Istovremeni gubitak radnje i centrale nije pokriven probom.
+- Istovremeni gubitak radnje i centrale ima jedan mali test: pravo na avans ostaje zaključano i mora da ga reši čovek. Dva istovremeno uključena računara radnje nisu probana.
 - Uloge su tipične, nisu preuzete iz firme. Rokovi (72 sata, 5 minuta, 90 dana) su predlozi.
 - PostgreSQL i centralni server su preporuka iz BATCH-0004, još neodobrena.
 

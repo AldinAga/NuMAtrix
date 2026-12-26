@@ -6,8 +6,10 @@ Rules under test (docs/architecture/STORE-OFFLINE.md):
   - an event may leave the shop only when every copy that may still be restored contains it;
   - each right (an advance chain, the refund of a receipt) has one holder at a time, and a right with an
     open fiscal attempt cannot be used again or passed on;
-  - a store started from a copy opens a new series, and its old rights stay frozen until the centre has
-    everything and every receipt number of the card is accounted for.
+  - a store started from a copy opens a new series and issues nothing while the card has a receipt number that
+    it cannot explain, or an attempt is open. Its old rights stay frozen until the centre has everything;
+  - after the centre was restored it gives out no right until every shop has reported.
+One shop has one fiscal card here.
 """
 import hashlib
 import json
@@ -22,6 +24,10 @@ class Refused(Exception):
 
 class LinkDown(Exception):
     pass
+
+
+def new_id():
+    return str(uuid.uuid4())
 
 
 def digest(shop, series, seq, event, body):
@@ -49,9 +55,9 @@ class transaction:
 class Shop:
     SCHEMA = """
     CREATE TABLE IF NOT EXISTS journal(series INT, seq INT, event_id TEXT UNIQUE, body TEXT, hash TEXT, PRIMARY KEY(series, seq));
-    CREATE TABLE IF NOT EXISTS held(right_id TEXT PRIMARY KEY, version INT, balance TEXT, frozen INT DEFAULT 0, open TEXT);
+    CREATE TABLE IF NOT EXISTS held(right_id TEXT PRIMARY KEY, version INT, balance TEXT, frozen INT DEFAULT 0, open TEXT, attempt TEXT);
     CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INT);
-    INSERT OR IGNORE INTO meta VALUES('series', 1), ('seq', 0), ('blocked', 0), ('receipts', 0);
+    INSERT OR IGNORE INTO meta VALUES('series', 1), ('seq', 0), ('blocked', 0), ('receipts', 0), ('card', 0), ('takeover', 0), ('behind', 0);
     """
 
     def __init__(self, name, path):
@@ -70,13 +76,19 @@ class Shop:
     def _append(self, body, event=None, receipt=True):
         if self.meta("blocked"):
             raise Refused("this store is an old copy; a person must take over first")
-        series, seq, event = self.meta("series"), self.meta("seq") + 1, event or str(uuid.uuid4())
+        series, seq, event = self.meta("series"), self.meta("seq") + 1, event or new_id()
         text = json.dumps(body, sort_keys=True)
         self._set("seq", seq)
         if receipt:
             self._set("receipts", self.meta("receipts") + 1)
         self.db.execute("INSERT INTO journal VALUES(?,?,?,?,?)", (series, seq, event, text, digest(self.name, series, seq, event, text)))
         return event
+
+    def _may_issue(self):
+        if self.meta("receipts") < self.meta("card"):
+            raise Refused("the card has a receipt that this store cannot explain")
+        if self.db.execute("SELECT 1 FROM held WHERE open IS NOT NULL").fetchone():
+            raise Refused("the card has an open fiscal attempt")
 
     def _right(self, right_id):
         row = self.db.execute("SELECT version, balance, frozen, open FROM held WHERE right_id=?", (right_id,)).fetchone()
@@ -90,27 +102,33 @@ class Shop:
 
     def new_right(self, kind, amount):
         """A sale (its refund right) or an advance (its closing right). Works offline."""
-        right_id = str(uuid.uuid4())
+        right_id = new_id()
         with transaction(self.db):
+            self._may_issue()
             self.db.execute("INSERT INTO held(right_id, version, balance) VALUES(?,1,?)", (right_id, str(amount)))
             return right_id, self._append({"kind": kind, "right": right_id, "version": 1, "amount": str(amount)})
 
     def start_use(self, right_id, amount):
         """Before the request goes to the fiscal device: reserve the right."""
         with transaction(self.db):
+            self._may_issue()
             _, balance = self._right(right_id)
             if amount > balance:
                 raise Refused("more than the open balance")
-            self.db.execute("UPDATE held SET open=? WHERE right_id=?", (str(amount), right_id))
+            self.db.execute("UPDATE held SET open=?, attempt=? WHERE right_id=?", (str(amount), new_id(), right_id))
 
     def finish_use(self, right_id, signed):
         """After the device answered, or after recovery has settled an unknown outcome."""
         with transaction(self.db):
-            version, balance, amount = self.db.execute("SELECT version, balance, open FROM held WHERE right_id=?", (right_id,)).fetchone()
+            version, balance, amount, event, frozen = self.db.execute(
+                "SELECT version, balance, open, attempt, frozen FROM held WHERE right_id=?", (right_id,)).fetchone()
+            if frozen and self.meta("behind"):
+                raise Refused("fetch the centre's events first: the former node may have settled this attempt")
             left = Decimal(balance) - Decimal(amount) if signed else Decimal(balance)
             self.db.execute("UPDATE held SET open=NULL, balance=? WHERE right_id=?", (str(left), right_id))
             if signed:
-                return self._append({"kind": "use", "right": right_id, "version": version, "amount": amount})
+                body = {"kind": "use", "right": right_id, "version": version, "amount": amount}
+                return self._append({**body, "recovered": True} if frozen else body, event)
 
     def use_right(self, right_id, amount):
         self.start_use(right_id, amount)
@@ -128,6 +146,7 @@ class Shop:
         """The last number on the fiscal card is higher than this store knows: the store is an old copy."""
         if card_number > self.meta("receipts"):
             self._set("blocked", 1)
+            self._set("card", card_number)
 
     def take_over(self, series):
         """A person confirmed that the former node is off. `series` was never used before by this shop."""
@@ -136,6 +155,8 @@ class Shop:
             self._set("series", series)
             self._set("seq", 0)
             self._set("blocked", 0)
+            self._set("takeover", 1)
+            self._set("behind", 1)
 
     def enter_missing(self, event, body):
         """A receipt found on the card or at the Tax Administration, but in no store."""
@@ -143,10 +164,15 @@ class Shop:
             return self._append({**body, "recovered": True}, event)
 
     def unfreeze(self, centre):
-        """Only after a complete sync and with every receipt number explained: the centre's list counts."""
+        """End of the takeover. From now on the centre's list of rights counts, not the copy's."""
+        if not self.sync(centre):
+            raise Refused("the centre does not have everything yet")
+        if centre.waiting():
+            raise Refused("the centre was restored and not every shop has reported")
         with transaction(self.db):
-            self.db.execute("DELETE FROM held WHERE open IS NULL")
-            self.db.execute("UPDATE held SET frozen=0")
+            self._may_issue()
+            self.db.execute("DELETE FROM held")
+            self._set("takeover", 0)
             for right_id, version, balance in centre.rights_of(self.name):
                 self.db.execute("INSERT OR IGNORE INTO held(right_id, version, balance) VALUES(?,?,?)", (right_id, version, balance))
 
@@ -177,16 +203,19 @@ class Shop:
         complete = centre.receive(self.name, rows)
         if fail == "after_apply":
             raise LinkDown
-        for right_id, version, balance in centre.rights_of(self.name):
-            # After the centre was restored it may offer a right that was already used or passed on here.
-            seen = self.db.execute("SELECT 1 FROM journal WHERE json_extract(body,'$.right')=? AND "
-                                   "json_extract(body,'$.version')>=?", (right_id, version)).fetchone()
-            if version > 1 and not seen:
-                self.db.execute("INSERT OR IGNORE INTO held(right_id, version, balance) VALUES(?,?,?)", (right_id, version, balance))
         # A node started from an old copy lacks events that only the centre has. It fetches them, because the
         # centre itself may be restored to an older copy before they are safe.
         for row in centre.events_of(self.name):
             self.db.execute("INSERT OR IGNORE INTO journal VALUES(?,?,?,?,?)", row)
+            self.db.execute("UPDATE held SET open=NULL WHERE attempt=?", (row[2],))
+        if complete:
+            self._set("behind", 0)
+            self._set("receipts", centre.receipts_of(self.name))
+            if self.meta("receipts") >= self.meta("card"):
+                centre.reported(self.name)
+            if not self.meta("takeover") and not centre.waiting():
+                for right_id, version, balance in centre.rights_of(self.name):
+                    self.db.execute("INSERT OR IGNORE INTO held(right_id, version, balance) VALUES(?,?,?)", (right_id, version, balance))
         for number, seq in centre.safe_for(self.name):
             self.db.execute("DELETE FROM journal WHERE series=? AND seq<=?", (number, seq))
         return complete
@@ -206,6 +235,7 @@ class Centre:
                                      PRIMARY KEY(shop, series, seq));
     CREATE TABLE IF NOT EXISTS rights(right_id TEXT PRIMARY KEY, holder TEXT, version INT, balance TEXT);
     CREATE TABLE IF NOT EXISTS safe(shop TEXT, series INT, seq INT, PRIMARY KEY(shop, series));
+    CREATE TABLE IF NOT EXISTS waiting(shop TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS alerts(shop TEXT, text TEXT);
     """
 
@@ -219,6 +249,19 @@ class Centre:
 
     def alerts(self, part=""):
         return [t for (t,) in self.db.execute("SELECT text FROM alerts") if part in t]
+
+    def restored(self, shops):
+        """Recovery mode after a restore: no right is given out until every shop has reported."""
+        self.db.executemany("INSERT OR IGNORE INTO waiting VALUES(?)", [(s,) for s in shops])
+
+    def reported(self, shop):
+        self.db.execute("DELETE FROM waiting WHERE shop=?", (shop,))
+
+    def waiting(self):
+        return self.db.execute("SELECT count(*) FROM waiting").fetchone()[0]
+
+    def receipts_of(self, shop):
+        return self.db.execute("SELECT count(*) FROM inbox WHERE shop=? AND json_extract(body,'$.kind')<>'release'", (shop,)).fetchone()[0]
 
     def known(self, shop):
         result = {}

@@ -5,7 +5,7 @@ TASK-0010-004. Throwaway prototypes for BATCH-0010. **Not production code and no
 | File | Question | Result |
 |---|---|---|
 | `store_sync.py`, `test_store_sync.py` | Can a shop work alone and be reconciled without loss or double use, also when the centre is restored to an older copy or the shop's computer is replaced? | [store-sync.txt](results/store-sync.txt) |
-| `mutate.py` | Do these tests notice when one of 16 rules is removed? | The same file, at the end |
+| `mutate.py` | Do these tests notice when one of 23 rules is removed? | The same file, at the end |
 | `pin_cost.py` | What does a PIN protect when the shop's store is copied? | [pin-cost.txt](results/pin-cost.txt) |
 | `audit_check.py` | Who can change the audit trail unnoticed, and what does it cost? | [audit.txt](results/audit.txt) |
 | `loss_window.py` | What is lost when the main database server disappears, and which damage does a restore hide? | [loss-window.txt](results/loss-window.txt) |
@@ -15,7 +15,7 @@ TASK-0010-004. Throwaway prototypes for BATCH-0010. **Not production code and no
 ```bash
 cd prototypes/resilience
 python -m unittest test_store_sync          # standard library only, about 15 seconds
-python mutate.py                            # about 15 seconds
+python mutate.py                            # about half a minute
 pip install "psycopg[binary]" argon2-cffi
 python pin_cost.py                          # about half a minute
 export PGBIN=/path/to/postgresql18/bin      # the next two create their own servers in a temporary folder and delete them
@@ -30,9 +30,9 @@ Measured on 2026-12-26: 4 shared processors, 15 GB memory, Python 3.13, PostgreS
 ## What it cannot prove
 
 - Crashes are simulated: cut calls, immediate stops, replaced files. No real power cut, and `store_sync.py` runs with `synchronous=OFF`.
-- `store_sync.py` is a model with sales, advances, use of a right, an open attempt and the transfer of a right. It has no prices, stock, taxes or real fiscal states. "Looking up missing receipts" is done by the test, which knows the truth and makes no mistakes.
-- In the random runs a second disaster waits until the first recovery is finished. A shop **and** the centre lost at the same moment is not covered.
-- The mutation check shows that the tests notice each rule somewhere, not that they cover every case of it.
+- `store_sync.py` is a model with sales, advances, use of a right, an open attempt and the transfer of a right. It has no prices, stock, taxes or real fiscal states, and one fiscal card per shop. "Looking up missing receipts" is done by the test, which knows the truth and makes no mistakes.
+- In the random runs a second disaster waits until the first recovery is finished, and no fiscal attempt is open. A shop **and** the centre lost together, and open attempts, have only hand-written tests. Two nodes active at the same time are not tested.
+- The mutation check shows that the tests notice each rule somewhere, not that they cover every case of it. The output names the test and the reason; in two cases the reason is an error of the database, not a failed comparison.
 - Times and rates belong to this machine. Intervals in `loss_window.py` are seconds instead of minutes, to finish quickly.
 - The PIN times for 16 cores are a calculation that assumes perfect scaling. A graphics card was not considered. The comparison with a device key is an illustration: it cannot succeed by construction.
 - The audit test uses a tiny schema and an artificial pause of 5 ms per posting. The balance between the variants can differ on slow disks.

@@ -12,7 +12,8 @@ The Accounting Act requires software that prevents deletion of posted changes (A
 2. The application account may only add audit rows and cannot set their time or transaction. The database refuses to post a document without an audit row, and to change a posted one.
 3. A separate process seals finished transactions every 5 minutes, also when empty. Number, borders, count and digest of each seal go to the backup machine, which has a different administrator, and daily by e-mail to two people.
 4. A new series of seals starts after every restore, switch or move of the database.
-5. No secrets and no full identity numbers in the trail; people appear by ID, and personal values are referenced, not copied.
+5. No secrets and no full identity numbers in the trail; people appear by ID, and personal values are kept in an erasable record, with a salted digest in the sealed row. Company bank accounts stay in the trail.
+6. Each keeping period has its own table and series of seals; only whole expired blocks are deleted.
 
 ## Consequences
 - Changes to sealed rows are noticed, also by an administrator, as long as one copy of the seals is out of their reach.

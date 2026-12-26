@@ -11,8 +11,8 @@ A central server is critical for all sites (ADR-0003). Acceptable loss and downt
 1. Nightly full copy, change log at most 5 minutes behind on a separate backup machine that fetches, and an asynchronous second server. Both are at another location; at least one current copy must be.
 2. A person switches over, and first makes sure that the old server is off.
 3. One copy every day is offline or unchangeable; copies are encrypted.
-4. Weekly automatic trial restore up to a named mark, reading all data and comparing totals. A real restore replays to the end of the log and is compared with the last time and log file known outside.
-5. After every restore **and every switch** the system starts in recovery mode: nothing goes outside or to the shops, and office documents continue in a new number series, until reconciled.
+4. Weekly automatic trial restore up to a named mark, reading all data and comparing totals taken exactly at that mark. A real restore replays to the end of the log and is compared with the last time and log file known outside.
+5. After every restore and every switch, except a planned one with equal log positions, the system starts in recovery mode: nothing goes outside or to the shops, and office documents continue in a new number series, until reconciled.
 
 ## Consequences
 - Office work of the last seconds can be lost, and everything since the link between the two locations failed. Shop sales are not lost (ADR-0020).

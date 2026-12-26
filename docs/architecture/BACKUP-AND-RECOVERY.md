@@ -36,13 +36,15 @@ For the owner to confirm. "Loss" for shops assumes [STORE-OFFLINE.md](STORE-OFFL
 
 | Event | Loss, office | Loss, shop sales | Office works again |
 |---|---|---|---|
-| Central server fails | Normally seconds, at most 5 min of log | None | Within 1 hour in working time |
-| Main location destroyed | The same, **if the link to the other location was working**; otherwise since the link failed | None | Within 4 hours; longer if the VPN hub was there and has no substitute |
-| Both servers lost, backup machine survives | At most 5 min of log | None | 1 to 2 working days |
+| Central server fails | Normally seconds, at most 5 min, **if the link to the other location was working**; otherwise since the link failed | None | Entry of lost work within 1 hour in working time; normal work after the check of totals, the same day |
+| Main location destroyed | The same | None | Within 4 hours; longer if the VPN hub was there and has no substitute |
+| Both servers lost, backup machine survives | At most 5 min, with the same condition | None | 1 to 2 working days |
 | Both servers and backup machine lost or encrypted | Up to 24 hours: the daily unchangeable copy | None, if the shop nodes survive | 1 to 2 working days |
 | Wrong deletion by a person | Only the wrong step, taken back from a restored copy beside the live system | None | No interruption |
 
 Shops keep selling during all of this, but not without end: the proposed limit is 72 hours. A disaster on Friday evening with two working days of repair lasts about 96 hours, so the owner would have to extend the limit.
+
+"Entry of lost work" is step 8 of the recovery mode below, "normal work" step 10. A second log copy on a separate device at the main location would cover a dead server during a failed link; it is cheap and recommended (PROPOSED).
 
 These are design goals. They become promises only after a rehearsal on the real hardware.
 
@@ -58,7 +60,7 @@ These are design goals. They become promises only after a rehearsal on the real 
 | Program versions and settings | Every released version with its configuration, without secrets | Release archive |
 | Keys and passwords | Password vault, exported on paper to a safe | Never in the same place as the backups they open |
 
-**Schedule (PROPOSED):** change log at most 5 minutes behind; full copy every night, kept 35 days; month-end copies for 13 months; year-end copies for the legal period. One unchangeable or offline copy **every day**, because the 24-hour target rests on it.
+**Schedule (PROPOSED):** change log at most 5 minutes behind; full copy every night, kept 35 days; month-end copies for 13 months; year-end copies for the legal period. One unchangeable or offline copy **every day**, because the 24-hour target rests on it, also kept 35 days.
 
 **Archive.** Old backups are not an archive: after ten years nobody may be able to open them. The year-end copy therefore also includes an export in plain text with a description of the fields.
 
@@ -81,7 +83,7 @@ So the second location is not only a recommendation. Other laws may set longer p
 ## Protection of the backups themselves
 
 - The backup machine **fetches** the data, for the log with `pg_receivewal` or Barman. The main server has no right to delete or change old copies. This way was not tested; the prototype pushed the log from the main server.
-- **If the backup machine or the second server is unreachable, the main server keeps its log and its disk can fill up, which stops all work** ([documentation](https://www.postgresql.org/docs/18/warm-standby.html)). So the kept log has a limit (`max_slot_wal_keep_size`) and an early alert; after the limit is passed, the second server is built again.
+- **If the backup machine or the second server is unreachable, the main server keeps its log and its disk can fill up, which stops all work** ([documentation](https://www.postgresql.org/docs/18/warm-standby.html)). So the kept log has a limit (`max_slot_wal_keep_size`) and an early alert; after the limit is passed, the second server is built again. **If it was the backup machine that fell behind, its log now has a hole that nothing fills:** a new full copy is taken at once, and until it is finished only the state before the hole can be restored.
 - It is not in the Windows domain, has its own accounts with a second sign-in factor, and is not reachable from workstations.
 - At least one copy is offline or cannot be changed before its time.
 - Copies are encrypted. Two people can reach the key, and the trial restore uses the stored key, so a lost key is noticed.
@@ -93,13 +95,13 @@ A server that starts proves nothing: it started with a missing log file and with
 
 - a mark and a row with the time, written every 5 minutes (`pg_create_restore_point` and a small table);
 - the name of the last log file received;
-- totals written in the same transaction as the nightly mark: number of documents, sum of stock, debit and credit, last journal number of each shop.
+- nightly totals that belong exactly to a mark: number of documents, sum of stock, debit and credit, last journal number of each shop. Writes to these tables are held for a moment while the totals are computed and the mark is set, and the totals are stored outside. Without the hold, a document saved in between makes a good copy look wrong (reproduced in review); the hold itself was not tested.
 
 | | Trial restore | Real restore |
 |---|---|---|
-| Replay to | The nightly mark, because the totals belong to it | The **end** of the log, not a mark, so that no work is thrown away |
+| Replay to | The nightly mark, because the totals belong to it | The **end** of the log, not a mark, so that no work is thrown away. The unfinished last file must be included (`pg_receivewal` keeps it as `.partial`, and an ordinary restore command does not take it; to be rehearsed) |
 | Before it | Check the full copy | Check the full copy, and that no log file is missing in the sequence and that the last one is the last one received |
-| After it | Totals equal those stored | The newest time row is not older than the last one known outside |
+| After it | Totals equal those stored | The newest time row is not older than the last one known outside. This proves that nothing **received** is missing. It does not prove that nothing was lost: work since the last row or during a failed link does not show |
 
 **Trial restore**, automatic, weekly (PROPOSED), on a machine without a way to SEF, mail or shops:
 
@@ -113,13 +115,13 @@ Twice a year a person who did not write the procedure rehearses a full switch, i
 
 ## Recovery mode
 
-Needed after a restore **and after a switch to the second server**, unless it is proven that nothing was lost. The database is older than the world outside: messages marked "to be sent" may have left, and numbers it considers free may be in use.
+Needed after a restore **and after a switch to the second server**, unless the switch was planned: the old server was stopped cleanly and the second one had reached the same position in the log. The database is older than the world outside: messages marked "to be sent" may have left, and numbers it considers free may be in use.
 
 | Step | What |
 |---|---|
 | 1 | Old server off and disconnected. One named person leads and writes the times down |
 | 2 | Restore or switch; note the last moment that is present |
-| 3 | Start in recovery mode. Nothing goes to SEF, eOtpremnica, bank or customers, **and nothing to the shops**: old prices, or users and nodes that were blocked meanwhile, must not come back |
+| 3 | Start in recovery mode, with a new series of audit seals. Nothing goes to SEF, eOtpremnica, bank or customers, **and nothing to the shops**: old prices, or users and nodes that were blocked meanwhile, must not come back |
 | 4 | Shops send what is missing by themselves. No right moves between shops until all have reported |
 | 5 | Look outside for what the database does not know: documents and answers in SEF and eOtpremnica, bank statements, sent mail |
 | 6 | Every unsent message is searched at the receiver. Found: record it. **Not found: a person decides**, because an empty search in SEF proves nothing (PR 7) |
@@ -127,7 +129,7 @@ Needed after a restore **and after a switch to the second server**, unless it is
 | 8 | Only now does the office enter its lost work again |
 | 9 | Review blocked users, node keys and prices, then open the way to the shops |
 | 10 | Compare totals; the accountant agrees; normal work starts |
-| 11 | Build the protection again: new full copy, new second server, log arriving at the backup machine, new series of audit seals. Until then one more failure means a restore |
+| 11 | Build the protection again: new full copy, new second server, log arriving at the backup machine. Until then one more failure means a restore |
 
 ## Failures and answers
 
@@ -140,7 +142,7 @@ Needed after a restore **and after a switch to the second server**, unless it is
 | Bad program update | Return to the previous version. Database changes stay compatible with one version back; a copy is made before each update |
 | Attacker encrypts servers | Clean machines, offline copy, new passwords and keys. Recovery mode |
 | Silent damage in a copy | Trial restore, 35 days of older copies; shops keep events longer than that |
-| Backup machine or its link fails | Work continues; alert; limit on the log kept by the main server |
+| Backup machine or its link fails | Work continues; alert; limit on the log kept by the main server. If the limit was passed: new full copy at once |
 | Shop node | Copy in the shop, then the centre |
 | Administrator not available | Printed procedure, second trained person |
 
