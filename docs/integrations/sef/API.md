@@ -154,7 +154,7 @@ A received invoice can also be annulled by its issuer ([4] Art. 16). Repeating a
 | Silence of a public buyer | Accepted after 15 days | [3] Art. 10 |
 | Silence of a private buyer | New notice after 15 days, then 5 more days, then **rejected** | [3] Art. 10 |
 | Outage | Delivered when service is restored | [4] Art. 30 |
-| Outage on the last day for recording the VAT calculation, which prevented it | At the latest the next working day after restoration. Input VAT and the preliminary return are not mentioned | [4] Art. 30 |
+| Outage on the last day for recording VAT, which prevented it | At the latest the next working day after restoration. From 2027 the term includes input VAT by its definition; the preliminary return is not mentioned ([VAT-RECORDS.md](VAT-RECORDS.md#deadlines-and-hours)) | [4] Art. 30; the Act, Art. 2(5a) |
 | Keeping, private sector | 10 years from the end of the year of issue, in SEF or at an intermediary | [3] Art. 15(2), (3) |
 | Keeping, invoices issued or received by a public body | Permanently, in SEF | [3] Art. 15(1) |
 | Fine, legal person | 200,000 to 2,000,000 RSD | [3] Art. 18 |

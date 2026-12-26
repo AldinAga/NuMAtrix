@@ -120,7 +120,9 @@ Odlučuje vlasnik. Ovo je samo šta nalazi znače; tržište, cene i propisi nis
 | Zadržati ACIS samo za zarade | nema prelaska sada | logika ostaje u klijentu koji ne poznajemo; sumnje ostaju |
 | Obračun kod spoljne knjigovodstvene agencije | bez programa | osetljivi podaci izlaze iz firme |
 
-Zaključak specijaliste (`PROPOSED`): nalazi idu u prilog prvoj varijanti. Pre odluke treba odgovor na Q-78, Q-141 i Q-121 i provera proizvoda na tržištu. Zarade ostaju odvojen modul u svakoj varijanti.
+**Odluka vlasnika, 26.12.2026:** zakonski obračun zarada se kupuje kao gotov program, a učinak i sati se vode u Numatrixu. Proizvod nije izabran.
+
+Raniji zaključak specijaliste (`PROPOSED`): nalazi idu u prilog prvoj varijanti. Pre odluke treba odgovor na Q-78, Q-141 i Q-121 i provera proizvoda na tržištu. Zarade ostaju odvojen modul u svakoj varijanti.
 
 ## Osetljivi lični podaci
 

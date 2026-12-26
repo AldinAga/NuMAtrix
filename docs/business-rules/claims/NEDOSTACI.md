@@ -2,7 +2,7 @@
 
 Ovo je poređenje baze sa podacima koje evidencija reklamacija verovatno treba da ima. „Nema“ znači: **nema u izvozu strukture baze**. Ne znači da ih nema u klijentu, na papiru ili u drugom programu.
 
-Spisak podataka i rokova preuzet je iz napomene o Zakonu o zaštiti potrošača u `docs/branding/DOCUMENT-CATALOG.md` (grana `claude/project-thread-7fqv37`, još nije u `main`; posle spajanja upisati link; red „Reklamacija“, čl. 63). Ta napomena upućuje na Paragraf, a to nije zvanično glasilo. Ovde nije proveravana i **nije pravno mišljenje**.
+Spisak podataka i rokova preuzet je iz napomene o Zakonu o zaštiti potrošača u [katalogu dokumenata](../../branding/DOCUMENT-CATALOG.md) (red „Reklamacija“, čl. 63). Ta napomena upućuje na Paragraf, a to nije zvanično glasilo. Ovde nije proveravana i **nije pravno mišljenje**.
 
 | Podatak iz napomene | Najbliže mesto u ACIS-u | Ocena |
 |---|---|---|

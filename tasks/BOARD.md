@@ -150,3 +150,11 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |
+
+## BATCH-0014
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0014-001](BATCH-0014/TASK-0014-001.json) | Correct the regulatory documents | security-compliance-director | independent-code-reviewer | legal-compliance-specialist | HIGH | ACCEPTED |
+| [TASK-0014-002](BATCH-0014/TASK-0014-002.json) | Correct six rule cards | financial-accounting-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0014-003](BATCH-0014/TASK-0014-003.json) | Bring registers, ADR-0009 and case notes in step | master-orchestrator | independent-code-reviewer |  | MEDIUM | ACCEPTED |

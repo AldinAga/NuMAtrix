@@ -40,7 +40,7 @@ Status:        HYPOTHESIS | VERIFIED | odbačeno
 Odluka:        zadržati | ispraviti | ukinuti, ko i kada
 ```
 
-Prefiksi: `INV` zalihe, `PRC` cijene, `DOC` dokumenti, `FIN` finansije, `TAX` porezi, `POS` maloprodaja, `PRD` proizvodnja, `PAY` zarade.
+Prefiksi: `INV` zalihe, `PRC` cijene, `DOC` dokumenti, `FIN` finansije, `TAX` porezi, `POS` maloprodaja, `PRD` proizvodnja, `PAY` zarade. Nabavka i reklamacije nemaju svoj prefiks: nabavka koristi opseg `BR-DOC-100` do `199`, a reklamacije `BR-DOC-200` do `299`.
 
 ## Prioritet
 

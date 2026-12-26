@@ -1,7 +1,7 @@
 # Sumnje na greške u starom sistemu
 
 Nijedna nije ispravljena. Status svih: HYPOTHESIS.
-„Model“ znači da je ponašanje dobijeno izvršavanjem procedure u sintetičkoj bazi (vidi README). „Čitanje“ znači da kod nije izvršen.
+„Model“ znači da je ponašanje dobijeno izvršavanjem procedure u sintetičkoj bazi (vidi README). „Izvršeno“ znači da je ponašanje dobijeno unosom dokumenta u praznu bazu napravljenu iz izvoza, zajedno sa trigerima. „Čitanje“ znači da kod nije izvršen.
 Da li greška pogađa firmu zavisi od podataka i parametara koje nemamo.
 
 | ID | Nalaz | Dokaz | Provera | Posledica | Kartica |
@@ -10,7 +10,7 @@ Da li greška pogađa firmu zavisi od podataka i parametara koje nemamo.
 | D-02 | Rabat 5 se prenosi samo ako je rabat 4 > 0 | `P_IZRAC_CENU_ZA_IZLAZ`, linija 600 | model | Unet rabat 5 se gubi | 006 |
 | D-03 | Konačni dokument ne dobija rabate 2–5 iz akcije | `P_IZRAC_CENU_ZA_IZLAZ`, linije 98–99 | model | Različita cena u početnom i konačnom dokumentu | 006 |
 | D-04 | Prag upisuje rabat 1 u `PROC_RAB2` do `PROC_RAB5` | `DNEVNIK_BIU0_RACUN` 417–429 i 1229–1241; isto u `DNEVNIK_BIU0_RACUN_DVA`, `RM_DNEVNIK_BIU0_RACUN`, `RM_DNEVNIK_BIU0_RACUN_DVA`, `RM_DNEVNIK_PRIV_BIU0_IZLAZ`, `RM_DNEVNIK_PRIV_BIU0_IZLAZ_DVA` | čitanje | Akcija 10 % + 3 % postaje 10 % + 10 % | 012 |
-| D-05 | Okidači konačnih redova traže prag sa `RM_DOKUMENT` = 1 | `DNEVNIK_BIU0_RACUN` 392 i 1210; `DNEVNIK_BIU0_RACUN_DVA` 708 | čitanje poziva; model za posledicu | ID konačnog zaglavlja traži se u `RM_ZAGLAVLJE`: nema praga ili se koristi tuđi dokument | 012, 013 |
+| D-05 | Okidači konačnih redova traže prag sa `RM_DOKUMENT` = 1 | `DNEVNIK_BIU0_RACUN` 392 i 1210; `DNEVNIK_BIU0_RACUN_DVA` 708 | izvršeno (PRC-013 i proba sa tuđim dokumentom) | ID konačnog zaglavlja traži se u `RM_ZAGLAVLJE`: nema praga ili se koristi tuđi dokument | 012, 013 |
 | D-06 | Kraj akcije po iznosu za INT računa se sa `OD_VREMENA` | `P_NADJI_C_IZL_INT_OBJ_ZA_IZN`, osam mesta od linije 191 | model | Akcija ne važi poslednjeg dana | 013 |
 | D-07 | Cena akcije u stranoj valuti ne poštuje parametar 79 | `P_NADJI_CENU_IZLAZ_PP`, linije 301–317 | model | Uz obrnut kurs cena 0,85 umesto 11.720 | 010 |
 | D-08 | Rang cene 1 i veći od 3 ne čitaju cenovnik | `P_IZRAC_CENU_ZA_IZLAZ`, linije 220–503 | model | Kupac dobija cenu iz stanja | 008 |
