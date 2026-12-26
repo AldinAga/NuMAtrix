@@ -6,7 +6,7 @@ Javne strane sajta pokazuju cene, šifru i oznaku „Na zalihama", ali na pregle
 
 ## Vlasnik
 
-**Odgovoreno 26.12.2026, pitanje 1:** sajt ostaje **katalog sa upitom**. ERP šalje samo cene i dostupnost. Pitanja 7, 8, 9 i 13 zato sada ne traže odgovor.
+**Odgovoreno 26.12.2026, pitanje 1:** sajt ostaje **katalog sa upitom**. ERP šalje samo cene i dostupnost. Pitanja 7, 8, 9, 12 i 13 zato sada ne traže odgovor.
 
 | # | Pitanje | Zašto | Predlog dok nema odgovora |
 |---|---|---|---|
