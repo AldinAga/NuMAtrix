@@ -7,8 +7,9 @@
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
   </Style>
   <Style TargetType="ListBoxItem">
-    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
@@ -24,6 +25,47 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+  <!-- One of a few options, all visible. The outline says that the others can be chosen too. -->
+  <Style x:Key="Chips" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+    <Setter Property="ItemsPanel">
+      <Setter.Value><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></Setter.Value>
+    </Setter>
+    <Setter Property="ItemContainerStyle">
+      <Setter.Value>
+        <Style TargetType="ListBoxItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="VerticalContentAlignment" Value="Center" />
+          <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}" />
+          <Setter Property="Margin" Value="0,0,6,6" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="Chip" Background="Transparent" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" t:Shape.Corner="{DynamicResource IndicatorCorner}" Padding="11,5">
+                  <ContentPresenter />
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Chip" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                    <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource ActionBrush}" />
+                    <Setter TargetName="Chip" Property="BorderThickness" Value="2" />
+                    <Setter TargetName="Chip" Property="Padding" Value="10,4" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="NumberCell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="Margin" Value="2,0" />
+  </Style>
+  <Style x:Key="WrappedCell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="2,0" />
   </Style>
   <Style TargetType="DataGridColumnHeader">
     <Setter Property="Background" Value="Transparent" />

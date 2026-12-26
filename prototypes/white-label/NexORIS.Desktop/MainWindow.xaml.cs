@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using NexORIS.Desktop.Theme;
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
     {
         DataContext = _shell = shell;
         InitializeComponent();
+        shell.Daily.Ask = question => new MessageDialog(question) { Owner = this }.ShowDialog() == true;
         Pages.SizeChanged += (_, e) => Arrange(narrow: e.NewSize.Width < 880);
         _noticeTimer.Tick += (_, _) => shell.CloseNotice();
         shell.PropertyChanged += ShellChanged;
@@ -51,7 +53,7 @@ public partial class MainWindow : Window
 
     private void Update()
     {
-        foreach (RadioButton item in Navigation.Children)
+        foreach (var item in Navigation.Children.OfType<RadioButton>())
             item.IsChecked = (string)item.Tag == _shell.Page;
         foreach (FrameworkElement page in Pages.Children)
             page.Visibility = (string)page.Tag == _shell.Page ? Visibility.Visible : Visibility.Collapsed;
@@ -59,6 +61,20 @@ public partial class MainWindow : Window
         // An error stays until the person closes it.
         _noticeTimer.IsEnabled = _shell.Notice is { Kind: not "Danger" };
         WindowFrame.Apply(this, _shell.Dark, _shell.Brand.Corners.Window > 0, !SystemParameters.HighContrast, Token("Navigation"), Token("OnNavigation"));
+    }
+
+    /// <summary>The function keys of the visible page work wherever the cursor is.</summary>
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        e.Handled = e.Handled || Keyboard.Modifiers == ModifierKeys.None && _shell.Page switch
+        {
+            "sale" => Sale.Handle(e.Key),
+            "orders" => Orders.Handle(e.Key),
+            "stock" => Stock.Handle(e.Key),
+            "card" => Card.Handle(e.Key),
+            _ => false,
+        };
     }
 
     private Color Token(string name) => ((SolidColorBrush)FindResource(name + "Brush")).Color;

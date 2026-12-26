@@ -10,6 +10,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="../NexORIS.Core/NexORIS.Core.csproj" />
+    <ProjectReference Include="../NexORIS.Demo/NexORIS.Demo.csproj" />
     <ProjectReference Include="../NexORIS.Branding/NexORIS.Branding.csproj" />
     <ProjectReference Include="../NexORIS.Configuration/NexORIS.Configuration.csproj" />
   </ItemGroup>
