@@ -1,6 +1,6 @@
 # Zakonski i tehnički okvir Srbije
 
-Provjereno **23.12.2026.** Ovo je tehnički pregled, ne pravni savjet. Prije implementacije svaku stavku potvrđuje računovođa ili pravnik na osnovu teksta propisa. "Zvanično" znači da je izvor državni organ; "sekundarno" da je izvor savjetnička kuća ili medij, pa je zvanični tekst još potrebno pročitati.
+Provjereno **23.12.2026.**, dopune u TASK-0014-001 **26.12.2026.** Ovo je tehnički pregled, ne pravni savjet. Prije implementacije svaku stavku potvrđuje računovođa ili pravnik na osnovu teksta propisa. "Zvanično" znači da je izvor državni organ; "sekundarno" da je izvor savjetnička kuća ili medij, pa je zvanični tekst još potrebno pročitati.
 
 ## Hitno: PDV od 1.1.2027.
 
@@ -17,13 +17,13 @@ Provjereno **23.12.2026.** Ovo je tehnički pregled, ne pravni savjet. Prije imp
 | Stavka | Stanje | Izvor |
 |---|---|---|
 | Verzija u produkciji | 4.3.0 od 15.12.2026. | Zvanično: [efaktura.gov.rs](https://www.efaktura.gov.rs/) |
-| Izmjene Pravilnika o elektronskom fakturisanju | Sl. glasnik RS 129/2026, objavljeno 21.12.2026. Sadržaj još nije analiziran. | Zvanično: ista stranica |
+| Izmjene Pravilnika o elektronskom fakturisanju | Sl. glasnik RS 129/2026, na zvaničnoj stranici od 18.12.2026. Na snazi od 26.12.2026, a od perioda 2027. primjenjuju se samo odredbe nabrojane u čl. 19 ([V-03](VAT-2027.md)) | Zvanično: [tekst do 129/2026](https://www.efaktura.gov.rs/tekst/11719/pravilnik-o-izmenama-i-dopunama-pef-18122026.php) |
 | Interno tehničko uputstvo | Verzija od 1.10.2026. | Zvanično: [ITU](https://efaktura.gov.rs/tekst/360/azurirano-interno-tehnicko-uputstvo-01102026.php) |
 | API specifikacije | Opšta (31.7.2026.), evidentiranje PDV, prethodni porez (30.4.2026.) | Zvanično: [specifikacije](https://www.efaktura.gov.rs/tekst/368/specifikacija-aplikativnog-interfejsa-za-neposredan-pristup-sistemu-elektronskih-faktura.php) |
 
-Iz uputstva, važno za dizajn: autentifikacija ide preko zaglavlja `ApiKey`; `requestId` zadaje pozivalac, a ponovljeni poziv sa istim ID-jem vraća prvobitni odgovor; moguća je pretplata na obavještenja o promjeni statusa.
+Iz uputstva, važno za dizajn: autentifikacija ide preko zaglavlja `ApiKey`; pri slanju faktura `requestId` zadaje pozivalac, a ponovljeni poziv sa istim ID-jem vraća prvobitni odgovor; moguća je pretplata na obavještenja o promjeni statusa.
 
-Od perioda koji počinju nakon 31.3.2026. SEF obuhvata i maloprodaju imaocima korporativnih kartica, uz prethodno izdat fiskalni račun. Sekundarno: [Teron](https://www.teron.rs/izmene-zakona-o-elektronskom-fakturisanju-2026/). Provjeriti da li ACIS i prodavnice to već rade.
+Od perioda koji počinju nakon 31.3.2026. SEF obuhvata i maloprodaju imaocima korporativnih kartica i avanse za nju, uz prethodno izdat fiskalni račun, kao i maloprodaju javnom sektoru ako fakturu zatraži u roku od sedam dana. Zvanično: zakon, čl. 3, i pravilnik, čl. 25a ([VAT-2027.md](VAT-2027.md)). Provjeriti da li ACIS i prodavnice to već rade.
 
 ## Fiskalizacija
 
@@ -31,14 +31,15 @@ Od perioda koji počinju nakon 31.3.2026. SEF obuhvata i maloprodaju imaocima ko
 |---|---|---|
 | Tehnički vodič za ESIR i L-PFR, uputstva za testiranje i odobrenje | Važeća uputstva na jednoj stranici | Zvanično: [Tehnički vodič](https://www.purs.gov.rs/sr/eFiskalizacija/tehnicki-vodic.html) |
 | Dokumentacija za programere i razvojno okruženje | Sandbox sa portalom za dobavljače | Zvanično: [SUF podrška](https://tap.sandbox.suf.purs.gov.rs/Help) |
-| Izmjene Zakona o fiskalizaciji | Sl. glasnik RS 80/2026, na snazi od 8.9.2026.: strože mjere za račune sa neispravnim QR kodom | Sekundarno: [KPMG](https://kpmg.com/rs/sr/analize-i-istrazivanja/poreske-vesti/2026/09/usvojene-su-izmene-i-dopune-zakona-o-fiskalizaciji.html) |
+| Izmjene Zakona o fiskalizaciji | Sl. glasnik RS 80/2026, na snazi od 8.9.2026.: **zabrana rada od godinu dana, koja se izriče odmah**, ako se provjerom utvrdi da QR kod na računu nije nastao u sistemu eFiskalizacije, ne vodi na portal Poreske uprave, vodi na račun za drugi promet, iznos, datum, artikle ili obveznika, ili je dokument naknadno mijenjan, kombinovan ili tehnički izrađen (čl. 12 st. 5 i 6). Nečitak otisak se u tom spisku ne pominje. Stav 4 vezuje zabranu za prostor u kom je nepravilnost utvrđena, ali samo za nepravilnosti iz stava 1; za QR kod to nije rečeno: pitanje za pravnika. Za neevidentiran promet zabrana je 15 dana, zatim 90 dana, pa godinu dana (st. 1 do 3). [Razrada](../integrations/fiscalization/RULES.md) | Tekst kod izdavača: [Paragraf](https://www.paragraf.rs/propisi/zakon-o-fiskalizaciji-republike-srbije.html). Datum sekundarno: [KPMG](https://kpmg.com/rs/sr/analize-i-istrazivanja/poreske-vesti/2026/09/usvojene-su-izmene-i-dopune-zakona-o-fiskalizaciji.html) |
 
 ESIR i L-PFR prolaze postupak odobravanja Poreske uprave. **Strateška odluka:** razviti i odobriti vlastiti ESIR, ili povezati novi ERP sa već odobrenim. Preporuka je početi sa odobrenim proizvodom i vlastiti ESIR razmatrati tek uz jasnu korist. L-PFR ne razvijati.
 
 ## eOtpremnica
 
 - Zvanično: Pravilnik se primjenjuje od 1.1.2026.; produkcija radi od 30.12.2025.; trenutna verzija je 1.8.0; tehničko uputstvo 1.6.0. Izmjene zakona: Sl. glasnik RS 109/2025 i 80/2026. [eotpremnica.efaktura.gov.rs](https://eotpremnica.efaktura.gov.rs/)
-- Obaveza između privatnih firmi počinje **1.10.2027.** Prema javnom sektoru važi od 1.1.2026. Maloprodaja po propisima o fiskalizaciji je izuzeta. Sekundarno: [pregled izmjena](https://knjigovodstvene-usluge.rs/e-otpremnica-izmene-septembar-2026/).
+- Obaveza između privatnih firmi počinje **1.10.2027.** Od istog dana važi i za sopstvene prenose robe između magacina i radnji. Slanje javnom sektoru, kao i slanje i prijem **akcizne robe**, važe od 1.1.2026. „Privatna firma“ je ovdje obveznik PDV-a; ko nije obveznik, a nije ni javni sektor, obuhvaćen je za akciznu robu ili ako se dobrovoljno prijavi. Maloprodaja po propisima o fiskalizaciji je izuzeta. Zvanično: zakon, čl. 2, 3 i 16; za sopstvene prenose zvanična najčešća pitanja, 5.7; [specifikacija](../integrations/eotpremnica/SPEC.md). Sekundarno: [pregled izmjena](https://knjigovodstvene-usluge.rs/e-otpremnica-izmene-septembar-2026/).
+- Kada sistem ne radi ili nema interneta, ide papirna otpremnica u tri primjerka sa hologramom, a podaci se unose najkasnije prvog narednog radnog dana **po ponovnom uspostavljanju veze sa sistemom** (zakon, čl. 5). Hologrami se moraju nabaviti unaprijed.
 - ACIS šema **već ima pripremu za eOtpremnicu**: tabelu `RM_ZAGLAVLJE_OTPREMNICA` (adrese otpreme i isporuke, GLN, vozači, opasne materije) i oznake u `NACIN_ISPORUKE`. Brojač te tabele je 0, pa se u ovoj bazi još nije koristila. Od Art Computera tražiti potvrdu da li je funkcija završena.
 
 ## Zaštita potrošača
