@@ -87,7 +87,7 @@ public class AccessTests
         Assert.Equal("discount", Refusal(() => _store.Sell([lines[0] with { Discount = 11 }], Card(20_000))));
         Assert.Equal("discount", Refusal(() => _store.Sell([lines[0] with { Quantity = 2 }], Card(40_000))));
         Assert.Equal("unpaid", Refusal(() => _store.Sell(lines, Card(1)))); // A refused sale does not use the approval up.
-        _store.Sell([lines[0]], Card(17_820)); // Goods without a discount may come and go.
+        _store.Sell(lines, Card(19_070));
         Assert.Equal(RequestState.Used, request.State);
         Assert.Equal("discount", Refusal(() => _store.Sell(lines, Card(19_070))));
     }
@@ -239,5 +239,18 @@ public class AccessTests
         Order Place(string agreement) => _store.PlaceOrder("Kupac", "", "", 7, [new(new(Item("300303"), 1), "", null)], settlement: Settlement.Other, agreement: agreement);
         Assert.Equal("agreement", Refusal(() => Place(" ")));
         Assert.Equal("Za 30 dana", Place(" Za 30 dana ").Agreement);
+    }
+
+    [Fact]
+    public void Approval_for_a_large_basket_does_not_hold_for_a_part_of_it()
+    {
+        Line cheap = new(Item("500501"), 4, 30), large = new(Item("100101"), 2);
+        var request = _store.AskForDiscount([cheap, large]);
+        As("direktor");
+        _store.Answer(request, true);
+        As("prodavac-1");
+        Assert.Equal("discount", Refusal(() => _store.Sell([cheap], Card(cheap.Total))));
+        _store.Sell([large, cheap], Card(request.Basket.Sum(l => l.Total))); // The order of the lines does not matter.
+        Assert.Equal(RequestState.Used, request.State);
     }
 }

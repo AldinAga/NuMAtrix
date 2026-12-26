@@ -194,7 +194,7 @@ public sealed class OrdersModel(DailyWork daily) : Model
 
     private IEnumerable<Order> Found => daily.Store.Orders.Where(o => _filter switch
     {
-        OrderFilter.Open => o.State != OrderState.Delivered,
+        OrderFilter.Open => o.State != OrderState.Delivered || o.Remaining > 0, // A debt keeps the order open.
         OrderFilter.Late => o.Late(daily.Store.Today),
         OrderFilter.Delivered => o.State == OrderState.Delivered,
         _ => true,

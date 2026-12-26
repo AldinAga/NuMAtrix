@@ -155,6 +155,7 @@ public sealed class Shell : INotifyPropertyChanged
     private static readonly Dictionary<string, string> Confidential = new()
     {
         ["purchase"] = "price.purchase.read", ["return"] = "price.purchase.read", ["costing"] = "price.purchase.read", ["finished"] = "price.purchase.read", ["kpr"] = "price.purchase.read",
+        ["assetinuse"] = "price.purchase.read", ["assetcard"] = "price.purchase.read", ["depreciation"] = "price.purchase.read", ["assetwriteoff"] = "price.purchase.read",
         ["payslip"] = "payroll.read", ["payroll"] = "payroll.read",
     };
 

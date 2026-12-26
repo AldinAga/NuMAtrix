@@ -203,10 +203,10 @@ public sealed class Store
         return lines.Any(l => l.Discount > Math.Max(own, l.Item.Service ? 0 : percent));
     }
 
-    /// <summary>The newest request of this person for exactly these discounts that was not used yet.</summary>
+    /// <summary>The newest request of this person for exactly this basket that was not used yet. All of it counts, because the approver saw all of it.</summary>
     public DiscountRequest? Request(IEnumerable<Line> lines)
     {
-        var wanted = Discounted(lines);
+        var wanted = Sorted(lines);
         return Requests.FirstOrDefault(r => r.By == UserId && r.State != RequestState.Used && r.Lines.SequenceEqual(wanted));
     }
 
@@ -221,7 +221,7 @@ public sealed class Store
             throw new RefusedException("state");
         if (Approvers.Count == 0)
             throw new RefusedException("nobody");
-        var request = new DiscountRequest($"UP-{++_request:0000}/{Today:yy}", Today, UserId, Discounted(lines), Priced(lines));
+        var request = new DiscountRequest($"UP-{++_request:0000}/{Today:yy}", Today, UserId, Sorted(lines), Priced(lines));
         _requests.Add(request);
         return request;
     }
@@ -236,7 +236,7 @@ public sealed class Store
         (request.State, request.DecidedBy) = (approve ? RequestState.Approved : RequestState.Refused, UserId);
     }
 
-    private static IReadOnlyList<Line> Discounted(IEnumerable<Line> lines) => [.. lines.Where(l => l.Discount > 0).OrderBy(l => l.Item.Code, StringComparer.Ordinal).ThenBy(l => l.Quantity).ThenBy(l => l.Discount)];
+    private static IReadOnlyList<Line> Sorted(IEnumerable<Line> lines) => [.. lines.OrderBy(l => l.Item.Code, StringComparer.Ordinal).ThenBy(l => l.Quantity).ThenBy(l => l.Discount)];
 
     /// <summary>Null when none is needed.</summary>
     private DiscountRequest? Approval(IReadOnlyList<Line> lines) => !NeedsApproval(lines) ? null

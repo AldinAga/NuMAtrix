@@ -25,6 +25,6 @@ Options: `--profile nexoris|numanovic`, `--theme light|dark`, `--brands` (show t
 
 The branding page keeps its versions in `%LOCALAPPDATA%/NexORIS.Prototype`; delete that folder to start again.
 
-The daily screens keep their data in memory only and start again with the program. The button at the bottom left changes the person who works, without a password, so that permissions can be seen; this is not a security boundary. The report recipients are checked and stored by `NexORIS.Core/ReportRecipients.cs` in a temporary file; nothing is sent.
+The daily screens keep their data in memory only and start again with the program. The button at the top right changes the person who works, without a password, so that permissions can be seen; this is not a security boundary. The report recipients are checked and stored by `NexORIS.Core/ReportRecipients.cs` in a temporary file; nothing is sent.
 
 The user interface tests open real windows. They check every page at the opening and the smallest size for cut-off text, contrast, names for screen readers, corners from the profile and binding errors, and then the behavior: preview, publication, conflict, dialog, menu, notification, reduced motion, high contrast. They run on Windows in CI; on Linux they were run with Wine 9.

@@ -24,11 +24,11 @@ Na Linuxu, kroz Wine. Na Windowsu ih GitHub pokreće pri svakoj izmeni PR-a.
 
 | Provera | Rezultat |
 |---|---|
-| Računanje, dozvole i ostale biblioteke | @LIB@ |
-| Rad na ekranima: kucanje, tasteri, dugmad | @DAILY@ |
-| Izgled: svaka stranica, oba brenda, obe teme, oba jezika, dve veličine prozora | @SCREEN@ |
-| Ponašanje ranijih ekrana | @BEH@ |
-| Nezavisan pregled koda i slika | Jedan krug: odbijeno dok se ne isprave tri nalaza |
+| Računanje, dozvole i ostale biblioteke | 214 od 214 |
+| Rad na ekranima: kucanje, tasteri, dugmad | 31 od 31 |
+| Izgled: svaka stranica, oba brenda, obe teme, oba jezika, dve veličine prozora | 22 od 22 |
+| Ponašanje ranijih ekrana | 63 od 63 |
+| Nezavisan pregled koda i slika | Dva kruga. Prvi je tražio ispravke, a drugi je prihvatio prototip za pokazivanje vlasniku |
 
 Pregled je našao tri greške zbog kojih prototip nije bio za pokazivanje. Ispravljene su i imaju test:
 
@@ -36,7 +36,7 @@ Pregled je našao tri greške zbog kojih prototip nije bio za pokazivanje. Ispra
 - prodavac je mogao da otvori primere dokumenata sa nabavnim cenama i zaradama;
 - direktor je video pogrešan iznos kad važi i količinski popust.
 
-Ispravljeno je i šest sitnijih nalaza. Drugi krug pregleda nije rađen: ispravke je proverio autor testovima.
+Ispravljeno je i šest sitnijih nalaza. Drugi krug je našao da se odobrenje dato za veliku korpu moglo iskoristiti samo za jeftin deo. Sada važi samo za celu prikazanu korpu. Tu ispravku i dve sitnije proverio je autor testovima, bez trećeg kruga.
 
 ## Ograničenja
 

@@ -578,7 +578,7 @@ public class DailyTests(Ui ui)
     public void Purchase_prices_and_salaries_are_only_for_those_who_may_see_them() => In("document", (shell, window) =>
     {
         string[] Listed() => [.. shell.DocumentList.Cast<SampleDocument>().Select(d => d.Id)];
-        string[] prices = ["purchase", "return", "costing", "finished", "kpr"], salaries = ["payslip", "payroll"];
+        string[] prices = ["purchase", "return", "costing", "finished", "kpr", "assetinuse", "assetcard", "depreciation", "assetwriteoff"], salaries = ["payslip", "payroll"];
         Assert.Empty(Listed().Intersect([.. prices, .. salaries]));
         var before = shell.Document;
         shell.Document = shell.Documents.Single(d => d.Id == "payslip");
@@ -637,6 +637,7 @@ public class DailyTests(Ui ui)
         Click(window, shell["ord.deliver"]);
         Assert.True(Shows(window, $"{shell["ord.remaining"]} · Ostatak za 30 dana"));
         Assert.Equal(shell["os.DeliveredOwing"], shell.Daily.Orders.Detail!.Status);
+        Assert.Contains(shell.Daily.Orders.Rows, r => r.Order == shell.Daily.Store.Orders[0]);
     });
 
     [Fact]

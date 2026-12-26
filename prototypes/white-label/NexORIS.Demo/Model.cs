@@ -75,8 +75,8 @@ public enum RequestState { Waiting, Approved, Refused, Used }
 
 /// <summary>A seller asks for a discount. The answer holds for exactly these goods, quantities, prices and percents, and once.</summary>
 /// <param name="By">Id of the user who asks.</param>
-/// <param name="Lines">Only the lines with a typed discount; the answer is about them.</param>
-/// <param name="Basket">Everything that was in the basket, with the percents that would be charged, so that the amounts shown are the real ones.</param>
+/// <param name="Lines">The whole basket as it was typed; the answer holds only for it.</param>
+/// <param name="Basket">The same basket with the percents that would be charged, so that the amounts shown are the real ones.</param>
 public sealed class DiscountRequest(string number, DateOnly date, string by, IReadOnlyList<Line> lines, IReadOnlyList<Line> basket)
 {
     public string Number => number;

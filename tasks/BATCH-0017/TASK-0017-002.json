@@ -30,11 +30,11 @@
     "BehaviorTests"
   ],
   "risk": "MEDIUM",
-  "status": "TESTING",
+  "status": "ACCEPTED",
   "evidence": [
     "The work was done by the main session; the agent itself was not started",
-    "DailyTests @DAILY@, ScreenTests @SCREEN@, BehaviorTests @BEH@, on Wine",
-    "independent-code-reviewer rejected the first version; the findings were fixed and covered by tests, without a second round"
+    "DailyTests 31 of 31, ScreenTests 22 of 22, BehaviorTests 63 of 63, on Wine",
+    "independent-code-reviewer rejected the first version and accepted the second; three smaller findings of the second round were fixed and tested without a third"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": null,

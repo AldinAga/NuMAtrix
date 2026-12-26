@@ -16,7 +16,7 @@ dotnet run --project prototypes/white-label/NexORIS.Desktop -- --profile numanov
 2. **Kartica artikla.** Otvorite isti artikal: prodaja je prva u prometu, a stanje je manje.
 3. **Narudžbina.** U prodaji dodajte `trosed`, pritisnite F8, upišite kupca, dezen i avans, pa F9.
 4. **Isporuka.** Na narudžbini kliknite „Sve je stiglo, spremno za isporuku“, zatim „Pošalji na isporuku“. Bez 30% uplate roba ne kreće. Primite ostatak i kliknite „Predato kupcu“.
-5. **Popust.** U prodaji upišite popust i pošaljite upit. Dole levo kliknite „Radi: …“ i izaberite direktora: upit ga čeka na strani „Upiti za popust“. Vratite se na prodavca i naplatite.
+5. **Popust.** U prodaji upišite popust i pošaljite upit. Gore desno kliknite „Radi: …“ i izaberite direktora: upit ga čeka na strani „Upiti za popust“. Vratite se na prodavca i naplatite.
 6. **Dozvole.** Kao SuperAdministrator otvorite „Korisnici i dozvole“ i isključite nešto prodavcu, pa se prebacite na njega.
 7. **Primaoci izveštaja.** Kao SuperAdministrator dodajte mejl ili korisnika, izveštaje, prodavnice i vreme. Prototip ništa ne šalje.
 
@@ -58,7 +58,7 @@ dotnet run --project prototypes/white-label/NexORIS.Desktop -- --profile numanov
 | Količinski popust: preko 300.000 RSD 3%, preko 600.000 RSD 5%, preko 900.000 RSD 7% | [Sajt firme](https://numanovic.com/korisnicki-servis/), pročitano 26.12.2026, za salone u Beogradu |
 | Popusti se ne sabiraju, važi veći | [Uslovi korišćenja](https://numanovic.com/uslovi-koriscenja/), tačka 4.2. Da to važi i u salonu je naše tumačenje |
 | Prag se računa na robu bez usluga, po ceni sa PDV-om pre popusta | `PROPOSED` |
-| Odobren popust važi jednom, za tačno tu robu, količinu i procenat, bez roka | `PROPOSED` |
+| Odobren popust važi jednom, samo za celu prikazanu korpu, bez roka | `PROPOSED` |
 | Narudžbina ima dezen, napomenu, rok u danima, prodavca i avans | `REPORTED`: polja viđena u izveštaju iz ACIS-a koji je dostavio vlasnik |
 | Kusur samo od gotovine, zaokruživanje po stavci, rok od 21 dana, izgled i redosled polja | `PROPOSED`, izbor za prototip |
 
