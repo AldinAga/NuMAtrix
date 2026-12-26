@@ -2,6 +2,7 @@ test_gap_and_damage_stop_the_upload (test_store_sync.Link.test_gap_and_damage_st
 test_lost_reply_does_not_double_anything (test_store_sync.Link.test_lost_reply_does_not_double_anything) ... ok
 test_attempt_that_the_former_node_finished_and_uploaded (test_store_sync.NodeFails.test_attempt_that_the_former_node_finished_and_uploaded) ... ok
 test_attempt_that_the_former_node_settled_and_passed_on (test_store_sync.NodeFails.test_attempt_that_the_former_node_settled_and_passed_on) ... ok
+test_blocked_store_starts_no_fiscal_attempt (test_store_sync.NodeFails.test_blocked_store_starts_no_fiscal_attempt) ... ok
 test_idle_old_spare_is_stopped_at_contact (test_store_sync.NodeFails.test_idle_old_spare_is_stopped_at_contact) ... ok
 test_new_sales_during_takeover_but_old_rights_are_frozen (test_store_sync.NodeFails.test_new_sales_during_takeover_but_old_rights_are_frozen) ... ok
 test_old_spare_cannot_use_a_right_that_was_passed_on (test_store_sync.NodeFails.test_old_spare_cannot_use_a_right_that_was_passed_on) ... ok
@@ -10,17 +11,20 @@ test_open_attempt_stops_everything_until_it_is_settled (test_store_sync.NodeFail
 test_received_right_used_just_before_the_failure (test_store_sync.NodeFails.test_received_right_used_just_before_the_failure) ... ok
 test_right_received_after_the_mirror_waits_for_the_missing_receipts (test_store_sync.NodeFails.test_right_received_after_the_mirror_waits_for_the_missing_receipts) ... ok
 test_shop_and_centre_fail_together (test_store_sync.NodeFails.test_shop_and_centre_fail_together)
-The release is in no copy. The right stays frozen; a person must sort it out. Nothing is used twice. ... ok
+The transfer is in no copy. The receiver knows it, whether it has used the right or not. ... ok
+test_shop_and_centre_fail_together_and_the_sale_itself_is_missing (test_store_sync.NodeFails.test_shop_and_centre_fail_together_and_the_sale_itself_is_missing)
+The receiver reports a right of a sale that nobody knows yet. The proof must wait for the sale. ... ok
 test_skipped_takeover_is_noticed_at_contact_and_the_sales_still_arrive (test_store_sync.NodeFails.test_skipped_takeover_is_noticed_at_contact_and_the_sales_still_arrive)
 Somebody starts an old copy without the check. The damage is limited and visible, not prevented. ... ok
 test_without_the_card_check_a_lost_receipt_goes_unnoticed (test_store_sync.NodeFails.test_without_the_card_check_a_lost_receipt_goes_unnoticed)
 Why the check is needed: nothing else shows the first use, which was never uploaded. ... ok
 test_all_rules (test_store_sync.RandomRuns.test_all_rules) ... 
-random runs: {'died with unsent work': 257, 'node replaced': 594, 'right moved': 1589, 'used after a move': 589, 'receipts looked up': 287, 'centre restored': 581}
+random runs: {'died with unsent work': 310, 'node replaced': 590, 'used after a move': 566, 'right moved': 1607, 'centre restored': 593, 'receipts looked up': 438, 'shop and centre together': 177}
 ok
 test_deleting_after_the_newest_copy_loses_events_with_an_older_one (test_store_sync.RestoredCentre.test_deleting_after_the_newest_copy_loses_events_with_an_older_one) ... ok
-test_event_of_the_new_holder_waits_for_the_old_holder (test_store_sync.RestoredCentre.test_event_of_the_new_holder_waits_for_the_old_holder) ... ok
+test_event_of_the_new_holder_may_arrive_before_the_transfer (test_store_sync.RestoredCentre.test_event_of_the_new_holder_may_arrive_before_the_transfer) ... ok
 test_every_kept_copy_can_be_restored (test_store_sync.RestoredCentre.test_every_kept_copy_can_be_restored) ... ok
+test_nothing_is_taken_back_while_the_upload_is_incomplete (test_store_sync.RestoredCentre.test_nothing_is_taken_back_while_the_upload_is_incomplete) ... ok
 test_right_already_passed_on_is_not_revived (test_store_sync.RestoredCentre.test_right_already_passed_on_is_not_revived) ... ok
 test_centre_checks_holder_and_version_too (test_store_sync.Rights.test_centre_checks_holder_and_version_too) ... ok
 test_move_to_another_shop (test_store_sync.Rights.test_move_to_another_shop) ... ok
@@ -29,30 +33,36 @@ test_open_fiscal_attempt_holds_the_right (test_store_sync.Rights.test_open_fisca
 test_two_tills_cannot_spend_it_twice (test_store_sync.Rights.test_two_tills_cannot_spend_it_twice) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 16.793s
+Ran 27 tests in 19.069s
 
 OK
 
-without the rule 'rights only after a complete upload': noticed by test_shop_and_centre_fail_together: AssertionError: Refused not raised
+without the rule 'rights only after a complete upload': noticed by test_nothing_is_taken_back_while_the_upload_is_incomplete: AssertionError: Refused not raised
 without the rule 'restored centre waits for every shop': noticed by test_shop_and_centre_fail_together: AssertionError: Refused not raised
 without the rule 'unexplained number stops issuing': noticed by test_old_spare_is_stopped_by_the_card_number: AssertionError: Refused not raised
 without the rule 'open attempt stops the card': noticed by test_open_attempt_stops_everything_until_it_is_settled: AssertionError: Refused not raised
 without the rule 'centre is asked before an attempt is settled': noticed by test_open_attempt_stops_everything_until_it_is_settled: AssertionError: Refused not raised
 without the rule 'attempt settled by the former node is closed': noticed by test_attempt_that_the_former_node_finished_and_uploaded: store_sync.Refused: the card has an open fiscal attempt
 without the rule 'no rights arrive during a takeover': noticed by test_right_received_after_the_mirror_waits_for_the_missing_receipts: AssertionError: 1 != 0
-without the rule 'store behind the centre is blocked': noticed by test_idle_old_spare_is_stopped_at_contact: AssertionError: Refused not raised
+without the rule 'store behind the centre is blocked': noticed by test_blocked_store_starts_no_fiscal_attempt: AssertionError: Refused not raised
 without the rule 'damaged events are refused': noticed by test_gap_and_damage_stop_the_upload: AssertionError: Tuples differ: (1, 0) != (2, 1)
 without the rule 'gaps are refused': noticed by test_gap_and_damage_stop_the_upload: AssertionError: Tuples differ: (1, 0) != (2, 1)
 without the rule 'centre checks the holder': noticed by test_centre_checks_holder_and_version_too: AssertionError: 0 != 1
 without the rule 'centre checks the version': noticed by test_centre_checks_holder_and_version_too: AssertionError: 0 != 1
+without the rule 'receiver proves a forgotten transfer by holding it': noticed by test_shop_and_centre_fail_together: AssertionError: Refused not raised
+without the rule 'receiver proves a forgotten transfer by using it': noticed by test_all_rules: sqlite3.IntegrityError: UNIQUE constraint failed: journal.event_id
+without the rule 'proof is kept until the sale is found': noticed by test_shop_and_centre_fail_together_and_the_sale_itself_is_missing: AssertionError: Refused not raised
+without the rule 'blocked store starts no attempt': noticed by test_blocked_store_starts_no_fiscal_attempt: AssertionError: Refused not raised
 without the rule 'takeover freezes old rights': noticed by test_new_sales_during_takeover_but_old_rights_are_frozen: AssertionError: Refused not raised
 without the rule 'centre's list counts after takeover': noticed by test_attempt_that_the_former_node_settled_and_passed_on: AssertionError: Refused not raised
 without the rule 'open attempt holds the right': noticed by test_open_fiscal_attempt_holds_the_right: AssertionError: Refused not raised
 without the rule 'card number is checked at start': noticed by test_old_spare_is_stopped_by_the_card_number: AssertionError: Refused not raised
 without the rule 'new node fetches what it lacks': noticed by test_attempt_that_the_former_node_finished_and_uploaded: store_sync.Refused: the card has an open fiscal attempt
 without the rule 'work on an old copy is sent again': noticed by test_skipped_takeover_is_noticed_at_contact_and_the_sales_still_arrive: sqlite3.IntegrityError: UNIQUE constraint failed: journal.event_id
-without the rule 'differing store is blocked': noticed by test_idle_old_spare_is_stopped_at_contact: AssertionError: Refused not raised
+without the rule 'differing store is blocked': noticed by test_blocked_store_starts_no_fiscal_attempt: AssertionError: Refused not raised
 without the rule 'overuse raises an alert': noticed by test_skipped_takeover_is_noticed_at_contact_and_the_sales_still_arrive: AssertionError: 0 != 1
 without the rule 'balance is checked': noticed by test_open_attempt_stops_everything_until_it_is_settled: AssertionError: Refused not raised
 without the rule 'deletion waits for the oldest copy': noticed by test_all_rules: sqlite3.IntegrityError: UNIQUE constraint failed: journal.event_id
 without the rule 'check and booking are one transaction': noticed by test_two_tills_cannot_spend_it_twice: AssertionError: Lists differ: ['used', 'used', 'used', 'used', 'used',
+
+Extra seeds, run once with random_run() outside the suite: 1000-1149, 3000-3149, 4000-4149, 5000-5149, and 500 each from 10000, 20000, 30000, 40000. 2600 sequences, none unsound.

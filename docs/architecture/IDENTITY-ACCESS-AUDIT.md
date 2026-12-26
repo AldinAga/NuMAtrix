@@ -6,7 +6,7 @@
 
 1. **Personal accounts in the ERP itself**, checked by the central backend. No shared accounts, no separate identity server for now.
 2. **Permission = action + place + limit.** Example: "approve a discount, shop 3, up to 10%". Roles are only named sets of permissions that the company can change.
-3. **A short PIN only on a registered till**, and its check value is bound to a key that cannot be copied from that shop's computer. Without this a PIN protects nothing after a theft.
+3. **A short PIN only on a registered till**, and its check value is bound to a key in the hardware of that shop's computer, or to a weaker substitute where there is none. Without this a PIN protects nothing after a theft.
 4. **Every business change writes its audit row in the same transaction.** The application's database account can only add rows, cannot choose their time, and cannot post a document without one. In the test any audit row for that document in the same transaction was enough; the real schema must ask for the action `post`.
 5. **Audit rows are sealed in blocks every few minutes, and the seals go to a place that the database administrator cannot reach.** Without the second half the first one is worth little.
 
@@ -35,7 +35,7 @@ Rules, from [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b/authen
 - No forced periodic change; change after suspicion.
 - Storage: Argon2id, at least 19 MiB, 2 passes, plus a key kept outside the database. Argon2id for .NET needs an external library (HYPOTHESIS, check before building); PBKDF2-HMAC-SHA256 with 600,000 rounds is the fallback.
 - PIN: 5 wrong attempts, then the password is required (PROPOSED). Wrong attempts are counted in the shop node, not in the till program. **This PIN is a deliberate exception from NIST**, which would treat a PIN checked by a server as a too short password. It is accepted for the speed at a till, with these limits: registered computer only, after a password sign-in of the same day, few attempts, retail permissions only, never for administration, payroll or payments.
-- A new or forgotten password is set through a one-time code from the manager or administrator, who never learns the password. The code itself could be misused by the person who gives it. So each issue is recorded and reported to the user by another way, and the issuer cannot approve steps of that user until the user has signed in and confirmed.
+- A new or forgotten password is set through a one-time code from the manager or administrator, who never learns the password. The code itself could be misused by the person who gives it. So each issue is recorded and reported to the user by another way, and the issuer cannot approve steps of that user until the user has confirmed to a third person.
 - ACIS passwords are not migrated. Every user gets a new account.
 
 ### Why the PIN needs a key in the hardware
@@ -53,7 +53,7 @@ Graphics cards were not considered and may be faster. A slower hash (165 ms) mov
 
 The node keeps check values only for users of its shop. New sales are possible up to the limit in [STORE-OFFLINE.md](STORE-OFFLINE.md), proposed 72 hours. Owed work may be finished later, and the owner can extend the time. **A user blocked at the centre can continue in a shop without a link for as long as the shop is without it.** The manager can block a user locally at once, and after the 72 hours finishing work needs a manager.
 
-**The spare computer has its own key and its own check values**, prepared while it is connected: the check values of the failed node are useless on it. A user gets them at the first sign-in after the spare was set up or the password was changed. Without this nobody could sign in on the spare; the takeover rehearsal must check it.
+**The spare computer has its own key and its own check values**, prepared while it is connected: the check values of the failed node are useless on it. A user gets them at the first sign-in after the spare was set up or the password was changed. Without this nobody could sign in on the spare; the takeover rehearsal must check it. Changed passwords and blocked users reach the spare too, and at a takeover it shows how old its list of users is.
 
 ## Permissions
 
@@ -116,7 +116,7 @@ An approval is bound to the exact content, once. If the amount changes afterward
 | Reading | Payroll, personal documents, exports. Not ordinary screens | On opening |
 | Direct database access | Session of a person with administrator rights | Server log, sent to the backup machine |
 
-Each row: time from the server, user, approving user, workplace, premises, action, document, old and new value, reason, program version, and for shop events the journal number. **Never** passwords, PIN, PAC, keys, or full identity document numbers. People and customers appear by ID. An ID is still personal data, and old and new values can contain a name, address or bank account. Personal values are therefore kept in a separate, erasable record. The sealed row keeps a reference and a digest of the value with a random addition that is stored in the erasable record: a changed value is noticed, and after erasure the seal still holds. **Bank accounts of companies stay in the trail in full**, because a changed account is the most expensive fraud. What must be erased and what must be kept is a question for the lawyer.
+Each row: time from the server, user, approving user, workplace, premises, action, document, old and new value, reason, program version, and for shop events the journal number. **Never** passwords, PIN, PAC, keys, or full identity document numbers. People and customers appear by ID. An ID is still personal data, and old and new values can contain a name, address or bank account. Personal values are therefore kept in a separate, erasable record. The sealed row keeps a reference and a digest of the value with a random addition that is stored in the erasable record: a changed value is noticed, and after erasure the seal still holds. Each erasure is itself an audit row with the name of the person who approved it. **Bank accounts of companies stay in the trail in full**, because a changed account is the most expensive fraud. What must be erased and what must be kept is a question for the lawyer.
 
 Posted documents are never changed or deleted, only cancelled by a new document. The Accounting Act requires software that supports internal control and prevents deletion of posted changes (Art. 8), and books kept as an unchangeable record with the order of entry visible (Art. 13). VERIFIED, [text](https://www.paragraf.rs/propisi/zakon-o-racunovodstvu-2020.html) read on 2026-12-26.
 
@@ -140,9 +140,9 @@ Posted documents are never changed or deleted, only cancelled by a new document.
 
 - Seal every 5 minutes, also when there is nothing to seal. A missing seal is then an alarm, not a quiet period. The **backup machine** raises it, because whoever stops the sealer can also stop an alarm beside it.
 - A time limit for open transactions, and an alarm when unsealed rows are older than 10 minutes.
-- A seal contains the mark of its series, its number, borders, number of rows and the previous seal, and all of it is stored outside. The copy goes to the backup machine at once, and once a day by e-mail to the owner and one more person.
+- A seal contains the mark of its series, its number, borders, number of rows, the digest and the previous seal, and all of it is stored outside. The copy goes to the backup machine at once, and once a day by e-mail to the owner and one more person.
 - **The administrator of the database is not the administrator of the backup machine.** If one person has both, only the daily e-mail remains, and the unprotected time is a day instead of minutes. A small company may have to accept this; then it should be known.
-- After a restore, a switch to the second server, or a move to a new server, numbers can repeat and the last seals may differ for an honest reason. A new series then begins before the first new entry. Its first seal contains the last valid seal of the old one. Somebody other than the database administrator compares the old series with the copy outside and signs the note. This restart was not tested.
+- After a restore, an unplanned switch to the second server, or a move to a new server, numbers can repeat and the last seals may differ for an honest reason. A new series then begins before the first new entry. Its first seal contains the last valid seal of the old one. Somebody other than the database administrator compares the old series with the copy outside and signs the note. This restart was not tested.
 - Rows with different keeping periods have separate tables and separate series of seals. Only whole expired blocks are deleted, their seals stay, and the deletion is recorded. Otherwise honest cleaning would look like tampering.
 
 **What seals do not show:** a false entry made through the program by an authorised user, or by a backend that has been taken over. For that there are approvals, reviews and the protection of the server itself.

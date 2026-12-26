@@ -11,7 +11,7 @@ The new system needs personal accounts and roles by function and premises (`SECU
 1. Accounts live in the ERP and are checked by the backend, or by the shop node for users of that shop. The account is separate from the method of proof, so Windows sign-in can be added.
 2. A permission is an action with a place and a limit. Roles are editable sets of permissions. The default is refusal.
 3. Password for all. A second factor for administration, payroll, payments, permission changes and every access from outside.
-4. A PIN of six digits only on registered tills, after a password sign-in, for retail work only. This is a deliberate exception from NIST SP 800-63B-4. All check values in a shop node are bound to a hardware key and differ from those of the centre. The spare computer has its own, prepared in advance.
+4. A PIN of six digits only on registered tills, after a password sign-in, for retail work only. This is a deliberate exception from NIST SP 800-63B-4. All check values in a shop node are bound to a hardware key, or a weaker substitute without TPM, and differ from those of the centre. The spare computer has its own, prepared in advance.
 5. Risky steps need a second person. An approval is bound to the exact content.
 6. The application's database account owns nothing. Emergency and support access is named, limited in time and recorded.
 

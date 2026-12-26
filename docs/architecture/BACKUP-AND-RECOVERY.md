@@ -9,7 +9,7 @@ This document does not describe the present ACIS backups. What is known about th
 1. **A second server and a backup machine at another location, plus a daily copy that nobody can change over the network.** The second server normally follows the first within about a second.
 2. **A person switches to the second server.** Automatic switching with two servers risks two active servers.
 3. **A backup counts only after an automatic trial restore.** It checks the files, reaches a known mark and compares totals.
-4. **After every restore, and after every switch to the second server, the system starts in recovery mode:** nothing is sent to SEF, banks or customers until it is clear what was already sent.
+4. **After every restore, and after every unplanned switch to the second server, the system starts in recovery mode:** nothing is sent to SEF, banks or customers until it is clear what was already sent.
 5. **Shops keep their sales until every copy that may be restored contains them** ([STORE-OFFLINE.md](STORE-OFFLINE.md)). So sales in shops survive even the loss of both servers.
 
 ## Options
@@ -39,7 +39,7 @@ For the owner to confirm. "Loss" for shops assumes [STORE-OFFLINE.md](STORE-OFFL
 | Central server fails | Normally seconds, at most 5 min, **if the link to the other location was working**; otherwise since the link failed | None | Entry of lost work within 1 hour in working time; normal work after the check of totals, the same day |
 | Main location destroyed | The same | None | Within 4 hours; longer if the VPN hub was there and has no substitute |
 | Both servers lost, backup machine survives | At most 5 min, with the same condition | None | 1 to 2 working days |
-| Both servers and backup machine lost or encrypted | Up to 24 hours: the daily unchangeable copy | None, if the shop nodes survive | 1 to 2 working days |
+| Both servers and backup machine lost or encrypted | Up to 24 hours, if that day's unchangeable copy succeeded | None, if the shop nodes survive | 1 to 2 working days |
 | Wrong deletion by a person | Only the wrong step, taken back from a restored copy beside the live system | None | No interruption |
 
 Shops keep selling during all of this, but not without end: the proposed limit is 72 hours. A disaster on Friday evening with two working days of repair lasts about 96 hours, so the owner would have to extend the limit.
@@ -101,7 +101,7 @@ A server that starts proves nothing: it started with a missing log file and with
 |---|---|---|
 | Replay to | The nightly mark, because the totals belong to it | The **end** of the log, not a mark, so that no work is thrown away. The unfinished last file must be included (`pg_receivewal` keeps it as `.partial`, and an ordinary restore command does not take it; to be rehearsed) |
 | Before it | Check the full copy | Check the full copy, and that no log file is missing in the sequence and that the last one is the last one received |
-| After it | Totals equal those stored | The newest time row is not older than the last one known outside. This proves that nothing **received** is missing. It does not prove that nothing was lost: work since the last row or during a failed link does not show |
+| After it | Totals equal those stored | The newest time row is not older than the last one known outside. The position where replay ended equals the last position received. This proves that nothing **received** is missing. It does not prove that nothing was lost: work since the last row or during a failed link does not show |
 
 **Trial restore**, automatic, weekly (PROPOSED), on a machine without a way to SEF, mail or shops:
 
@@ -128,7 +128,7 @@ Needed after a restore **and after a switch to the second server**, unless the s
 | 7 | **Office documents continue in a new number series**, or above the highest number found outside. Request IDs are new and never derived from document numbers |
 | 8 | Only now does the office enter its lost work again |
 | 9 | Review blocked users, node keys and prices, then open the way to the shops |
-| 10 | Compare totals; the accountant agrees; normal work starts |
+| 10 | Compare totals; somebody other than the database administrator compares the old audit seals with the copy outside and signs the note; the accountant agrees; normal work starts |
 | 11 | Build the protection again: new full copy, new second server, log arriving at the backup machine. Until then one more failure means a restore |
 
 ## Failures and answers

@@ -8,7 +8,8 @@ Rules under test (docs/architecture/STORE-OFFLINE.md):
     open fiscal attempt cannot be used again or passed on;
   - a store started from a copy opens a new series and issues nothing while the card has a receipt number that
     it cannot explain, or an attempt is open. Its old rights stay frozen until the centre has everything;
-  - after the centre was restored it gives out no right until every shop has reported.
+  - after the centre was restored it gives out no right until every shop has reported, and a shop that holds
+    or used a right in a later version proves a transfer that the centre has forgotten.
 One shop has one fiscal card here.
 """
 import hashlib
@@ -85,6 +86,8 @@ class Shop:
         return event
 
     def _may_issue(self):
+        if self.meta("blocked"):
+            raise Refused("this store is an old copy; a person must take over first")
         if self.meta("receipts") < self.meta("card"):
             raise Refused("the card has a receipt that this store cannot explain")
         if self.db.execute("SELECT 1 FROM held WHERE open IS NOT NULL").fetchone():
@@ -200,6 +203,8 @@ class Shop:
                 if r[1] > max(theirs.get(r[0], {}), default=0)]
         if fail == "before_apply":
             raise LinkDown
+        if not self.meta("takeover"):
+            centre.claim(self.name, self.db.execute("SELECT right_id, version FROM held").fetchall())
         complete = centre.receive(self.name, rows)
         if fail == "after_apply":
             raise LinkDown
@@ -236,6 +241,7 @@ class Centre:
     CREATE TABLE IF NOT EXISTS rights(right_id TEXT PRIMARY KEY, holder TEXT, version INT, balance TEXT);
     CREATE TABLE IF NOT EXISTS safe(shop TEXT, series INT, seq INT, PRIMARY KEY(shop, series));
     CREATE TABLE IF NOT EXISTS waiting(shop TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS proof(right_id TEXT PRIMARY KEY, holder TEXT, version INT);
     CREATE TABLE IF NOT EXISTS alerts(shop TEXT, text TEXT);
     """
 
@@ -259,6 +265,21 @@ class Centre:
 
     def waiting(self):
         return self.db.execute("SELECT count(*) FROM waiting").fetchone()[0]
+
+    def claim(self, shop, held):
+        """In recovery mode: a later version in a shop shows a transfer that is in no copy of the centre."""
+        if self.waiting():
+            for right, version in held:
+                self._adopt(shop, right, version)
+
+    def _adopt(self, shop, right, version):
+        """The balance stays the centre's: uses that it lacks still arrive, or are looked up, and reduce it.
+        The proof is kept, because the sale itself may be missing and be entered only later."""
+        self.db.execute("INSERT INTO proof VALUES(?,?,?) ON CONFLICT(right_id) DO UPDATE SET holder=excluded.holder, "
+                        "version=excluded.version WHERE excluded.version>version", (right, shop, version))
+        changed = self.db.execute("UPDATE rights SET holder=?, version=? WHERE right_id=? AND version<?", (shop, version, right, version))
+        if changed.rowcount:
+            self.alert(shop, f"transfer of right {right} is known only from the receiver")
 
     def receipts_of(self, shop):
         return self.db.execute("SELECT count(*) FROM inbox WHERE shop=? AND json_extract(body,'$.kind')<>'release'", (shop,)).fetchone()[0]
@@ -293,15 +314,20 @@ class Centre:
 
     def _apply(self, shop, body):
         right = body["right"]
+        if self.waiting() and not body.get("recovered"):
+            self._adopt(shop, right, body["version"])
         row = self.db.execute("SELECT holder, version, balance FROM rights WHERE right_id=?", (right,)).fetchone()
         if body["kind"] in ("sale", "advance"):
             self.db.execute("INSERT INTO rights VALUES(?,?,1,?)", (right, shop, body["amount"]))
+            for holder, version in self.db.execute("SELECT holder, version FROM proof WHERE right_id=?", (right,)).fetchall():
+                self._adopt(holder, right, version)
             return True
         if row is None:
             return False
         holder, version, balance = row
         recovered = body.get("recovered")
-        if not recovered and (holder != shop or version != body["version"]):
+        # An older version is late history of a former holder; a later one, or somebody else's, must wait.
+        if not recovered and (body["version"] > version or (body["version"] == version and holder != shop)):
             return False
         if body["kind"] == "use":
             left = Decimal(balance) - Decimal(body["amount"])

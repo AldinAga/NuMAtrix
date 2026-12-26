@@ -1,4 +1,5 @@
 import json
+import os
 import random
 import shutil
 import tempfile
@@ -181,7 +182,7 @@ class RestoredCentre(Case):
         rig.settle()
         self.assertGreater(len(rig.lost()), 0)
 
-    def test_event_of_the_new_holder_waits_for_the_old_holder(self):
+    def test_event_of_the_new_holder_may_arrive_before_the_transfer(self):
         rig = self.rig()
         sale = rig.new("A", 100)
         rig.settle()
@@ -192,8 +193,10 @@ class RestoredCentre(Case):
         rig.settle()
         rig.restore_centre()
         rig.shops["B"].sync(rig.centre)
-        self.assertEqual((len(rig.lost()), len(rig.centre.alerts("waiting"))), (1, 1))
-        rig.settle()
+        self.assertEqual((len(rig.lost()), len(rig.centre.alerts("known only from the receiver"))), (0, 1))
+        rig.settle()  # the transfer of the old holder arrives late and changes nothing
+        with self.assertRaises(Refused):
+            rig.use("A", sale, 1)
         self.assertTrue(rig.sound())
 
     def test_right_already_passed_on_is_not_revived(self):
@@ -215,6 +218,19 @@ class RestoredCentre(Case):
             rig.use("B", x, 100)
         rig.settle()
         self.assertTrue(rig.sound())
+
+    def test_nothing_is_taken_back_while_the_upload_is_incomplete(self):
+        rig = self.rig("ABC")
+        sale = rig.new("A", 100)
+        rig.shops["A"].release(sale, "B")
+        rig.settle()
+        shop = rig.shops["B"]
+        rig.new("B", 5)
+        shop.db.execute("UPDATE journal SET body=replace(body,'5','9') WHERE seq=1")
+        shop.release(sale, "C")  # the centre does not learn this, and still names B as the holder
+        self.assertFalse(shop.sync(rig.centre))
+        with self.assertRaises(Refused):
+            rig.use("B", sale, 1)
 
 
 class Rights(Case):
@@ -281,9 +297,10 @@ class Rights(Case):
     def test_open_fiscal_attempt_holds_the_right(self):
         rig = self.rig()
         sale = rig.new("A", 100)
+        other = rig.new("A", 100)
         shop = rig.shops["A"]
         shop.start_use(sale, D(60))
-        for action in (lambda: shop.release(sale, "B"), lambda: shop.start_use(sale, D(10))):
+        for action in (lambda: shop.release(sale, "B"), lambda: shop.start_use(sale, D(10)), lambda: shop.start_use(other, D(10))):
             with self.assertRaises(Refused):
                 action()
         shop.finish_use(sale, signed=False)
@@ -434,27 +451,63 @@ class NodeFails(Case):
         self.assertTrue(rig.sound())
 
     def test_shop_and_centre_fail_together(self):
-        """The release is in no copy. The right stays frozen; a person must sort it out. Nothing is used twice."""
+        """The transfer is in no copy. The receiver knows it, whether it has used the right or not."""
+        for used in (0, 60):
+            rig = self.rig()
+            sale = rig.new("A", 100)
+            rig.settle()
+            rig.mirror("A")
+            rig.backup()
+            rig.shops["A"].release(sale, "B")
+            rig.settle()
+            if used:
+                rig.use("B", sale, used)
+            rig.restore_centre()
+            rig.node_dies("A")
+            spare = rig.shops["A"]
+            spare.take_over(rig.next())
+            spare.sync(rig.centre)
+            with self.assertRaises(Refused):
+                spare.unfreeze(rig.centre)  # B has not reported
+            rig.settle()
+            spare.unfreeze(rig.centre)
+            with self.assertRaises(Refused):
+                rig.use("A", sale, 1)
+            rig.use("B", sale, 100 - used)
+            rig.settle()
+            self.assertTrue(rig.sound())
+            self.assertEqual(len(rig.centre.alerts("known only from the receiver")), 1)
+
+    def test_shop_and_centre_fail_together_and_the_sale_itself_is_missing(self):
+        """The receiver reports a right of a sale that nobody knows yet. The proof must wait for the sale."""
+        rig = self.rig()
+        rig.mirror("A")
+        rig.backup()
+        sale = rig.new("A", 100)
+        rig.shops["A"].release(sale, "B")
+        rig.settle()
+        rig.restore_centre()
+        rig.node_dies("A")
+        rig.finish_takeover("A")
+        with self.assertRaises(Refused):
+            rig.use("A", sale, 1)
+        rig.use("B", sale, 100)
+        rig.settle()
+        self.assertTrue(rig.sound())
+
+    def test_blocked_store_starts_no_fiscal_attempt(self):
         rig = self.rig()
         sale = rig.new("A", 100)
         rig.settle()
         rig.mirror("A")
-        rig.backup()
         rig.shops["A"].release(sale, "B")
         rig.settle()
         rig.use("B", sale, 100)
-        rig.settle()
-        rig.restore_centre()
-        rig.node_dies("A")
-        spare = rig.shops["A"]
-        spare.take_over(rig.next())
-        for step in (lambda: spare.sync(rig.centre), rig.settle):
-            step()
-            with self.assertRaises(Refused):
-                spare.unfreeze(rig.centre)
-            with self.assertRaises(Refused):
-                rig.use("A", sale, 100)
-        self.assertGreater(len(rig.centre.alerts("waiting for a right")), 0)
+        rig.node_dies("A")  # the card shows nothing, and nobody starts the takeover
+        with self.assertRaises(Refused):
+            rig.shops["A"].sync(rig.centre)
+        with self.assertRaises(Refused):
+            rig.shops["A"].start_use(sale, D(100))
 
     def test_idle_old_spare_is_stopped_at_contact(self):
         rig = self.rig()
@@ -502,16 +555,17 @@ class NodeFails(Case):
 
 class RandomRuns(Case):
     def test_all_rules(self):
-        results = [random_run(seed) for seed in range(150)]
-        self.assertEqual([seed for seed, (ok, _) in enumerate(results) if not ok], [])
+        results = [random_run(seed) for seed in range(int(os.environ.get("FIRST", 0)), int(os.environ.get("FIRST", 0)) + 150)]
+        self.assertEqual([n for n, (ok, _) in enumerate(results) if not ok], [])
         total = sum((c for _, c in results), Counter())
-        for what in ("centre restored", "node replaced", "right moved", "used after a move", "died with unsent work", "receipts looked up"):
+        for what in ("centre restored", "node replaced", "right moved", "used after a move", "died with unsent work", "receipts looked up",
+                     "shop and centre together"):
             self.assertGreater(total[what], 50, total)
         print("\nrandom runs:", dict(total))
 
 
 def random_run(seed, **switches):
-    """100 random steps in three shops, then everything is settled. A second disaster waits for the first recovery."""
+    """100 random steps in three shops, then everything is settled. A shop and the centre may fail together; the next disaster waits for the recovery."""
     rng, done, moved = random.Random(seed), Counter(), set()
     rig = Rig("ABC", **switches)
     ids = mock.patch.object(store_sync, "new_id", lambda: str(uuid.UUID(int=rng.getrandbits(128))))
@@ -556,6 +610,9 @@ def random_run(seed, **switches):
                     rig.settle()
                 else:
                     rig.mirror(shop) if rng.random() < 0.3 else None
+                    if rng.random() < 0.3:
+                        rig.restore_centre(rng.randrange(len(rig.copies)))
+                        done["shop and centre together"] += 1
                     done["died with unsent work"] += any(owner == shop and event in rig.lost() for event, (owner, _) in rig.truth.items())
                     rig.node_dies(shop)
                     rig.finish_takeover(shop)
