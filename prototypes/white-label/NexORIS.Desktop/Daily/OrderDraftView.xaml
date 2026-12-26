@@ -1,0 +1,91 @@
+<UserControl x:Class="NexORIS.Desktop.Daily.OrderDraftView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="clr-namespace:NexORIS.Desktop.Theme"
+             xmlns:d="clr-namespace:NexORIS.Desktop.Daily">
+  <DockPanel>
+    <TextBlock x:Name="Heading" DockPanel.Dock="Top" Text="{Binding [ord.new]}" Style="{StaticResource Title}" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Daily.Sale.Place}" Style="{StaticResource Muted}" Margin="0,2,0,16" />
+    <Grid DataContext="{Binding Daily.Orders.Draft}">
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition Width="304" /></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel Margin="0,0,10,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Text="{Binding DataContext[draft.customer], ElementName=Heading}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                <TextBox x:Name="Customer" Text="{Binding Customer, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[draft.customer], ElementName=Heading}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="{Binding DataContext[draft.contact], ElementName=Heading}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                <TextBox Text="{Binding Contact, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[draft.contact], ElementName=Heading}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{Binding DataContext[draft.address], ElementName=Heading}" Style="{StaticResource Label}" />
+            <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext[draft.address], ElementName=Heading}" />
+            <TextBlock Text="{Binding DataContext[draft.lines], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,20,0,10" />
+            <d:ItemSearchView x:Name="Search" DataContext="{Binding Search}" Panel.ZIndex="1" Margin="0,0,0,12" />
+            <TextBlock Text="{Binding DataContext[draft.empty], ElementName=Heading}" Visibility="{Binding EmptyVisibility}" Style="{StaticResource Muted}" Margin="0,4,0,8" />
+            <ItemsControl x:Name="Lines" ItemsSource="{Binding Lines}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                    <StackPanel>
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="58" /><ColumnDefinition Width="92" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource Strong}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Detail}" Style="{StaticResource Small}" />
+                        </StackPanel>
+                        <TextBox VerticalAlignment="Center" Grid.Column="1" Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right" AutomationProperties.Name="{Binding QuantityName}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Amount}" Style="{StaticResource Strong}" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Button Grid.Column="3" Style="{StaticResource Quiet}" Click="Remove" VerticalAlignment="Center" Margin="4,0,0,0" AutomationProperties.Name="{Binding RemoveName}"><Path Data="{DynamicResource DangerIcon}" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" Width="15" Height="15" /></Button>
+                      </Grid>
+                      <TextBlock Text="{Binding DataContext[line.wrong], ElementName=Heading}" Visibility="{Binding WrongVisibility}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                      <StackPanel Visibility="{Binding GoodsVisibility}">
+                        <TextBlock Text="{Binding DataContext[draft.note], ElementName=Heading}" Style="{StaticResource Small}" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AutomationProperties.Name="{Binding NoteName}" />
+                        <TextBlock Text="{Binding DataContext[draft.source], ElementName=Heading}" Style="{StaticResource Small}" Margin="0,8,0,4" />
+                        <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" AutomationProperties.Name="{Binding SourceName}" />
+                        <TextBlock Text="{Binding DataContext[draft.moved], ElementName=Heading}" Visibility="{Binding MovedVisibility}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <TextBlock Text="{Binding DataContext[draft.days], ElementName=Heading}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+            <DockPanel>
+              <TextBox x:Name="Days" Width="66" Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right" AutomationProperties.Name="{Binding DataContext[draft.days], ElementName=Heading}" />
+              <TextBlock Text="{Binding Due}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0" />
+            </DockPanel>
+            <TextBlock Text="{Binding DataContext[sale.total], ElementName=Heading}" Style="{StaticResource Muted}" Margin="0,18,0,0" />
+            <TextBlock Text="{Binding Total}" Style="{StaticResource Figure}" />
+            <TextBlock Text="{Binding DataContext[draft.advance], ElementName=Heading}" Style="{StaticResource Label}" />
+            <TextBox x:Name="Advance" Text="{Binding Advance, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right" AutomationProperties.Name="{Binding DataContext[draft.advance], ElementName=Heading}" />
+            <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" Margin="0,8,0,4" AutomationProperties.Name="{Binding DataContext[pay.how], ElementName=Heading}" />
+            <DockPanel Margin="0,8,0,0">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Remaining}" Style="{StaticResource Strong}" FontSize="16" />
+              <TextBlock Text="{Binding DataContext[ord.remaining], ElementName=Heading}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel Visibility="{Binding ProblemVisibility}" Margin="0,12,0,0">
+              <ContentControl DockPanel.Dock="Left" Style="{StaticResource StatusIcon}" Tag="{Binding Problem.Kind}" VerticalAlignment="Top" Margin="0,1,8,0" />
+              <TextBlock Text="{Binding Problem.Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+            </DockPanel>
+            <Button Content="{Binding DataContext[draft.save], ElementName=Heading}" Click="Save" Style="{StaticResource Primary}" Margin="0,16,0,8" />
+            <Button Content="{Binding DataContext[cancel], ElementName=Heading}" Click="GiveUp" />
+            <TextBlock Text="{Binding DataContext[draft.legal], ElementName=Heading}" Style="{StaticResource Small}" Margin="0,12,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

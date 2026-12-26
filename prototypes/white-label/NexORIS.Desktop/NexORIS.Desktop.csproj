@@ -10,6 +10,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="NexORIS.Desktop.Tests" />
     <ProjectReference Include="../NexORIS.Core/NexORIS.Core.csproj" />
+    <ProjectReference Include="../NexORIS.Demo/NexORIS.Demo.csproj" />
     <ProjectReference Include="../NexORIS.Branding/NexORIS.Branding.csproj" />
     <!-- Brands, companies and languages are data next to the program, not compiled into it. -->
     <Content Include="../../../assets/branding/**/*.svg;../../../assets/branding/**/*.ico;../../../assets/branding/**/*.png" LinkBase="assets/branding" CopyToOutputDirectory="PreserveNewest" />

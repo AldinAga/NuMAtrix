@@ -1,0 +1,68 @@
+namespace NexORIS.Demo;
+
+public sealed record Location(string Code, string Name);
+
+/// <param name="Price">Retail price with VAT.</param>
+/// <param name="Produced">Made in the own factory; otherwise bought.</param>
+/// <param name="ToOrder">Usually made for one customer, so an order does not take it from stock by default.</param>
+/// <param name="Minimum">Smallest quantity that should be available in the whole company.</param>
+public sealed record Item(string Code, string Name, string Group, string Unit, decimal Price, bool Produced = false, bool ToOrder = false, bool Service = false, int Minimum = 0);
+
+public enum MovementKind { Opening, Purchase, Production, TransferIn, TransferOut, Sale, Return, Count }
+
+/// <param name="Quantity">Positive into the location, negative out of it.</param>
+public sealed record Movement(DateOnly Date, Item Item, Location Location, MovementKind Kind, string Document, decimal Quantity);
+
+/// <summary>A movement and the quantity in the chosen locations after it.</summary>
+public sealed record LedgerRow(Movement Movement, decimal Balance);
+
+public sealed record Stock(decimal OnHand, decimal Reserved)
+{
+    public decimal Available => OnHand - Reserved;
+}
+
+/// <param name="Discount">Percent.</param>
+public sealed record Line(Item Item, decimal Quantity, decimal Discount = 0)
+{
+    /// <summary>Demo arithmetic: one rounding, half away from zero. The rule for the real system is still open.</summary>
+    public decimal Total => Math.Round(Quantity * Item.Price * (100 - Discount) / 100, 2, MidpointRounding.AwayFromZero);
+}
+
+public enum PaymentMethod { Cash, Card, Transfer }
+
+public sealed record Payment(DateOnly Date, PaymentMethod Method, decimal Amount);
+
+public sealed record Receipt(string Number, decimal Total, decimal Change);
+
+public enum OrderState { InProgress, Ready, Delivered }
+
+/// <param name="Note">Fabric, side, legs and other wishes, in the seller's words.</param>
+/// <param name="Source">Where the goods are reserved; null while they are being made or bought.</param>
+public sealed record OrderLine(Line Line, string Note, Location? Source);
+
+public sealed class Order(string number, DateOnly date, DateOnly due, string customer, string contact, string address, string seller, IReadOnlyList<OrderLine> lines)
+{
+    public string Number => number;
+    public DateOnly Date => date;
+    public DateOnly Due => due;
+    public string Customer => customer;
+    public string Contact => contact;
+    public string Address => address;
+    public string Seller => seller;
+    public IReadOnlyList<OrderLine> Lines { get; internal set; } = lines;
+    public OrderState State { get; internal set; }
+    public DateOnly? Delivered { get; internal set; }
+    public IReadOnlyList<Payment> Payments { get; internal set; } = [];
+    public decimal Total => Lines.Sum(l => l.Line.Total);
+    public decimal Paid => Payments.Sum(p => p.Amount);
+    public decimal Remaining => Total - Paid;
+    public bool Late(DateOnly today) => State != OrderState.Delivered && Due < today;
+}
+
+/// <summary>The demo refuses an action. The code names the text that explains it.</summary>
+public sealed class RefusedException(string code, string about = "") : Exception(code)
+{
+    public string Code => Message;
+    /// <summary>The item or place that the refusal is about.</summary>
+    public string About => about;
+}

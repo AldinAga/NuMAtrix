@@ -67,7 +67,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContentControl">
-          <Border Background="{DynamicResource SurfaceAltBrush}" t:Shape.Corner="{DynamicResource IndicatorCorner}" Padding="8,3,10,3">
+          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" t:Shape.Corner="{DynamicResource IndicatorCorner}" Padding="7,2,9,2">
             <StackPanel Orientation="Horizontal">
               <ContentControl Style="{StaticResource StatusIcon}" Tag="{TemplateBinding Tag}" Margin="0,0,6,0" />
               <TextBlock Text="{TemplateBinding Content}" FontSize="12" VerticalAlignment="Center" />

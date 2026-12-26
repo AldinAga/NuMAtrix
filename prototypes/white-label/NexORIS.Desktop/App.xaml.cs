@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using NexORIS.Desktop.Daily;
 using NexORIS.Desktop.Theme;
 
 namespace NexORIS.Desktop;
@@ -18,7 +19,7 @@ public partial class App : Application
         }
 
         var page = Option("page", "executive");
-        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page switch { "splash" or "dialog" => "executive", "notification" or "menu" => "components", "executive" or "branding" or "modules" or "login" or "components" or "document" => page, _ => "document" })
+        var shell = new Shell(Option("lang", "sr-Latn-RS"), Option("profile", ""), Option("theme", "light") == "dark", page switch { "splash" or "dialog" => "executive", "basket" or "sold" => "sale", "draft" => "orders", "notification" or "menu" => "components", "executive" or "sale" or "orders" or "stock" or "card" or "branding" or "modules" or "login" or "components" or "document" => page, _ => "document" })
         {
             CanSwitchBrand = e.Args.Contains("--brands"),
         };
@@ -35,7 +36,7 @@ public partial class App : Application
             return;
         }
 
-        // One picture, then exit. "splash", "dialog" and "menu" are windows of their own, the name of a document is the paper alone, "notification" is a state, everything else is a page.
+        // One picture, then exit. "splash", "dialog" and "menu" are windows of their own, the name of a document is the paper alone, "notification", "basket", "sold" and "draft" are states, everything else is a page.
         Motion.Off = true;
         Window window = page switch
         {
@@ -44,6 +45,10 @@ public partial class App : Application
             _ => new MainWindow(shell),
         };
         MainWindow = window;
+        if (Option("size", "") is { Length: > 0 } size)
+            (window.Width, window.Height) = (int.Parse(size.Split('x')[0]), int.Parse(size.Split('x')[1]));
+        if (page is "basket" or "sold" or "draft")
+            Fill(shell.Daily, page);
         if (window is SplashWindow splashWindow)
             splashWindow.Report(60);
         if (page == "notification")
@@ -63,6 +68,28 @@ public partial class App : Application
             Shutdown();
         };
         window.Show();
+    }
+
+    /// <summary>A basket as the seller would fill it, taken as far as the picture needs.</summary>
+    private static void Fill(DailyWork daily, string page)
+    {
+        foreach (var code in page == "draft" ? ["100102", "300303", "900001"] : new[] { "300303", "400401", "500501", "900001" })
+            daily.Sale.Add(daily.Store.Items.Single(i => i.Code == code));
+        if (page == "draft")
+        {
+            daily.Sale.Order();
+            var draft = daily.Orders.Draft!;
+            (draft.Customer, draft.Contact, draft.Address, draft.Advance) = ("Kupac H (demo)", "[Telefon]", "[Ulica i broj, mesto]", "30.000");
+            draft.Lines[0].Note = "Sivi štof 05, noge bukva, dva mala jastuka";
+            return;
+        }
+        (daily.Sale.Lines[1].Quantity, daily.Sale.Lines[2].Quantity, daily.Sale.Lines[2].Discount) = ("2", "4", "10");
+        daily.Sale.Payments[0].Text = "80.000";
+        if (page == "sold")
+        {
+            daily.Ask = _ => true;
+            daily.Sale.Pay();
+        }
     }
 
     private static void Save(FrameworkElement source, string file)

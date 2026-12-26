@@ -122,6 +122,14 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0008-001](BATCH-0008/TASK-0008-001.json) | Characterization test harness | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 | [TASK-0008-002](BATCH-0008/TASK-0008-002.json) | Reference document set | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
 
+## BATCH-0009
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0009-001](BATCH-0009/TASK-0009-001.json) | Invented company in memory | csharp-dotnet-specialist | independent-code-reviewer |  | LOW | ACCEPTED |
+| [TASK-0009-002](BATCH-0009/TASK-0009-002.json) | Screens for daily work | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
+| [TASK-0009-003](BATCH-0009/TASK-0009-003.json) | Guide and questions for the owner and staff | ux-ui-director | documentation-agent |  | LOW | TESTING |
+
 ## BATCH-0010
 
 | Task | Title | Agent | Reviewer | Validator | Risk | Status |

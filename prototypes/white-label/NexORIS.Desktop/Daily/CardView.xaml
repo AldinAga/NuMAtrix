@@ -1,0 +1,92 @@
+<UserControl x:Class="NexORIS.Desktop.Daily.CardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="clr-namespace:NexORIS.Desktop.Theme"
+             xmlns:d="clr-namespace:NexORIS.Desktop.Daily">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Panel.ZIndex="1" Margin="0,0,0,16">
+      <d:ItemSearchView x:Name="Search" DockPanel.Dock="Right" DataContext="{Binding Daily.Card.Search}" Width="340" VerticalAlignment="Center" />
+      <StackPanel>
+        <TextBlock x:Name="Heading" Text="{Binding [nav.card]}" Style="{StaticResource Title}" />
+        <TextBlock Text="{Binding [card.sub]}" Style="{StaticResource Muted}" Margin="0,2,0,0" />
+      </StackPanel>
+    </DockPanel>
+    <Grid DataContext="{Binding Daily.Card}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="318" /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <TextBlock x:Name="ItemName" Text="{Binding Name}" FontSize="20" FontWeight="{DynamicResource MediumWeight}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Facts}" Style="{StaticResource Muted}" Margin="0,2,0,12" />
+            <TextBlock Text="{Binding DataContext[card.price], ElementName=Heading}" Style="{StaticResource Small}" />
+            <TextBlock Text="{Binding Price}" Style="{StaticResource Figure}" Margin="0,0,0,10" />
+            <StackPanel Visibility="{Binding GoodsVisibility}">
+              <DataGrid ItemsSource="{Binding PlaceRows}" Margin="-12,0,-8,0" AutomationProperties.Name="{Binding DataContext[nav.stock], ElementName=Heading}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{Binding DataContext[card.place], Source={x:Reference Heading}}" Binding="{Binding Name}" Width="*" />
+                  <DataGridTextColumn Header="{Binding DataContext[card.hand], Source={x:Reference Heading}}" Binding="{Binding OnHand}" Width="66" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
+                  <DataGridTextColumn Header="{Binding DataContext[card.res], Source={x:Reference Heading}}" Binding="{Binding Reserved}" Width="52" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
+                  <DataGridTextColumn Header="{Binding DataContext[card.avail], Source={x:Reference Heading}}" Binding="{Binding Available}" Width="58" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <DockPanel Margin="0,10,4,0">
+                <TextBlock DockPanel.Dock="Right" x:Name="Available" Text="{Binding Available}" Style="{StaticResource Strong}" FontSize="16" />
+                <TextBlock Text="{Binding DataContext[card.free], ElementName=Heading}" Style="{StaticResource Strong}" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Text="{Binding Minimum}" Style="{StaticResource Small}" />
+              <TextBlock Text="{Binding DataContext[card.kept], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,16,0,4" />
+              <TextBlock Text="{Binding DataContext[card.notkept], ElementName=Heading}" Visibility="{Binding NoReservationsVisibility}" Style="{StaticResource Muted}" />
+              <ItemsControl ItemsSource="{Binding Reservations}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Click="OpenOrder" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="-8,0,0,0" AutomationProperties.Name="{Binding Text}">
+                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextDecorations="Underline" Foreground="{DynamicResource TextBrush}" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <Button Content="{Binding DataContext[stock.sell], ElementName=Heading}" Click="Sell" Margin="0,16,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource Card}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{Binding DataContext[card.moves], ElementName=Heading}" Style="{StaticResource Heading}" Margin="0,0,0,6" />
+          <ListBox DockPanel.Dock="Top" Style="{StaticResource Chips}" ItemsSource="{Binding Places}" SelectedItem="{Binding Place}" Visibility="{Binding GoodsVisibility}" Margin="0,0,0,6" AutomationProperties.Name="{Binding DataContext[card.place], ElementName=Heading}" />
+          <Grid>
+            <TextBlock Text="{Binding DataContext[card.service], ElementName=Heading}" Visibility="{Binding ServiceVisibility}" Style="{StaticResource Muted}" />
+            <DataGrid ItemsSource="{Binding Movements}" Visibility="{Binding GoodsVisibility}" AutomationProperties.Name="{Binding DataContext[card.moves], ElementName=Heading}">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:Name="DateColumn" Header="{Binding DataContext[card.date], Source={x:Reference Heading}}" Binding="{Binding Date}" Width="104" />
+                <DataGridTemplateColumn x:Name="ChangeColumn" Header="{Binding DataContext[card.document], Source={x:Reference Heading}}" Width="*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="2,0">
+                        <TextBlock Text="{Binding Kind}" TextWrapping="Wrap" />
+                        <TextBlock TextWrapping="Wrap">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Small}">
+                              <Setter Property="Text" Value="{Binding Document}" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Tag, Source={x:Reference Heading}}" Value="Narrow"><Setter Property="Text" Value="{Binding Details}" /></DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn x:Name="PlaceColumn" Header="{Binding DataContext[card.at], Source={x:Reference Heading}}" Binding="{Binding Place}" Width="62" />
+                <DataGridTextColumn Header="{Binding DataContext[card.in], Source={x:Reference Heading}}" Binding="{Binding In}" Width="58" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
+                <DataGridTextColumn Header="{Binding DataContext[card.out], Source={x:Reference Heading}}" Binding="{Binding Out}" Width="58" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
+                <DataGridTextColumn Header="{Binding DataContext[card.balance], Source={x:Reference Heading}}" Binding="{Binding Balance}" Width="70" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource NumberCell}" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </Grid>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

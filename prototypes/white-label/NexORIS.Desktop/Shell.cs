@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NexORIS.Branding;
 using NexORIS.Core;
+using NexORIS.Desktop.Daily;
 using NexORIS.Desktop.Theme;
 
 namespace NexORIS.Desktop;
@@ -77,6 +78,7 @@ public sealed class Shell : INotifyPropertyChanged
         _data = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexORIS.Prototype");
         (_language, _dark, _page) = (language, dark, page);
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Home, "lang", language + ".json")))!;
+        Daily = new(key => this[key], Notify, opened => Page = opened);
         Documents = new SampleDocuments(key => this[key]).All();
         DocumentList = new ListCollectionView(Documents.ToList()) { GroupDescriptions = { new PropertyGroupDescription(nameof(SampleDocument.Group)) } };
         Document = Documents[0];
@@ -88,6 +90,8 @@ public sealed class Shell : INotifyPropertyChanged
 
     public string this[string key] => _texts[key];
     public IReadOnlyList<string> Profiles { get; }
+    /// <summary>Sale, orders, stock and item card.</summary>
+    public DailyWork Daily { get; }
     public BrandProfile Brand { get; private set; } = null!;
 
     public string ProfileId

@@ -47,7 +47,7 @@ public sealed class Ui : IDisposable
             {
                 action();
                 Settle();
-                Assert.Empty(_errors.Lines);
+                Assert.True(_errors.Lines.Count == 0, string.Join("\n", _errors.Lines.Distinct()));
             }
             catch (Exception e)
             {

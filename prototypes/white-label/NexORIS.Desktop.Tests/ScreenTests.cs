@@ -11,7 +11,7 @@ namespace NexORIS.Desktop.Tests;
 /// <summary>Rules that every screen must keep in every brand, theme and language.</summary>
 public class ScreenTests(Ui ui)
 {
-    private static readonly string[] Pages = ["executive", "branding", "modules", "document", "login", "components"];
+    private static readonly string[] Pages = ["executive", "sale", "orders", "stock", "card", "branding", "modules", "document", "login", "components"];
 
     public static TheoryData<string, bool, string> Looks()
     {
@@ -44,8 +44,69 @@ public class ScreenTests(Ui ui)
                 Ui.Settle();
                 var texts = Ui.Visible<TextBlock>(window).Where(t => t.Text.Length > 0).ToList();
                 Assert.Contains(texts, t => t.Text == shell[page == "executive" ? "exec.sub" : "nav." + page]);
-                problems.AddRange(texts.SelectMany(t => new[] { Clipped(t), CutOff(t, window), Unreadable(t) })
-                    .Concat(Ui.Visible<Control>(window).Select(Unnamed)).Concat(Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Select(CutEdge)).OfType<string>().Select(p => $"{page} ({document.Id}) at {size.Width:0}: {p}"));
+                problems.AddRange(Problems(window).Select(p => $"{page} ({document.Id}) at {size.Width:0}: {p}"));
+            }
+            Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
+        });
+    });
+
+    /// <summary>The daily pages in the middle of the work: full basket, open search list, warnings, new order, finished sale.</summary>
+    [Theory]
+    [MemberData(nameof(Looks))]
+    public void Daily_work_stays_complete_and_readable_while_it_is_done(string profile, bool dark, string language) => ui.Run(() =>
+    {
+        var shell = ui.Shell(profile, dark, "sale", language);
+        var daily = shell.Daily;
+        var window = new MainWindow(shell);
+        daily.Ask = _ => true;
+        Ui.With(window, () =>
+        {
+            var problems = new List<string>();
+            void Look(string state)
+            {
+                foreach (var width in new[] { 1280, window.MinWidth })
+                {
+                    (window.Width, window.Height) = (width, width == 1280 ? 820 : window.MinHeight);
+                    Ui.Settle();
+                    problems.AddRange(Problems(window).Select(p => $"{state} at {width:0}: {p}"));
+                    Assert.DoesNotContain(Names(window), n => profile == "numanovic" && n.Contains("nexoris", StringComparison.OrdinalIgnoreCase));
+                }
+            }
+            foreach (var code in new[] { "200201", "300301", "300302", "400401", "900001" })
+                daily.Sale.Add(daily.Store.Items.Single(i => i.Code == code));
+            (daily.Sale.Lines[0].Quantity, daily.Sale.Lines[1].Quantity, daily.Sale.Lines[2].Discount) = ("5", "x", "12,5");
+            daily.Sale.Pay();
+            Look("refused basket");
+            daily.Sale.Search.Query = "a";
+            Look("search");
+            daily.Sale.Search.Query = "qqq";
+            Look("search without result");
+            (daily.Sale.Search.Query, daily.Sale.Lines[1].Quantity) = ("", "2");
+            daily.Sale.Order();
+            var draft = daily.Orders.Draft!;
+            draft.Lines[0].Quantity = "0";
+            draft.Save();
+            Look("refused order");
+            (draft.Lines[0].Quantity, draft.Customer, draft.Lines[1].Note) = ("5", "Kupac", string.Join(' ', Enumerable.Repeat("Napomena", 30)));
+            draft.Save();
+            Assert.Null(daily.Orders.Draft);
+            shell.CloseNotice();
+            Look("saved order");
+            daily.Orders.Filter = daily.Orders.Filters[^1];
+            foreach (var row in daily.Orders.Rows)
+            {
+                daily.Orders.Select(row.Order);
+                Look(row.ToString());
+            }
+            daily.Sale.Add(daily.Store.Items[0]);
+            daily.Sale.Fill(daily.Sale.Payments[0]);
+            daily.Sale.Pay();
+            shell.Page = "sale";
+            Look("sold");
+            foreach (var item in daily.Store.Items)
+            {
+                daily.OpenCard(item);
+                Look("card of " + item.Name);
             }
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         });
@@ -66,9 +127,7 @@ public class ScreenTests(Ui ui)
                     {
                         (shell.Page, shell.Document) = (page, document);
                         Ui.Settle();
-                        var shown = Ui.Visible<TextBlock>(window).Select(t => t.Text).Append(window.Title).Concat(Ui.Visible<TextBox>(window).Select(t => t.Text))
-                            .Concat(Ui.Visible<FrameworkElement>(window).Select(e => UIElementAutomationPeer.CreatePeerForElement(e)?.GetName() ?? "")).ToList();
-                        Assert.DoesNotContain(shown, t => t.Contains("nexoris", StringComparison.OrdinalIgnoreCase));
+                        Assert.DoesNotContain(Names(window), t => t.Contains("nexoris", StringComparison.OrdinalIgnoreCase));
                     }
             });
     });
@@ -115,6 +174,18 @@ public class ScreenTests(Ui ui)
             });
         }
     });
+
+    private static IEnumerable<string> Problems(Window window) =>
+        Ui.Visible<TextBlock>(window).Where(t => t.Text.Length > 0).SelectMany(t => new[] { Clipped(t), CutOff(t, window), Unreadable(t) })
+            .Concat(Ui.Visible<Control>(window).Select(Unnamed)).Concat(Ui.Visible<TextBox>(window).Select(Stretched)).Concat(Ui.Visible<Border>(window).Where(b => b.Style == window.FindResource("Card")).Select(CutEdge)).OfType<string>();
+
+    /// <summary>Everything that a person or a screen reader gets to read.</summary>
+    private static List<string> Names(Window window) => [.. Ui.Visible<TextBlock>(window).Select(t => t.Text).Append(window.Title).Concat(Ui.Visible<TextBox>(window).Select(t => t.Text))
+        .Concat(Ui.Visible<FrameworkElement>(window).Select(e => UIElementAutomationPeer.CreatePeerForElement(e)?.GetName() ?? ""))];
+
+    /// <summary>A field for one line that grew with the row around it.</summary>
+    private static string? Stretched(TextBox field) =>
+        field.TextWrapping == TextWrapping.NoWrap && field.ActualHeight > 48 ? $"Field is {field.ActualHeight:0} high: {field.Text}" : null;
 
     private static string? Clipped(TextBlock t)
     {

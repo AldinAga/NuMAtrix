@@ -2,6 +2,7 @@
   <Project Path="NexORIS.Core/NexORIS.Core.csproj" />
   <Project Path="NexORIS.Branding/NexORIS.Branding.csproj" />
   <Project Path="NexORIS.Configuration/NexORIS.Configuration.csproj" />
+  <Project Path="NexORIS.Demo/NexORIS.Demo.csproj" />
   <Project Path="NexORIS.Desktop/NexORIS.Desktop.csproj" />
   <Project Path="NexORIS.Prototype.Tests/NexORIS.Prototype.Tests.csproj" />
   <Project Path="NexORIS.Desktop.Tests/NexORIS.Desktop.Tests.csproj" />
