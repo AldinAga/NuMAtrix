@@ -38,3 +38,14 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0002-013](BATCH-0002/TASK-0002-013.json) | Documents in use and stock comparison | inventory-warehouse-specialist | data-integrity-specialist | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-014](BATCH-0002/TASK-0002-014.json) | First 20 characterization examples | automated-testing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | BLOCKED |
 | [TASK-0002-015](BATCH-0002/TASK-0002-015.json) | First benchmark round | performance-engineer | database-director |  | MEDIUM | BLOCKED |
+
+## BATCH-0006
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0006-001](BATCH-0006/TASK-0006-001.json) | General ledger and automatic posting | financial-accounting-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0006-002](BATCH-0006/TASK-0006-002.json) | Receivables, payables and payment matching | financial-accounting-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0006-003](BATCH-0006/TASK-0006-003.json) | Purchasing and landed cost | procurement-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0006-004](BATCH-0006/TASK-0006-004.json) | Customer claims and service | claims-warranty-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0006-005](BATCH-0006/TASK-0006-005.json) | Production: bills of material, work orders and product cost | inventory-warehouse-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0006-006](BATCH-0006/TASK-0006-006.json) | Payroll | payroll-hr-specialist | sql-business-logic-specialist | financial-reconciliation-specialist | HIGH | ACCEPTED |
