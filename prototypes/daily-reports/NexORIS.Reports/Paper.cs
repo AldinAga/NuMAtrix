@@ -43,7 +43,7 @@ public sealed class Paper : IDisposable
             spot = section switch
             {
                 Table table => Draw(flow, table, spot, Side, Inner, 12),
-                Pair pair => Later(Draw(flow, pair.Left, spot, Side, Inner / 2 - 16, 0), Draw(flow, pair.Right, spot, Side + Inner / 2 + 16, Inner / 2 - 16, 0)),
+                Pair pair => Draw(flow, pair, spot),
                 Note note => Text(flow, note.Text, book, 14, Ink, spot, Side + 12, Inner - 24),
                 _ => throw new NotSupportedException(section.GetType().Name),
             };
@@ -158,19 +158,34 @@ public sealed class Paper : IDisposable
         return new(page, y + 12);
     }
 
-    private Spot Draw(Flow flow, Table table, Spot spot, float x, float width, float padding)
+    /// <summary>Two tables side by side. On a page that only one of them reaches, it takes the whole width.</summary>
+    private Spot Draw(Flow flow, Pair pair, Spot spot)
     {
-        var rest = width - 2 * padding - table.Columns.Sum(c => c.Width);
-        var widths = table.Columns.Select(c => c.Width == 0 ? rest : c.Width).ToArray();
-        var layout = new RowLayout(this, table.Columns, widths, x, width, padding);
+        const float half = Inner / 2 - 16, right = Side + Inner / 2 + 16;
+        // A trial run tells where each one ends, before anything is drawn.
+        var alone = Math.Min(Draw(new Flow(), pair.Left, spot, Side, half, 0).Page, Draw(new Flow(), pair.Right, spot, right, half, 0).Page);
+        return Later(Draw(flow, pair.Left, spot, Side, half, 0, alone), Draw(flow, pair.Right, spot, right, half, 0, alone));
+    }
+
+    /// <param name="aloneAfter">On pages after this one nothing stands next to the table, so it takes the whole width.</param>
+    private Spot Draw(Flow flow, Table table, Spot spot, float x, float width, float padding, int aloneAfter = int.MaxValue)
+    {
+        RowLayout Layout(float left, float room)
+        {
+            var rest = room - 2 * padding - table.Columns.Sum(c => c.Width);
+            return new RowLayout(this, table.Columns, [.. table.Columns.Select(c => c.Width == 0 ? rest : c.Width)], left, room, padding);
+        }
+        var layout = Layout(x, width);
         var heading = (table.Title == "" ? 0 : 25) + layout.HeadHeight;
 
         Spot Head(Spot at, string more = " (nastavak)")
         {
-            var top = at.Y + (table.Title == "" ? 0 : 25);
+            if (at.Page > aloneAfter && width < Inner)
+                layout = Layout(x = Side, width = Inner);
+            var (current, left, top) = (layout, x + padding, at.Y + (table.Title == "" ? 0 : 25));
             if (table.Title != "")
-                flow.Add(at.Page, canvas => Write(canvas, table.Title + more, bold, 14, Ink, x + padding, at.Y + 15));
-            flow.Add(at.Page, canvas => layout.DrawHead(canvas, top));
+                flow.Add(at.Page, canvas => Write(canvas, table.Title + more, bold, 14, Ink, left, at.Y + 15));
+            flow.Add(at.Page, canvas => current.DrawHead(canvas, top));
             return new(at.Page, top + layout.HeadHeight);
         }
 
@@ -193,8 +208,8 @@ public sealed class Paper : IDisposable
                 if (group.Head is not { } row)
                     return;
                 row = more == "" ? row : row with { Cells = [row.Cells[0], row.Cells[1] with { Text = row.Cells[1].Text + more }, .. row.Cells.Skip(2)] };
-                var (page, y) = (spot.Page, spot.Y + 8);
-                flow.Add(page, canvas => layout.Draw(canvas, row, y, true));
+                var (page, y, current) = (spot.Page, spot.Y + 8, layout);
+                flow.Add(page, canvas => current.Draw(canvas, row, y, true));
                 spot = new(page, y + layout.Measure(row, true));
             }
             if (spot.Y + Need(group) > Bottom)
@@ -202,26 +217,24 @@ public sealed class Paper : IDisposable
             Band("");
             foreach (var row in group.Rows)
             {
-                var high = layout.Measure(row, false);
-                if (spot.Y + high > Bottom)
+                if (spot.Y + layout.Measure(row, false) > Bottom)
                 {
                     spot = Head(new(spot.Page + 1, Top));
                     Band(" (nastavak)");
                 }
-                var (page, y) = spot;
-                flow.Add(page, canvas => layout.Draw(canvas, row, y, false));
-                spot = new(page, y + high);
+                var (page, y, current) = (spot.Page, spot.Y, layout);
+                flow.Add(page, canvas => current.Draw(canvas, row, y, false));
+                spot = new(page, y + layout.Measure(row, false));
             }
         }
         if (table.Sum is { } sum)
         {
             sum = sum with { Style = RowStyle.Bold, Line = false };
-            var high = layout.Measure(sum, false);
-            if (spot.Y + high > Bottom)
+            if (spot.Y + layout.Measure(sum, false) > Bottom)
                 spot = Head(new(spot.Page + 1, Top));
-            var (page, y) = spot;
-            flow.Add(page, canvas => layout.Draw(canvas, sum, y, false));
-            spot = new(page, y + high);
+            var (page, y, current) = (spot.Page, spot.Y, layout);
+            flow.Add(page, canvas => current.Draw(canvas, sum, y, false));
+            spot = new(page, y + layout.Measure(sum, false));
         }
         return new(spot.Page, spot.Y + 24);
     }

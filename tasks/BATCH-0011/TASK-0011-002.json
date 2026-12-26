@@ -21,7 +21,8 @@
     "All parts of a report give the same total",
     "Entries that disagree are reported and never corrected",
     "No text is lost, cut or printed over another",
-    "The company edition shows no platform name"
+    "The company edition shows no platform name",
+    "A table that goes on alone on a page takes the whole width (owner's remark of 2026-12-26)"
   ],
   "required_tests": [
     "dotnet test prototypes/daily-reports/NexORIS.Reports.Tests"
@@ -29,7 +30,7 @@
   "risk": "HIGH",
   "status": "ACCEPTED",
   "evidence": [
-    "70 tests pass",
+    "72 tests pass",
     "Recalculation of 23.12.2026 from the PDF text by the validator: no unexplained difference"
   ],
   "reviewer": "independent-code-reviewer",
@@ -37,6 +38,7 @@
   "known_limitations": [
     "The work was done by the main session; the named agent itself was not started",
     "Invented data only; nothing was compared with a real ACIS report",
-    "PDF/A and accessible PDF were not examined"
+    "PDF/A and accessible PDF were not examined",
+    "The full-width continuation was added after the reviews and checked by two tests and by the author's look at the page"
   ]
 }

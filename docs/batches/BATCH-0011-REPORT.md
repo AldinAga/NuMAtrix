@@ -30,7 +30,7 @@ Prototip pravi tri dnevna izveštaja u PDF-u, u izgledu koji je vlasnik odobrio,
 
 | Provera | Rezultat |
 |---|---|
-| Testovi prototipa | 70 od 70 prolazi (Linux) |
+| Testovi prototipa | 72 od 72 prolazi (Linux) |
 | Nezavisan pregled koda | Prvi krug: 3 blokirajuća nalaza. Drugi krug: odobreno, uz 5 manjih nalaza. Oni su zatim ispravljeni i provereni testovima, bez trećeg pregleda |
 | Nezavisna provera brojki | Prvi krug: 4 blokirajuća nalaza. Drugi krug: 2 ispravke. Treći krug: brojke potvrđene, bez neobjašnjene razlike |
 

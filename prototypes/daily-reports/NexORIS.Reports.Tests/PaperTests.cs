@@ -73,6 +73,26 @@ public class PaperTests
         Assert.DoesNotContain(letters, l => l.BoundingBox.Bottom > pdf.GetPage(1).Height - 72 && l.BoundingBox.Left < 39 + 173);
     }
 
+    /// <summary>Asked for by the owner: a column with nothing next to it does not stay narrow on the right.</summary>
+    [Theory]
+    [InlineData(40, 1)] // the right table goes on
+    [InlineData(1, 60)] // the left table goes on
+    public void A_table_that_goes_on_alone_takes_the_whole_width(int suppliers, int sellers)
+    {
+        var lines = Enumerable.Range(1, suppliers).Select(i => Given.Line(i, $"{i}", $"Dobavljač {i}")).ToArray();
+        var contracts = Enumerable.Range(1, sellers).Select(i => Given.Contract($"{i}", $"Prodavac {i}", lines)).ToArray();
+        var file = Paper.Pdf(Given.Contracts(contracts), Given.Made);
+        InsideThePages(file);
+        using var pdf = PdfDocument.Open(file);
+        var last = pdf.GetPages().Last();
+        var text = Given.Packed(string.Concat(last.Letters.Select(l => l.Value)));
+        Assert.Contains(suppliers > sellers ? "Podobavljaču(nastavak)" : "Poprodavcu(nastavak)", text);
+        Assert.DoesNotContain(suppliers > sellers ? "Poprodavcu" : "Podobavljaču", text);
+        var content = last.Letters.Where(l => l.BoundingBox.Bottom > 54 && l.Value.Trim() != "").ToList();
+        Assert.InRange(content.Min(l => l.BoundingBox.Left), 38, 42);
+        Assert.InRange(content.Max(l => l.BoundingBox.Right), last.Width - 42, last.Width - 38);
+    }
+
     [Fact]
     public void A_heading_never_stands_alone_at_the_end_of_a_page()
     {
