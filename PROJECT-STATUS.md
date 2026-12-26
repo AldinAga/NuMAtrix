@@ -1,6 +1,6 @@
 # Status projekta
 
-**Ažurirano:** 23.12.2026. · **Faza:** 1, Discovery · **Poslednji batch:** [BATCH-0003](docs/batches/BATCH-0003-REPORT.md), isporučen kao pull request
+**Ažurirano:** 26.12.2026. · **Faza:** 1, Discovery · **Poslednji batch:** [BATCH-0011](docs/batches/BATCH-0011-REPORT.md), isporučen kao pull request; oslanja se na [BATCH-0003](docs/batches/BATCH-0003-REPORT.md)
 
 Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANOVIĆ. ACIS je stari sistem koji se analizira i postepeno zamenjuje.
 
@@ -12,6 +12,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Poslovna pravila | Metodologija spremna; BATCH-0002 radi u posebnoj niti |
 | Identitet proizvoda i izdanje Numatrix | Dokumenti, logotipi i podešavanja u repozitorijumu |
 | White-label prototip | Dva brenda iz istog programa, testovi prolaze; nije produkcijski kod |
+| Dnevni izveštaji i slanje na mejl | Specifikacija i prototip na izmišljenim podacima, samo lokalno test sanduče; ADR-0021 čeka odluku vlasnika |
 | Izolacija firmi, podešavanja, licence, propisi | Predlozi ADR-0012 do ADR-0016, čekaju odluku vlasnika |
 | Infrastruktura | Nema dokaza u dostavljenom paketu |
 | Izvorni kod ili binarni fajlovi starog klijenta | Nedostaju |

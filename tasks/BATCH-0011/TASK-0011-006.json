@@ -1,0 +1,40 @@
+{
+  "id": "TASK-0011-006",
+  "title": "Batch report, status and handover",
+  "batch": "BATCH-0011",
+  "parent": "BATCH-0011",
+  "agent": "documentation-agent",
+  "objective": "Report what was done, checked and left open.",
+  "business_context": "ACIS mails daily reports to the company. The new system needs the same, with figures that can be checked and a record of what was sent.",
+  "inputs": [
+    "Library licence pages",
+    "Microsoft announcement on SMTP sign-in"
+  ],
+  "allowed_files": [
+    "README.md",
+    "PROJECT-STATUS.md",
+    "docs/HANDOVER.md",
+    "docs/batches/"
+  ],
+  "dependencies": [
+    "TASK-0011-004"
+  ],
+  "expected_output": "docs/batches/BATCH-0011-REPORT.md",
+  "acceptance_criteria": [
+    "The report names what was not checked"
+  ],
+  "required_tests": [
+    "python tools/governance/validate.py"
+  ],
+  "risk": "LOW",
+  "status": "REVIEW",
+  "evidence": [
+    "validate.py reports no error"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started",
+    "No separate reviewer has read these files yet; the pull request is the review"
+  ]
+}

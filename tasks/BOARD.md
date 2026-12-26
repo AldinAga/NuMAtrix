@@ -69,3 +69,15 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0003-024](BATCH-0003/TASK-0003-024.json) | Fiscal, travel, payroll, asset and statutory document samples | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-025](BATCH-0003/TASK-0003-025.json) | Catalogue: fiscal, travel, payroll, asset and statutory documents | branding-design-system-specialist | ux-ui-director |  | LOW | ACCEPTED |
 | [TASK-0003-026](BATCH-0003/TASK-0003-026.json) | Fiscal receipt in the shared look | wpf-desktop-specialist | ux-ui-director |  | LOW | ACCEPTED |
+
+## BATCH-0011
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0011-001](BATCH-0011/TASK-0011-001.json) | Daily reports: contents and figures | integration-architect | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0011-002](BATCH-0011/TASK-0011-002.json) | Prototype: reports as PDF | reporting-printing-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | ACCEPTED |
+| [TASK-0011-003](BATCH-0011/TASK-0011-003.json) | Prototype: schedule, retries and delivery log | reporting-printing-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0011-004](BATCH-0011/TASK-0011-004.json) | Proposed decision on report generation and delivery | adr-agent | independent-code-reviewer |  | LOW | ACCEPTED |
+| [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
+| [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |

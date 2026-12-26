@@ -1,0 +1,39 @@
+{
+  "id": "TASK-0011-001",
+  "title": "Daily reports: contents and figures",
+  "batch": "BATCH-0011",
+  "parent": "BATCH-0011",
+  "agent": "integration-architect",
+  "objective": "Specify which daily reports ACIS makes and sends, what each figure means and where it comes from, and how reports are delivered.",
+  "business_context": "ACIS mails daily reports to the company. The new system needs the same, with figures that can be checked and a record of what was sent.",
+  "inputs": [
+    "ACIS MAIN metadata export (not in the repository)",
+    "One ACIS daily report supplied by the owner (not in the repository)",
+    "Rules BR-PRC-054 (PR 4) and BR-DOC-201 (PR 5)"
+  ],
+  "allowed_files": [
+    "docs/integrations/"
+  ],
+  "dependencies": [],
+  "expected_output": "docs/integrations/daily-reports/REPORTS.md",
+  "acceptance_criteria": [
+    "Every figure has a definition, a source and an evidence label",
+    "Open rules are listed for the owner and the accountant",
+    "No personal or company data"
+  ],
+  "required_tests": [
+    "Recalculation of the demo day outside the program"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "Validation in three rounds on 2026-12-26 by separate financial-reconciliation-specialist subagents: not signed off, two corrections, then SIGNED OFF"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started",
+    "Invented data only; nothing was compared with a real ACIS report",
+    "The mapping to ACIS columns is a hypothesis until a copy of the database is available (U-01)"
+  ]
+}

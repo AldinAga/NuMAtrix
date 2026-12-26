@@ -1,0 +1,41 @@
+{
+  "id": "TASK-0011-003",
+  "title": "Prototype: schedule, retries and delivery log",
+  "batch": "BATCH-0011",
+  "parent": "BATCH-0011",
+  "agent": "reporting-printing-specialist",
+  "objective": "Send the reports on a schedule to a local test mailbox, with retries, a delivery log and a list of problems.",
+  "business_context": "ACIS mails daily reports to the company. The new system needs the same, with figures that can be checked and a record of what was sent.",
+  "inputs": [
+    "docs/adr/0021-report-generation-and-delivery.md"
+  ],
+  "allowed_files": [
+    "prototypes/daily-reports/"
+  ],
+  "dependencies": [
+    "TASK-0011-002"
+  ],
+  "expected_output": "prototypes/daily-reports/NexORIS.Reports/Dispatcher.cs",
+  "acceptance_criteria": [
+    "Nothing is lost after a restart or a standstill",
+    "A provisional report does not go out once the final one exists",
+    "Only .test addresses and a server on the same computer are accepted"
+  ],
+  "required_tests": [
+    "dotnet test prototypes/daily-reports/NexORIS.Reports.Tests"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "70 tests pass",
+    "Two review rounds by separate independent-code-reviewer subagents on 2026-12-26: changes requested, then APPROVE; five minor findings of the second round were fixed afterwards and checked only by tests"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The work was done by the main session; the named agent itself was not started",
+    "Invented data only; nothing was compared with a real ACIS report",
+    "No real mail server, TLS or sign-in",
+    "Two operating system processes were not run at once; concurrency is tested inside one process"
+  ]
+}

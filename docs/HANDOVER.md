@@ -8,6 +8,9 @@ Rewritten at the end of each session. State: **2026-12-23, end of BATCH-0003**.
 - **Tests:** commands in [QUALITY-GATES.md](testing/QUALITY-GATES.md), results in the batch report.
 - **Changed areas:** `config/`, `assets/`, `prototypes/white-label/`, `docs/{product,architecture,branding}`, root documents, eight product specialists in `.claude/agents/product/`.
 
+## BATCH-0011, 2026-12-26
+Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REPORT.md](batches/BATCH-0011-REPORT.md). Batches 0008 to 0010 run in parallel and touch the same registers; merge conflicts there are resolved by keeping both rows, and `tasks/BOARD.md` is generated with `validate.py --write`. Next step: answers to U-40 to U-43, then a look at `POSLAT_MAIL` on the database copy.
+
 ## Unfinished
 1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.
 2. TASK-0003-007 is in TESTING: the pattern must be repeated on the chosen database (ADR-0005) before a security sign-off.
