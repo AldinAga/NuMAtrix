@@ -20,7 +20,7 @@ Invented data, one cloud machine, two complete runs on 23 and 24 December 2026, 
 
 ## Data
 
-A generator with a fixed seed invents a company with 13,000 items, 9,500 partners, 29 locations and 68 document kinds. The volumes are assumptions, not counts from ACIS. Row counts: [`rows-s1.csv`](results/rows-s1.csv), [`rows-s10.csv`](results/rows-s10.csv).
+A generator with a fixed seed invents a company with 13,000 items, 9,500 partners, 29 locations and 68 document kinds. The numbers of items, partners, locations and documents and lines in a year follow ACIS generator values ([central objects](../../discovery/CENTRAL-OBJECTS.md)). Those are upper bounds, not row counts. The number of kinds, the other volumes and the distribution of traffic are assumptions. Row counts: [`rows-s1.csv`](results/rows-s1.csv), [`rows-s10.csv`](results/rows-s10.csv).
 
 | Name | Documents | Lines | Period |
 |---|---|---|---|

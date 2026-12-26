@@ -26,7 +26,7 @@ The comparison base is `decimal`, rounding half away from zero, with prices ente
 
 In 34,789 of 50,000 invented documents with 20 lines, VAT rounded on each line does not add up to VAT calculated on the total. An independent recalculation in Python gave the same four counts. It also showed that all `double` differences are exact half-cent cases, each one cent too low, and that no line differs when the price with VAT keeps four decimals. ACIS stores prices with four decimals.
 
-Whether VAT is rounded per line or on the total, and in which mode, is a question for the accountant ([ADR-0010](../../adr/0010-money-and-rounding.md)). The shares depend on the invented prices and are not a forecast for real documents.
+Whether VAT is rounded per line or on the total, in which mode, and whether the price is entered with or without VAT is a question for the accountant ([ADR-0010](../../adr/0010-money-and-rounding.md)). The shares depend on the invented prices and are not a forecast for real documents.
 
 `decimal` is 12 to 15 times slower than `double`, which means 81 to 91 ms instead of 5 to 8 ms for a million lines. That is no reason to use `double`.
 
@@ -43,11 +43,11 @@ Whether VAT is rounded per line or on the total, and in which mode, is a questio
 
 Copying "everything with a higher ID than last time" is quick and misses every correction of an old row. Comparing sums per item and location shows where quantity or net value has changed. `PROPOSED`: compare daily, and use a reliable record of changes if ACIS has one. Whether ACIS keeps such a record is not known from the export.
 
-The comparison has blind spots. It sees only quantity and net value, so a changed date, partner, price, VAT or document number stays hidden, and so do two errors on the same item and location that cancel out. It names an item and location, not a row. Copying by ID can also skip a row with a lower ID that was committed after the copy (`HYPOTHESIS`, not tested).
+The comparison has blind spots. It sees only quantity and net value, so a changed date, partner, VAT or document number stays hidden. So do a price change that leaves the net value the same and two errors on the same item and location that cancel out. It names an item and location, not a row. Copying by ID can also skip a row with a lower ID that was committed after the copy (`HYPOTHESIS`, not tested).
 
 ## Recovery
 
-Ten years of invented data were backed up and restored once on each engine, and the return after a mistake was tried once. **In all six cases every value in every row of ten tables was the same as in the source.** The restored copies also have the same indexes, active and with the same columns.
+Ten years of invented data were backed up and restored on each engine, and brought back after a deliberate mistake. The table shows the last run, on 26 December. **In all six cases every value in every row of ten tables was the same as in the source.** The comparison does not tell NULL from empty text and ignores spaces at the end of a text. The restored copies also have the same indexes, active and with the same columns.
 
 | | Firebird 3.0.14 | Firebird 5.0.4 | PostgreSQL 18.7 |
 |---|---|---|---|
@@ -59,11 +59,11 @@ Ten years of invented data were backed up and restored once on each engine, and 
 
 The deliberate mistake emptied the table with document counters. On Firebird, all work after the last incremental copy is lost, so the time between copies sets the loss. PostgreSQL also keeps the log of changes and can stop at a chosen moment. Work after that moment is lost as well, in every database on that server. If the whole machine is lost, so are the changes whose log was not yet copied elsewhere; `archive_timeout` or a standby server limits that ([documentation](https://www.postgresql.org/docs/18/continuous-archiving.html)).
 
-The times are single measurements and not a race. Firebird 5 and `pg_restore` used two workers, Firebird 3 and `pg_dump` one. `pg_dump` compresses more strongly than `gbak`. `pg_basebackup` copies the whole server, which held more than this database. `gbak` ran inside the server (`-se`).
+The times are single measurements and not a race: an interrupted run two days earlier gave 78 s for the Firebird 3 restore. Firebird 5 and `pg_restore` used two workers, Firebird 3 and `pg_dump` one. `pg_dump` compresses more strongly than `gbak`. `pg_basebackup` copies the whole server, which held more than this database. `gbak` ran inside the server (`-se`).
 
 ## Limits
 
 - Rounding was tested on the engines, not on ACIS's own formulas. Those need documents from the copy.
 - The feed read an invented database with nobody else using it. Its load on a working ACIS was not measured, and reading from production needs the owner's approval.
-- Recovery is not proven for production. It was run once, by the author of the script, with nobody working in the database. There was no damaged backup, no copy at another place and no other machine. Users, rights, triggers and constraints were not compared.
+- Recovery is not proven for production. It was run by the author of the script, with nobody working in the database. There was no damaged backup, no copy at another place and no other machine. Users, rights, triggers and constraints were not compared.
 - Recovery ran on one machine with local disks. Time to detect a failure, copy files between sites and point clients to another server is not included.

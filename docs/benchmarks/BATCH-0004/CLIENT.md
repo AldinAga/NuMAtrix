@@ -17,7 +17,7 @@ No blocking slowness was found in the standard grid at the size of the widest do
 | Enter a quantity | 100 | 64 to 79 | 95 to 111 | 163 to 224 |
 | Sort 5,000 rows | 20 | 120 to 195 | 184 to 222 | 190 to 239 |
 
-The cells give the lowest and highest value among six runs. The first opening includes loading WPF, but not starting the program. Opening also includes inventing 5,000 rows and closing the window, so the real opening is somewhat faster. Memory was 199 to 279 MB, and only 40 of 5,000 rows existed as visual elements.
+The cells give the lowest and highest value among six runs; the two rows for the first opening cover three runs each. The first opening includes loading WPF, but not starting the program. Opening also includes inventing 5,000 rows and closing the window, so the real opening is somewhat faster. Memory was 199 to 279 MB, and only 40 of 5,000 rows existed as visual elements.
 
 Entering a quantity means moving to the cell, opening it, setting the value at once, committing the row and recalculating the line. The test checks the recalculated value in the data, not on the screen. A clerk who types quickly may notice a p95 above 100 ms, so entry deserves attention in the real client.
 

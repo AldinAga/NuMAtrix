@@ -6,7 +6,7 @@ Evidence for [ADR-0003](../../adr/0003-modular-monolith-central-backend.md). The
 
 **A central backend keeps the work usable over a slow link; a client that sends SQL row by row does not.** At a 30 ms round trip, saving 50 lines takes about 5 seconds directly and under 0.1 seconds through the backend. The number of round trips explains it: 169 against 1.
 
-For a direct client the engine matters too: PostgreSQL's driver needs fewer round trips, so opening lists and entering an item take about half as long as on Firebird. Batching the statements shortens a direct save to 233 ms on PostgreSQL and 774 ms on Firebird 5 at 30 ms. The backend on the same engine is still faster at every delay of 10 ms and more, and without delay the two are about equal.
+For a direct client the engine matters too: PostgreSQL's driver needs fewer round trips, so opening lists and entering an item take about half as long as on Firebird. Batching the statements shortens a direct save to 233 ms on PostgreSQL and 774 ms on Firebird 5 at 30 ms. The backend on the same engine is still faster at every delay of 10 ms and more, and without delay the direct batched save is slightly faster.
 
 ## Saving a document with 50 lines
 
@@ -35,7 +35,7 @@ The delays are full round trips; 10, 30 and 60 ms have 20 Mbit/s. The order of c
 | Enter one item: data, stock, last sale | direct | 247 (248) | 247 (248) | 123 (124) |
 | Enter one item: data, stock, last sale | backend | 33.3 (34.9) | 33.5 (35.1) | 32.5 (32.9) |
 
-Entering an item costs 8 round trips directly to Firebird, 4 directly to PostgreSQL and 1 through the backend. Without added delay both ways take a few milliseconds and neither is always faster.
+Entering an item costs 8 round trips directly to Firebird, 4 directly to PostgreSQL and 1 through the backend. Without added delay direct lists and documents are up to 4 ms faster, because there is one program less in the path; for item entry on Firebird the order changes between runs.
 
 ## A lost reply
 

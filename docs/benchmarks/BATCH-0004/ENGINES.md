@@ -6,7 +6,7 @@ Scenarios B-01 to B-08 of the [plan](../../plans/BENCHMARK-PLAN.md) on invented 
 
 **PostgreSQL 18 is the stronger candidate for reports and for saving, and Firebird 5 would also be fast enough for daily work.** For one user on ten years of data, PostgreSQL's p95 for the longer reports is about 2 to 6 times lower and for saving a document 2 to 4 times lower. Item search, the item card and numbering with 20 users are also faster, though most of these take only milliseconds on both.
 
-With twenty users at once the picture is closer. Saving a document takes about the same time at p95, and Firebird 5 has the lower p95 for lists and balance lookups. The plan's rule therefore supports PostgreSQL for reports, saving and search; for the rest, maintenance and risk decide.
+With twenty users at once the picture is closer. PostgreSQL's typical times (p50) are still lower. In the slower cases (p95) saving takes about the same time, and Firebird 5 is ahead for lists and balance lookups. By the plan's rule PostgreSQL wins reports, single-user saving and search, and Firebird 5 wins lists and balances under load and the first list after a restart. Where the difference is under 20% or changes between runs, maintenance and risk decide.
 
 ## Ten years of documents, new design
 
@@ -59,7 +59,7 @@ Twenty connections work at the same time for 40 seconds: twelve post three-line 
 | Open a document list | 8.1 (21.1) | 3.6 (9.1) | 3.0 (11.0) | 0.7 to 0.8× |
 | Yearly sales analysis | 1,672 (2,144) | 1,146 (1,730) | 526 (639) | 2.4 to 2.7× |
 
-The two report users never pause, so a faster engine also gets more reports to run: PostgreSQL finished 141 to 144 of them and Firebird 5 finished 61 to 66. PostgreSQL's p95 for the short actions was therefore measured under a heavier load. In the first run 18 short actions on Firebird 5 waited 1.4 to 1.6 seconds; this did not happen in the second run or on the other engines, and the cause is unknown.
+The two report users never pause, so a faster engine also gets more reports to run: PostgreSQL finished 141 to 144 of them and Firebird 5 finished 61 to 66. PostgreSQL's p95 for the short actions was therefore measured under a heavier load. In the first run 18 short actions on Firebird 5 waited 1.2 to 1.6 seconds; this did not happen in the second run or on the other engines, and the cause is unknown.
 
 ## The effect of the design
 
@@ -82,7 +82,7 @@ The same facts, one year of data, stored in a legacy-shaped design (wide rows, i
 | Change one item (B-05) | legacy-shaped | 264 (398) | 230 (371) | 23.6 (26.1) |
 | Change one item (B-05) | new | 1.3 (3.3) | 1.2 (2.0) | 0.4 (0.8) |
 
-The new design changes lists, balances, saves and item changes by one or two orders of magnitude, on every engine. It does not help reports that read a whole year: the VAT book and trial balance stay about the same, and the sales analysis on PostgreSQL is slower in the new design. Such reports need prepared totals, not only better tables.
+The new design changes lists, balances, saves and item changes by roughly 5 to 500 times, on every engine. It does not reliably help reports that read a whole year. The VAT book and trial balance stay close on Firebird, while on PostgreSQL the trial balance and the sales analysis are slower in the new design. The cause was not isolated: the same one-year analysis runs faster on the ten-year database, so the design alone does not explain it (`HYPOTHESIS`: a different plan or table statistics). `PROPOSED`: prepare totals for such reports.
 
 **The legacy-shaped times are not the speed of ACIS.** The table widths, missing indexes and recalculation were read in the structure export. The number of lookups per line and the order of the client's calls are a `HYPOTHESIS` until a session is traced on the copy ([U-01](../../../UNKNOWN-DATA.md)).
 
@@ -109,7 +109,7 @@ Fifty documents per user.
 Plans are in [`results/checks.txt`](results/checks.txt).
 
 - PostgreSQL spreads the trial balance and sales analysis over several processes. Firebird does not run ordinary queries in parallel; its parallel workers cover backup, restore and index creation.
-- An index that starts with the date makes the sales analysis about a quarter faster on Firebird 3 and changes little on the other two. The schema has none, which looked unfair to Firebird, so it was added in an extra test on fresh data. Times without and with it: Firebird 3 1,119 (1,653) and 850 (1,010), Firebird 5 945 (1,195) and 934 (1,190), PostgreSQL 328 (390) and 382 (423) ms. Output: [`date-index.txt`](results/date-index.txt).
+- An index that starts with the date made the sales analysis faster on Firebird 3 and changed little on the other two. The schema has none, which looked unfair to Firebird, so it was added in an extra test on fresh data, run once and always without the index first. Its samples are not in `raw.csv`. Times without and with it: Firebird 3 1,119 (1,653) and 850 (1,010), Firebird 5 945 (1,195) and 934 (1,190), PostgreSQL 328 (390) and 382 (423) ms. Output: [`date-index.txt`](results/date-index.txt).
 - Item search reads all items on every engine, PostgreSQL straight through the table and Firebird by the primary key. PostgreSQL has a trigram index that could avoid this; it was not used here.
 - The balance from history and the item card are index lookups on every engine.
 - The account card has the largest gap, with an index on both engines. The cause was not isolated (`HYPOTHESIS`: about 6,500 rows are fetched per question, so the .NET driver's share may be large). The tests time engine and driver together.
@@ -123,7 +123,7 @@ Plans are in [`results/checks.txt`](results/checks.txt).
 
 ## Repeatability
 
-The plan asks for two runs that differ by less than 10% at p50. **This is only partly met.** Over the delayed link 131 of 132 measurements meet it. Of the other 241 (local work, loading and calibration) 131 do, and 194 are within 20%. The largest differences are in actions of a few milliseconds, in PostgreSQL's parallel reports and in the cold tests. The machine is shared with other customers, and the engines ran in reverse order in the second run.
+The plan asks for two runs that differ by less than 10% at p50. **This is only partly met.** Over the delayed link 131 of 132 measurements meet it. Of the other 236 (local work and loading) 127 do, and 190 are within 20%. The largest differences are in actions of a few milliseconds, in PostgreSQL's parallel reports and in the cold tests. The machine is shared with other customers, and the engines ran in reverse order in the second run.
 
 Where the ranges in the last column of the tables above are wide or cross 1.0×, the difference should not be relied on.
 
@@ -138,6 +138,6 @@ Where the ranges in the last column of the tables above are wide or cross 1.0×,
 - The machine is a shared cloud server with 4 processors. Absolute times will differ on the owner's hardware.
 - Pauses in the mixed day are far shorter than a clerk's, so it is heavier than twenty people at work and is not a forecast for a number of users.
 - Firebird keeps 27 indexes in the new design and PostgreSQL 20, because Firebird needs descending indexes for lists and creates one for every foreign key. This costs Firebird time when saving.
-- Firebird locks the counter and balance rows with a separate call before changing them, which was needed on version 3. Whether version 5 can do without it was not tested.
+- Firebird locks the counter row with an extra call before changing it, which was needed on version 3. Whether version 5 can do without it was not tested.
 - The invented VAT book puts every document under the 20% rate, although some items have 10%. The times are valid, the amounts by rate are not.
 - Only one schema and one set of queries were tried for each engine. A specialist could improve either.

@@ -56,7 +56,7 @@ install_pg() {
   [ -d "$ROOT/data/pg18" ] && return
   id bench >/dev/null 2>&1 || useradd -m bench
   install -d -o bench "$ROOT/data/pg18"
-  printf %s "$BENCH_PASSWORD" > "$ROOT/pw" && chown bench "$ROOT/pw"
+  ( umask 077; printf %s "$BENCH_PASSWORD" > "$ROOT/pw" ) && chown bench "$ROOT/pw"
   runuser -u bench -- "$ROOT/pg18/bin/initdb" -D "$ROOT/data/pg18" -E UTF8 --locale=C.UTF-8 -U bench -A scram-sha-256 --pwfile="$ROOT/pw" >/dev/null
   rm "$ROOT/pw"
   cat >> "$ROOT/data/pg18/postgresql.conf" <<CONF
