@@ -11,7 +11,7 @@ BATCH-0013. Read 2026-12-26. Everything under "Design" is `PROPOSED`; the real c
 5. A price of zero, no price, or an unusual jump is never published by itself.
 6. The connection never deletes in the shop, and never makes a refund.
 7. Before writing, check that the stored product ID or order ID **still belongs to the same code or order key**. After a restore of the shop it may not.
-8. Connect orders from a stated moment. Orders from before it must not reserve goods that left long ago.
+8. Connect orders from a stated moment. Finished orders from before it must not reserve goods that left long ago; open ones still hold goods and go to a person.
 
 ## 1. What is known
 
@@ -63,7 +63,7 @@ One owner per fact (ADR-0006). The other side holds a copy and never writes back
 
 | Data | Owner | Note |
 |---|---|---|
-| Code, price, sale price and its dates, VAT rate, stock | ERP | Changes in the shop's administration are overwritten by the nightly comparison, and reported |
+| Code, price, sale price and its dates, VAT rate, stock | ERP | Changes in the shop's administration are overwritten, and reported. An order placed at such a price goes to a person |
 | Whether an item is offered on the web | ERP | |
 | Description, pictures, category, order of display, SEO | Shop | The ERP never sends them |
 | New order as the customer placed it, including the price | Shop, until the ERP takes it | The price that the customer saw is kept, also if ours is different now |
@@ -83,7 +83,9 @@ Before each batch the ERP reads the products that it is about to change. If the 
 - `regular_price` and `sale_price` are final prices with VAT, two decimals, computed by the ERP under ADR-0010 with a named rounding (half away from zero here). Round first, check afterwards. How the shop is set up for taxes is a stage 0 question.
 - `date_on_sale_from_gmt` and `date_on_sale_to_gmt` are sent with the sale price, so that a sale ends on time also when the ERP is down.
 - The ERP refuses to publish when there is no price above zero, or the sale price is not below the regular one. In ACIS, price selection ends with **0** when it finds nothing (BR-PRC-001), so this is a real case.
-- A change larger than a set percentage waits for a person. **Both** amounts are watched, because a wrong regular price with an unchanged sale price is a false discount. The approval belongs to that exact price.
+- A change larger than a set percentage waits for a person. **Both** amounts are watched, because a wrong regular price with an unchanged sale price is a false discount. The approval belongs to that exact price and ends when another price comes, so it cannot be used again months later.
+- When the shop shows something else than the last price that it confirmed, someone changed it there. Ours is put back without waiting for approval, and reported.
+- A sale whose end has passed is not sent again.
 - **A held price does not hold the stock**, which is still published.
 - **The struck-through price is a legal matter.** When a price reduction is announced, the previous price is the lowest one that the trader offered in the 30 days before the reduction began; for goods shorter in the range, in at least 15 days. Within one sale that falls step by step without a break, it stays the lowest price of the 30 days before the **sale began**, not of the last 30 days. Perishable goods are excepted. Source: Trade Act art. 37, amended by [Sl. glasnik RS 35/2026](https://www.paragraf.rs/izmene_i_dopune/230426-zakon-o-izmenama-i-dopunama-zakona-o-trgovini.html), art. 14, read at Paragraf (`VERIFIED` text; application to this shop: lawyer, U-64). The ERP therefore needs a history of offered prices per item and must compute this value, not let someone type it.
 - Discounts by contract value (section 1) do not belong in the item price. If orders come online, the shop would have to compute them; open, U-61.
@@ -101,7 +103,7 @@ Before each batch the ERP reads the products that it is about to change. If the 
 
 **The unavoidable race.** WooCommerce offers no "change only if still 5". If a customer orders between our reading of orders and our publishing, our older, higher number overwrites the shop's. The next cycle reads the order and publishes again. In between, about one cycle, the last piece can be sold twice. Safety stock makes this rarer; only a person can solve it when it happens (section 4, `MANUAL`).
 
-**Removing an item** hides it (`private`). When it comes back, a person publishes it again. Nothing is deleted. The nightly comparison hides it again if it became public by hand or by a restore.
+**Removing an item** hides it (`private`). When it comes back, a person publishes it again. Nothing is deleted. The nightly comparison hides it again if it became public by hand or by a restore. This also covers a public product that the ERP never linked, because its item is not for the web.
 
 **Brakes.** If more items than a set number would fall to zero or be hidden in one run, compared with what the shop shows now, nothing is sent until a person confirms. This stops an empty or half-loaded ERP from clearing the shop, also at the first connection.
 
@@ -114,7 +116,7 @@ Before each batch the ERP reads the products that it is about to change. If the 
 
 **Identity.** Shop, order ID **and** `order_key`. The ID alone is not enough: a shop restored from a backup gives the same ID to a different order.
 
-**Start.** A channel has a moment from which orders count. An older order gets no number and no reservation; if it is still open, a person takes it over.
+**Start.** A channel has a moment from which orders count. At the connection all older orders are read once. A finished one is only noted. One that is still open (on-hold, processing, unknown state) keeps its goods reserved, because the shop has already taken them from its number, and goes to a person: it may be in the ERP under another number.
 
 **Taking an order** is one transaction: order, lines, reservation, ERP number. The same order with the same content does nothing, however often it arrives. An older version than the stored one is ignored.
 
@@ -127,22 +129,24 @@ Before each batch the ERP reads the products that it is about to change. If the 
 | `trash` | Probably not listed at all (`HYPOTHESIS`, probe on a copy); then only the nightly comparison notices that the order is gone |
 | Unknown state from an extension | Reservation, and MANUAL |
 
-**MANUAL** means that a person decides, and it is always reported, again for every new event:
+**MANUAL** means that a person decides. It is reported once while it lasts, and again when it ends and comes back:
 
 - unknown code, wrong currency, parts that do not add up to the total;
 - not enough goods, also when a store sells them **after** the order was taken, and checked again before shipping;
 - content different from what we took over, also if the order was cancelled or pending in between;
 - any refund, which can leave state and total the same;
-- a price that the customer cannot have been offered around that time, wrong VAT, a fee or discount line, delivery without a service item;
+- a price that the ERP did not offer around that time, wrong VAT on an item or on delivery, a fee or discount line, delivery without a service item;
 - a reused ID, or an order that went back in time.
 
-Goods stay reserved meanwhile. The person ends it by stating the **quantities that will really be delivered**; those are then reserved and booked.
+Goods stay reserved meanwhile. The person ends it by stating the **quantities that will really be delivered**; those are then reserved and booked. Only known codes and whole numbers from zero up are accepted, and more than was ordered needs an extra confirmation.
+
+**Which price was offered.** The ERP keeps every price it sent, with the time of sending and of confirmation. An order is compared with all prices valid within the overlap (300 seconds) around its creation, including the start and end of a sale. If the answer to a price change was lost, both the old and the new price are accepted, because the shop may have shown either.
 
 **After our decision** (shipped or cancelled) the shop can no longer change our order. A cancellation, a change or a return to an earlier state is reported.
 
 **Amounts** are read from the text fields `total`, `total_tax`, `shipping_total` and so on. The line field `price` is a number with a rounding error and is not used. Ask with `dp=6`, add up, and round the sum once: with tax rounded at subtotal level, sums of two-decimal lines can differ by small amounts from a correct total. VAT for the books comes from the ERP's own calculation; if the shop reports VAT, a line that differs by more than 0.01 goes to MANUAL. If taxes are switched off in the shop, it reports none, and only that is accepted. Shipping and assembly need their own service items (accountant).
 
-**Payment.** `payment_method`, `date_paid_gmt` and `refunds` are stored as events for the fiscal step, which has its own deadlines, also for an order that was paid and refunded between two readings. `processing` does **not** prove payment: cash on delivery has it too. For a transfer the bank statement decides. A paid order that ends as cancelled, failed or refunded, in the shop or by us, is always reported: money and receipts must be checked.
+**Payment.** `payment_method`, `date_paid_gmt` and `refunds` are stored as events for the fiscal step, which has its own deadlines, also for an order that was paid and refunded between two readings. `processing` does **not** prove payment: cash on delivery has it too. For a transfer the bank statement decides. A paid order that ends as cancelled, failed or refunded, in the shop or by us, is always reported: money and receipts must be checked. So is a payment that arrives after we cancelled.
 
 **What the order becomes** is a customer order with a reservation, not an invoice and not a fiscal receipt. By the site's own terms the contract arises when the company confirms, so confirmation is a step by a person until the owner decides otherwise.
 
@@ -183,13 +187,15 @@ Goods stay reserved meanwhile. The person ends it by stating the **quantities th
 | **ERP or its connection down** | The shop goes on selling from the last published numbers; orders wait and are read in order later | `test_erp_down_for_two_days` |
 | Too much sold in the meantime | MANUAL; the customer is called. No automatic cancellation | `test_more_sold_than_we_have`, `test_a_store_sells_what_a_web_order_holds` |
 | ERP process dies at any point | A transaction is whole or absent; the cycle repeats | `test_crash_...` |
-| Key refused | Alarm; nothing is lost or marked as sent | `test_refused_key_loses_nothing` |
+| Key refused | Alarm, every time it happens; nothing is lost or marked as sent | `test_refused_key_loses_nothing`, `test_refused_key_is_said_again` |
+| Price changed by hand in the shop | Put back and reported; an order at that price goes to a person | `test_price_typed_in_the_shop_is_not_our_offer` |
+| Payment after we cancelled | Reported: return the money | `test_payment_after_we_cancelled` |
 | **Shop restored from a backup** | Orders: reused IDs are recognized by `order_key`, missing ones and those that went back in time are reported. Products: a reused ID is not written to. Run the comparison **before** the normal cycle | `test_shop_restored_...`, `test_restored_shop_...`, `test_product_number_reused_after_a_restore` |
 | **ERP restored from a backup** | Orders are read again and prices and stock repaired by the comparison. **Decisions made after the backup are lost**: such orders are completed in the shop and open here, so they become MANUAL. ERP numbers given after the backup are given again | `test_erp_restored_...` |
 
 **How long may the shop sell without the ERP?** Without an extension in the shop, the ERP cannot stop it. Choices: accept it; higher safety stock; or a small extension that hides the button when the last sign of life is too old. Owner, only if orders come online (U-61).
 
-**Nightly comparison** reads all products and orders and compares them with the ERP. It also runs after every restore. It reports products without an item, orders that only one side has and every value that it repairs. More than a page of orders changed within one second can escape the normal reading; the comparison finds them. The number of repairs is itself a signal: it should be close to zero.
+**Nightly comparison** reads all products and orders and compares them with the ERP. It also runs after every restore. It reports products without an item, a code that the shop has twice, orders that only one side has and every value that it repairs. More than a page of orders changed within one second can escape the normal reading; the comparison finds them. The number of repairs is itself a signal: it should be close to zero.
 
 ## 8. Technical frame
 
@@ -210,7 +216,7 @@ Goods stay reserved meanwhile. The person ends it by stating the **quantities th
 | Stock mode; safety stock; locations | `status`; 0; none | U-62 |
 | Price list; largest change without approval | none; 50 % | U-62 |
 | Moment from which orders count | none, orders not connected | at the start of stage 3 |
-| Whether the shop adds VAT | no | stage 0 |
+| Whether the shop adds VAT; VAT rate on delivery | no; 20 % | stage 0; accountant |
 | Largest number of items to zero or hide at once | 20 | after the first comparison |
 | Create products | no | |
 | State map; service items for shipping and assembly | section 5; none | accountant |

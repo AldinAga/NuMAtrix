@@ -203,6 +203,8 @@ class MockShop:
             rows = [r for r in rows if str(r["id"]) in query["include"].split(",")]
         if "after" in query:
             rows = [r for r in rows if r["date_created_gmt"] > query["after"]]
+        if "before" in query:
+            rows = [r for r in rows if r["date_created_gmt"] < query["before"]]
         if "modified_after" in query:
             limit = seconds(query["modified_after"]) - self.switches["modified_after_inclusive"]
             rows = [r for r in rows if seconds(r["date_modified_gmt"]) > limit]

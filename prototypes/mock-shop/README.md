@@ -23,6 +23,7 @@ python prototypes/mock-shop/contract_probe.py
 - How the real site behaves: its version, theme, extensions and hosting protection.
 - Load, two workers at once, real power loss. A crash is an exception, and time is a virtual clock.
 - Not built: variable products, sets, coupons, customers, fiscal receipts (only their events are stored), several locations, price history for the struck-through price, webhooks over HTTP, sign-in other than a key.
+- The random days do not cover sales with dates, prices changed by hand, refunds or old open orders. Only named cases do.
 
 ## Known limits of the design
 - Between reading orders and publishing stock, an order can be overwritten for one cycle. The shop offers no conditional update.

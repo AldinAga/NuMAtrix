@@ -330,15 +330,16 @@ class Orders(ShopCase):
                 self.assertSame()
 
     def test_orders_from_before_the_connection(self):
-        """Their goods left long ago."""
+        """The goods of a finished one left long ago; an open one still holds them, whether it changes or not."""
         self.start(orders_from="2026-01-02T00:00:00")
         done = self.shop.order(("A", 3), status="completed")
         still_open = self.shop.order(("A", 1))
         self.clock.advance(100000)
+        self.client.db.execute("DELETE FROM cursor")       # the connection starts only now
         self.shop.change(done, status="completed")
-        self.shop.change(still_open, status="processing")
         self.go()
-        self.assertEqual((self.order(done)["state"], self.client.free("A")), ("OLD", 5))
+        self.assertEqual((self.order(done)["state"], self.order(still_open)["state"]), ("OLD", "MANUAL"))
+        self.assertEqual((self.client.free("A"), self.stock("A")), (4, 4))
         self.alerted(f"order {still_open['id']}: open since before the connection")
 
     def test_refund_before_the_first_reading(self):
@@ -445,7 +446,7 @@ class Orders(ShopCase):
 
     def test_comparison_finds_an_order_that_reading_missed(self):
         order = self.shop.order(("A", 1))
-        self.client.db.execute("INSERT INTO cursor VALUES(1, '2026-06-01T00:00:00')")
+        self.client.db.execute("INSERT OR REPLACE INTO cursor VALUES(1, '2026-06-01T00:00:00')")
         self.go()
         self.assertIsNone(self.order(order))
         self.client.reconcile()
@@ -474,6 +475,143 @@ class Orders(ShopCase):
                 self.go()
                 self.assertEqual(order["status"], "completed")
                 self.assertSame()
+
+    # --- found by the second review ---
+
+    def count(self, text):
+        return sum(text in a for a in self.client.alerts())
+
+    def test_payment_after_we_cancelled(self):
+        order = self.shop.order(("A", 1), status="on-hold")
+        self.go()
+        self.client.cancel(self.order(order)["id"])
+        self.shop.change(order, status="processing", date_paid_gmt="2026-01-02T00:00:00")
+        self.go()
+        self.assertEqual(order["status"], "cancelled")
+        self.alerted("the payment arrived after we had cancelled")
+
+    def test_second_shortage_is_said_again(self):
+        order = self.shop.order(("A", 5))
+        self.client.put_item("A", on_hand=1)
+        self.go()
+        self.client.put_item("A", on_hand=10)
+        self.client.settle_order(self.order(order)["id"], {"A": 5})
+        self.go()
+        self.assertEqual(self.order(order)["state"], "NEW")
+        before = self.count("not enough A")
+        self.client.put_item("A", on_hand=2)
+        self.go()
+        self.assertEqual((self.order(order)["state"], self.count("not enough A")), ("MANUAL", before + 1))
+
+    def test_refused_key_is_said_again(self):
+        good = self.shop.auth
+        for times in (1, 2):
+            self.shop.auth = "changed"
+            self.go()
+            self.shop.auth = good
+            self.go()
+            self.assertEqual(self.count("refuses our key"), times)
+
+    def test_a_person_cannot_settle_with_nonsense(self):
+        order = self.shop.order(("A", 1), ("XYZ", 1))
+        self.go()
+        number = self.order(order)["id"]
+        for lines in ({"XYZ": 1}, {"AA": 1}, {"A": -1}, {"A": 1.5}, {"A": 2}, {"B": 1}):
+            with self.subTest(lines), self.assertRaises(ValueError):
+                self.client.settle_order(number, lines)
+        self.client.settle_order(number, {"A": 1, "B": 1}, more_than_ordered=True)
+        self.client.ship(number)
+        self.assertEqual((self.client.free("A"), self.client.free("B")), (4, 4))
+
+    def test_price_typed_in_the_shop_is_not_our_offer(self):
+        for typed in ("10.00", "90.00"):
+            with self.subTest(typed):
+                self.start()
+                self.clock.advance(4000)
+                self.product("A")["regular_price"] = typed
+                orders = [self.shop.order(("A", 1))]
+                self.go()
+                self.product("A")["regular_price"] = typed
+                orders.append(self.shop.order(("A", 1)))
+                self.go()
+                self.assertEqual([self.order(o)["state"] for o in orders], ["MANUAL"] * 2)
+                self.assertEqual(self.product("A")["regular_price"], "100.00")
+                self.assertEqual(self.count("the shop had another price"), 2)
+
+    def test_both_prices_of_a_dated_sale(self):
+        self.client.put_item("A", sale="80", sale_from="2026-01-02T00:00:00", sale_to="2026-01-03T00:00:00")
+        self.go()
+        for hour, price, state in ((2, "100", "NEW"), (2, "80", "MANUAL"), (30, "80", "NEW"), (30, "100", "MANUAL"),
+                                   (72, "80", "MANUAL"), (72, "100", "NEW")):
+            with self.subTest(hour=hour, price=price):
+                self.clock.now = hour * 3600
+                order = self.shop.order(("B", 1), ("A", 1, price))
+                self.client.put_item("A", on_hand=50)
+                self.client.put_item("B", on_hand=50)
+                self.go(1, 0)
+                self.assertEqual(self.order(order)["state"], state)
+
+    def test_old_price_counts_until_the_new_one_arrived(self):
+        self.client.put_item("A", regular="110")
+        self.shop.fail("lost_request", "POST", "products/batch")
+        self.client.run_once()
+        self.clock.advance(5000)
+        old = self.shop.order(("A", 1))
+        self.clock.advance(1)
+        self.go()
+        self.assertEqual((self.order(old)["total"], self.order(old)["state"]), ("100.00", "NEW"))
+        self.assertEqual(self.product("A")["regular_price"], "110.00")
+
+    def test_price_whose_answer_was_lost_counts(self):
+        self.client.put_item("A", regular="110")
+        self.shop.fail("lost_response", "POST", "products/batch")
+        self.client.run_once()
+        self.clock.advance(5000)
+        order = self.shop.order(("A", 1))
+        self.go()
+        self.assertEqual((self.order(order)["total"], self.order(order)["state"]), ("110.00", "NEW"))
+
+    def test_reused_number_that_starts_as_pending(self):
+        old = self.shop.order(("A", 1))
+        self.go()
+        del self.shop.orders[old["id"]]
+        self.shop.next_id = old["id"] - 1
+        new = self.shop.order(("B", 1), status="pending")
+        self.go()
+        self.shop.change(new, status="processing")
+        self.go()
+        self.assertEqual(self.order(new)["state"], "MANUAL")
+
+    def test_cancelled_and_back_with_the_same_content(self):
+        order = self.shop.order(("A", 1))
+        self.go()
+        self.shop.change(order, status="cancelled")
+        self.go()
+        self.shop.change(order, status="processing")
+        self.go()
+        self.assertEqual(self.order(order)["state"], "MANUAL")
+        self.alerted("came back after its reservation was released")
+        self.shop.change(order, status="on-hold")          # still a matter for the person
+        self.go()
+        self.assertEqual(self.order(order)["state"], "MANUAL")
+
+    def test_negative_quantity_never_adds_stock(self):
+        order = self.shop.order(("A", 1), ("B", -3, "-300.00"))
+        self.go()
+        self.assertEqual((self.order(order)["state"], self.client.free("B")), ("MANUAL", 5))
+
+    def test_vat_on_delivery(self):
+        for vat, state in (("6.00", "NEW"), ("0.00", "MANUAL"), ("600.00", "MANUAL")):
+            with self.subTest(vat):
+                self.start([], shop_adds_vat=True, shipping_item="DELIVERY")
+                product = self.shop.product("A", regular_price="120.00")
+                self.client.put_item("A", regular="120.00", on_hand=5)
+                self.go()
+                order = self.shop._save_order(None, {
+                    "status": "processing", "shipping_total": "30.00", "shipping_tax": vat, "line_items": [
+                        {"product_id": product["id"], "quantity": 1, "total": "100.00", "total_tax": "20.00"}]})
+                self.go()
+                self.assertEqual(self.order(order)["state"], state)
 
     def test_only_loopback(self):
         for url in ("https://127.0.0.1:1", "http://localhost:1", "http://example.com", "http://u@127.0.0.1:1"):

@@ -176,9 +176,9 @@ class ShopCase(unittest.TestCase):
                 wanted |= c.price_body(item)
             bad += [f"{item['sku']} {k}: shop {product[k]}, ERP {v}" for k, v in wanted.items()
                     if differs(product, {k: v})]
-        for item in c.rows("SELECT * FROM items i JOIN links l ON l.sku=i.sku WHERE web=0"):
-            if self.shop.products[item["remote_id"]]["status"] == "publish":
-                bad.append(f"{item['sku']} is not for the web, but public")
+        hidden = {r["sku"] for r in c.rows("SELECT sku FROM items WHERE web=0")}
+        bad += [f"{p['sku']} is not for the web, but public" for p in self.shop.products.values()
+                if p["sku"] in hidden and p["status"] == "publish"]
         return bad
 
     def assertSame(self):

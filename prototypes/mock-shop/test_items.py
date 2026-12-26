@@ -310,6 +310,90 @@ class Items(ShopCase):
             self.start(orders_from=None)
         self.settings["orders_from"] = "2026-01-01T00:00:00"
 
+    # --- found by the second review ---
+
+    def count(self, text):
+        return sum(text in a for a in self.client.alerts())
+
+    def test_a_problem_that_returns_is_said_again(self):
+        for times in (1, 2):
+            self.client.put_item("A", regular="0")
+            self.go()
+            self.client.put_item("A", regular="100")
+            self.go()
+            self.client.put_item("A", regular="200")
+            self.go()
+            self.client.put_item("A", regular="100")
+            self.go()
+            self.assertEqual((self.count("no valid price"), self.count("needs a person")), (times, times))
+
+    def test_the_brake_speaks_every_time(self):
+        self.start([(f"S{n}", 3) for n in range(30)])
+        for times in (1, 2):
+            for stock in (0, 3):
+                for n in range(30):
+                    self.client.put_item(f"S{n}", on_hand=stock)
+                self.go()
+            self.assertEqual(self.count("would disappear at once"), times)
+
+    def test_public_but_not_for_the_web(self):
+        product = self.shop.product("W", regular_price="1.00")
+        self.client.put_item("W", web=0)
+        self.go()
+        self.client.reconcile()
+        self.go()
+        self.assertEqual(product["status"], "private")
+        self.assertSame()
+
+    def test_second_product_with_a_linked_code(self):
+        self.shop.products[999] = {**self.product("A"), "id": 999}
+        self.client.reconcile()
+        self.alerted("item A: the shop has it 2 times")
+
+    def test_an_approval_is_not_for_later(self):
+        self.client.put_item("A", regular="40")
+        self.go()
+        self.client.approve_price("A")
+        self.go()
+        for price in ("55", "80", "100"):
+            self.client.put_item("A", regular=price)
+            self.go()
+        self.client.put_item("A", regular="40")
+        self.go()
+        self.assertEqual(self.product("A")["regular_price"], "100.00")
+
+    def test_a_sale_that_is_over_is_not_sent_again(self):
+        self.client.put_item("A", sale="80", sale_to="2026-01-02T00:00:00")
+        self.go()
+        self.clock.advance(200000)
+        self.product("A").update(sale_price="", date_on_sale_to_gmt=None)
+        self.assertEqual(self.client.reconcile(), 0)
+
+    def test_unreadable_price_in_the_shop(self):
+        self.product("A")["regular_price"] = "abc"
+        self.client.put_item("A", on_hand=1)
+        self.client.put_item("B", on_hand=1)
+        self.go()
+        self.assertEqual((self.product("A")["regular_price"], self.stock("B")), ("100.00", 1))
+
+    def test_shop_that_stores_something_else(self):
+        save = self.shop._save_product
+        self.shop._save_product = lambda row, body: save(row, {**body, "regular_price": "99.00"})
+        self.client.put_item("A", on_hand=1)
+        self.go(1)
+        self.alerted("item A: the shop stored something else")
+
+    def test_product_the_erp_does_not_know(self):
+        self.shop.product("GHOST", regular_price="5.00")
+        self.client.reconcile()
+        self.alerted("code 'ghost' is unknown to the ERP")
+
+    def test_selling_below_zero_is_switched_off(self):
+        self.product("A")["backorders"] = "yes"
+        self.assertEqual(self.client.reconcile(), 1)
+        self.go()
+        self.assertEqual(self.product("A")["backorders"], "no")
+
     def test_broken_client_that_does_not_publish_after_an_order_is_caught(self):
         self.start(client_class=StockFirst)
         self.client.put_item("A", on_hand=6)
