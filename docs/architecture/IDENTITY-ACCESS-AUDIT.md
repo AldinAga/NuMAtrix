@@ -120,11 +120,11 @@ The owner's answers of 2026-12-26: one person in a shop may not approve a refund
 | Step | Who |
 |---|---|
 | Discount up to 5% | Shop manager, retail manager, without a request (owner, 2026-12-26) |
-| Discount by contract value, as published on the web site | Nobody: the system calculates it from the value, so no request (`HYPOTHESIS`) |
+| Discount by contract value, as published on the web site; **only in the Belgrade shops** (owner, 2026-12-26) | Nobody: the system calculates it from the value, so no request (`HYPOTHESIS`) |
 | Larger discount, or by anybody else | Request to the director or a deputy |
 | Refund, any amount | Request to the director or a deputy |
 
-The published discount, as read on [the site](https://numanovic.com/korisnicki-servis/) on 2026-12-26 (`REPORTED`): over 300,000 RSD 3%, over 600,000 RSD 5%, over 900,000 RSD 7%. The site's terms of use say that discounts do not add up unless stated otherwise (`REPORTED`). So the system applies the larger one, and giving both is a request to the director or a deputy (`HYPOTHESIS`: that the same holds for contracts made in a shop). The percentages and limits are settings of the company, not program code.
+The published discount, as read on [the site](https://numanovic.com/korisnicki-servis/) on 2026-12-26 (`REPORTED`): over 300,000 RSD 3%, over 600,000 RSD 5%, over 900,000 RSD 7%. It applies only in the Belgrade shops, and **discounts do not add up** (owner, 2026-12-26). An approval cannot combine them either. Where both are possible, the system applies the larger one (`PROPOSED`). The percentages, limits and shops are settings of the company, not program code.
 
 The request carries the receipt or order, items, amount, reason and the person asking. The director or deputy sees it on their own computer or telephone and approves or refuses that exact content. **Without a link between shop and centre** the request is made by telephone. The approver reads out a one-time code that is bound to the shop, document and amount, and the shop node checks it (`PROPOSED`, not tested). If nobody can be reached, the refund or discount waits; the sale at the full price does not.
 

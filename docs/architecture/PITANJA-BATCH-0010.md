@@ -10,7 +10,7 @@ BATCH-0010, 26.12.2026. **Odgovore administratora o sadašnjem stanju slati u pr
 2. **Zarade vide** obračun zarada, direktor i zamenici direktora. Vlasnik svakom korisniku uključuje i isključuje dozvole, kao paket ili pojedinačno.
 3. **Niko u radnji ne odobrava sam** povraćaj ili popust, već šalje upit direktoru ili zameniku. Popust do 5 % daju šef salona i menadžer maloprodaje bez upita, a veći ide kao upit.
 
-Popust po vrednosti ugovora sa sajta (preko 300.000 RSD 3 %, preko 600.000 RSD 5 %, preko 900.000 RSD 7 %) program računa sam, pa je tumačenje da ne traži upit. Prema uslovima korišćenja sajta popusti se ne sabiraju, osim ako je drugačije navedeno. Zato važi veći, a oba zajedno samo uz upit. Tumačenje da svaki povraćaj ide direktoru ili zameniku potvrđuje vlasnik.
+Popust po vrednosti ugovora sa sajta (preko 300.000 RSD 3 %, preko 600.000 RSD 5 %, preko 900.000 RSD 7 %) važi samo u beogradskim salonima (vlasnik, 26.12.2026). Program ga računa sam, pa je tumačenje da ne traži upit. Popusti se ne sabiraju (vlasnik, 26.12.2026), ni uz upit. Predlog: kada su moguća oba, važi veći. Tumačenje da svaki povraćaj ide direktoru ili zameniku potvrđuje vlasnik.
 
 | # | Pitanje | Prihvaćen odgovor |
 |---|---|---|
