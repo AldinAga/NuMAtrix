@@ -57,6 +57,8 @@ public sealed class StockModel(DailyWork daily) : Model
             daily.OpenCard(row.Item);
     }
 
+    public Visibility SellVisibility => ShowWhen(daily.Store.May("sale.create"));
+
     public void Sell()
     {
         if (SelectedRow is not { } row)
@@ -111,6 +113,9 @@ public sealed class CardModel : Model
     public string Name => _item.Name;
     public string Facts => $"{_item.Code} · {_item.Group} · {_daily[_item.Service ? "find.service" : _item.Produced ? "card.made" : "card.bought"]}";
     public string Price => Numbers.Money(_item.Price);
+    public string Cost => Numbers.Money(_item.Cost);
+    public Visibility CostVisibility => ShowWhen(!_item.Service && _daily.Store.May("price.purchase.read"));
+    public Visibility SellVisibility => ShowWhen(_daily.Store.May("sale.create"));
     public Visibility GoodsVisibility => ShowWhen(!_item.Service);
     public Visibility ServiceVisibility => ShowWhen(_item.Service);
     public string OnHand => Numbers.Quantity(_daily.Store.Stock(_item).OnHand);

@@ -26,7 +26,7 @@ public enum CostKind { Lodging, Ticket, Toll, Fuel, Other }
 
 /// <param name="Document">The receipt that proves the cost.</param>
 public sealed record TravelCost(CostKind Kind, string Document, decimal Amount);
-public sealed record Settlement(DateOnly Date, DateTime Left, DateTime Came, IReadOnlyList<TravelCost> Costs, string Report);
+public sealed record TripSettlement(DateOnly Date, DateTime Left, DateTime Came, IReadOnlyList<TravelCost> Costs, string Report);
 /// <param name="Start">Kilometres on the meter.</param>
 public sealed record Drive(string Route, DateTime Left, DateTime Came, int Start, int End, string Stops)
 {
@@ -53,7 +53,7 @@ public sealed class BusinessTrip(string number, DateOnly date, TripPlan plan) : 
     public TripPlan Plan => plan;
     public override DateTime Leaves => plan.Leaves;
     public TravelState State { get; internal set; }
-    public Settlement? Settlement { get; internal set; }
+    public TripSettlement? Settlement { get; internal set; }
     public override bool Open => State is TravelState.Waiting or TravelState.Approved or TravelState.Settled;
 }
 
@@ -96,8 +96,8 @@ public sealed class TravelDesk(Func<DateOnly> today)
     }
 
     public decimal PerDiemAmount(TimeSpan trip) => Math.Round(PerDiems(trip) * Rules.PerDiem, 2, MidpointRounding.AwayFromZero);
-    public decimal PerDiemAmount(Settlement s) => PerDiemAmount(s.Came - s.Left);
-    public decimal Total(Settlement s) => PerDiemAmount(s) + s.Costs.Sum(c => c.Amount);
+    public decimal PerDiemAmount(TripSettlement s) => PerDiemAmount(s.Came - s.Left);
+    public decimal Total(TripSettlement s) => PerDiemAmount(s) + s.Costs.Sum(c => c.Amount);
     /// <summary>Negative when the traveller gives money back.</summary>
     public decimal ToPay(BusinessTrip trip) => trip.Settlement is { } s ? Total(s) - trip.Plan.Advance : 0;
     public DateOnly SettleBy(BusinessTrip trip) => DateOnly.FromDateTime(trip.Settlement?.Came ?? trip.Plan.Returns).AddDays(Rules.SettleDays);

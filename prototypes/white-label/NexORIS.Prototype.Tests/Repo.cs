@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using NexORIS.Core;
 
 namespace NexORIS.Prototype.Tests;
 
@@ -8,6 +9,7 @@ internal static class Repo
     public static string Assets => Path.Combine(Root, "assets/branding");
 
     public static JsonObject Json(string path) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(Root, path)))!;
+    public static PermissionCatalog Permissions => PermissionCatalog.Load(Path.Combine(Root, "config/defaults/permissions.json"));
     public static JsonObject BrandDefaults => Json("config/defaults/branding.json");
     public static JsonObject Numatrix => Json("config/company-profiles/numanovic/branding.json");
 

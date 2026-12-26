@@ -4,7 +4,7 @@ namespace NexORIS.Prototype.Tests;
 
 public class TravelTests
 {
-    private readonly TravelDesk _desk = DemoCompany.Create().Travel;
+    private readonly TravelDesk _desk = DemoCompany.Create(Repo.Permissions).Travel;
     private static readonly DateTime Now = new(2026, 12, 26, 7, 0, 0);
 
     private TripPlan Plan(double hours = 13, decimal estimate = 0, decimal advance = 0, Lodging lodging = Lodging.None) =>

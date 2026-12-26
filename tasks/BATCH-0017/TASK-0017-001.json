@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0017-001",
+  "title": "Rules for permissions, discounts and delivery in the demo company",
+  "batch": "BATCH-0017",
+  "parent": "BATCH-0017",
+  "agent": "csharp-dotnet-specialist",
+  "objective": "Hold the answers of the owner as rules that the screens cannot go around.",
+  "business_context": "On 2026-12-26 the owner answered the questions on discounts, delivery, permissions and report recipients.",
+  "inputs": [
+    "Owner, 2026-12-26: answers 3, 4 and 7 to 10, and the limit of 5 %",
+    "https://numanovic.com/korisnicki-servis/ and https://numanovic.com/uslovi-koriscenja/, read on 2026-12-26"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Core/Access.cs",
+    "prototypes/white-label/NexORIS.Demo/",
+    "prototypes/white-label/NexORIS.Prototype.Tests/"
+  ],
+  "dependencies": [],
+  "expected_output": "prototypes/white-label/NexORIS.Core/Access.cs",
+  "acceptance_criteria": [
+    "Every action asks for the permission of the person, not only the screen",
+    "An approval holds once and for exactly the approved lines",
+    "Percents and steps are data of the company, not code"
+  ],
+  "required_tests": [
+    "AccessTests",
+    "StoreTests"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "NexORIS.Prototype.Tests: 214 of 214",
+    "independent-code-reviewer rejected the first version and accepted the second; three smaller findings of the second round were fixed and tested without a third"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "An approval has no expiry and no customer",
+    "Refunds have a permission but no screen"
+  ]
+}

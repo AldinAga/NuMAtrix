@@ -54,7 +54,8 @@ public partial class MainWindow : Window
     private void Update()
     {
         foreach (var item in Navigation.Children.OfType<RadioButton>())
-            item.IsChecked = (string)item.Tag == _shell.Page;
+            (item.IsChecked, item.Visibility) = ((string)item.Tag == _shell.Page, _shell.Allows((string)item.Tag) ? Visibility.Visible : Visibility.Collapsed);
+        Administration.Visibility = _shell.Allows("users") || _shell.Allows("recipients") ? Visibility.Visible : Visibility.Collapsed;
         foreach (FrameworkElement page in Pages.Children)
             page.Visibility = (string)page.Tag == _shell.Page ? Visibility.Visible : Visibility.Collapsed;
 
@@ -104,6 +105,19 @@ public partial class MainWindow : Window
     {
         if (_shell.SelectedRow is { } row)
             Clipboard.SetText(row.Reason);
+    }
+
+    internal void ChooseUser(object sender, RoutedEventArgs e)
+    {
+        var menu = UserButton.ContextMenu!;
+        menu.Items.Clear();
+        foreach (var user in _shell.Daily.Store.Access.Users)
+        {
+            var item = new MenuItem { Header = _shell.DeskOf(user), IsEnabled = user.Active };
+            item.Click += (_, _) => _shell.SignIn(user.Id);
+            menu.Items.Add(item);
+        }
+        (menu.PlacementTarget, menu.Placement, menu.IsOpen) = (UserButton, PlacementMode.Bottom, true);
     }
 
     internal void OpenMenu(object sender, RoutedEventArgs e)

@@ -58,7 +58,7 @@ Ne blokira Discovery. Dodato u BATCH-0003.
 | U-33 | Moduli potrebni firmi NUMANOVIĆ i njihov redosled | Prototip prikazuje sve |
 | U-34 | Šta novi Zakon o zaštiti potrošača, koji se prema Paragrafu primenjuje od 2.8.2026, traži od programa i od teksta ugovora | Primer reklamacionog lista, bez dizajna modula |
 | U-35 | Koje od [37 vrsta dokumenata](docs/branding/DOCUMENT-CATALOG.md) firma stvarno koristi i šta na njima nedostaje. Putni nalozi se koriste (vlasnik, 23.12.2026) | Spisak je izveden iz ACIS šeme |
-| U-36 | Pravila prodaje u radnji: prodaja u minus, isporuka pre pune uplate, popusti, obavezan avans, roba koju kupac odmah nosi. [Osam pitanja](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene). Dodato u BATCH-0009 | Prototip upozorava, ali ništa ne zabranjuje |
+| U-36 | Prodaja u radnji: da li je avans obavezan već pri prijemu narudžbine, vodi li se roba koju kupac odmah nosi kao narudžbina, stvarne šifre objekata i šta nedostaje na ekranima. Prodaja u minus, isporuka pre pune uplate, popusti i nabavna cena rešeni su odgovorima vlasnika od 26.12.2026. [Pitanja](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene) | Avans nije obavezan pri prijemu, ali bez 30% roba ne kreće |
 | U-40 | Koje dnevne izveštaje ACIS danas šalje i koje od njih neko stvarno čita. Ko ih u novom sistemu dobija i kada više nije otvoreno: vlasnik to unosi sam u podešavanjima (odgovor od 26.12.2026). Deo odgovora je možda u tabeli `POSLAT_MAIL` na kopiji baze | Prototip ima ugovore, pazar i zbirni pregled; robni izveštaj je samo opisan |
 | U-41 | Kada je dan u prodavnici zaključen, i da li ispravka posle slanja traži novi izveštaj | Čeka se do 60 minuta, zatim ide privremeni izveštaj |
 | U-42 | Računovođa i vlasnik: storno, povraćaj unet sa plusom, više prodavaca na ugovoru, usluga prevoza među artiklima, zaokruživanje, dozvoljeno odstupanje PDV-a, bonovi i avansi u pazaru ([opis](docs/integrations/daily-reports/REPORTS.md)) | Pravila su predlog i označena su kao takva |
@@ -89,3 +89,9 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | U-62 | Koji magacin, koje radnje i koja cena važe za sajt; izložbeni komadi | Prikaz „dostupno / proverite", bez broja komada |
 | U-63 | Rešeno 26.12.2026: vlasnik kaže da je šifra na sajtu ista kao u ACIS-u | Povezivanje po šifri; pre prvog upisa ipak poređenje |
 | U-64 | Pravnik: precrtana cena po članu 37 Zakona o trgovini, čuvanje podataka kupca sa sajta | ERP pamti istoriju ponuđenih cena |
+
+## Iz paketa 0017
+
+| ID | Pitanje | Dok ne stigne odgovor |
+|---|---|---|
+| U-80 | Popusti: važi li količinski popust sa sajta u svim salonima ili samo u Beogradu, sabira li se sa popustom šefa salona, računa li se prag sa uslugama i koliko dugo važi odobren popust. [Pitanja 9 do 12](docs/ux/SVAKODNEVNI-RAD.md#pitanja-za-vlasnika-i-zaposlene) | Važi svuda, ne sabira se, bez usluga, odobrenje nema rok |

@@ -185,3 +185,12 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0016-001](BATCH-0016/TASK-0016-001.json) | Rules for travel orders in memory | csharp-dotnet-specialist | independent-code-reviewer | legal-compliance-specialist | MEDIUM | ACCEPTED |
 | [TASK-0016-002](BATCH-0016/TASK-0016-002.json) | Travel orders screen and papers | wpf-desktop-specialist | independent-code-reviewer |  | LOW | ACCEPTED |
 | [TASK-0016-003](BATCH-0016/TASK-0016-003.json) | Guide, sources and questions for travel orders | ux-ui-director | legal-compliance-specialist |  | LOW | ACCEPTED |
+
+## BATCH-0017
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0017-001](BATCH-0017/TASK-0017-001.json) | Rules for permissions, discounts and delivery in the demo company | csharp-dotnet-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0017-002](BATCH-0017/TASK-0017-002.json) | Screens for requests, users and permissions, and report recipients | wpf-desktop-specialist | independent-code-reviewer |  | MEDIUM | ACCEPTED |
+| [TASK-0017-003](BATCH-0017/TASK-0017-003.json) | Report of the batch | documentation-agent | knowledge-curator |  | LOW | REVIEW |
+| [TASK-0017-004](BATCH-0017/TASK-0017-004.json) | Catalogue of permissions and packages | company-configuration-specialist | independent-code-reviewer |  | LOW | ACCEPTED |

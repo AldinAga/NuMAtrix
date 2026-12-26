@@ -1,0 +1,44 @@
+{
+  "id": "TASK-0017-002",
+  "title": "Screens for requests, users and permissions, and report recipients",
+  "batch": "BATCH-0017",
+  "parent": "BATCH-0017",
+  "agent": "wpf-desktop-specialist",
+  "objective": "Let the owner switch permissions and enter report recipients, and let the director answer discount requests.",
+  "business_context": "On 2026-12-26 the owner answered the questions on discounts, delivery, permissions and report recipients.",
+  "inputs": [
+    "TASK-0017-001",
+    "ReportRecipients.cs of BATCH-0015 (PR 18)"
+  ],
+  "allowed_files": [
+    "prototypes/white-label/NexORIS.Desktop/",
+    "prototypes/white-label/NexORIS.Desktop.Tests/",
+    "prototypes/white-label/README.md"
+  ],
+  "dependencies": [
+    "TASK-0017-001"
+  ],
+  "expected_output": "prototypes/white-label/NexORIS.Desktop/Daily/UsersView.xaml",
+  "acceptance_criteria": [
+    "A page or document that a person may not see cannot be opened",
+    "A switch works at once and keeps the keyboard",
+    "Text is complete and readable in both brands, themes and languages, also at 1024 x 700"
+  ],
+  "required_tests": [
+    "DailyTests",
+    "ScreenTests",
+    "BehaviorTests"
+  ],
+  "risk": "MEDIUM",
+  "status": "ACCEPTED",
+  "evidence": [
+    "The work was done by the main session; the agent itself was not started",
+    "DailyTests 31 of 31, ScreenTests 22 of 22, BehaviorTests 63 of 63, on Wine",
+    "independent-code-reviewer rejected the first version and accepted the second; three smaller findings of the second round were fixed and tested without a third"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": null,
+  "known_limitations": [
+    "The person is changed without a password, on purpose"
+  ]
+}
