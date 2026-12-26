@@ -141,7 +141,10 @@ public class RecipientTests
         bench.Dispatcher().Tick(At(21, 20, 30));
         Assert.StartsWith("b@", Assert.Single(Sent(bench)));
         Assert.DoesNotContain(bench.Store.Deliveries(), d => d.Recipient.Contains("example.com"));
-        Assert.Contains("adresa ne može", Assert.Single(bench.Dispatcher().Problems(At(21, 21))));
+        var problems = bench.Dispatcher().Problems(At(21, 21));
+        Assert.Equal(2, problems.Count);
+        Assert.Contains("adresa ne može", problems[0]);
+        Assert.Contains("broj dana: 1", problems[1]);
     }
 
     [Fact]
