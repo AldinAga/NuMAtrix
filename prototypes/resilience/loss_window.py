@@ -102,7 +102,7 @@ def archive_only(base):
     writer, died = write_then_die(site, 13)
     begin = time.monotonic()
     ok = site.recover("recovery_target_timeline='latest'")
-    print(f"1. nightly copy + log archive every 5 s: {lost(writer, SECOND, died) if ok else 'DID NOT START'}; restored in {time.monotonic() - begin:.1f} s")
+    print(f"1. nightly copy + log archive at least every 5 s: {lost(writer, SECOND, died) if ok else 'DID NOT START'}; restored in {time.monotonic() - begin:.1f} s")
     site.close()
 
 
@@ -134,9 +134,10 @@ def sync_standby(base):
     site.con.execute("ALTER SYSTEM SET synchronous_standby_names='*'")
     site.con.execute("SELECT pg_reload_conf()")
     time.sleep(0.5)
+    state = site.con.execute("SELECT sync_state FROM pg_stat_replication").fetchone()[0]
     writer, died = write_then_die(site, 4)
     pg.run(pg.BIN / "pg_ctl", "-D", site.second, "promote")
-    print(f"4. second server, synchronous: {lost(writer, SECOND, died)}")
+    print(f"4. second server, synchronous (server reported '{state}'): {lost(writer, SECOND, died)}")
     site.close()
 
     site = Site(base, "sync_alone")
@@ -158,6 +159,8 @@ def sync_standby(base):
 def mistakes_and_damage(base):
     site = Site(base, "pitr", ["archive_timeout=60"])
     good = site.base / "good"
+    site.con.execute("CREATE TABLE earlier AS SELECT g AS id, repeat('x', 100) AS text FROM generate_series(1, 5000) g")
+    file = site.con.execute("SELECT pg_relation_filepath('earlier')").fetchone()[0]
     site.base_backup(good)
     for n in range(1, 1001):
         site.con.execute("INSERT INTO sale(id) VALUES (%s)", (n,))
@@ -196,17 +199,26 @@ def mistakes_and_damage(base):
     ok = again()
     print(f"8. ONE log file missing from the archive: server {'STARTED normally' if ok else 'refused to start'}, {rows()[1] if ok else '-'} of 3 later rows present")
     ok = again(*mark)
-    print(f"9. the same file missing, recovery told to reach the mark: server {'started' if ok else 'refused to start'}")
+    reason = [l.split("FATAL:")[1].strip() for l in Path(f"{site.second}.log").read_text().splitlines() if "FATAL:" in l and "target" in l]
+    print(f"9. the same file missing, recovery told to reach the mark: server {'started' if ok else 'refused to start'} ({reason[-1] if reason else 'no reason found'})")
+    names = sorted(p.name for p in (site.base / "wal").iterdir() if len(p.name) == 24)
+    gaps = [b for a, b in zip(names, names[1:]) if int(b[16:], 16) != int(a[16:], 16) + 1]
+    print(f"   a look at the names of the archived files: {'GAP FOUND before ' + gaps[0][-4:] if gaps else 'no gap'}")
 
     pg.stop(site.second)
-    print("10. check of the copy, untouched:", pg.run(pg.BIN / "pg_verifybackup", "-n", good, check=False).stdout.strip())
-    victim = max((p for p in (good / "base").rglob("*") if p.is_file()), key=lambda p: p.stat().st_size)
+    print("10. check of the copy, untouched:", pg.run(pg.BIN / "pg_verifybackup", good, check=False).stdout.strip())
+    victim = good / file
     raw = bytearray(victim.read_bytes())
     raw[len(raw) // 2] ^= 1
     victim.write_bytes(raw)
-    result = pg.run(pg.BIN / "pg_verifybackup", "-n", good, check=False)
+    result = pg.run(pg.BIN / "pg_verifybackup", good, check=False)
     print(f"11. one bit changed in the copy: pg_verifybackup {'reports it' if result.returncode else 'DOES NOT NOTICE'}; "
           f"server {'STARTS anyway' if again() else 'refuses to start'}")
+    try:
+        pg.connect(SECOND).execute("SELECT count(text) FROM earlier").fetchone()
+        print("    reading the damaged table: NO ERROR")
+    except psycopg.Error as error:
+        print("    reading the damaged table:", str(error).splitlines()[0])
     site.close()
 
 

@@ -2,72 +2,127 @@ import json
 import random
 import shutil
 import tempfile
+import threading
 import unittest
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
-from store_sync import Centre, LinkDown, Outbox, Refused, Shop
+import store_sync
+from store_sync import Centre, LinkDown, Refused, Shop
 
 D = Decimal
+KEEP = 3  # copies of the centre that may still be restored
 
 
 class Rig:
-    """Two or three shops and a centre, plus the truth: what the customers really paid and got back."""
+    """Shops and a centre, plus the truth: the receipts that the cards really signed."""
 
-    def __init__(self, shops=("A", "B"), **switches):
+    def __init__(self, shops="AB", safe_after_newest=False):
         self.dir = tempfile.TemporaryDirectory()
-        rights = {k: v for k, v in switches.items() if k == "ignore_rights"}
-        self.centre = Centre(self.path("centre"), **rights)
-        self.shops = {n: Shop(n, self.path(n), **switches) for n in shops}
-        self.truth, self.amount, self.used, self.rights = {}, {}, Counter(), rights
+        self.centre = Centre(self.path("centre"))
+        self.shops = {n: Shop(n, self.path(n)) for n in shops}
+        self.safe_after_newest = safe_after_newest
+        self.truth = {}  # event id: (shop, body)
+        self.amount, self.used, self.copies, self.count, self.old = {}, Counter(), [], 0, []
 
     def path(self, name):
         return str(Path(self.dir.name, name + ".db"))
 
+    def next(self):
+        self.count += 1
+        return self.count + 1
+
+    def card(self, shop):
+        return sum(1 for s, _ in self.truth.values() if s == shop)
+
+    # work
     def new(self, shop, amount, kind="sale"):
         right, event = self.shops[shop].new_right(kind, D(amount))
-        self.truth[event], self.amount[right] = shop, D(amount)
+        self.truth[event] = (shop, {"kind": kind, "right": right, "version": 1, "amount": str(amount)})
+        self.amount[right] = D(amount)
         return right
 
     def use(self, shop, right, amount):
-        event = self.shops[shop].use_right(right, D(amount), known_balance=self.amount[right])
-        self.truth[event] = shop
+        event = self.shops[shop].use_right(right, D(amount))
+        self.truth[event] = (shop, {"kind": "use", "right": right, "version": 0, "amount": str(amount)})
         self.used[right] += D(amount)
 
-    def restore_centre(self):
+    # copies of the centre
+    def backup(self):
+        path = self.path(f"copy{self.next()}")
+        self.centre.copy_to(path)
+        self.copies = (self.copies + [path])[-KEEP:]
+        self.centre.mark_safe(self.copies[-1 if self.safe_after_newest else 0])
+
+    def restore_centre(self, which=-1):
         self.centre.db.close()
         for suffix in ("-wal", "-shm"):
             Path(self.centre.path + suffix).unlink(missing_ok=True)
-        shutil.copy(self.path("copy"), self.centre.path)
-        self.centre = Centre(self.centre.path, **self.rights)
+        shutil.copy(self.copies[which], self.centre.path)
+        self.copies = self.copies[:which % len(self.copies) + 1]
+        self.centre = Centre(self.centre.path)
 
-    def settle(self, rounds=4):
+    # copies of a shop
+    def mirror(self, shop):
+        target = store_sync.sqlite3.connect(self.path("mirror" + shop))
+        self.shops[shop].db.backup(target)
+        target.close()
+
+    def node_dies(self, shop, check=True):
+        """The spare starts with the last mirror, which may be old."""
+        self.old.append(self.shops[shop])
+        path = self.path(f"node{self.next()}")
+        shutil.copy(self.path("mirror" + shop), path)
+        self.shops[shop] = Shop(shop, path)
+        if check:
+            self.shops[shop].start_check(self.card(shop))
+
+    def finish_takeover(self, shop):
+        """What people do: new series, contact, look up each number that no store has, then release the rights."""
+        node = self.shops[shop]
+        node.take_over(self.next())
+        self.settle()
+        for event in sorted(self.lost(), key=list(self.truth).index):
+            owner, body = self.truth[event]
+            if owner == shop:
+                node.enter_missing(event, body)
+        self.settle()
+        node.unfreeze(self.centre)
+
+    def settle(self, rounds=5):
         for _ in range(rounds):
             for shop in self.shops.values():
                 shop.sync(self.centre)
 
+    # judgement
     def lost(self):
-        arrived = {e for (e,) in self.centre.db.execute("SELECT event_id FROM inbox")}
-        return set(self.truth) - arrived
+        return set(self.truth) - {e for (e,) in self.centre.db.execute("SELECT event_id FROM inbox")}
 
     def overused(self):
         return [r for r, amount in self.amount.items() if self.used[r] > amount]
 
+    def sound(self):
+        rights = {r: D(b) for r, b in self.centre.db.execute("SELECT right_id, balance FROM rights")}
+        return not self.lost() and not self.overused() and rights == {r: a - self.used[r] for r, a in self.amount.items()}
+
     def close(self):
         self.centre.db.close()
-        for shop in self.shops.values():
+        for shop in [*self.shops.values(), *self.old]:
             shop.db.close()
         self.dir.cleanup()
 
 
-class Cases(unittest.TestCase):
+class Case(unittest.TestCase):
     def rig(self, *args, **kw):
         rig = Rig(*args, **kw)
         self.addCleanup(rig.close)
         return rig
 
-    def test_offline_sales_arrive_once_after_lost_reply(self):
+
+class Link(Case):
+    def test_lost_reply_does_not_double_anything(self):
         rig = self.rig()
         for _ in range(5):
             rig.new("A", 100)
@@ -75,175 +130,307 @@ class Cases(unittest.TestCase):
             with self.assertRaises(LinkDown):
                 rig.shops["A"].sync(rig.centre, fault)
         rig.settle()
-        self.assertEqual(rig.lost(), set())
+        self.assertTrue(rig.sound())
         self.assertEqual(rig.centre.db.execute("SELECT count(*) FROM inbox").fetchone()[0], 5)
 
-    def test_restored_centre_is_refilled_by_the_shops(self):
+    def test_gap_and_damage_stop_the_upload(self):
         rig = self.rig()
-        rig.new("A", 100)
-        rig.settle()
-        rig.centre.backup(rig.path("copy"))
         for _ in range(3):
-            rig.new("A", 50)
+            rig.new("A", 100)
+        rows = rig.shops["A"].db.execute("SELECT series, seq, event_id, body, hash FROM journal ORDER BY seq").fetchall()
+        rig.centre.receive("A", [rows[0], rows[2]])
+        self.assertEqual((len(rig.lost()), len(rig.centre.alerts("gap"))), (2, 1))
+        bad = (*rows[1][:3], rows[1][3].replace("100", "900"), rows[1][4])
+        rig.centre.receive("A", [bad])
+        self.assertEqual((len(rig.lost()), len(rig.centre.alerts("damaged"))), (2, 1))
         rig.settle()
-        rig.restore_centre()
-        self.assertEqual(len(rig.lost()), 3)
-        rig.settle()
-        self.assertEqual(rig.lost(), set())
+        self.assertTrue(rig.sound())
 
-    def test_dropping_on_receipt_loses_events_when_the_centre_is_restored(self):
-        rig = self.rig(purge_on_ack=True)
+
+class RestoredCentre(Case):
+    def history(self, **kw):
+        rig = self.rig(**kw)
+        for _ in range(4):
+            rig.new("A", 100)
+            rig.settle()
+            rig.backup()
+            rig.settle()
         rig.new("A", 100)
         rig.settle()
-        rig.centre.backup(rig.path("copy"))
-        rig.new("A", 50)
+        return rig
+
+    def test_every_kept_copy_can_be_restored(self):
+        for which in range(-KEEP, 0):
+            rig = self.history()
+            rig.restore_centre(which)
+            self.assertGreater(len(rig.lost()), 0)
+            rig.settle()
+            self.assertTrue(rig.sound(), which)
+
+    def test_deleting_after_the_newest_copy_loses_events_with_an_older_one(self):
+        rig = self.history(safe_after_newest=True)
+        rig.restore_centre(-KEEP)
+        rig.settle()
+        self.assertGreater(len(rig.lost()), 0)
+
+    def test_event_of_the_new_holder_waits_for_the_old_holder(self):
+        rig = self.rig()
+        sale = rig.new("A", 100)
+        rig.settle()
+        rig.backup()
+        rig.shops["A"].release(sale, "B")
+        rig.settle()
+        rig.use("B", sale, 100)
         rig.settle()
         rig.restore_centre()
+        rig.shops["B"].sync(rig.centre)
+        self.assertEqual((len(rig.lost()), len(rig.centre.alerts("waiting"))), (1, 1))
         rig.settle()
-        self.assertEqual(len(rig.lost()), 1)
+        self.assertTrue(rig.sound())
 
-    def test_advance_cannot_be_used_in_two_shops(self):
+    def test_right_already_passed_on_is_not_revived(self):
+        rig = self.rig("ABC")
+        x, y = rig.new("A", 100), rig.new("A", 100)
+        rig.shops["A"].release(x, "B")
+        rig.settle()
+        rig.backup()
+        rig.shops["A"].release(y, "B")
+        rig.settle()
+        rig.use("B", y, 10)
+        rig.shops["B"].release(x, "C")
+        rig.settle()
+        rig.use("C", x, 100)
+        rig.settle()
+        rig.restore_centre()
+        rig.shops["B"].sync(rig.centre)
+        with self.assertRaises(Refused):
+            rig.use("B", x, 100)
+        rig.settle()
+        self.assertTrue(rig.sound())
+
+
+class Rights(Case):
+    def test_only_the_holder_can_use_it(self):
         rig = self.rig()
         advance = rig.new("A", 100, "advance")
         rig.settle()
         with self.assertRaises(Refused):
             rig.use("B", advance, 100)
         rig.use("A", advance, 100)
-        self.assertEqual(rig.overused(), [])
+        with self.assertRaises(Refused):
+            rig.use("A", advance, 1)
 
-    def test_without_a_holder_the_advance_is_used_twice(self):
-        rig = self.rig(ignore_rights=True)
-        advance = rig.new("A", 100, "advance")
-        rig.settle()
-        rig.use("A", advance, 100)
-        rig.use("B", advance, 100)
-        self.assertEqual(rig.overused(), [advance])
-
-    def test_right_moves_to_another_shop_only_through_the_centre(self):
+    def test_move_to_another_shop(self):
         rig = self.rig()
         sale = rig.new("A", 100)
         rig.use("A", sale, 30)
         rig.shops["A"].release(sale, "B")
-        with self.assertRaises(Refused):
-            rig.use("A", sale, 10)
-        with self.assertRaises(Refused):
-            rig.use("B", sale, 10)
+        for shop in "AB":
+            with self.assertRaises(Refused):
+                rig.use(shop, sale, 10)
         rig.settle()
         with self.assertRaises(Refused):
             rig.use("B", sale, 71)
         rig.use("B", sale, 70)
         rig.settle()
-        self.assertEqual((rig.lost(), rig.overused()), (set(), []))
+        self.assertTrue(rig.sound())
 
-    def test_right_used_in_new_shop_then_centre_restored_to_before_the_move(self):
+    def test_centre_checks_holder_and_version_too(self):
+        for change in ({"version": 7}, {}):
+            rig = self.rig()
+            sale = rig.new("A", 100)
+            rig.settle()
+            sender = "A" if change else "B"
+            body = json.dumps({"kind": "use", "right": sale, "version": 1, "amount": "5", **change})
+            seq = rig.shops[sender].meta("seq") + 1
+            rig.centre.receive(sender, [(1, seq, "x", body, store_sync.digest(sender, 1, seq, "x", body))])
+            self.assertEqual(len(rig.centre.alerts("waiting")), 1)
+
+    def test_two_tills_cannot_spend_it_twice(self):
+        rig = self.rig()
+        advance = rig.new("A", 100, "advance")
+        results = []
+
+        def till():
+            shop = Shop("A", rig.path("A"))
+            try:
+                shop.use_right(advance, D(100))
+                results.append("used")
+            except Refused:
+                results.append("refused")
+            shop.db.close()
+        threads = [threading.Thread(target=till) for _ in range(6)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(sorted(results), ["refused"] * 5 + ["used"])
+
+    def test_open_fiscal_attempt_holds_the_right(self):
+        rig = self.rig()
+        sale = rig.new("A", 100)
+        shop = rig.shops["A"]
+        shop.start_use(sale, D(60))
+        for action in (lambda: shop.release(sale, "B"), lambda: shop.start_use(sale, D(10))):
+            with self.assertRaises(Refused):
+                action()
+        shop.finish_use(sale, signed=False)
+        rig.use("A", sale, 100)
+
+
+class NodeFails(Case):
+    def test_old_spare_is_stopped_by_the_card_number(self):
+        rig = self.rig()
+        rig.new("A", 100)
+        rig.mirror("A")
+        lost = rig.new("A", 200)  # never uploaded, not in the mirror
+        rig.node_dies("A")
+        with self.assertRaises(Refused):
+            rig.new("A", 1)
+        rig.finish_takeover("A")
+        rig.new("A", 300)
+        rig.use("A", lost, 200)
+        rig.settle()
+        self.assertTrue(rig.sound())
+
+    def test_new_sales_during_takeover_but_old_rights_are_frozen(self):
+        rig = self.rig()
+        own = rig.new("A", 100, "advance")
+        rig.mirror("A")
+        rig.node_dies("A")
+        rig.shops["A"].take_over(rig.next())
+        fresh = rig.new("A", 50)
+        rig.use("A", fresh, 50)
+        with self.assertRaises(Refused):
+            rig.use("A", own, 100)
+        rig.settle()
+        rig.shops["A"].unfreeze(rig.centre)
+        rig.use("A", own, 100)
+        rig.settle()
+        self.assertTrue(rig.sound())
+
+    def test_old_spare_cannot_use_a_right_that_was_passed_on(self):
         rig = self.rig()
         sale = rig.new("A", 100)
         rig.settle()
-        rig.centre.backup(rig.path("copy"))
+        rig.mirror("A")
         rig.shops["A"].release(sale, "B")
         rig.settle()
         rig.use("B", sale, 100)
+        rig.node_dies("A")  # no receipt is missing, so the card shows nothing
+        rig.shops["A"].take_over(rig.next())
+        with self.assertRaises(Refused):
+            rig.use("A", sale, 100)
         rig.settle()
-        rig.restore_centre()
-        rig.shops["B"].sync(rig.centre)  # B comes back first: its event must wait, not be refused for good
-        self.assertEqual(len(rig.lost()), 1)
+        rig.shops["A"].unfreeze(rig.centre)
+        with self.assertRaises(Refused):
+            rig.use("A", sale, 100)
+        self.assertTrue(rig.sound())
+
+    def test_received_right_used_just_before_the_failure(self):
+        rig = self.rig()
+        sale = rig.new("A", 100)
+        rig.shops["A"].release(sale, "B")
         rig.settle()
-        self.assertEqual((rig.lost(), rig.overused()), (set(), []))
+        rig.mirror("B")
+        rig.use("B", sale, 100)  # neither uploaded nor mirrored
+        rig.node_dies("B")
+        rig.finish_takeover("B")
         with self.assertRaises(Refused):
             rig.use("B", sale, 1)
+        self.assertTrue(rig.sound())
 
-    def test_shop_restored_from_old_copy_is_blocked_and_never_reuses_a_number(self):
+    def test_open_attempt_survives_the_takeover(self):
         rig = self.rig()
-        rig.new("A", 100)
-        rig.settle()
-        shop = rig.shops["A"]
-        shop.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        shutil.copy(shop.path, rig.path("old"))
-        rig.new("A", 200)
-        rig.settle()
-        old = Shop("A", rig.path("old"))
-        self.addCleanup(old.db.close)
+        sale = rig.new("A", 100)
+        rig.shops["A"].start_use(sale, D(60))
+        rig.mirror("A")
+        rig.node_dies("A")
+        rig.finish_takeover("A")
         with self.assertRaises(Refused):
-            old.sync(rig.centre)
-        with self.assertRaises(Refused):
-            old.new_right("sale", D(1))
-        old.adopt_new_epoch(rig.centre)
-        old.new_right("sale", D(300))
-        old.sync(rig.centre)
-        numbers = [json.loads(b)["number"] for (b,) in rig.centre.db.execute("SELECT body FROM inbox")]
-        self.assertEqual(len(numbers), len(set(numbers)))
-        self.assertEqual(len(numbers), 3)
+            rig.use("A", sale, 60)
 
-    def test_old_copy_that_sold_offline_is_noticed_not_merged(self):
+    def test_skipped_takeover_is_noticed_at_contact_and_the_sales_still_arrive(self):
+        """Somebody starts an old copy without the check. The damage is limited and visible, not prevented."""
         rig = self.rig()
-        rig.new("A", 100)
+        advance = rig.new("A", 100, "advance")
         rig.settle()
-        shop = rig.shops["A"]
-        shop.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        shutil.copy(shop.path, rig.path("old"))
-        rig.new("A", 200)
+        rig.mirror("A")
+        rig.use("A", advance, 100)
         rig.settle()
-        old = Shop("A", rig.path("old"))
-        self.addCleanup(old.db.close)
-        old.new_right("sale", D(300))  # offline, so nobody can warn it: same number as the lost sale
+        rig.node_dies("A", check=False)
+        rig.use("A", advance, 100)
+        rig.new("A", 300)
         with self.assertRaises(Refused):
-            old.sync(rig.centre)
-        self.assertEqual(rig.centre.db.execute("SELECT count(*) FROM alerts").fetchone()[0], 1)
+            rig.shops["A"].sync(rig.centre)
+        rig.finish_takeover("A")
+        self.assertEqual(rig.lost(), set())
+        self.assertEqual(len(rig.centre.alerts("overused")), 1)
+        marks = rig.centre.db.execute("SELECT count(*), count(DISTINCT shop||series||'/'||seq) FROM inbox").fetchone()
+        self.assertEqual(marks[0], marks[1])
 
-    def test_outbox_after_restore(self):
-        for recovery in (False, True):
-            box = Outbox(recovery)
-            box.items = {"inv-1": "waiting", "inv-2": "waiting", "inv-3": "waiting"}
-            old = dict(box.items)
-            box.send_all()
-            box.restore(old, search_finds=lambda key: key == "inv-1")
-            box.send_all()
-            twice = [k for k, n in Counter(box.outside).items() if n > 1]
-            self.assertEqual(len(twice), 0 if recovery else 3)
-            self.assertEqual(box.for_person, ["inv-2", "inv-3"] if recovery else [])
 
-    def test_random_sequences(self):
+class RandomRuns(Case):
+    def test_all_rules(self):
         results = [random_run(seed) for seed in range(150)]
         self.assertEqual([seed for seed, (ok, _) in enumerate(results) if not ok], [])
-        self.assertGreater(sum(restores for _, restores in results), 100)
-
-    def test_random_sequences_notice_a_missing_rule(self):
-        for switch in ("purge_on_ack", "ignore_rights"):
-            broken = [seed for seed in range(30) if not random_run(seed, **{switch: True})[0]]
-            self.assertGreater(len(broken), 0, switch)
+        total = sum((c for _, c in results), Counter())
+        for what in ("centre restored", "node replaced", "right moved", "used after a move"):
+            self.assertGreater(total[what], 50, total)
+        print("\nrandom runs:", dict(total))
 
 
 def random_run(seed, **switches):
-    """80 random steps in three shops. True when nothing is lost, doubled or overused at the end."""
-    rng, restores = random.Random(seed), 0
-    rig = Rig(("A", "B", "C"), **switches)
+    """100 random steps in three shops, then everything is settled. A second disaster waits for the first recovery."""
+    rng, done, moved = random.Random(seed), Counter(), set()
+    rig = Rig("ABC", **switches)
     try:
-        rig.centre.backup(rig.path("copy"))
-        for _ in range(80):
-            shop = rng.choice("ABC")
-            step = rng.random()
+        rig.backup()
+        for shop in "ABC":
+            rig.mirror(shop)
+        for _ in range(100):
+            shop, step = rng.choice("ABC"), rng.random()
+            mine = [r for (r,) in rig.shops[shop].db.execute("SELECT right_id FROM held ORDER BY right_id")]
             try:
-                if step < 0.3:
+                if step < 0.2:
                     rig.new(shop, rng.randint(1, 500), rng.choice(["sale", "advance"]))
-                elif step < 0.5 and rig.amount:
-                    right = rng.choice(list(rig.amount))
-                    rig.use(shop, right, rng.randint(1, int(rig.amount[right])))
-                elif step < 0.6 and rig.amount:
-                    rig.shops[shop].release(rng.choice(list(rig.amount)), rng.choice("ABC".replace(shop, "")))
-                elif step < 0.9:
+                elif step < 0.38 and mine:
+                    right = rng.choice(mine)
+                    rig.use(shop, right, rng.randint(1, max(1, int(rig.amount[right]) // 3)))
+                    done["used after a move"] += right in moved
+                elif step < 0.42 and rig.amount:
+                    rig.use(shop, rng.choice(list(rig.amount)), 1)  # usually not the holder
+                elif step < 0.55 and mine:
+                    right = rng.choice(mine)
+                    rig.shops[shop].release(right, rng.choice("ABC".replace(shop, "")))
+                    moved.add(right)
+                    done["right moved"] += 1
+                elif step < 0.8:
                     rig.shops[shop].sync(rig.centre, rng.choice([None, None, "before_apply", "after_apply"]))
-                elif step < 0.95:
-                    rig.centre.backup(rig.path("copy"))
+                elif step < 0.87:
+                    rig.mirror(shop)
+                elif step < 0.92:
+                    rig.backup()
+                elif step < 0.96:
+                    rig.restore_centre(rng.randrange(len(rig.copies)))
+                    done["centre restored"] += 1
+                    shop = rng.choice("ABC")
+                    rig.shops[shop].sync(rig.centre)
+                    if rng.random() < 0.5 and rig.amount:
+                        try:
+                            rig.use(shop, rng.choice(list(rig.amount)), 1)
+                        except Refused:
+                            pass
+                    rig.settle()
                 else:
-                    rig.restore_centre()
-                    restores += 1
+                    rig.settle()
+                    rig.mirror(shop) if rng.random() < 0.3 else None
+                    rig.node_dies(shop)
+                    rig.finish_takeover(shop)
+                    rig.mirror(shop)
+                    done["node replaced"] += 1
             except (Refused, LinkDown):
                 pass
-        rig.settle(6)
-        balances = rig.centre.db.execute("SELECT right_id, balance FROM rights").fetchall()
-        ok = not rig.lost() and not rig.overused() and len(balances) == len(rig.amount) and all(
-            D(balance) == rig.amount[right] - rig.used[right] for right, balance in balances)
-        return ok, restores
+        rig.settle()
+        return rig.sound(), done
     finally:
         rig.close()
 

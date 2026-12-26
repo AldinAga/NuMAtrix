@@ -8,21 +8,29 @@ A. The account of the application
   change a posted document: refused: posted document cannot be changed
   delete a posted document: refused: posted document cannot be changed
   switch off the protection: refused: must be owner of table document
+  post a document without an audit row: refused: posting without an audit row
+  backdate an audit row: refused: permission denied for table audit
+  choose the transaction number of an audit row: refused: permission denied for table audit
+  write another person's name into a new audit row: ALLOWED
   change a draft: ALLOWED
 
 B. The database administrator, who can switch everything off
   untouched: no problem found
   one row changed: seals only in the database: ['seal 1 does not match its rows']; with a copy outside: ['seal 1 does not match its rows']
+  text moved from one field to the next: seals only in the database: ['seal 1 does not match its rows']; with a copy outside: ['seal 1 does not match its rows']
   one row deleted: seals only in the database: ['seal 1 does not match its rows']; with a copy outside: ['seal 1 does not match its rows']
   last block and its seal deleted: seals only in the database: NOT NOTICED; with a copy outside: ['seal 2 differs from the copy kept outside']
   row changed and all seals recalculated: seals only in the database: NOT NOTICED; with a copy outside: ['seal 1 differs from the copy kept outside', 'seal 2 differs from the copy kept outside']
+  border of a seal moved and an invented row put into the gap: seals only in the database: ['seal 2 does not continue the previous one', 'seal 2 does not match its rows']; with a copy outside: ['seal 2 does not continue the previous one', 'seal 2 does not match its rows', 'seal 2 differs from the copy kept outside']
   newest row, not sealed yet, deleted: seals only in the database: NOT NOTICED; with a copy outside: NOT NOTICED
 
 C. A row that is written early and committed late (a trap for the sealer)
-  careless sealer: ['seal 3 does not match its rows']; 12 of 13 rows sealed
-  careful sealer: no problem found; 15 of 15 rows sealed
+  careless sealer: ['seal 3 does not match its rows']; 14 of 15 rows sealed
+  careful sealer: no problem found; 17 of 17 rows sealed
+  one forgotten open transaction: after 3 more seals 3 finished rows are still unsealed
 
 D. Postings per second, 8 at once, each holding its transaction about 5 ms longer
-  no audit: 1211 (runs: 1212, 1211, 1199)
-  audit row in the same transaction: 1099 (runs: 1099, 1102, 1053)
-  audit row linked to the previous one: 152 (runs: 153, 150, 152)
+  no audit: 1195 (runs: 1195, 1191, 1218)
+  audit row in the same transaction: 1111 (runs: 1111, 1123, 1083)
+  linked to the previous row, lock taken early: 153 (runs: 152, 153, 153)
+  linked to the previous row as the last step: 1085 (runs: 1085, 1074, 1086)

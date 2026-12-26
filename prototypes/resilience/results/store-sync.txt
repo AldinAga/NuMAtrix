@@ -1,17 +1,43 @@
-test_advance_cannot_be_used_in_two_shops (test_store_sync.Cases.test_advance_cannot_be_used_in_two_shops) ... ok
-test_dropping_on_receipt_loses_events_when_the_centre_is_restored (test_store_sync.Cases.test_dropping_on_receipt_loses_events_when_the_centre_is_restored) ... ok
-test_offline_sales_arrive_once_after_lost_reply (test_store_sync.Cases.test_offline_sales_arrive_once_after_lost_reply) ... ok
-test_old_copy_that_sold_offline_is_noticed_not_merged (test_store_sync.Cases.test_old_copy_that_sold_offline_is_noticed_not_merged) ... ok
-test_outbox_after_restore (test_store_sync.Cases.test_outbox_after_restore) ... ok
-test_random_sequences (test_store_sync.Cases.test_random_sequences) ... ok
-test_random_sequences_notice_a_missing_rule (test_store_sync.Cases.test_random_sequences_notice_a_missing_rule) ... ok
-test_restored_centre_is_refilled_by_the_shops (test_store_sync.Cases.test_restored_centre_is_refilled_by_the_shops) ... ok
-test_right_moves_to_another_shop_only_through_the_centre (test_store_sync.Cases.test_right_moves_to_another_shop_only_through_the_centre) ... ok
-test_right_used_in_new_shop_then_centre_restored_to_before_the_move (test_store_sync.Cases.test_right_used_in_new_shop_then_centre_restored_to_before_the_move) ... ok
-test_shop_restored_from_old_copy_is_blocked_and_never_reuses_a_number (test_store_sync.Cases.test_shop_restored_from_old_copy_is_blocked_and_never_reuses_a_number) ... ok
-test_without_a_holder_the_advance_is_used_twice (test_store_sync.Cases.test_without_a_holder_the_advance_is_used_twice) ... ok
+test_gap_and_damage_stop_the_upload [Link] ... ok
+test_lost_reply_does_not_double_anything [Link] ... ok
+test_new_sales_during_takeover_but_old_rights_are_frozen [NodeFails] ... ok
+test_old_spare_cannot_use_a_right_that_was_passed_on [NodeFails] ... ok
+test_old_spare_is_stopped_by_the_card_number [NodeFails] ... ok
+test_open_attempt_survives_the_takeover [NodeFails] ... ok
+test_received_right_used_just_before_the_failure [NodeFails] ... ok
+test_skipped_takeover_is_noticed_at_contact_and_the_sales_still_arrive [NodeFails]
+Somebody starts an old copy without the check. The damage is limited and visible, not prevented. ... ok
+test_all_rules [RandomRuns] ... 
+random runs: {'node replaced': 588, 'right moved': 1526, 'centre restored': 629, 'used after a move': 482}
+ok
+test_deleting_after_the_newest_copy_loses_events_with_an_older_one [RestoredCentre] ... ok
+test_event_of_the_new_holder_waits_for_the_old_holder [RestoredCentre] ... ok
+test_every_kept_copy_can_be_restored [RestoredCentre] ... ok
+test_right_already_passed_on_is_not_revived [RestoredCentre] ... ok
+test_centre_checks_holder_and_version_too [Rights] ... ok
+test_move_to_another_shop [Rights] ... ok
+test_only_the_holder_can_use_it [Rights] ... ok
+test_open_fiscal_attempt_holds_the_right [Rights] ... ok
+test_two_tills_cannot_spend_it_twice [Rights] ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 4.421s
+Ran 18 tests in 12.895s
 
 OK
+
+noticed: without the rule 'a returned right is not revived'
+noticed: without the rule 'damaged events are refused'
+noticed: without the rule 'gaps are refused'
+noticed: without the rule 'centre checks the holder'
+noticed: without the rule 'centre checks the version'
+noticed: without the rule 'takeover freezes old rights'
+noticed: without the rule 'centre's list counts after takeover'
+noticed: without the rule 'open attempt holds the right'
+noticed: without the rule 'card number is checked at start'
+noticed: without the rule 'new node fetches what it lacks'
+noticed: without the rule 'work on an old copy is sent again'
+noticed: without the rule 'differing store is blocked'
+noticed: without the rule 'overuse raises an alert'
+noticed: without the rule 'balance is checked'
+noticed: without the rule 'deletion waits for the oldest copy'
+noticed: without the rule 'check and booking are one transaction'

@@ -9,10 +9,11 @@ A shop should sell when the VPN or the centre fails (R-10). Each premises needs 
 
 ## Decision
 1. All retail work of a shop goes through its node, with and without a link to the centre.
-2. The node writes a numbered journal and the centre collects it. The shop deletes an event only when it is in a checked copy outside the central server.
-3. Every fact has one writer: a shop writes its own sales, stock and held orders; the centre sends requests. The right to use an advance or refund a receipt has one holder and is moved explicitly.
-4. The node stores only what the shop needs. It is not a copy of the company database.
-5. Proposed limit without the centre: 72 hours.
+2. The node writes a numbered journal and the centre collects it. The shop deletes an event only when every copy of the centre that may still be restored contains it, and not before 90 days.
+3. Every fact has one writer: a shop writes its own sales, stock and held orders; the centre sends requests. The right to use an advance or refund a receipt has one holder and is moved explicitly. It is reserved before the request to the L-PFR and stays reserved while the outcome is open.
+4. A spare computer takes over by a fixed procedure: former node off, card numbers compared, new series, old rights frozen until the centre has everything and every receipt number is explained.
+5. The node stores only what the shop needs. It is not a copy of the company database.
+6. Proposed limit without the centre: 72 hours for new sales; work that is owed can always be finished. Without internet the L-PFR may stop earlier: 5 days by law, 48 hours in one product (`REPORTED`).
 
 ## Consequences
 - No merging of conflicting changes. A refund in another shop needs a link to the centre and a transfer of the right.
@@ -23,4 +24,4 @@ A shop should sell when the VPN or the centre fails (R-10). Each premises needs 
 Waiting; second internet line only (recommended in addition); entry by hand in the fiscal program; journal per till; full replication. See `docs/architecture/STORE-OFFLINE.md`.
 
 ## Validation
-The owner's answer to U-14, and a test on shop hardware with a pulled cable, a power cut and a replaced node, together with the L-PFR vendor's test device.
+The owner's answer to U-14, and a test on shop hardware with a pulled cable, a power cut, a node that dies during an open fiscal attempt, and a takeover by an old spare, together with the L-PFR vendor's test device.

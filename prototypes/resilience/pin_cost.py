@@ -52,7 +52,8 @@ def main():
         if guess == keyed:
             keyed_found = n
     print(f"search of PINs 0000 to 0999: {time.perf_counter() - start:.0f} s; "
-          f"without device key found: {found is not None}; with device key found: {keyed_found is not None}")
+          f"PIN found: {found is not None}. The same guesses against the value computed with a device key: "
+          f"found: {keyed_found is not None} (expected by construction: the thief lacks the key)")
 
 
 if __name__ == "__main__":
