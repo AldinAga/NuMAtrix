@@ -121,16 +121,29 @@ public class RecipientTests
         Busy(bench, At(22, 20, 30));
         bench.Users["u-1"] = ("druga@numatrix.test", false);
         bench.Dispatcher().Tick(At(22, 21));
-        bench.Dispatcher().Tick(At(23, 20, 30));
-        Assert.Contains(bench.Dispatcher().Problems(At(23, 21)), p => p.Contains("korisnik blokiran"));
-        Assert.Contains(bench.Dispatcher().Problems(At(23, 21)), p => p.Contains("nije isporučeno za druga@"));
-        // The days of the block are not sent later.
+        bench.Dispatcher().Tick(At(24, 21));
+        Assert.Contains(bench.Dispatcher().Problems(At(24, 21)), p => p.Contains("korisnik blokiran"));
+        Assert.Contains(bench.Dispatcher().Problems(At(24, 21)), p => p.Contains("nije isporučeno za druga@"));
+        // A day is given up 24 hours after its report was due; the last day still arrives.
         bench.Users["u-1"] = ("druga@numatrix.test", true);
-        bench.Dispatcher().Tick(At(24, 12));
-        Assert.Single(Sent(bench));
-        Assert.Contains(bench.Dispatcher().Problems(At(24, 12)), p => p.Contains("broj dana: 1 (prvi 23.12.2026."));
-        bench.Dispatcher().Tick(At(24, 20, 30));
-        Assert.Equal(2, Sent(bench).Length);
+        bench.Dispatcher().Tick(At(25, 12));
+        Assert.Equal("druga@numatrix.test Zbirni dnevni pregled, sve prodavnice, 24.12.2026.", Sent(bench)[1]);
+        Assert.Contains(bench.Dispatcher().Problems(At(25, 12)), p => p.Contains("broj dana: 1 (prvi 23.12.2026."));
+        bench.Dispatcher().Tick(At(25, 20, 30));
+        Assert.Equal(3, Sent(bench).Length);
+    }
+
+    [Fact]
+    public void A_message_waiting_for_an_old_address_of_a_user_is_withdrawn()
+    {
+        using var bench = new Bench();
+        bench.Users["u-1"] = ("stara@numatrix.test", true);
+        bench.Save(At(21, 9), Row("c") with { UserId = "u-1", Email = null });
+        Busy(bench, At(21, 20, 30));
+        bench.Users["u-1"] = ("nova@numatrix.test", true);
+        bench.Dispatcher().Tick(At(21, 21));
+        Assert.Empty(Sent(bench));
+        Assert.Contains("nije isporučeno za stara@", Assert.Single(bench.Dispatcher().Problems(At(21, 21))));
     }
 
     [Fact]
@@ -142,9 +155,7 @@ public class RecipientTests
         Assert.StartsWith("b@", Assert.Single(Sent(bench)));
         Assert.DoesNotContain(bench.Store.Deliveries(), d => d.Recipient.Contains("example.com"));
         var problems = bench.Dispatcher().Problems(At(21, 21));
-        Assert.Equal(2, problems.Count);
-        Assert.Contains("adresa ne može", problems[0]);
-        Assert.Contains("broj dana: 1", problems[1]);
+        Assert.Contains("adresa ne može", Assert.Single(problems));
     }
 
     [Fact]
@@ -193,6 +204,7 @@ public class RecipientTests
         bench.Source.Close("prodavnica-2", new(2026, 12, 21));
         bench.Dispatcher().Tick(At(21, 21, 50));
         Assert.DoesNotContain(Sent(bench), m => m.EndsWith("(konačno)"));
+        Assert.Contains(bench.Dispatcher().Problems(At(22, 21)), p => p.Contains("konačni izveštaj čeka da primalac dobije adresu"));
         bench.Users["u-1"] = ("prva@numatrix.test", true);
         bench.Dispatcher().Tick(At(21, 22));
         Assert.EndsWith("(konačno)", Sent(bench).Last());
@@ -237,6 +249,28 @@ public class RecipientTests
         Assert.Equal(6, bench.Mailbox.Messages.Count);
         Assert.All(bench.Mailbox.Messages, m => Assert.Contains("Izveštaj kasni", m.TextBody));
         Assert.Equal(At(21, 20, 30), bench.Store.Runs("a")[0].Due);
+    }
+
+    [Fact]
+    public void Moving_a_report_that_is_already_late_to_a_later_time_sends_it_at_once_and_marked()
+    {
+        using var bench = new Bench();
+        bench.Change(At(22, 12), r => r with { Time = new(13, 0), PreviousDay = true });
+        bench.Dispatcher().Tick(At(22, 12, 1));
+        Assert.Equal(2, Sent(bench).Length);
+        Assert.All(bench.Mailbox.Messages, m => Assert.Contains("Izveštaj kasni", m.TextBody));
+    }
+
+    [Fact]
+    public void A_user_without_an_address_at_the_moment_of_sending_does_not_lose_the_day()
+    {
+        using var bench = new Bench();
+        bench.Users["u-1"] = ("", true);
+        bench.Save(At(21, 9), Row("c") with { UserId = "u-1", Email = null });
+        bench.Dispatcher().Tick(At(21, 20, 30));
+        bench.Users["u-1"] = ("prva@numatrix.test", true);
+        bench.Dispatcher().Tick(At(21, 20, 31));
+        Assert.Single(Sent(bench));
     }
 
     [Fact]

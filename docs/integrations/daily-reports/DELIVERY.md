@@ -4,25 +4,44 @@
 
 ## Kako radi
 
-1. Kada dođe vreme, program čita podatke dana, pravi PDF fajlove i u jednoj transakciji čuva izveštaj, fajlove i po jednu isporuku za svakog primaoca.
-2. Drugi korak šalje isporuke koje čekaju. PDF se više ne pravi ponovo, pa svi primaoci i svi pokušaji imaju iste bajtove.
+1. Kada dođe vreme, program čita podatke dana, pravi PDF fajlove i u jednoj transakciji čuva izveštaj, fajlove i isporuku. Svaki red spiska ima svoj izveštaj.
+2. Drugi korak šalje isporuke koje čekaju. PDF se više ne pravi ponovo, pa svi pokušaji imaju iste bajtove. Dva primaoca mogu imati različite brojke samo ako se podatak promenio između njihovih vremena.
 3. Svaki pokušaj se upisuje u dnevnik. Baza odbija njegovu izmenu i brisanje, ali to ne štiti od nekoga ko ima potpuna prava nad bazom.
 
 Program ne pamti ništa između dva koraka. Može da se ugasi u svakom trenutku, a dva primerka mogu raditi istovremeno. Isporuka se preuzima na 5 minuta, a jedno slanje sme da traje najviše 2, pa je drugi primerak ne šalje u isto vreme.
 
-## Raspored
+## Spisak primalaca
+
+Vlasnik je 26.12.2026. tražio da u podešavanjima SuperAdministratora sam unosi mejlove i korisnike koji dobijaju izveštaje. Ekran i program za slanje koriste isti spisak: [ReportRecipients.cs](../../../prototypes/white-label/NexORIS.Core/ReportRecipients.cs). Jedan red je jedan primalac.
 
 | Podešavanje | Značenje |
 |---|---|
-| Izveštaji, prodavnice | Šta se šalje; bez navedenih prodavnica važi za sve |
+| Primalac | Korisnik ili upisana adresa. Korisniku se adresa čita u trenutku slanja, a blokiran korisnik ne dobija ništa |
+| Uključen | Isključen red ne šalje ništa |
+| Izveštaji | Ugovori, pazar, zbirni pregled; bar jedan |
+| Prodavnice | Izabrane, ili sve, uključujući one koje se kasnije otvore |
 | Dani | Poslovni dani koji se izveštavaju, ne dani slanja |
 | Vreme | Lokalno vreme firme. U proleće se nepostojeći sat pomera za sat, u jesen važi prvi od dva ista sata |
 | Prethodni dan | Jutarnji izveštaj o jučerašnjem danu |
-| Od, do | Novi raspored nikada ne šalje dane pre početka |
-| Čekanje | Koliko se čeka prodavnica koja nije zaključila dan |
-| Grupe primalaca | Imenovane grupe; svaki primalac dobija svoju poruku i ne vidi ostale |
 
-Šema `config/schemas/company.schema.json` već ima `operational.emailSchedules` sa poljima `report`, `time` i `recipientsRole`. Za ovo bi trebalo dodati `days`, `from`, `to`, `previousDay`, `waitMinutes` i `shops`. Šema nije menjana, jer se o tome odlučuje uz ADR-0021.
+Koliko se čeka prodavnica koja nije zaključila dan i koliko dana unazad se šalje posle zastoja podešava se jednom, za sve.
+
+### Šta izmena menja
+
+| Izmena | Posledica |
+|---|---|
+| Novi ili ponovo uključen red | Počinje od sledećeg izveštaja, ništa unazad. Ako privremeni izveštaj već jeste poslat, konačni ipak stiže |
+| Drugi korisnik ili druga adresa | Uvek novi red. Tako nova osoba ne dobija ranije izveštaje sa imenima kupaca |
+| Drugo vreme | Izveštaj dana se ne gubi i ne ponavlja. Ako je novo vreme već prošlo, a izveštaj nije poslat, ide odmah |
+| Drugi izveštaji ili prodavnice | Važi za sve što se od tada napravi, pa i za zakasnele i konačne izveštaje |
+| Uklonjen, isključen, blokiran ili sužen | Poruka koja čeka se povlači. Poruka čije je slanje već počelo ne može da se zaustavi |
+| Korisnik je bez adrese ili blokiran | Izveštaj čeka 24 sata, zatim se dan upisuje kao neposlat |
+
+Svako čuvanje ostaje kao verzija sa osobom i vremenom. Ako je neko drugi u međuvremenu sačuvao spisak, čuvanje se odbija. Čuva samo osoba sa dozvolom `reports.recipients.manage`. Baza odbija izmenu i brisanje verzija, ali ni to ne štiti od nekoga ko ima potpuna prava nad bazom.
+
+Pri unosu ekran upozorava kada izveštaj sa imenima kupaca ide na upisanu adresu, kada korisnik nema adresu i kada bi ista adresa dobila isti izveštaj dva puta.
+
+Polje `operational.emailSchedules` u `config/schemas/company.schema.json` ovim postaje suvišno. Šema nije menjana, jer se o tome odlučuje uz ADR-0021.
 
 ## Privremeni i konačni izveštaj
 
@@ -58,6 +77,19 @@ Spisak problema sadrži neuspešne isporuke, preskočene dane, nezaključene dan
 
 - Prototip prihvata samo adrese koje se završavaju na `.test` i server na istom računaru. Provera postoji u podešavanjima i još jednom neposredno pre slanja.
 - Tekst poruke ima samo zbirne brojke. Imena kupaca su samo u PDF-u.
-- PDF sa imenima kupaca treba da ide samo zaposlenima kojima je potreban. Koliko dugo se čuvaju PDF i dnevnik nije odlučeno (U-43).
+- PDF sa imenima kupaca treba da ide samo zaposlenima kojima je potreban. Program upozorava na upisanu adresu, ali je ne zabranjuje. Koliko dugo se čuvaju PDF i dnevnik nije odlučeno (U-43).
 - Za rad su potrebni šifrovana veza, prijava na server, tajna van repozitorijuma i ispravni SPF, DKIM i DMARC zapisi domena.
 - Ako firma koristi Microsoft 365: prijava lozinkom za SMTP se kod postojećih firmi podrazumevano isključuje krajem januara 2027, pa treba planirati OAuth ([Microsoft](https://techcommunity.microsoft.com/blog/Exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835), pročitano 26.12.2026). Koju poštu firma koristi nije poznato (U-43). To može uticati i na ACIS ako šalje kroz Microsoft 365.
+
+### Obavezno pre rada sa stvarnim podacima
+
+Iz nezavisne bezbednosne provere, BATCH-0015. Prototip ovo ne radi:
+
+1. Proveriti prava primaoca, a ne samo da li je aktivan: ko izgubi pravo na ugovore ili pređe u drugu prodavnicu ne sme više da ih dobija.
+2. Slanje imena kupaca na upisanu adresu: druga potvrda identiteta i odobrenje druge osobe, ili izričito pravilo vlasnika.
+3. Upisanu adresu uporediti sa nalozima, jer blokiran korisnik sada može da dobija poštu kroz drugi red sa istom adresom.
+4. Oznaka korisnika pripada jednoj osobi zauvek i ne prelazi na drugu.
+5. Trag po ADR-0018: posebna prava aplikacije nad bazom, pečati na drugom mestu, zapis i o odbijenim pokušajima.
+6. Brisanje ličnih podataka: adrese ostaju u starim verzijama i dnevniku, a rok nije odlučen (U-43).
+7. Spisak problema prikazuje cele adrese i tekst servera, pa ga sme videti samo osoba sa pravom na spisak.
+8. Svaka firma ima svoj program za slanje i svoju bazu isporuka.

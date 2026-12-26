@@ -40,9 +40,21 @@ public sealed class ReportRecipientsTests : IDisposable
         var history = _recipients.History(Session(ReportRecipients.Read));
         Assert.Equal((1, Now, "u-superadmin", new TimeOnly(20, 30)), (first.Version, first.SavedAt, history.Version(1).SavedBy, history.Version(1).Rows[0].Time));
         Assert.Equal((2, Now.AddHours(1), new TimeOnly(7, 0)), (history.Current.Version, history.Current.SavedAt, history.Current.Rows[0].Time));
-        // Saving without a change makes no version, and a clock that went back does not break the order.
+        // Saving without a change makes no version.
         Assert.Equal(2, _recipients.Save(Administrator, 2, history.Current.Rows, Now.AddHours(2)).Version);
-        Assert.Equal(Now.AddHours(1), _recipients.Save(Administrator, 2, [], Now).SavedAt);
+    }
+
+    [Fact]
+    public void A_list_saved_with_a_clock_that_ran_ahead_works_after_it_is_saved_again()
+    {
+        _recipients.Save(Administrator, 0, [Row()], Now);
+        ReportRecipient[] rows = [Row() with { Time = new(21, 0) }, Row("r2")];
+        _recipients.Save(Administrator, 1, rows, Now.AddYears(1));
+        DateTimeOffset? Owed(string id) => _recipients.History(Administrator).Owed(id, new(2026, 12, 21), Belgrade);
+        Assert.Null(Owed("r2"));
+        Assert.Equal(3, _recipients.Save(Administrator, 2, _recipients.History(Administrator).Current.Rows, Now.AddMinutes(1)).Version);
+        Assert.Equal(new DateTimeOffset(2026, 12, 21, 20, 30, 0, TimeSpan.FromHours(1)), Owed("r2"));
+        Assert.Equal(Now.AddMinutes(1), _recipients.History(Administrator).FirstSaved("r2"));
     }
 
     [Fact]
@@ -73,6 +85,7 @@ public sealed class ReportRecipientsTests : IDisposable
         _recipients.Save(Administrator, 0, [Row()], Now);
         var other = Row() with { UserId = null, Email = "nova@firma.test" };
         Assert.Equal([new("r1", "email", "personChanged")], Assert.Throws<RecipientListRefusedException>(() => _recipients.Save(Administrator, 1, [other], Now)).Problems);
+        Assert.Equal([new("r1", "userId", "personChanged")], Assert.Throws<RecipientListRefusedException>(() => _recipients.Save(Administrator, 1, [Row() with { UserId = "u-blocked" }], Now)).Problems);
         _recipients.Save(Administrator, 1, [other with { Id = "r2" }], Now);
         Assert.Equal(3, _recipients.Save(Administrator, 2, [other with { Id = "r2", Email = "Nova@firma.test" }], Now).Version);
     }

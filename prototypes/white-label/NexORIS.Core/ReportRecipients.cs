@@ -64,7 +64,7 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
 
     public RecipientList Version(int number) => versions.Single(v => v.Version == number);
 
-    public DateTimeOffset? FirstSaved(string id) => versions.FirstOrDefault(v => v.Row(id) is not null)?.SavedAt;
+    public DateTimeOffset? FirstSaved(string id) => versions.Where(v => v.Row(id) is not null).Min(v => (DateTimeOffset?)v.SavedAt);
 
     /// <summary>
     /// When the report on a business day became due under the current list, or null when it is not owed.
@@ -82,10 +82,10 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
                 continue;
             }
             var due = row.Due(day, zone);
-            if (due >= version.SavedAt)
-                owed = (due, due);
-            else if (owed is { } before && before.Due != due)
-                owed = (due, before.Since < version.SavedAt ? before.Since : version.SavedAt);
+            if (owed is not { } before)
+                owed = due >= version.SavedAt ? (due, due) : null;
+            else if (before.Due != due)
+                owed = (due, before.Since < version.SavedAt ? before.Since : due > version.SavedAt ? due : version.SavedAt);
         }
         return owed?.Since;
     }
@@ -93,10 +93,11 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
 
 /// <summary>
 /// The list of recipients in the database of the company. It is always saved whole, every save stays as a version with its author,
-/// and only a person with <see cref="Manage"/> may save. Changes work from the next report that falls due.
+/// and only a person with <see cref="Manage"/> may save.
+/// A new line and a new time work from the next report that falls due. The choice of reports and shops works for every report that is made from then on, also a late or final one.
 /// </summary>
 /// <param name="shops">Identifiers of the shops of a company that may be chosen.</param>
-/// <param name="user">Address and state of a user of a company, or null when that company has no such user.</param>
+/// <param name="user">Address and state of a user of a company; the identifier must belong to one person for good. Null when that company has no such user.</param>
 public sealed partial class ReportRecipients(TenantDatabases databases, Func<TenantId, IReadOnlyCollection<string>> shops, Func<TenantId, string, (string Email, bool Active)?> user)
 {
     public const string Manage = "reports.recipients.manage";
@@ -139,10 +140,11 @@ public sealed partial class ReportRecipients(TenantDatabases databases, Func<Ten
         if (refused.Count > 0)
             throw new RecipientListRefusedException(refused);
         var json = JsonSerializer.Serialize(rows, Json);
-        if (json == JsonSerializer.Serialize(current.Rows, Json))
+        // A list that was saved with a clock running ahead is saved again, so that it starts to work.
+        if (json == JsonSerializer.Serialize(current.Rows, Json) && current.SavedAt <= now)
             return current;
-        // A clock that was set back must not put a version before the previous one. Milliseconds, because that is what is stored.
-        var at = DateTimeOffset.FromUnixTimeMilliseconds(Math.Max(now.ToUnixTimeMilliseconds(), versions.Count == 0 ? long.MinValue : current.SavedAt.ToUnixTimeMilliseconds()));
+        // Milliseconds, because that is what is stored.
+        var at = DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds());
         using var command = db.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "INSERT INTO report_recipients (version, saved_at, saved_by, rows) VALUES ($version, $at, $by, $rows)";

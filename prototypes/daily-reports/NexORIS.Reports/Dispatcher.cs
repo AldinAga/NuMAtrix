@@ -11,7 +11,7 @@ namespace NexORIS.Reports;
 /// <param name="user">Address and state of a user.</param>
 public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history, Func<string, (string Email, bool Active)?> user, IDaySource source, Store store, Paper paper, BrandProfile brand, ITransport transport, string sample = "")
 {
-    private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5), Late = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5), Late = TimeSpan.FromMinutes(30), AddressWait = TimeSpan.FromDays(1);
 
     /// <summary>Waiting time after each failed attempt. When the list ends, the delivery has failed and needs a person.</summary>
     public static readonly IReadOnlyList<TimeSpan> Pauses = [.. new[] { 1, 5, 15, 30, 60, 120, 240, 480 }.Select(m => TimeSpan.FromMinutes(m))];
@@ -90,7 +90,9 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
             return;
         if (address is null)
         {
-            Skip(NoAddress);
+            // A user without an address for a moment does not lose the day.
+            if (now - due > AddressWait)
+                Skip(NoAddress);
             return;
         }
 
@@ -187,7 +189,7 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
         var problems = new List<string>();
         var (list, today) = (history(), Today(now));
         if (list.Current.SavedAt > now.AddMinutes(5))
-            problems.Add($"Spisak primalaca je sačuvan sa vremenom u budućnosti ({Written.Moment(list.Current.SavedAt, mail.Zone)}), pa izmene do tada ne važe. Proverite sat servera.");
+            problems.Add($"Spisak primalaca je sačuvan sa vremenom u budućnosti ({Written.Moment(list.Current.SavedAt, mail.Zone)}), pa do tada ne važe novi redovi ni nova vremena. Ispravite sat servera, pa ponovo sačuvajte spisak.");
         foreach (var row in list.Current.Rows.Where(r => r.Active))
         {
             void Add(DateOnly day, string text) => problems.Add($"{row.Name}, {Written.Date(day)}: {text}");
@@ -211,9 +213,9 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
                     : $"{maybe}nije isporučeno za {failed.Recipient}: {failed.Error}");
             }
             foreach (var run in runs.GroupBy(r => r.Day).Select(g => g.MaxBy(r => r.Version)!).Where(r => r.Provisional && now - r.Due > TimeSpan.FromDays(1)))
-                Add(run.Day, "dan ni posle 24 sata nije zaključen, poslat je samo privremeni izveštaj");
+                Add(run.Day, address is null ? "konačni izveštaj čeka da primalac dobije adresu" : "dan ni posle 24 sata nije zaključen, poslat je samo privremeni izveštaj");
             for (var day = FirstDay(list, row); day <= today; day = day.AddDays(1))
-                if (runs.All(r => r.Day != day) && list.Owed(row.Id, day, mail.Zone) is { } due && due.AddMinutes(mail.WaitMinutes) < now)
+                if (address is not null && runs.All(r => r.Day != day) && list.Owed(row.Id, day, mail.Zone) is { } due && due.AddMinutes(mail.WaitMinutes) < now)
                     Add(day, "izveštaj nije napravljen");
         }
         return problems;

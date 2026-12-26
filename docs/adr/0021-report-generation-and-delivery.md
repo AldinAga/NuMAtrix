@@ -8,7 +8,8 @@
 ACIS mails daily reports. Its schema holds schedules and recipients, and a general table of sent mail with a sent flag but no error or number of attempts. Whether the reports are recorded there is unknown, and the sending program was not delivered. The new system must show whether a report went out, survive a restart, and never send different figures to different people. NexORIS is meant to be sold, so library licences matter.
 
 ## Decision
-- A report is created once. Its PDF files, text and one delivery per recipient are stored in one database transaction (an outbox), and a background worker sends them.
+- Recipients are a list in the settings (a user or a typed address, with reports, shops, days and time), requested by the owner. Every save is a version. The sender reads the list before every message.
+- A report is created once per recipient line. Its PDF files, text and delivery are stored in one database transaction (an outbox), and a background worker sends them.
 - A worker claims a delivery for a limited time. Temporary failures are retried with growing pauses, permanent ones are not. Each attempt goes to an append-only log.
 - A day that is not closed gives a provisional report, replaced once by a final one. A provisional report that still waits is then not sent any more.
 - PDF: SkiaSharp (MIT). Mail: MailKit (MIT).
@@ -18,6 +19,7 @@ ACIS mails daily reports. Its schema holds schedules and recipients, and a gener
 - A message can arrive twice when the connection breaks before the server answers. It is never lost silently.
 - Files with names of buyers are stored, so retention and access must be decided (U-43).
 - SkiaSharp draws and does not lay out: tables and page breaks are our own code. PDF/A and tagged (accessible) PDF were not examined.
+- Two lines can hold different figures when data changed between their times.
 - The worker needs outside monitoring, since a stopped worker cannot report itself.
 
 ## Alternatives
