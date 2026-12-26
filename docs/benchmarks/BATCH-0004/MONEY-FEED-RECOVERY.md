@@ -47,12 +47,19 @@ The comparison has blind spots. It sees only quantity and net value, so a change
 
 ## Recovery
 
-**The final check is not finished; work was paused on 24 December 2026.**
+Ten years of invented data were backed up and restored once on each engine, and the return after a mistake was tried once. **In all six cases every value in every row of ten tables was the same as in the source.** The restored copies also have the same indexes, active and with the same columns.
 
-- First check, on all three engines: a restored copy of ten years of invented data had the same row counts and sums in ten tables as the source, and the state before a deliberate mistake could be brought back ([`recovery.txt`](results/recovery.txt)). PostgreSQL returned to a chosen moment, Firebird to the last incremental copy.
-- Stricter check, comparing every value in every row and every index: Firebird 3 passed ([`recovery-strict-partial.txt`](results/recovery-strict-partial.txt)). Firebird 5 and PostgreSQL 18 remain.
+| | Firebird 3.0.14 | Firebird 5.0.4 | PostgreSQL 18.7 |
+|---|---|---|---|
+| Full backup (`gbak`, `pg_dump`) | 19.6 s | 18.5 s | 37.9 s |
+| Restore | 65.4 s | 49.0 s | 12.6 s |
+| Database / backup size | 1,219 / 579 MB | 1,458 / 579 MB | 1,340 / 184 MB |
+| File-level copy (`nbackup` level 0, `pg_basebackup`) | 0.8 s | 0.8 s | 15.1 s |
+| After a deliberate mistake, return to | the last incremental copy | the last incremental copy | a chosen moment before the mistake |
 
-Work done after the last incremental copy is lost on Firebird. On PostgreSQL work after the chosen moment is lost, in every database on that server.
+The deliberate mistake emptied the table with document counters. On Firebird, all work after the last incremental copy is lost, so the time between copies sets the loss. PostgreSQL also keeps the log of changes and can stop at a chosen moment. Work after that moment is lost as well, in every database on that server. If the whole machine is lost, so are the changes whose log was not yet copied elsewhere; `archive_timeout` or a standby server limits that ([documentation](https://www.postgresql.org/docs/18/continuous-archiving.html)).
+
+The times are single measurements and not a race. Firebird 5 and `pg_restore` used two workers, Firebird 3 and `pg_dump` one. `pg_dump` compresses more strongly than `gbak`. `pg_basebackup` copies the whole server, which held more than this database. `gbak` ran inside the server (`-se`).
 
 ## Limits
 

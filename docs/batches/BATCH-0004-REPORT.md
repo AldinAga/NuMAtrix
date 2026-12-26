@@ -1,6 +1,6 @@
 # BATCH-0004: merenje baze i arhitekture
 
-**Datum:** 24.12.2026. · **Stanje:** nacrt, rad na pauzi do 26.12.2026. · **Zadaci:** [TASK-0004-001 do 005](../../tasks/BATCH-0004/)
+**Datum:** 26.12.2026. · **Stanje:** čeka pregled vlasnika · **Zadaci:** [TASK-0004-001 do 005](../../tasks/BATCH-0004/)
 
 Sve je mereno na izmišljenim podacima, na zasebnoj mašini. Produkcijski server nije korišćen, a kod za merenje nije deo buduće aplikacije.
 
@@ -39,9 +39,9 @@ Ograničenja svakog merenja su uz rezultate.
 | Isti odgovori na sve tri baze | 10 pitanja na dve veličine podataka u oba kruga, 168 merenja, bez razlike |
 | Posle istovremenog rada: stanje jednako zbiru promena, duguje jednako potražuje, brojevi bez rupa i duplikata | Bez greške na sve tri baze; ostali odnosi, na primer knjiženja prema zbiru dokumenta, nisu provereni |
 | Izgubljen odgovor servera | 20 od 20 dokumenata sačuvano tačno jednom i isti dokument vraćen pri ponavljanju, na svakoj bazi |
-| Povratak iz rezervne kopije | Isti brojevi i zbirovi u 10 tabela, na svakoj bazi. Stroža provera svake vrednosti prošla je na Firebirdu 3; ostaju Firebird 5 i PostgreSQL 18 |
+| Povratak iz rezervne kopije | Svaka vrednost u svakom redu 10 tabela ista kao u izvoru, na svakoj bazi |
 | Ponovljivost | **Delimično.** Plan traži razliku ispod 10%. Preko veze sa kašnjenjem to ispunjava 131 od 132 merenja, a u lokalnim merenjima 131 od 241. Uz svaki odnos baza prikazan je raspon iz oba kruga |
-| Nezavisan pregled | Šest pregleda je završeno i tražilo je ispravke; ispravke su unete, a ponovna provera nije urađena |
+| Nezavisan pregled | Šest pregleda je tražilo ispravke; ishod ponovnog pregleda je u toku |
 
 ## Isporučeno
 

@@ -39,7 +39,7 @@ Entering an item costs 8 round trips directly to Firebird, 4 directly to Postgre
 
 ## A lost reply
 
-The link was cut after the server had saved a document and before the client heard about it, 20 times on each engine. Each time the document was already in the database before the client tried again. The client repeated the request with the same request ID and got that same document back, every time. Five simultaneous copies of one request also produced one document, 20 times out of 20 on each engine. The request ID is a unique key in the database, so the protection should not depend on the backend's memory. A restart of the backend between the two requests was not tested. Output: [`results/checks.txt`](results/checks.txt).
+The link was cut after the server had saved a document and before the client heard about it, 20 times on each engine. Each time the document was already in the database before the client tried again. The client repeated the request with the same request ID and got that same document back, every time. Five simultaneous copies of one request also produced one document, 20 times out of 20 on each engine. The request ID is a unique key in the database, so the protection should not depend on the backend's memory. A restart of the backend between the two requests was not tested. Output: [`results/date-index.txt`](results/date-index.txt).
 
 ## How the delay was made
 

@@ -1,37 +1,40 @@
 == fb3 s10
-fb3 gbak backup: 26.6 s
-fb3 gbak restore: 107.7 s
-fb3 sizes MB: database 1327, backup 581
-fb3 fingerprint: identical (10 tables)
-fb3 indexes: 27
-fb3 indexes: 27
-fb3 nbackup level 0: 1.0 s
+fb3 gbak backup: 19.6 s
+fb3 gbak restore: 65.4 s
+fb3 sizes MB: database 1219, backup 579
+fb3 restored copy, tables: identical (10 lines)
+fb3 restored copy, indexes: identical (27 lines)
+fb3 nbackup level 0: 0.8 s
 fb3 nbackup level 1: 0.3 s
 fb3 counters before the mistake: 19717
+fb3 counters after the mistake: 0
 fb3 nbackup restore: 0.7 s
 fb3 after return to level 1: markers 1, counters 19717
+fb3 after return, tables: identical (10 lines)
 == fb5 s10
-fb5 gbak backup: 15.8 s
-fb5 gbak restore: 54.8 s
-fb5 sizes MB: database 1550, backup 583
-fb5 fingerprint: identical (10 tables)
-fb5 indexes: 27
-fb5 indexes: 27
-fb5 nbackup level 0: 0.9 s
+fb5 gbak backup: 18.5 s
+fb5 gbak restore: 49.0 s
+fb5 sizes MB: database 1458, backup 579
+fb5 restored copy, tables: identical (10 lines)
+fb5 restored copy, indexes: identical (27 lines)
+fb5 nbackup level 0: 0.8 s
 fb5 nbackup level 1: 0.2 s
 fb5 counters before the mistake: 19717
-fb5 nbackup restore: 0.8 s
+fb5 counters after the mistake: 0
+fb5 nbackup restore: 0.7 s
 fb5 after return to level 1: markers 1, counters 19717
+fb5 after return, tables: identical (10 lines)
 == pg18 s10
 NOTICE:  database "restored" does not exist, skipping
-pg18 pg_dump backup: 44.9 s
-pg18 pg_restore: 13.9 s
-pg18 sizes MB: database 1348, backup 185
-pg18 fingerprint: identical (10 tables)
-pg18 indexes: 20
-pg18 indexes: 20
+pg18 pg_dump backup: 37.9 s
+pg18 pg_restore: 12.6 s
+pg18 sizes MB: database 1340, backup 184
+pg18 restored copy, tables: identical (10 lines)
+pg18 restored copy, indexes: identical (20 lines)
 NOTICE:  table "marker" does not exist, skipping
-pg18 base backup, whole server: 4.7 s
-pg18 replay to the chosen moment: 0.2 s
+pg18 base backup, whole server: 15.1 s
+pg18 counters after the mistake: 0
+pg18 replay to the chosen moment: 0.3 s
 pg18 after return to the moment before the mistake: markers 2, counters 19717 (before the mistake: 19717)
+pg18 after return, tables: identical (10 lines)
 note: this test empties n_counter in pg18 s10; reload that database before the next measurement

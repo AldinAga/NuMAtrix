@@ -1,6 +1,6 @@
 # BATCH-0004: architecture measurements
 
-Invented data, one cloud machine, two complete runs on 23 and 24 December 2026. Summary for the owner, in Serbian: [batch report](../../batches/BATCH-0004-REPORT.md).
+Invented data, one cloud machine, two complete runs on 23 and 24 December 2026, recovery on 26 December. Summary for the owner, in Serbian: [batch report](../../batches/BATCH-0004-REPORT.md).
 
 | Document | Question | Decision |
 |---|---|---|
@@ -33,8 +33,9 @@ A generator with a fixed seed invents a company with 13,000 items, 9,500 partner
 |---|---|
 | [`summary.csv`](results/summary.csv) | One line per run, engine, action and variant: count, minimum, p50, p95, p99, maximum, round trips |
 | [`raw.csv`](results/raw.csv) | Every sample behind `summary.csv` |
-| [`checks.txt`](results/checks.txt) | Query plans, integrity checks, lost replies, rounding, feed |
+| [`checks.txt`](results/checks.txt) | Query plans, integrity checks, lost replies (first version of the test), rounding, feed |
 | [`recovery.txt`](results/recovery.txt) | Backup, restore and return to a moment |
+| [`date-index.txt`](results/date-index.txt) | Repeated lost-reply test, and the sales analysis with and without a date index |
 | [`compare.txt`](results/compare.txt) | Whether all engines gave the same answers |
 | [`grid-windows.txt`](results/grid-windows.txt) | Output of six runs of the grid test |
 
