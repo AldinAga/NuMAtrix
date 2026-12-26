@@ -39,7 +39,7 @@
 | Tema | Odgovor | Gde je upisano |
 |---|---|---|
 | Otkup od poljoprivrednika | Ne | Q-23, U-70 zatvoreni |
-| PDV režim od 1.1.2027. | Art Computer je pisano potvrdio podršku. Tekst nismo videli | U-08, R-01 |
+| PDV režim od 1.1.2027. | Art Computer je pisano potvrdio podršku; verzija: „latest“, čitamo kao najnoviju. Tekst nismo videli, a instalirana verzija nije proverena | U-08, R-01 |
 | Zarade | Zakonski obračun se kupuje; učinak i sati se vode u Numatrixu | [Zarade](../business-rules/payroll/README.md#praviti-ili-kupiti) |
 
 ## Kako je provereno
@@ -62,4 +62,4 @@
 
 ## Sledeće
 
-Računovođa odgovara na Q-16. Iz potvrde Art Computera utvrditi verziju, datum i obuhvat. Kada stigne kopija baze, proveriti tip 55 i povraćaje sa praznim oznakama.
+Računovođa odgovara na Q-16. Proveriti da li je instalirana najnovija verzija ACIS-a i da li šalje zbirnu evidenciju i prethodni porez u SEF. Kada stigne kopija baze, proveriti tip 55 i povraćaje sa praznim oznakama.

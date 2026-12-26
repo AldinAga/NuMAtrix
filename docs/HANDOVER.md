@@ -23,7 +23,7 @@ Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REP
 
 ## Blockers and warnings
 - Blockers B1 to B5 are in `PROJECT-STATUS.md`. Data that only the owner has: U-27 to U-46 and U-70 to U-72 in `UNKNOWN-DATA.md`.
-- The vendor confirmed the VAT change of 1 January 2027 in writing, according to the owner. Version, date and scope are still to be read from that text (R-01, U-08).
+- The vendor confirmed the VAT change of 1 January 2027 in writing, according to the owner. Asked for the version, the owner said "latest", read as the latest ACIS version. Whether it is installed, and whether it sends the collective record and input VAT to SEF, is open (R-01, U-08).
 - The repository is public and is named `AldinAga/NuMAtrix`; the old address redirects. The product name is still NexORIS.
 - Do not add the Gotham Rounded font files, company data or credentials.
 - The prototype under `prototypes/` is disposable. `src/` stays closed until the owner approves the exit of Phase 2.
