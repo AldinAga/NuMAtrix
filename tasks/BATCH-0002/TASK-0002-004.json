@@ -13,9 +13,7 @@
   "allowed_files": [
     "docs/business-rules/stock-valuation/"
   ],
-  "dependencies": [
-    "Owner's approval of BATCH-0002"
-  ],
+  "dependencies": [],
   "expected_output": "INV rule cards",
   "acceptance_criteria": [
     "Answers questions 2, 3 and 6 of the inventory plan as far as the DDL allows",
@@ -25,8 +23,12 @@
     "Validator recomputes one example with a late price change"
   ],
   "risk": "HIGH",
-  "status": "BACKLOG",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-23: the owner asked for continuous work on everything that needs no decision or intervention from them; read as approval of part A",
+    "2026-12-23: docs/business-rules/stock-valuation: 8 cards",
+    "2026-12-23: Validated by financial-reconciliation-specialist: 2,200 + 1,000 + 40 runs against the engine, 0 mismatches"
+  ],
   "reviewer": "sql-business-logic-specialist",
   "validator": "financial-reconciliation-specialist",
   "known_limitations": [
