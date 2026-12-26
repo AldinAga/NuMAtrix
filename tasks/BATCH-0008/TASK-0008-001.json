@@ -19,8 +19,7 @@
     "parity/scope.json",
     "parity/differences.json",
     "parity/README.md",
-    ".github/workflows/parity.yml",
-    ".gitignore"
+    ".github/workflows/parity.yml"
   ],
   "dependencies": [],
   "expected_output": "Command line tool with build, record, verify, compare, coverage and settings",

@@ -2,7 +2,6 @@
 /legacy/
 *.sql.gz
 *FULL_METADATA*.sql
-MAIN*.sql
 SefTabele*.sql
 *.fdb
 *.fbk
