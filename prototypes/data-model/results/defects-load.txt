@@ -1,3 +1,6 @@
+ACIS refused ITEM_MISSING: ('Error while executing SQL statement:\n- SQLCODE: -530\n- violation of FOREIGN KEY constraint "FK_DNEVNIK_3" on table "DNEVNIK"\n- Foreign key reference target does not exist\n- Problematic key value is ("ARTIKAL_ID" = 99999)', -530, 335544466)
+ACIS refused ITEM_ZERO: ('Error while executing SQL statement:\n- SQLCODE: -530\n- violation of FOREIGN KEY constraint "FK_DNEVNIK_3" on table "DNEVNIK"\n- Foreign key reference target does not exist\n- Problematic key value is ("ARTIKAL_ID" = 0)', -530, 335544466)
+ACIS refused LINE_WITHOUT_HEADER: ('Error while executing SQL statement:\n- SQLCODE: -530\n- violation of FOREIGN KEY constraint "FK_DNEVNIK_2" on table "DNEVNIK"\n- Foreign key reference target does not exist\n- Problematic key value is ("ZAGLAVLJE_ID" = 77777)', -530, 335544466)
        2 currency
        1 company
        3 unit
@@ -12,6 +15,7 @@
        3 item_packaging
        3 attribute_def
       60 item_attribute
+       2 partner_group
       20 partner
        3 partner_address
       10 document_kind
@@ -19,6 +23,8 @@
        3 site_price_list
        4 partner_price_list
     1026 price_list_entry
+      15 price_rule
+      12 price_rule_discount
      311 document
      311 import_document_flags
      802 document_line
@@ -37,6 +43,12 @@ BLOCK  LINE_IN_AND_OUT: 2
 BLOCK  LINE_TAX_UNKNOWN: 2
 BLOCK  PRICE_LIST_FOR_SUBITEMS: 1
 BLOCK  PRICE_NOT_LOADED: 4
+BLOCK  PROMOTION_BY_QUANTITY_OR_AMOUNT: 2
+BLOCK  PROMOTION_CONDITION_UNCLEAR: 1
+BLOCK  PROMOTION_FOR_OTHER_HOLDER: 2
+BLOCK  PROMOTION_FOR_OTHER_ITEMS: 1
+BLOCK  PROMOTION_REFERENCE_UNKNOWN: 2
+BLOCK  PROMOTION_VALUE_UNCLEAR: 2
 BLOCK  RESERVATION_FOR_UNKNOWN_SITE: 1
 BLOCK  SITE_KIND_NOT_IN_CROSSWALK: 1
 BLOCK  TAX_NOT_IN_CROSSWALK: 1
@@ -46,6 +58,7 @@ INFO   LINES_IN_ANOTHER_TABLE: 1
 INFO   PIECES_DO_NOT_DIVIDE: 4
 INFO   PRICE_NOT_LOADED: 3
 INFO   PRICE_REPLACED_SAME_DAY: 1
+INFO   PROMOTION_WITHOUT_USABLE_LINES: 18
 INFO   VAT_DIFFERS_FROM_RATE: 10
 REVIEW ACIS_SKIPS_NULL_COUNTER_SITE: 1
 REVIEW CORRECTION_NOT_COUNTED: 1
@@ -68,11 +81,15 @@ REVIEW LINK_TO_MISSING_DOCUMENT: 1
 REVIEW NAME_BLANK: 1
 REVIEW NET_PLUS_VAT_IS_NOT_GROSS: 12
 REVIEW PARTNER_FLAG_UNKNOWN: 1
+REVIEW PARTNER_GROUP_UNKNOWN: 1
 REVIEW PARTNER_PRICE_RANK_UNCLEAR: 2
 REVIEW PAYMENT_TERMS_UNUSUAL: 2
 REVIEW PIECES_DO_NOT_DIVIDE: 1
 REVIEW PRICE_LIST_NOT_FOR_USE: 2
 REVIEW PRICE_REPLACED_SAME_DAY: 7
+REVIEW PROMOTION_NEVER_USED: 7
+REVIEW PROMOTION_ORDER_UNUSUAL: 1
+REVIEW PROMOTION_SAME_DAY: 1
 REVIEW QUANTITY_EMPTY: 1
 REVIEW TEXT_MAY_BE_DAMAGED: 6
 REVIEW VAT_DIFFERS_FROM_RATE: 1

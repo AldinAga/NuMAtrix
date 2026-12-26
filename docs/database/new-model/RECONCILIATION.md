@@ -1,6 +1,6 @@
 # Reconciling migrated data with ACIS
 
-BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0023](../../adr/0023-migration-and-reconciliation.md)). Program: [reconcile.py](../../../prototypes/data-model/reconcile.py). It shares the crosswalk, the mapping file and the opening of databases with the loader, but no conversion code. An error in the crosswalk or the mapping is therefore **not** found by it; people confirm those two files.
+BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0023](../../adr/0023-migration-and-reconciliation.md)). Program: [reconcile.py](../../../prototypes/data-model/reconcile.py). It shares the crosswalk, the mapping file and the opening of databases with the loader, but no conversion code. It checks the staging load of the history; the opening state has [its own check](OPENING-STATE.md#check). An error in the crosswalk or the mapping is therefore **not** found by it; people confirm those two files.
 
 ## Classes
 
@@ -20,13 +20,13 @@ BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0023](../../adr/0023-migration-
 | R3 | Stock value from documents against the new balance, and the average cost with ACIS's rounding against the stock table |
 | R4 | Lines, net, VAT, gross, cost and retail value by month, site and document kind, for loaded and for held documents |
 | R5 | Every mapped field of every loaded row, and what each line did to stock |
-| R6 | Every price with its date and currency, for sites and partners. The newest one also against the ACIS stock table |
+| R6 | Every price with its date and currency, for sites and partners, and every special offer with its discounts. The newest one also against the ACIS stock table |
 | R7 | The new database against itself: balance, line numbers, dates |
 | R8 | Messages of the loader: the program works out again which rows need one and with what weight, and reports a message that is missing or not true. For a loaded row it checks the row, the code and the weight, not the wording. For a held row it checks that a message exists and, for reasons that block nothing, that the reason is true; a wrong blocking reason is not found, but the row stays on the list of held rows. Also columns with data that are not carried over |
 
 Sums alone are not enough: two lines that exchange a cent of VAT, a wrong partner or a date moved by a day leave every sum equal. R5 finds them. One test changes a value in every column of the new database, one at a time, and requires a `LOAD` finding for each. Another takes away one message of every kind, changes its weight, and adds a false one to a loaded row.
 
-Prices are also tested against ACIS itself: for 20 partners, 3 sites, 60 items and 3 dates the test calls the ACIS procedure that prices a sale and compares the result with the new model. Where the list has no price, the test only confirms that ACIS uses its stock table. Promotions are not in the sample.
+Prices are also tested against ACIS itself: for 20 partners, 3 sites, 60 items and 3 dates the test calls the ACIS procedure that prices a sale and compares the result with the new model. Where the list has no price, the test only confirms that ACIS uses its stock table. A second test does the same for special offers, for 8 partners, 2 sites, 2 payment methods and 5 days.
 
 R2 does the ACIS division inside Firebird, because Firebird cuts and PostgreSQL rounds.
 

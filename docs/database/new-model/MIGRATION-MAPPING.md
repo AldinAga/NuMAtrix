@@ -2,8 +2,10 @@
 
 BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0023](../../adr/0023-migration-and-reconciliation.md)). Tried on invented data only. No real copy has arrived (U-01), so **which columns the firm uses is `UNKNOWN`**.
 
-- [acis-to-nexoris.csv](../../../prototypes/data-model/mapping/acis-to-nexoris.csv): all 988 columns of 18 ACIS tables, one line each. The loader reads only columns marked `mapped` or `read`.
+- [acis-to-nexoris.csv](../../../prototypes/data-model/mapping/acis-to-nexoris.csv): all 1,303 columns of 28 ACIS tables, one line each. The loader reads only columns marked `mapped` or `read`; `opening.py` also those marked `opening`.
 - [crosswalk.sample.json](../../../prototypes/data-model/mapping/crosswalk.sample.json): what ACIS codes mean. The sample file is invented; the real one comes from the answers in [PITANJA-BATCH-0012.md](PITANJA-BATCH-0012.md).
+
+**The history is not moved.** The owner decided on 2026-12-26 to start blank. This load fills a staging database, from which the [opening state](OPENING-STATE.md) is made, and it can feed a read-only pilot. Tables that only the opening state needs are described there.
 
 ## Tables
 
@@ -18,24 +20,29 @@ BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0023](../../adr/0023-migration-
 | `POSLOVNI_PARTNER`, `PP_OBJEKAT` | `partner`, `partner_address` | Address text is not loaded yet. `KONTAKT` (probably retail customers) stays out: personal data |
 | `VRSTA_DOKUMENTA` | `document_kind` | Crosswalk by kind, not by type |
 | `CENOVNIK`, `CENOVNIK_DNEVNIK` | `price_list`, `price_list_entry`, `partner_price_list` | One list for each site, with dates; a list that a partner uses also becomes a list of its own. What a partner pays is stated for each site |
+| `PP_GRUPA` | `partner_group` | |
+| `AKCIJA_IZLAZ`, `AKCIJA_IZLAZ_DNEVNIK` | `price_rule`, `price_rule_discount` | Special offers and prices of customers; `AKCIJA_USLOV` and `VRSTA_AKCIJE` are read to understand them |
 | `ZAGLAVLJE`, `DNEVNIK` | `document`, `document_line`, `stock_movement` or `stock_reservation` | |
 | `TRENUTNO_STANJE` | nothing | Stock is calculated from documents and only compared |
 
-In the initial set the last five carry the prefix `RM_`. Lines in other tables (`DNEVNIK_PRIV` for orders and quotes, `DNEVNIK_PLAN`, `DNEVNIK_PONUDA`, `DNEVNIK_FIN`, `DNEVNIK_UPOTREBA`) are not in the core. ACIS does not count them in stock.
+| `DNEVNIK_PRIV`, `ZAGLAVLJE_VEZA`, `FIN_NALOG`, `FIN_NALOG_DNEVNIK`, `KONTO` | orders and `open_item` | Opening state only |
+
+In the initial set the tables of price lists, offers, documents, stock and ledger carry the prefix `RM_`. Lines in other tables (`DNEVNIK_PLAN`, `DNEVNIK_PONUDA`, `DNEVNIK_FIN`, `DNEVNIK_UPOTREBA`) are not read. ACIS does not count them in stock.
 
 ## Columns
 
 | Mark | Columns | Meaning |
 |---|---|---|
-| `mapped` | 129 | Loaded, with a rule |
-| `read` | 11 | Decides how a row is treated; the value itself is not stored |
-| `compared` | 14 | Not loaded, used to check the result |
-| `derived` | 46 | ACIS calculates it from other columns |
-| `technical` | 83 | Who and when, order on screen, switches of the old program |
-| `later` | 470 | Belongs to a later module, named in the note |
-| `open` | 201 | Meaning or use not known |
-| `drop_candidate` | 26 | Another trade (vehicles, catering, pharmacy); confirm that it is empty |
-| `not_carried` | 8 | Access data of other systems; never copied |
+| `mapped` | 157 | Loaded, with a rule |
+| `read` | 22 | Decides how a row is treated; the value itself is not stored |
+| `opening` | 57 | Used only for the opening state |
+| `compared` | 16 | Not loaded, used to check the result |
+| `derived` | 67 | ACIS calculates it from other columns |
+| `technical` | 117 | Who and when, order on screen, switches of the old program |
+| `later` | 546 | Belongs to a later module, named in the note |
+| `open` | 221 | Meaning or use not known |
+| `drop_candidate` | 28 | Another trade (vehicles, catering, pharmacy); confirm that it is empty |
+| `not_carried` | 72 | Access data of other systems, and ledger and order columns that an opening state does not need |
 
 Marks other than `mapped` and `compared` were assigned by column name and existing notes, not by studying each column, so a mark can be wrong. The reconciliation lists every `open`, `later` or `drop_candidate` column that holds data, so nothing is left behind unnoticed. For pictures and long texts it gives only the number of filled rows.
 
@@ -69,10 +76,14 @@ Marks other than `mapped` and `compared` were assigned by column name and existi
 9. **Prices of one day.** If a site has two price lists with the same date, the higher list number (`BROJ_CENOVNIKA`) wins, as when ACIS prices a sale. A price that loses is listed when it differs. ACIS sets no order for two lists with the same date and the same number; in the trial it took the one with the lower key, and so does the loader, always with a message if the prices differ. ACIS's copy of the price in the stock table goes by the key of the list instead, so the two can disagree inside ACIS; the reconciliation lists such items. A partner who uses the other list keeps it.
 10. **Price of a partner.** A partner's own list applies only at the site of that list. The rank picks the first, second or third price, also from the list of the site when the partner has no own list. Ranks 2 and 3 are loaded, and 0, a negative rank or an empty one means the first price. For rank 1 and ranks above 3 ACIS reads no list price ([BR-PRC-008](../../business-rules/price-selection/BR-PRC-008.md), `HYPOTHESIS`), so the list is not assigned and the partner is listed. Two differences remain:
    - **No price in the list.** When the list gives no net price for the partner (another site than that of the own list, an empty second or third price, a price of 0, a date before the first list), ACIS takes the current price from its stock table, whatever the date of the document. The model keeps no such copy. It takes the first price of the site on that date, or has no price. The same goes for a partner whose own list was held or whose rank is unclear.
-   - **Promotions.** ACIS looks at special prices (`AKCIJA_IZLAZ` and related tables) before any price list. They are not among the 18 tables, so neither the loader nor the reconciliation sees them (question 21). Until they are modelled, the new system must not be used to tell a customer a price.
+   - **Offers that were held back** (rules 14 to 16). While one is held, the new system must not be used to tell a customer a price.
 11. **Kinds with lines in another table** are held back. A document of such a kind blocks nothing unless it also has lines in `DNEVNIK`.
 12. **Exchange rate** is stored as ACIS wrote it. Depending on parameter 79 ACIS divides or multiplies by it, so its direction is open (question 18) and every foreign document is listed. The amounts of its lines are in the base currency, as in ACIS. A price list in a foreign currency keeps its currency; ACIS converts such a price by the rate of the document, which the model leaves to the program that sells.
 13. **Price lists by payment method.** With parameter 171 or 172 on, ACIS keeps a separate list for each payment method. The model has no place for that yet, so all price lists are held back. If the firm uses it (question 15), the model has to be extended first. Lists for a single address of a partner (parameter 186) are not read either; their columns are marked `later` or `open`.
+
+14. **Special offers.** ACIS looks at them before any price list ([BR-PRC-002 to 007](../../business-rules/price-selection/README.md)). The owner confirmed that the firm uses them. Loaded are offers for one partner, a group of partners or everyone, on one item, an item group or all items, for any or one payment method, with a period to the second, a price, up to five discounts, or both. If a header has several lines, each becomes a rule of its own.
+15. **Offers that the model cannot express are held back:** for contacts or inner sites, for a manufacturer, category, supplier or parent item, by delivery method, and by quantity or amount. An offer that can never apply in ACIS (a kind that ACIS does not look up, a condition that is switched off, no period, nothing given) is held as `PROMOTION_NEVER_USED`.
+16. **Which offer wins** is not data. ACIS goes partner, group, everyone, first for one item and then for groups and all items (parameter 170). It takes each value from the newest offer that has it, so a price of one offer can meet a discount of another. The test repeats that rule on the loaded offers and gets the price and discounts of the ACIS procedure in every tried case. Two offers for the same place decided on the same day are listed, because ACIS sets no order between them. On final documents ACIS applies only the first discount ([suspicions D-01 to D-03](../../business-rules/price-selection/README.md)); all are loaded.
 
 ## What the trial showed about ACIS
 

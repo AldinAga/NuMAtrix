@@ -10,9 +10,12 @@ from harness.bench import Refused, has_table, open_bench  # noqa: E402
 SAMPLE_MARKER = "NXR_INVENTED_SAMPLE"
 TARGET_PREFIX = "nxr_bench_"
 MASTER_TABLES = ("JEDINICA_MERE", "TARIFA", "NACIN_PLACANJA", "OBJEKAT", "ARTIKAL_GRUPA", "ARTIKAL", "ARTIKAL_BARKOD",
-                 "ARTIKAL_TARIFA", "ARTIKAL_PAKOVANJA", "ARTIKAL_DIMENZIJE", "POSLOVNI_PARTNER", "PP_OBJEKAT",
+                 "ARTIKAL_TARIFA", "ARTIKAL_PAKOVANJA", "ARTIKAL_DIMENZIJE", "PP_GRUPA", "POSLOVNI_PARTNER", "PP_OBJEKAT",
                  "VRSTA_DOKUMENTA")
-SET_TABLES = ("CENOVNIK", "CENOVNIK_DNEVNIK", "ZAGLAVLJE", "DNEVNIK")  # RM_ in front in the initial set
+SET_TABLES = ("CENOVNIK", "CENOVNIK_DNEVNIK", "AKCIJA_IZLAZ", "AKCIJA_IZLAZ_DNEVNIK", "ZAGLAVLJE", "DNEVNIK")  # RM_ in front in the initial set
+OPENING_TABLES = ("DNEVNIK_PRIV", "FIN_NALOG", "FIN_NALOG_DNEVNIK", "ZAGLAVLJE_VEZA")  # read for the opening state only
+LOOKUP_TABLES = ("AKCIJA_USLOV", "VRSTA_AKCIJE")  # read to understand other rows, not loaded themselves
+OTHER_NAMES = {("RM_AKCIJA_IZLAZ", "NOSIOC_AKCIJE"): "NOSIOC_AKCIJE_ID"}  # a column that the two sets name differently
 
 
 def mapping(*dispositions):
@@ -41,7 +44,7 @@ class Source:
         self.set = self.rows(f"SELECT POSTING_SET FROM {SAMPLE_MARKER}")[0]["POSTING_SET"]
 
     def name(self, table):
-        return "RM_" + table if self.set == "INITIAL" and table in (*SET_TABLES, "TRENUTNO_STANJE") else table
+        return "RM_" + table if self.set == "INITIAL" and table in (*SET_TABLES, *OPENING_TABLES, "TRENUTNO_STANJE") else table
 
     def rows(self, sql, values=()):
         cursor = self.connection.cursor()
@@ -62,7 +65,8 @@ class Source:
     def table(self, table, columns):
         """Texts are read as bytes: one byte that its character set does not know would stop the whole query."""
         texts, names = self.texts(table), columns.split(", ")
-        shown = [f"CAST({c} AS VARCHAR({texts[c][0]}) CHARACTER SET OCTETS) AS {c}" if c in texts else c for c in names]
+        shown = [f"CAST({c} AS VARCHAR({texts[c][0]}) CHARACTER SET OCTETS) AS {c}" if c in texts
+                 else f"{OTHER_NAMES.get((self.name(table), c), c)} AS {c}" for c in names]
         rows = self.rows(f"SELECT {', '.join(shown)} FROM {self.name(table)} ORDER BY ID")
         code = {c: "utf-8" if texts[c][1] == "UTF8" else "cp1250" for c in names if c in texts}
         return [{c: v.decode(code[c], "replace") if c in code and v is not None else v for c, v in row.items()} for row in rows]

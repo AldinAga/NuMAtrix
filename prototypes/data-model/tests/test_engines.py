@@ -90,6 +90,13 @@ FAULTS = [
     ("document of a shop's computer", "UPDATE document SET origin_node = 'X', origin_number = id", "R5"),
     ("document marked as new", "UPDATE document SET origin = 'NATIVE', status = 'DRAFT'", "R5"),
     ("kind of a movement", "UPDATE stock_movement SET kind = 'VALUE' WHERE kind = 'RETAIL'", "R5"),
+    ("offer lost", "DELETE FROM price_rule_discount WHERE price_rule_id = 3; DELETE FROM price_rule WHERE id = 3", "R6"),
+    ("discount of an offer", "UPDATE price_rule_discount SET percent = percent + 1 WHERE price_rule_id = 3", "R6"),
+    ("offer for another group", "UPDATE price_rule SET partner_group_id = 1 WHERE id = 3", "R6"),
+    ("offer ends a second later", "UPDATE price_rule SET valid_to = valid_to + interval '1 second' WHERE id = 3", "R6"),
+    ("invented offer", "INSERT INTO price_rule (id, site_id, audience, scope, decided_on, valid_from, valid_to, currency_code, price_net) VALUES "
+     "(999, 1, 'EVERYONE', 'ALL_ITEMS', '2026-01-01', '2026-01-01', '2027-01-01', 'RSD', 1)", "R6"),
+    ("partner's group lost", "UPDATE partner SET partner_group_id = NULL", "R5"),
     ("messages lost", "DELETE FROM import_issue", "R8"),
     ("everything held back without a word", "INSERT INTO import_quarantine SELECT source_table, source_id, 'X' FROM import_map WHERE "
      "source_table IN ('ZAGLAVLJE', 'DNEVNIK'); DELETE FROM import_map WHERE source_table IN ('ZAGLAVLJE', 'DNEVNIK'); "
@@ -101,7 +108,7 @@ NOT_COMPARED = {"import_run.id", "import_run.started_at", "import_issue.id", "im
                 "stock_reservation.id"}
 # The schema accepts these only together with another column; FAULTS changes them.
 NOT_ALONE = {"document.series_id", "document.series_number", "document.origin_node", "document.origin_number", "document.origin",
-             "stock_movement.kind"}
+             "stock_movement.kind", "price_rule.audience", "price_rule.scope", "price_rule.valid_to"}
 # What PostgreSQL must refuse. CLOSED: posted documents and stock. WRONG: rows that contradict each other.
 SERIES = "INSERT INTO document_series (id, site_id, document_kind_id, series_year) VALUES (1, 2, 90002, 2026); "
 CLOSED = [
@@ -203,7 +210,9 @@ class Engines(unittest.TestCase):
             "PARTNER_PRICE_RANK_UNCLEAR", "RESERVATION_FOR_UNKNOWN_SITE", "QUANTITY_EMPTY", "CORRECTION_NOT_COUNTED",
             "DOCUMENT_WITHOUT_LINES", "PIECES_DO_NOT_DIVIDE", "LINE_TAX_EMPTY", "LINE_AMOUNT_EMPTY", "VAT_DIFFERS_FROM_RATE",
             "LINK_TO_MISSING_DOCUMENT", "DOCUMENT_MARKED_REVERSED", "NAME_BLANK", "FLAG_UNUSUAL",
-            "COST_EMPTY", "DOCUMENT_NUMBER_DAMAGED"}, seen)
+            "COST_EMPTY", "DOCUMENT_NUMBER_DAMAGED", "PARTNER_GROUP_UNKNOWN", "PROMOTION_FOR_OTHER_HOLDER", "PROMOTION_FOR_OTHER_ITEMS",
+            "PROMOTION_CONDITION_UNCLEAR", "PROMOTION_BY_QUANTITY_OR_AMOUNT", "PROMOTION_VALUE_UNCLEAR", "PROMOTION_REFERENCE_UNKNOWN",
+            "PROMOTION_NEVER_USED", "PROMOTION_SAME_DAY", "PROMOTION_ORDER_UNUSUAL", "PROMOTION_WITHOUT_USABLE_LINES"}, seen)
         stock = {f["what"]: f["detail"] for f in got["findings"] if f["class"] == "ACIS" and f["check"] == "R2"}
         self.assertIn("2 stock rows", stock["site 2, item 44"])     # the row that was entered twice
         self.assertIn("site 3, item 45", stock)                     # the row changed by hand
@@ -308,7 +317,7 @@ class Engines(unittest.TestCase):
 
         Where the list has no net price for the partner on that day, ACIS reads the copy of the current price in
         its stock table; the test shows that, and that every other price is the same. The model has no such copy.
-        Promotions, which ACIS looks at first, are not in the sample."""
+        Promotions, which ACIS looks at first, start later in the sample and have a test of their own."""
         import fdb
         lookup = """
             WITH chosen AS (SELECT s.site_id, COALESCE(p.price_list_id, s.price_list_id) AS list, COALESCE(p.tier, 1) AS tier,
@@ -359,6 +368,73 @@ class Engines(unittest.TestCase):
             self.assertGreater(compared, 5_000)
             self.assertGreater(copies, 100)
 
+    def test_an_offer_gives_the_same_price_as_in_acis(self):
+        """Every partner and item on days inside and outside the offers, with two ways to pay, against the ACIS procedure that
+        looks for offers. The rule here is ACIS's own: levels in turn, and each value from the first offer that has it."""
+        import datetime as dt
+        import decimal
+        import fdb
+        scopes = ("ITEM", "ITEM_GROUP", "ALL_ITEMS")
+        turns = [(a, "ITEM") for a in ("PARTNER", "PARTNER_GROUP", "EVERYONE")]
+        turns += [(a, s) for a in ("PARTNER", "PARTNER_GROUP", "EVERYONE") for s in scopes[1:]]
+        four = decimal.Decimal("0.0001")
+
+        def offer(rules, discounts, rates, partner, group, item, items_group, site, method, moment):
+            net = gross = 0
+            steps = {}
+            for audience, scope in turns:
+                fits = [r for r in rules if r["site_id"] == site and (r["audience"], r["scope"]) == (audience, scope)
+                        and r["partner_id"] in (None, partner) and r["partner_group_id"] in (None, group)
+                        and r["item_id"] in (None, item) and r["item_group_id"] in (None, items_group)
+                        and r["valid_from"] <= moment <= r["valid_to"]]
+                special = [r for r in fits if r["payment_method_id"] == method]
+                fits = special or [r for r in fits if r["payment_method_id"] is None]
+                for r in sorted(fits, key=lambda r: r["decided_on"], reverse=True):
+                    rate = 100 if r["currency_code"] == "EUR" else 1
+                    net, gross = net or (r["price_net"] or 0) * rate, gross or (r["price_gross"] or 0) * rate
+                    for step, percent, on_gross in discounts.get(r["id"], ()):
+                        steps.setdefault(step, (percent, int(on_gross)))
+                if net or 1 in steps:
+                    break
+            if not (net and gross) and (net or gross):  # BR-PRC-011: ACIS then works out both, the gross price from the net one
+                net = net or (gross * 100 / (100 + rates[item])).quantize(four, decimal.ROUND_HALF_UP)
+                gross = (net + net * rates[item] / 100).quantize(four, decimal.ROUND_HALF_UP)
+            return net, gross, steps
+
+        acis = fdb.connect(database=self.source["clean"], user="SYSDBA", charset="UTF8")
+        self.addCleanup(acis.close)
+        cursor = acis.cursor()
+        cursor.execute("SELECT CURRENT_TIME FROM RDB$DATABASE")
+        clock = cursor.fetchone()[0].replace(microsecond=0)
+        with self.reconcile.open_target(PORT, DATABASE + "clean") as target:
+            from psycopg.rows import dict_row
+            rules = target.cursor(row_factory=dict_row).execute("SELECT * FROM price_rule").fetchall()
+            discounts = {}
+            for number, *step in target.execute("SELECT price_rule_id, step_no, percent, on_gross FROM price_rule_discount"):
+                discounts.setdefault(number, []).append(step)
+            groups = dict(target.execute("SELECT id, partner_group_id FROM partner").fetchall())
+            items = dict(target.execute("SELECT id, item_group_id FROM item WHERE id <= 16").fetchall())
+            rates = dict(target.execute("SELECT t.item_id, r.percent FROM item_tax t JOIN tax_rate r USING (tax_category_id)").fetchall())
+        found = 0
+        for partner, site, method, day in ((p, s, m, d) for p in range(1, 9) for s in (1, 2) for m in (1, 2)
+                                           for d in ("2026-06-30", "2026-07-01", "2026-07-15", "2026-12-31", "2027-01-01")):
+            cursor.execute("UPDATE ZAGLAVLJE SET OBJEKAT_ID = ?, POSLOVNI_PARTNER_ID = ?, DATUM_DOKUMENTA = ?, KURS = 100, "
+                           "ADRESA_PP_ID = 0, NACIN_PLACANJA_ID = ? WHERE ID = (SELECT MAX(ID) FROM ZAGLAVLJE WHERE VRSTA_DOKUMENTA_ID "
+                           "= 90002)", (site, partner, day, method))
+            cursor.execute("SELECT MAX(ID) FROM ZAGLAVLJE WHERE VRSTA_DOKUMENTA_ID = 90002")
+            document = cursor.fetchone()[0]
+            moment = dt.datetime.combine(dt.date.fromisoformat(day), clock)
+            for item, items_group in items.items():
+                cursor.execute("SELECT OUT_CENA_BEZ_P, OUT_CENA_SA_P, OUT_RABAT, OUT_RABAT_2, OUT_RABAT_2_NA_BRUTO, OUT_RABAT_3 "
+                               "FROM P_NADJI_CENU_IZLAZ(?, 0, 0, 0, ?, 1)", (document, item))
+                net, gross, steps = offer(rules, discounts, rates, partner, groups[partner], item, items_group, site, method, moment)
+                first, second, third = (steps.get(n, (0, 0)) for n in (1, 2, 3))
+                with self.subTest(partner=partner, site=site, method=method, day=day, item=item):
+                    self.assertEqual(tuple(value or 0 for value in cursor.fetchone()), (net, gross, first[0], *second, third[0]))
+                found += bool(net or steps)
+            acis.rollback()
+        self.assertGreater(found, 500)
+
     def test_every_message_is_checked(self):
         """A message that is lost, invented or given another weight is a fault of the load."""
         source = self.open_source("defects")
@@ -374,7 +450,9 @@ class Engines(unittest.TestCase):
                     "invented": "INSERT INTO import_issue (severity, code, source_table, source_id, detail) "
                                 f"SELECT '{severity}', '{code}', source_table, MIN(source_id), 'x' FROM import_map m WHERE "
                                 f"source_table = '{table}' AND NOT EXISTS (SELECT 1 FROM import_issue i WHERE i.code = '{code}' "
-                                "AND i.source_id = m.source_id) GROUP BY source_table",
+                                "AND i.source_id = m.source_id) GROUP BY source_table" if table != "PARAMETAR" else
+                                f"INSERT INTO import_issue (severity, code, source_table, source_id, detail) VALUES ('{severity}', '{code}', "
+                                "'PARAMETAR', 122, 'x')",  # settings are not loaded, so they have no trace
                 }.items():
                     with self.subTest(f"{code} {what}"):
                         self.assertEqual(target.execute(sql).rowcount, 1)
@@ -468,6 +546,8 @@ class Engines(unittest.TestCase):
 
     def test_the_mapping_lists_every_column_of_the_source_tables(self):
         import csv
+
+        from common import OTHER_NAMES
         listed = {}
         with open(HERE / "mapping" / "acis-to-nexoris.csv", newline="", encoding="utf-8") as file:
             for r in csv.DictReader(file):
@@ -478,6 +558,7 @@ class Engines(unittest.TestCase):
                     "SELECT RDB$RELATION_NAME AS T FROM RDB$RELATIONS")}:
                 real = {r["C"].strip() for r in source.rows(
                     "SELECT RDB$FIELD_NAME AS C FROM RDB$RELATION_FIELDS WHERE RDB$RELATION_NAME = ?", (name,))}
+                real = {{own: c for (t, c), own in OTHER_NAMES.items() if t == name}.get(c, c) for c in real}
                 self.assertEqual(columns, real, name)
 
 

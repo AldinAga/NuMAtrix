@@ -22,5 +22,10 @@
     "90011": {"code": "WRITE_OFF", "name": "Write-off", "flow": "INTERNAL", "amounts": "PROD"},
     "90015": {"code": "PRICE_CHANGE", "name": "Retail price change", "flow": "REVALUE", "amounts": "PROD_CHANGE"},
     "875": {"code": "VALUE_CORRECTION", "name": "Value correction without quantity", "flow": "STOCKTAKE", "amounts": "COST"}
-  }
+  },
+  "order_kinds": {
+    "90007": {"code": "PURCHASE_ORDER", "name": "Order to a supplier", "side": "PURCHASE"},
+    "90008": {"code": "SALES_ORDER", "name": "Order of a customer", "side": "SALE"}
+  },
+  "balance_accounts": {"204": "RECEIVABLE", "435": "PAYABLE", "430": "ADVANCE_RECEIVED", "150": "ADVANCE_PAID"}
 }

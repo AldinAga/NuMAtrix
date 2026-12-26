@@ -1,10 +1,11 @@
 """Fill a copy of an empty ACIS bench with an invented company.
 
-    python sample.py BENCH TARGET [--set final|initial] [--defects] [--copies N]
+    python sample.py BENCH TARGET [--set final|initial] [--defects] [--opening] [--copies N]
 
 BENCH is made by `parity/parity.py build`. Lines are entered the way a clerk enters them, so the
 ACIS triggers calculate prices and VAT and the ACIS procedure calculates stock. Nothing here is
 real data. --defects adds the kinds of damage that the loader and the reconciliation must notice.
+--opening adds what only the opening state needs: orders, a ledger and goods set aside before the day.
 --copies repeats the documents for a volume test, without triggers and stock calculation.
 """
 import argparse
@@ -112,6 +113,47 @@ class Company:
                 self.run.call("P_AZURIRAJ_CENE_PO_CENOVNIKU", ["$rm", site, item])
                 self.run.result = []
 
+    # -- special offers and prices per customer ------------------------------------------------------
+    def promotion_kinds(self):
+        for number in range(1, 11):
+            self.insert("VRSTA_AKCIJE", ID=number, NAZIV=f"KIND {number}", PRIORITET=number)
+        for number in range(1, 7):
+            self.insert("NOSIOC_AKCIJE", ID=number, NAZIV=f"HOLDER {number}")
+        for number, value, table, turn in ((1, 0, "", 9), (2, 2, "NACIN_PLACANJA", 1), (3, 1, "NACIN_ISPORUKE", 2)):
+            self.insert("AKCIJA_USLOV", ID=number, NAZIV=f"CONDITION {number}", USLOV_VREDNOST_ID=value, TABELA_ZA_USLOV=table,
+                        PRIORITET=turn)
+        self.insert("PARAMETAR", ID=122, VREDNOST=1)  # conditions are looked at
+        self.insert("PARAMETAR", ID=170, VREDNOST=1)  # offers for one item come first
+        for number, name in ((1, "NO GROUP"), (2, "DEALERS")):
+            self.insert("PP_GRUPA", ID=number, NAZIV=name)
+        self.run.execute("UPDATE POSLOVNI_PARTNER SET PP_GRUPA_ID = 2 WHERE ID IN (5, 6, 7)")
+
+    def promotion(self, holder, who, kind_, what, site=1, condition=1, decided="2026-06-28", header=None, **line):
+        """One offer with one line. Without other values it is valid in the second half of 2026."""
+        number = self.offers = getattr(self, "offers", 0) + 1
+        holder_column = "NOSIOC_AKCIJE_ID" if self.run.which == "initial" else "NOSIOC_AKCIJE"
+        self.insert("~AKCIJA_IZLAZ", **{"ID": number, "BROJ_AKCIJE": number, "DATUM": decided, "VRSTA_AKCIJE_ID": kind_,
+                                        holder_column: holder, "OBJEKAT_ID": site, "NOSIOC_ID": who,
+                                        "AKCIJA_USLOV_ID": condition, "STRANA_VALUTA": 0, **(header or {})})
+        self.insert("~AKCIJA_IZLAZ_DNEVNIK", **{
+            "ID": number, "AKCIJA_ID": number, "ID_ARTIKAL_PROIZ_DOB_GRUPA": what, "POCETAK_AKCIJE": "2026-07-01",
+            "KRAJ_AKCIJE": "2026-12-31", "OD_VREMENA": "00:00:00", "DO_VREMENA": "23:59:59", **line})
+
+    def promotions(self):
+        self.promotion(1, 3, 1, 7, CENA_BEZ_P=44)
+        self.promotion(1, 3, 1, 8, RABAT=5, RABAT_2=3, RABAT_2_NA_BRUTO=1, header={"NAPOMENA": "Dogovor sa kupcem"})
+        self.promotion(4, 2, 5, 1, RABAT=8)
+        self.promotion(3, 0, 5, 2, RABAT=6)
+        self.promotion(3, 0, 10, 0, condition=2, RABAT=4)
+        self.promotion(1, 4, 10, 0, RABAT=10)
+        self.promotion(1, 4, 1, 9, CENA_SA_P=110)
+        self.promotion(3, 0, 1, 10, site=2, decided="2026-06-27", CENA_BEZ_P=90)
+        self.promotion(3, 0, 1, 10, site=2, RABAT=7)  # newer: ACIS takes its discount and the price of the older one
+        self.promotion(3, 0, 1, 11, RABAT=12, POCETAK_AKCIJE="2026-07-10", KRAJ_AKCIJE="2026-07-20")
+        self.promotion(1, 3, 1, 12, CENA_BEZ_P=1, header={"STRANA_VALUTA": 1})
+        self.promotion(4, 2, 1, 13, CENA_BEZ_P=60, CENA_SA_P=72, RABAT=2)
+        self.promotion(3, 0, 1, 13, condition=2, RABAT=15)
+
     # -- documents -----------------------------------------------------------------------------
     def document(self, document_type, site, date, lines, stock=True, **header):
         key = (document_type, site)
@@ -196,14 +238,85 @@ class Company:
                                "NAB_VRED_SA_P": 60})
         self.count(1, 5)
 
+    # -- orders and the ledger, for the opening state ---------------------------------------------
+    def accounts(self):
+        for number, code in ((1, "9999"), (10, "2040"), (11, "204001"), (20, "4350"), (30, "4300"), (40, "1500"),
+                             (50, "2410"), (60, "6040"), (70, "5010")):
+            self.insert("KONTO", ID=number, OZNAKA=code, NAZIV=f"ACCOUNT {code}")
+        self.run.execute("UPDATE POSLOVNI_PARTNER SET KONTO_KUP = 10, KONTO_DOB = 20")
+        self.run.execute("UPDATE POSLOVNI_PARTNER SET KONTO_KUP = 11 WHERE ID = 6")  # one customer with an account of its own
+        for document_type in (7, 8):
+            self.insert("VRSTA_DOKUMENTA", ID=kind(document_type), NAZIV=f"TYPE {document_type}", MODUL_ID=1,
+                        TIP_DOKUMENTA=document_type, TABELA_VRSTA_ID=4, ZA_KOND_GRUPISI_ART_PO_NABCENI=0)
+
+    def order(self, document_type, date, partner, lines, site=1, **header):
+        """An order: a customer's (8) or one to a supplier (7). Its lines are in DNEVNIK_PRIV."""
+        alias = self.document(document_type, site, date, [], POSLOVNI_PARTNER_ID=partner, **{"OBRADJEN": 0, "DATUM_ISPORUKE": None, **header})  # ACIS would put the day of entry as the day of delivery
+        for number, values in enumerate(lines, 1):
+            self.run.line(f"{alias}.{number}", alias, dict(values), table="~DNEVNIK_PRIV")
+        return alias
+
+    def entry(self, date, account, debit=0, credit=0, document=None, closes=None, against=50, **more):
+        """A booked amount and its other side. Returns the name of the row on the first account."""
+        self.entries = getattr(self, "entries", 0) + 1
+        name = f"entry{self.entries}"
+        journal = f"journal{self.entries}"
+        self.run.insert(journal, "~FIN_NALOG", {"BROJ": self.entries, "DATUM": date})
+        for row, side, d, c in ((name, account, debit, credit), (f"{name}.other", against, credit, debit)):
+            self.run.insert(row, "~FIN_NALOG_DNEVNIK", {
+                "FIN_NALOG_ID": "@" + journal, "DATUM": date, "KONTO_ID": side, "DUGUJE": d, "POTRAZUJE": c,
+                "OPIS": f"ENTRY {self.entries}", "ZAGLAVLJE_ID": "@" + document if document else 0,
+                "ID_REDA_ZA_ZATVARANJE": "@" + closes if closes and row == name else 0, **more})
+        return name
+
+    def spread_orders(self):
+        self.run.execute("SELECT DISTINCT D.ARTIKAL_ID, Z.OBJEKAT_ID FROM {} D JOIN {} Z ON Z.ID = D.ZAGLAVLJE_ID".format(
+            *(self.run.structure.twin(t, self.run.which) for t in ("~DNEVNIK_PRIV", "~ZAGLAVLJE"))))
+        for item, site in self.run.cursor.fetchall():
+            self.run.call("P_AZURIRAJ_NARUCENE_KOLICINE", [item, site, "$rm"])
+            self.run.result = []
+
+    def opening(self):
+        self.accounts()
+        for item, quantity in ((24, 2), (25, 1)):  # goods set aside before the day; the others come after it
+            self.document(6, 1, "2026-06-01", [{"ARTIKAL_ID": item, "IZLAZ": quantity}], INTERNI_DOK=1, INT_OBJEKAT_ID=5)
+            self.document(5, 5, "2026-06-01", [{"ARTIKAL_ID": item, "ULAZ": quantity, "NAB_CENA_BEZ_P": 30 + item * 4}],
+                          INTERNI_DOK=1, INT_OBJEKAT_ID=1)
+            self.count(1, item)
+        waiting = self.order(8, "2026-05-20", 3, [{"ARTIKAL_ID": 21, "IZLAZ": 2, "PROC_RAB1": 5}, {"ARTIKAL_ID": 22, "IZLAZ": 1}],
+                             AVANS_PROCENAT=30, AVANS_IZNOS=150, DATUM_ISPORUKE="2026-07-10", NAPOMENA="Montaža kod kupca")
+        self.entry("2026-05-20", 30, credit=150, document=waiting)
+        partly = self.order(8, "2026-05-22", 5, [{"ARTIKAL_ID": 23, "IZLAZ": 4}, {"ARTIKAL_ID": 24, "IZLAZ": 1}], site=2)
+        self.document(2, 2, "2026-06-02", [{"ARTIKAL_ID": 23, "IZLAZ": 3}], POSLOVNI_PARTNER_ID=5, ZAGLAVLJE_ID="@" + partly)
+        done = self.order(8, "2026-05-23", 6, [{"ARTIKAL_ID": 25, "IZLAZ": 1}], OBRADJEN=1)
+        sale = self.document(2, 1, "2026-06-03", [{"ARTIKAL_ID": 25, "IZLAZ": 1}], POSLOVNI_PARTNER_ID=6)
+        self.insert("~ZAGLAVLJE_VEZA", ID=1, ZAGLAVLJE_ID="@" + sale, KREIRAN_OD_ZAGLAVLJE_ID="@" + done)
+        supply = self.order(7, "2026-05-25", 4, [{"ARTIKAL_ID": 30, "ULAZ": 10, "FAK_CENA_BEZ_P": 150, "PROC_RAB1": 10}], site=4)
+        self.entry("2026-05-26", 40, debit=500, document=supply)
+        self.order(8, "2026-06-16", 7, [{"ARTIKAL_ID": 26, "IZLAZ": 1}])  # after the day: entered in the new system
+        # invoices: open, partly paid, paid in two parts, and paid after the day
+        bill = self.entry("2026-06-03", 11, debit=1000, document=sale, against=60)
+        self.entry("2026-06-05", 11, credit=400, closes=bill)
+        bill = self.entry("2026-04-02", 10, debit="250.55", document=self.document(
+            2, 1, "2026-04-02", [{"ARTIKAL_ID": 31, "IZLAZ": 1}], POSLOVNI_PARTNER_ID=8, ROK_PLACANJA=30), against=60)
+        self.entry("2026-06-20", 10, credit="250.55", closes=bill, document=None)
+        for partner, amount in ((9, 700), (10, 300)):
+            sold = self.document(2, 1, "2026-05-05", [{"ARTIKAL_ID": 32, "IZLAZ": 1}], POSLOVNI_PARTNER_ID=partner)
+            bill = self.entry("2026-05-05", 10, debit=amount, document=sold, against=60)
+            for date in ("2026-05-10", "2026-05-20"):
+                self.entry(date, 10, credit=amount // 2, document=sold, closes=bill)
+        bought = self.document(1, 4, "2026-06-04", [{"ARTIKAL_ID": 33, "ULAZ": 5, "FAK_CENA_BEZ_P": 160}],
+                               POSLOVNI_PARTNER_ID=4, ROK_PLACANJA=45)
+        self.entry("2026-06-04", 20, credit=960, document=bought, against=70)
+
     def pin_dates(self):
         """ACIS stamps rows with the clock; a fixed value makes two samples equal."""
-        for table in ("ZAGLAVLJE", "DNEVNIK"):
+        for table in ("ZAGLAVLJE", "DNEVNIK", "DNEVNIK_PRIV", "FIN_NALOG", "FIN_NALOG_DNEVNIK", "ZAGLAVLJE_VEZA"):
             self.run.execute(f"UPDATE {self.run.structure.twin('~' + table, self.run.which)} SET DATUM_RADA = "
                              "'2026-06-30', VREME_RADA = '12:00:00'")
 
 
-def defects(company) -> list[str]:
+def defects(company, opening=False) -> list[str]:
     """Plant damage. Returns what ACIS itself refused, because that cannot be in a real copy either."""
     run, refused = company.run, []
     header = run.structure.twin("~ZAGLAVLJE", run.which)
@@ -264,6 +377,9 @@ def defects(company) -> list[str]:
     attempt("PRICE_FOR_SUBITEM", lambda: company.price_list(23, 3, "2026-05-02", "2", [7], ZA_ARTIKAL_POD=1))
     attempt("PARTNER_FLAG_NULL", lambda: run.execute("UPDATE POSLOVNI_PARTNER SET U_PDVU = NULL WHERE ID = 18"))
     unusual(company, attempt, on, raw_line, header, line)
+    unusual_promotions(company, attempt)
+    if opening:
+        opening_defects(company, attempt)
     company.spread_prices()
     for item in (13, 30, 31, 34, 35, 40, 41, 42, 43):
         company.count(1, item)
@@ -386,6 +502,126 @@ def unusual(company, attempt, on, raw_line, header, line):
         attempt(name, action)
 
 
+def unusual_promotions(company, attempt):
+    offer, run = company.promotion, company.run
+
+    def without_lines():
+        offer(3, 0, 1, 20, RABAT=1)
+        run.execute(f"DELETE FROM {run.structure.twin('~AKCIJA_IZLAZ_DNEVNIK', run.which)} WHERE ID = {company.offers}")
+
+    for name, action in {
+        "OFFER_FOR_INNER_SITE": lambda: offer(2, 2, 1, 20, RABAT=5),
+        "OFFER_FOR_CONTACT": lambda: offer(5, 1, 1, 20, RABAT=5),
+        "OFFER_FOR_CATEGORY": lambda: offer(3, 0, 3, 1, RABAT=5),
+        "OFFER_FOR_BRAND": lambda: offer(3, 0, 8, 1, RABAT=5),
+        "OFFER_BY_DELIVERY": lambda: offer(3, 0, 1, 20, condition=3, RABAT=5),
+        "OFFER_BY_QUANTITY": lambda: offer(3, 0, 1, 20, OD_KOLICINE=5, DO_KOLICINE=9, RABAT=5),
+        "OFFER_BY_AMOUNT": lambda: offer(3, 0, 1, 20, OD_IZNOSA=1000, DO_IZNOSA=5000, RABAT=5),
+        "OFFER_LIMIT_EMPTY": lambda: offer(3, 0, 1, 20, OD_KOLICINE=None, RABAT=5),
+        "OFFER_BACKWARDS": lambda: offer(3, 0, 1, 20, KRAJ_AKCIJE="2026-06-01", RABAT=5),
+        "OFFER_WITHOUT_END": lambda: offer(3, 0, 1, 20, KRAJ_AKCIJE=None, RABAT=5),
+        "OFFER_OF_NOTHING": lambda: offer(3, 0, 1, 20),
+        "OFFER_NEGATIVE": lambda: offer(3, 0, 1, 20, RABAT=-5),
+        "OFFER_WITHOUT_DATE": lambda: offer(3, 0, 1, 20, decided=None, RABAT=5),
+        "OFFER_FOR_MISSING_ITEM": lambda: offer(3, 0, 1, 99999, RABAT=5),
+        "OFFER_FOR_MISSING_PARTNER": lambda: offer(1, 999, 1, 20, RABAT=5),
+        "OFFER_FOR_GROUP_ONE": lambda: offer(4, 1, 1, 20, RABAT=5),
+        "OFFER_ALL_WITH_KEY": lambda: offer(3, 0, 10, 7, RABAT=5),
+        "OFFER_SAME_DAY": lambda: [offer(3, 0, 1, 21, RABAT=n) for n in (5, 6)],
+        "OFFER_WITHOUT_LINES": without_lines,
+        "OFFER_ORDER": lambda: company.insert("PARAMETAR", ID=520, VREDNOST=1),
+        "PARTNER_GROUP_MISSING": lambda: run.execute("UPDATE POSLOVNI_PARTNER SET PP_GRUPA_ID = 77 WHERE ID = 16"),
+    }.items():
+        attempt(name, action)
+
+
+def opening_defects(company, attempt):
+    """Orders and booked amounts that a real copy may hold and that an opening state must not guess about."""
+    run = company.run
+    header, stock_line = (run.structure.twin(t, run.which) for t in ("~ZAGLAVLJE", "~DNEVNIK"))
+    day = "2026-05-28"
+
+    def sale(partner, item=33, **more):
+        return company.document(2, 1, day, [{"ARTIKAL_ID": item, "IZLAZ": 1}], POSLOVNI_PARTNER_ID=partner, **more)
+
+    def order(partner=3, item=33, quantity=2, **more):
+        return company.order(8, day, partner, [{"ARTIKAL_ID": item, "IZLAZ": quantity}], **more)
+
+    def shared():
+        first, second = order(), order(item=34)
+        delivery = sale(3, ZAGLAVLJE_ID="@" + first)
+        company.insert("~ZAGLAVLJE_VEZA", ID=2, ZAGLAVLJE_ID="@" + delivery, KREIRAN_OD_ZAGLAVLJE_ID="@" + second)
+
+    def unknown_kind():
+        company.insert("VRSTA_DOKUMENTA", ID=90035, NAZIV="INTERNAL ORDER", MODUL_ID=1, TIP_DOKUMENTA=35, TABELA_VRSTA_ID=4)
+        order(VRSTA_DOKUMENTA_ID=90035)
+
+    def both_sides():
+        run.insert(None, "~DNEVNIK_PRIV", {"ZAGLAVLJE_ID": "@" + order(), "ARTIKAL_ID": 35, "ULAZ": 1, "IZLAZ": 1,
+                                           "ISKLJUCI_SVE_TRIGERE": 1})
+
+    def raw_stock(item, **line):
+        receipt = company.document(1, 4, day, [], POSLOVNI_PARTNER_ID=1)
+        run.insert(None, "~DNEVNIK", {"ZAGLAVLJE_ID": "@" + receipt, "ARTIKAL_ID": item, "ISKLJUCI_SVE_TRIGERE": 1, "ULAZ": 0,
+                                      "IZLAZ": 0, **line})
+
+    def stock_empty_with_value():
+        run.execute(f"SELECT COALESCE(SUM(COALESCE(D.ULAZ, 0) - COALESCE(D.IZLAZ, 0)), 0) FROM {stock_line} D JOIN {header} Z "
+                    "ON Z.ID = D.ZAGLAVLJE_ID WHERE Z.OBJEKAT_ID = 4 AND D.ARTIKAL_ID = 41 AND Z.DATUM_DOKUMENTA < '2026-06-15'")
+        raw_stock(41, IZLAZ=run.cursor.fetchone()[0], NAB_CENA_BEZ_P=1)
+
+    def chain():
+        bill = company.entry(day, 10, debit=90, document=sale(12), against=60)
+        part = company.entry(day, 10, credit=40, closes=bill)
+        company.entry(day, 10, credit=10, closes=part)
+
+    def circle():
+        bill = company.entry(day, 10, debit=80, document=sale(13), against=60)
+        run.update(bill, {"ID_REDA_ZA_ZATVARANJE": "@" + company.entry(day, 10, credit=30, closes=bill, document=sale(13))})
+
+    def contact():
+        company.insert("KONTAKT", ID=1, NAZIV="INVENTED PERSON")
+
+    for name, action in {
+        "ORDER_MARK_EMPTY": lambda: order(OBRADJEN=None),
+        "ORDER_REVERSED": lambda: order(STORNO=1),
+        "ORDER_WITH_FISCAL_NOTE": lambda: order(NAPOMENA="Fiskalni 123"),
+        "ORDER_DELIVERED_NOT_CLOSED": lambda: sale(3, ZAGLAVLJE_ID="@" + order(quantity=1)),
+        "ORDER_OTHER_GOODS_DELIVERED": lambda: sale(3, 36, ZAGLAVLJE_ID="@" + order()),
+        "ORDER_SHARED_DELIVERY": shared,
+        "ORDER_KIND_UNKNOWN": unknown_kind,
+        "ORDER_LINE_BOTH_SIDES": both_sides,
+        "ORDER_ITEM_BLOCKED": lambda: run.insert(None, "~DNEVNIK_PRIV", {
+            "ZAGLAVLJE_ID": "@" + order(), "ARTIKAL_ID": 58, "IZLAZ": 1, "ISKLJUCI_SVE_TRIGERE": 1}),
+        "ORDER_OF_A_CONTACT": lambda: (contact(), order(partner=0, KONTAKT_ID=1)),
+        "ORDER_WITHOUT_CUSTOMER": lambda: order(partner=0),
+        "ORDER_WITHOUT_LINES": lambda: company.order(8, day, 3, []),
+        "ORDER_FOREIGN_WITHOUT_RATE": lambda: order(VALUTA_ID=2, KURS=0),
+        "ORDER_ADVANCE_NOT_BOOKED": lambda: order(AVANS_IZNOS=77),
+        "ADVANCE_WITHOUT_ORDER": lambda: company.entry(day, 30, credit=60, document=sale(14)),
+        "ADVANCE_OF_A_HELD_ORDER": lambda: company.entry(day, 30, credit=65, document=order(OBRADJEN=None)),
+        "BALANCE_WITHOUT_PARTNER": lambda: company.entry(day, 10, debit=55),
+        "BALANCE_OF_TWO_PARTNERS": lambda: company.entry(day, 11, debit=45, document=sale(12), against=60),
+        "BALANCE_OVERPAID": lambda: company.entry(day, 10, credit=35, document=sale(15)),
+        "BALANCE_FOREIGN": lambda: company.entry(day, 10, debit=1170, document=sale(16), against=60, VALUTA_ID=2,
+                                                 DUGUJE_DRUGA_VALUTA=10, POTRAZUJE_DRUGA_VALUTA=0),
+        "BALANCE_REVERSED": lambda: company.entry(day, 10, debit=25, document=sale(17), against=60, STORNO=1),
+        "BALANCE_WITHOUT_DATE": lambda: (run.update(company.entry(day, 10, debit=15, document=sale(17), against=60), {"DATUM": None}),
+                                         run.update(f"journal{company.entries}", {"DATUM": None})),
+        "BALANCE_CHAIN": chain,
+        "BALANCE_CIRCLE": circle,
+        "BALANCE_CLOSES_MISSING": lambda: company.entry(day, 10, credit=5, document=sale(17), ID_REDA_ZA_ZATVARANJE=123456),
+        "STOCK_NEGATIVE": lambda: raw_stock(42, IZLAZ=500, NAB_CENA_BEZ_P=10),
+        "STOCK_EMPTY_WITH_VALUE": stock_empty_with_value,
+        "STOCK_WITHOUT_COST": lambda: company.document(1, 4, day, [{"ARTIKAL_ID": 60, "ULAZ": 2}], POSLOVNI_PARTNER_ID=1),
+        "STOCK_WITHOUT_PRICE": lambda: (company.insert("ARTIKAL", ID=70, SIFRA="00070", NAZIV="NO PRICE", JEDINICA_MERE_ID=1,
+                                                       ARTIKAL_VRSTA_ID=1, ARTIKAL_GRUPA_ID=1, ARTIKAL_AKTIVAN=1, NE_KORISTI_SE=0),
+                                        company.document(1, 2, day, [{"ARTIKAL_ID": 70, "ULAZ": 2, "FAK_CENA_BEZ_P": 10}],
+                                                         POSLOVNI_PARTNER_ID=1)),
+    }.items():
+        attempt(name, action)
+
+
 def multiply(connection, structure, which, copies):
     """Repeat all documents with new keys, server side and with triggers off, for a load test."""
     cursor = connection.cursor()
@@ -411,7 +647,7 @@ def multiply(connection, structure, which, copies):
         connection.commit()
 
 
-def build(bench, target, which="final", with_defects=False, copies=1):
+def build(bench, target, which="final", with_defects=False, copies=1, opening=False):
     target = Path(target)
     if target.exists():
         raise SystemExit(f"{target} exists; choose a new file")
@@ -433,7 +669,13 @@ def build(bench, target, which="final", with_defects=False, copies=1):
     company.price_list(5, 1, "2026-04-01", "1.05")
     company.price_list(6, 2, "2026-04-01", "1.15", range(1, 41))
     company.spread_prices()
-    refused = defects(company) if with_defects else []
+    company.promotion_kinds()
+    company.promotions()
+    if opening:
+        company.opening()
+    refused = defects(company, opening) if with_defects else []
+    if opening:
+        company.spread_orders()
     company.pin_dates()
     connection.commit()
     if copies > 1:
@@ -448,7 +690,8 @@ if __name__ == "__main__":
     parser.add_argument("target")
     parser.add_argument("--set", choices=("final", "initial"), default="final")
     parser.add_argument("--defects", action="store_true")
+    parser.add_argument("--opening", action="store_true")
     parser.add_argument("--copies", type=int, default=1)
     options = parser.parse_args()
-    for reason in build(options.bench, options.target, options.set, options.defects, options.copies):
+    for reason in build(options.bench, options.target, options.set, options.defects, options.copies, options.opening):
         print("ACIS refused", reason)

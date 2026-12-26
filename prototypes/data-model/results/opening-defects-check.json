@@ -1,0 +1,944 @@
+{
+ "day": "2026-06-15",
+ "posting_set": "FINAL",
+ "correct": true,
+ "nothing_blocked": false,
+ "count": {
+  "LOAD": 0,
+  "ACIS": 7,
+  "HELD": 86,
+  "REVIEW": 47
+ },
+ "figures": {
+  "stock": {
+   "places": 226,
+   "cost_by_site": {
+    "1": "255216.3565",
+    "2": "259761.4049",
+    "3": "246220.9281",
+    "4": "270568.8972"
+   },
+   "retail_by_site": {
+    "2": {
+     "new, at the price of the day": "698274.4471",
+     "sum of the old documents": "534151.8700"
+    },
+    "3": {
+     "new, at the price of the day": "642499.0343",
+     "sum of the old documents": "508501.0200"
+    }
+   },
+   "set_aside_and_counted_twice_by_acis": {
+    "site 5, item 21": "2",
+    "site 5, item 22": "3",
+    "site 5, item 23": "1",
+    "site 5, item 24": "2",
+    "site 5, item 25": "2",
+    "site 8, item 12": "-4"
+   },
+   "equal_to_the_stock_record_of_acis": "243 of 250"
+  },
+  "orders": {
+   "taken over": 8,
+   "processed": 1,
+   "after the day": 1,
+   "held back": 11,
+   "equal_to_the_ordered_quantity_of_acis": "250 of 250"
+  },
+  "balances": {
+   "ADVANCE_PAID": {
+    "taken over": "500",
+    "held back": "0",
+    "ledger": "500"
+   },
+   "ADVANCE_RECEIVED": {
+    "taken over": "275",
+    "held back": "0",
+    "ledger": "275"
+   },
+   "PAYABLE": {
+    "taken over": "960",
+    "held back": "0",
+    "ledger": "960"
+   },
+   "RECEIVABLE": {
+    "taken over": "2095.55",
+    "held back": "100",
+    "ledger": "2195.55"
+   }
+  },
+  "messages": {
+   "BLOCK BALANCE_PARTNER_UNCLEAR": 1,
+   "BLOCK BALANCE_WITHOUT_DATE": 1,
+   "BLOCK BALANCE_WITHOUT_PARTNER": 1,
+   "BLOCK EXCHANGE_RATE_MISSING": 1,
+   "BLOCK ITEM_NOT_LOADED": 1,
+   "BLOCK ORDER_DELIVERY_SHARED": 2,
+   "BLOCK ORDER_KIND_NOT_IN_CROSSWALK": 1,
+   "BLOCK ORDER_QUANTITY_UNCLEAR": 1,
+   "REVIEW ADVANCE_DIFFERS_FROM_ORDER": 1,
+   "REVIEW ADVANCE_WITHOUT_ORDER": 2,
+   "REVIEW BALANCE_CLOSES_UNKNOWN_ROW": 1,
+   "REVIEW BALANCE_IN_FOREIGN_CURRENCY": 1,
+   "REVIEW BALANCE_LINKS_IN_A_CIRCLE": 2,
+   "REVIEW BALANCE_ON_OTHER_SIDE": 2,
+   "REVIEW BALANCE_ROW_REVERSED": 1,
+   "REVIEW OPENING_COST_UNUSABLE": 1,
+   "REVIEW OPENING_NEGATIVE_STOCK": 21,
+   "REVIEW OPENING_PRICE_PER_PIECE": 6,
+   "REVIEW OPENING_VALUE_WITHOUT_QUANTITY": 1,
+   "REVIEW OPENING_WITHOUT_PRICE": 3,
+   "REVIEW ORDER_CUSTOMER_IS_CONTACT": 1,
+   "REVIEW ORDER_DELIVERED_NOT_CLOSED": 1,
+   "REVIEW ORDER_DELIVERY_DOES_NOT_FIT": 1,
+   "REVIEW ORDER_MARKED_REVERSED": 1,
+   "REVIEW ORDER_MARK_EMPTY": 2,
+   "REVIEW ORDER_NOT_COUNTED_BY_ACIS": 1,
+   "REVIEW ORDER_PARTLY_DELIVERED": 1,
+   "REVIEW ORDER_WITHOUT_LINES": 1,
+   "REVIEW ORDER_WITHOUT_PARTNER": 1
+  }
+ },
+ "findings": [
+  {
+   "check": "O3",
+   "class": "ACIS",
+   "what": "site 1, item 32",
+   "detail": "stock record 8 in 1 rows, documents give 9"
+  },
+  {
+   "check": "O3",
+   "class": "ACIS",
+   "what": "site 1, item 42",
+   "detail": "stock record 37 in 1 rows, documents give 36, one has no counter site"
+  },
+  {
+   "check": "O3",
+   "class": "ACIS",
+   "what": "site 2, item 44",
+   "detail": "stock record 3 in 2 rows, documents give 24"
+  },
+  {
+   "check": "O3",
+   "class": "ACIS",
+   "what": "site 3, item 13",
+   "detail": "stock record 62.5 in 1 rows, documents give 62.25"
+  },
+  {
+   "check": "O3",
+   "class": "ACIS",
+   "what": "site 3, item 45",
+   "detail": "stock record 60 in 1 rows, documents give 53"
+  },
+  {
+   "check": "O3",
+   "class": "ACIS",
+   "what": "site 4, item 41",
+   "detail": "stock record 53 in 1 rows, documents give 0"
+  },
+  {
+   "check": "O3",
+   "class": "ACIS",
+   "what": "site 4, item 42",
+   "detail": "stock record 45 in 1 rows, documents give -455"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 11",
+   "detail": "held documents carry -2, value -148"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 15",
+   "detail": "held documents carry 3, value 248.7334"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 20",
+   "detail": "held documents carry 10, value 1047.6"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 30",
+   "detail": "held documents carry -1, value -150"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 31",
+   "detail": "held documents carry -1, value -154"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 32",
+   "detail": "held documents carry -5, value -790"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 33",
+   "detail": "held documents carry -1, value -162"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 34",
+   "detail": "held documents carry 1, value 100"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 36",
+   "detail": "held documents carry -2, value -348"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 43",
+   "detail": "held documents carry -2, value -404"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 46",
+   "detail": "held documents carry 9, value 800"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 50",
+   "detail": "held documents carry -2, value -460"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 51",
+   "detail": "held documents carry 45, value 10530"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 52",
+   "detail": "held documents carry 56, value 13328"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 53",
+   "detail": "held documents carry 46, value 11132"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 54",
+   "detail": "held documents carry 58, value 14268"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 55",
+   "detail": "held documents carry 50, value 12500"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 56",
+   "detail": "held documents carry 50, value 12700"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 57",
+   "detail": "held documents carry 56, value 14448"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 58",
+   "detail": "held documents carry 44, value 11492.9762"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 59",
+   "detail": "held documents carry 54, value 14364"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 1, item 9",
+   "detail": "held documents carry 5, value 344.35"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 15",
+   "detail": "held documents carry 7.5, value 683.85"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 19",
+   "detail": "held documents carry 2, value 212"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 31",
+   "detail": "held documents carry 2, value 308"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 37",
+   "detail": "held documents carry 10, value 1736.3"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 44",
+   "detail": "held documents carry 2, value 412"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 51",
+   "detail": "held documents carry 49, value 11466"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 52",
+   "detail": "held documents carry 50, value 11900"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 53",
+   "detail": "held documents carry 50, value 12100"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 54",
+   "detail": "held documents carry 35, value 8610"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 55",
+   "detail": "held documents carry 30, value 7500"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 56",
+   "detail": "held documents carry 49, value 12446"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 57",
+   "detail": "held documents carry 55, value 14190"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 58",
+   "detail": "held documents carry 52.5, value 13681.5"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 59",
+   "detail": "held documents carry 31, value 8246"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 2, item 7",
+   "detail": "held documents carry 5, value 271.6"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 10",
+   "detail": "held documents carry -3, value -210"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 11",
+   "detail": "held documents carry 2, value 148"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 15",
+   "detail": "held documents carry 2, value 180"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 19",
+   "detail": "held documents carry -2, value -212"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 2",
+   "detail": "held documents carry -3, value -114"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 22",
+   "detail": "held documents carry -3, value -354"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 31",
+   "detail": "held documents carry -2, value -308"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 32",
+   "detail": "held documents carry 2, value 316"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 36",
+   "detail": "held documents carry 2, value 348"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 43",
+   "detail": "held documents carry 2, value 404"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 44",
+   "detail": "held documents carry 5.5, value 1093.925"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 51",
+   "detail": "held documents carry 55, value 12870"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 52",
+   "detail": "held documents carry 39, value 9282"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 53",
+   "detail": "held documents carry 46, value 11132"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 54",
+   "detail": "held documents carry 28, value 6888"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 55",
+   "detail": "held documents carry 35, value 8750"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 56",
+   "detail": "held documents carry 32, value 8128"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 57",
+   "detail": "held documents carry 47, value 12126"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 58",
+   "detail": "held documents carry 60.5, value 15828.425"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 3, item 59",
+   "detail": "held documents carry 23, value 6118"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 18",
+   "detail": "held documents carry -3, value -306"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 23",
+   "detail": "held documents carry -3, value -366"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 29",
+   "detail": "held documents carry -1, value -146"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 51",
+   "detail": "held documents carry 29, value 6786"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 52",
+   "detail": "held documents carry 25, value 5950"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 53",
+   "detail": "held documents carry 39, value 9438"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 54",
+   "detail": "held documents carry 39, value 9594"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 55",
+   "detail": "held documents carry 31, value 7750"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 56",
+   "detail": "held documents carry 60, value 15240"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 57",
+   "detail": "held documents carry 47, value 12126"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 58",
+   "detail": "held documents carry 44, value 11218"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 4, item 59",
+   "detail": "held documents carry 31, value 8246"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site 6, item 25",
+   "detail": "held documents carry 1, value 0"
+  },
+  {
+   "check": "O3",
+   "class": "HELD",
+   "what": "site None, item 32",
+   "detail": "held documents carry -1, value -158"
+  },
+  {
+   "check": "O6",
+   "class": "HELD",
+   "what": "RECEIVABLE",
+   "detail": "held rows carry 100"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "FIN_NALOG_DNEVNIK 100001839",
+   "detail": "BALANCE_WITHOUT_PARTNER 55 0, contact 0"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "FIN_NALOG_DNEVNIK 100001844",
+   "detail": "BALANCE_PARTNER_UNCLEAR document 12, account 6"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "FIN_NALOG_DNEVNIK 100001864",
+   "detail": "BALANCE_WITHOUT_DATE 15 0"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001791",
+   "detail": "ORDER_MARK_EMPTY ACIS does not count it as open"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001793",
+   "detail": "ORDER_MARKED_REVERSED "
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001797",
+   "detail": "ORDER_DELIVERED_NOT_CLOSED delivered in full, still open in ACIS"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001805",
+   "detail": "ORDER_DELIVERY_SHARED one document delivers several orders"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001807",
+   "detail": "ORDER_DELIVERY_SHARED one document delivers several orders"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001811",
+   "detail": "ORDER_KIND_NOT_IN_CROSSWALK 90035"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001813",
+   "detail": "ORDER_QUANTITY_UNCLEAR line 100001815, 1 in, 1 out"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001816",
+   "detail": "ITEM_NOT_LOADED line 100001818, item 58"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001823",
+   "detail": "ORDER_WITHOUT_LINES "
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001824",
+   "detail": "EXCHANGE_RATE_MISSING 2, rate 0"
+  },
+  {
+   "check": "O7",
+   "class": "HELD",
+   "what": "ZAGLAVLJE 100001833",
+   "detail": "ORDER_MARK_EMPTY ACIS does not count it as open"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 11",
+   "detail": "OPENING_PRICE_PER_PIECE site 2, 34.1667 pieces or units, 6.0000 pieces in a unit, each at 175.2600"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 11",
+   "detail": "OPENING_PRICE_PER_PIECE site 3, 23.6667 pieces or units, 6.0000 pieces in a unit, each at 167.6400"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 12",
+   "detail": "OPENING_PRICE_PER_PIECE site 3, 34.3334 pieces or units, 6.0000 pieces in a unit, each at 176.8800"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 12",
+   "detail": "OPENING_PRICE_PER_PIECE site 2, 47.1667 pieces or units, 6.0000 pieces in a unit, each at 184.9200"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 13",
+   "detail": "OPENING_PRICE_PER_PIECE site 2, 42.5000 pieces or units, 4.0000 pieces in a unit, each at 194.5800"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 13",
+   "detail": "OPENING_PRICE_PER_PIECE site 3, 60.2500 pieces or units, 4.0000 pieces in a unit, each at 186.1200"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 4",
+   "detail": "OPENING_WITHOUT_PRICE site 2, 37.0000 pieces or units, price 0.9360 EUR"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 41",
+   "detail": "OPENING_VALUE_WITHOUT_QUANTITY site 4, value 10229.0000 not carried"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 42",
+   "detail": "OPENING_COST_UNUSABLE site 4, -455.0000 pieces or units, value 3910.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 42",
+   "detail": "OPENING_NEGATIVE_STOCK site 4, -455.0000 pieces or units, value 3910.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 5",
+   "detail": "OPENING_WITHOUT_PRICE site 2, 47.0000 pieces or units, price 1.0200 EUR"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 51",
+   "detail": "OPENING_NEGATIVE_STOCK site 2, -2.0000 pieces or units, value -468.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 51",
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -4.0000 pieces or units, value -936.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 51",
+   "detail": "OPENING_NEGATIVE_STOCK site 1, -4.0000 pieces or units, value -936.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 52",
+   "detail": "OPENING_NEGATIVE_STOCK site 1, -6.0000 pieces or units, value -1428.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 52",
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -1.0000 pieces or units, value -238.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 52",
+   "detail": "OPENING_NEGATIVE_STOCK site 2, -5.0000 pieces or units, value -1190.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 53",
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -2.0000 pieces or units, value -484.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 53",
+   "detail": "OPENING_NEGATIVE_STOCK site 2, -1.0000 pieces or units, value -242.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 53",
+   "detail": "OPENING_NEGATIVE_STOCK site 1, -8.0000 pieces or units, value -1936.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 54",
+   "detail": "OPENING_NEGATIVE_STOCK site 4, -2.0000 pieces or units, value -492.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 54",
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -6.0000 pieces or units, value -1476.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 54",
+   "detail": "OPENING_NEGATIVE_STOCK site 2, -3.0000 pieces or units, value -767.5201"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 55",
+   "detail": "OPENING_NEGATIVE_STOCK site 4, -3.0000 pieces or units, value -750.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 55",
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -5.0000 pieces or units, value -1250.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 55",
+   "detail": "OPENING_NEGATIVE_STOCK site 2, -2.0000 pieces or units, value -500.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 56",
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -1.0000 pieces or units, value -254.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 56",
+   "detail": "OPENING_NEGATIVE_STOCK site 1, -1.0000 pieces or units, value -254.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 57",
+   "detail": "OPENING_NEGATIVE_STOCK site 4, -4.0000 pieces or units, value -1032.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 59",
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -2.0000 pieces or units, value -532.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 59",
+   "detail": "OPENING_NEGATIVE_STOCK site 2, -4.0000 pieces or units, value -1064.0000"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 70",
+   "detail": "OPENING_WITHOUT_PRICE site 2, 2.0000 pieces or units, price 0 RSD"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001831",
+   "detail": "ADVANCE_WITHOUT_ORDER partner 14, 60"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001836",
+   "detail": "ADVANCE_WITHOUT_ORDER partner 3, 65"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001849",
+   "detail": "BALANCE_ON_OTHER_SIDE RECEIVABLE -35"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001854",
+   "detail": "BALANCE_IN_FOREIGN_CURRENCY EUR"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001859",
+   "detail": "BALANCE_ROW_REVERSED counted, as in the sums of ACIS"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001880",
+   "detail": "BALANCE_LINKS_IN_A_CIRCLE 100001880"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001885",
+   "detail": "BALANCE_LINKS_IN_A_CIRCLE 100001885"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001890",
+   "detail": "BALANCE_CLOSES_UNKNOWN_ROW 123456"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001890",
+   "detail": "BALANCE_ON_OTHER_SIDE RECEIVABLE -5"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001624",
+   "detail": "ORDER_PARTLY_DELIVERED documents [100001627]"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001795",
+   "detail": "ORDER_NOT_COUNTED_BY_ACIS its note says that it was fiscalized"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001801",
+   "detail": "ORDER_DELIVERY_DOES_NOT_FIT beyond the order: item 36 1"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001819",
+   "detail": "ORDER_CUSTOMER_IS_CONTACT 1"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001821",
+   "detail": "ORDER_WITHOUT_PARTNER "
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001826",
+   "detail": "ADVANCE_DIFFERS_FROM_ORDER agreed 77, booked 0"
+  }
+ ]
+}

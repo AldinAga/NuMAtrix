@@ -27,5 +27,6 @@
 | [0021](docs/adr/0021-report-generation-and-delivery.md) | Izveštaj se čuva kao PDF i šalje kroz odlaznu listu sa dnevnikom | Proposed | Izabrana baza, pružalac pošte, odgovori U-40 do U-43 |
 | [0022](docs/adr/0022-core-data-model-and-stock-movements.md) | Jedan dokument sa stanjima; stanje robe samo iz promena koje se ne menjaju | Proposed | Računovođa: ispravka novim dokumentom, obračun nabavne cene; proba na kopiji |
 | [0023](docs/adr/0023-migration-and-reconciliation.md) | Prenos svega iznova, bez pogađanja, uz nezavisno poređenje sa ACIS-om | Proposed | Značenje ACIS šifara (U-47), ko prihvata razlike (U-51) |
+| [0024](docs/adr/0024-opening-state-instead-of-history.md) | Novi sistem počinje početnim stanjem na izabrani dan; istorija ostaje u ACIS-u | Proposed | Dan početka i sadržaj početnog stanja (U-48), konta i avansi (U-53, U-55) |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

@@ -14,7 +14,7 @@ import re
 from collections import Counter, defaultdict
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
-from common import HERE, MASTER_TABLES, SET_TABLES, Source, mapping, open_target
+from common import HERE, LOOKUP_TABLES, MASTER_TABLES, SET_TABLES, Source, mapping, open_target
 
 FOUR = Decimal("0.0001")
 LINE_TABLE = 3  # DNEVNIK, the only line table that ACIS counts in stock
@@ -68,7 +68,7 @@ class Loader:
         columns = defaultdict(list)  # only what the mapping lists: using another column is an error here
         for r in mapping("mapped", "read"):
             columns[r["source_table"]].append(r["source_column"])
-        self.data = {t: source.table(t, ", ".join(columns[t])) for t in (*MASTER_TABLES, *SET_TABLES)}
+        self.data = {t: source.table(t, ", ".join(columns[t])) for t in (*MASTER_TABLES, *LOOKUP_TABLES, *SET_TABLES)}
 
     def issue(self, severity, code, table, row_id, detail=""):
         self.issues.append((severity, code, self.source.name(table), row_id, detail.replace("\x00", "")[:500]))
@@ -257,13 +257,19 @@ class Loader:
                                                        "attribute_value": format(row[column].normalize(), "f")})
 
     def partners(self):
+        for row in self.data["PP_GRUPA"]:
+            self.put("PP_GRUPA", row["ID"], "partner_group", id=row["ID"], name=self.named("PP_GRUPA", row))
         for row in self.data["POSLOVNI_PARTNER"]:
             for column in ("U_PDVU", "STRANI"):
                 if row[column] is None:
                     self.issue("REVIEW", "PARTNER_FLAG_UNKNOWN", "POSLOVNI_PARTNER", row["ID"], f"{column} taken as no")
+            group = key(row["PP_GRUPA_ID"])
+            if group and not self.known("PP_GRUPA", group):
+                self.issue("REVIEW", "PARTNER_GROUP_UNKNOWN", "POSLOVNI_PARTNER", row["ID"], str(group))
+                group = None
             self.put("POSLOVNI_PARTNER", row["ID"], "partner", id=row["ID"], code=str(row["ID"]),
                      name=self.named("POSLOVNI_PARTNER", row), tax_number=text(row["PIB"]),
-                     registration_number=text(row["MATICNI_BROJ"]), is_vat_registered=row["U_PDVU"] == 1,
+                     registration_number=text(row["MATICNI_BROJ"]), partner_group_id=group, is_vat_registered=row["U_PDVU"] == 1,
                      is_foreign=row["STRANI"] == 1, is_farmer=row["POLJOPRIVREDNIK"] == 1,
                      is_active=row["NE_KORISTI_SE"] != 1)
         for row in self.data["PP_OBJEKAT"]:
@@ -368,6 +374,117 @@ class Loader:
                 "price_list_id": target, "item_id": row["ARTIKAL_ID"], "tier": tier, "valid_from": header["DATUM"],
                 "currency_code": currency, "price_net": net, "price_gross": gross})
         self.map.setdefault(("CENOVNIK_DNEVNIK", row["ID"]), ("price_list_entry", target))
+
+    # -- special offers and prices per customer -----------------------------------------------------
+    def promotions(self):
+        """Kinds, holders and conditions as in BR-PRC-002 to 005. What the model cannot say is held back."""
+        self.kinds = {row["ID"]: row["PRIORITET"] for row in self.data["VRSTA_AKCIJE"]}
+        self.conditions = {row["ID"]: row for row in self.data["AKCIJA_USLOV"]}
+        setting = {r["ID"]: r["VREDNOST"] for r in self.source.rows(
+            "SELECT ID, VREDNOST FROM PARAMETAR WHERE ID IN (122, 170, 520) ORDER BY ID")}
+        self.conditions_on = setting.get(122) == 1
+        headers = {row["ID"]: row for row in self.data["AKCIJA_IZLAZ"]}
+        first, places = {}, defaultdict(list)
+        for row in self.data["AKCIJA_IZLAZ_DNEVNIK"]:
+            header = headers.get(row["AKCIJA_ID"])
+            problem = self.promotion_problem(header, row) if header else ("BLOCK", "PROMOTION_REFERENCE_UNKNOWN", "header")
+            if problem:
+                severity, code, detail = problem
+                self.hold("AKCIJA_IZLAZ_DNEVNIK", row["ID"], code, detail, severity)
+                continue
+            rule = self.promotion(header, row)
+            place = tuple(rule[c] for c in ("site_id", "partner_id", "partner_group_id", "scope", "item_id", "item_group_id",
+                                            "payment_method_id", "decided_on"))
+            for other in places[place]:
+                if other["valid_from"] <= rule["valid_to"] and rule["valid_from"] <= other["valid_to"]:
+                    self.issue("REVIEW", "PROMOTION_SAME_DAY", "AKCIJA_IZLAZ_DNEVNIK", row["ID"],
+                               f"line {other['id']} was decided on the same day; ACIS sets no order between them")
+                    break
+            places[place].append(rule)
+            first.setdefault(row["AKCIJA_ID"], row["ID"])
+        for number_ in headers:
+            if number_ in first:
+                self.map["AKCIJA_IZLAZ", number_] = ("price_rule", first[number_])
+            else:
+                self.hold("AKCIJA_IZLAZ", number_, "PROMOTION_WITHOUT_USABLE_LINES", severity="INFO")
+        if first:
+            for number_, usual in ((170, 1), (520, 0)):
+                if number_ in setting and (setting[number_] or 0) != usual:
+                    self.issue("REVIEW", "PROMOTION_ORDER_UNUSUAL", "PARAMETAR", number_, f"value {setting[number_]}")
+
+    def promotion_problem(self, header, row):
+        """The first reason why a promotion cannot be loaded, or can never apply in ACIS."""
+        holder, kind = header["NOSIOC_AKCIJE"], header["VRSTA_AKCIJE_ID"]
+        condition = self.conditions.get(header["AKCIJA_USLOV_ID"])
+        never = "PROMOTION_NEVER_USED"
+        if holder not in (1, 3, 4):
+            return "BLOCK", "PROMOTION_FOR_OTHER_HOLDER", f"holder kind {holder}"  # inner site, contact, group of contacts
+        if kind in (7, 8, 9):
+            return "REVIEW", never, f"kind {kind} is not looked up"
+        if kind not in (1, 5, 10) or self.kinds.get(kind) != kind:
+            return "BLOCK", "PROMOTION_FOR_OTHER_ITEMS", f"kind {kind}, priority {self.kinds.get(kind)}"
+        if not condition:
+            return "BLOCK", "PROMOTION_CONDITION_UNCLEAR", str(header["AKCIJA_USLOV_ID"])
+        if condition["ID"] != 1:
+            if not self.conditions_on or not (condition["USLOV_VREDNOST_ID"] or 0) > 0:
+                return "REVIEW", never, "its condition is switched off"
+            if text(condition["TABELA_ZA_USLOV"]) != "NACIN_PLACANJA":
+                return "BLOCK", "PROMOTION_CONDITION_UNCLEAR", text(condition["TABELA_ZA_USLOV"]) or ""
+        elif key(condition["USLOV_VREDNOST_ID"]):
+            return "BLOCK", "PROMOTION_CONDITION_UNCLEAR", "the general condition has a value"
+        limits = [row[c] for c in ("OD_KOLICINE", "DO_KOLICINE", "OD_IZNOSA", "DO_IZNOSA")]
+        if any(limits):
+            return "BLOCK", "PROMOTION_BY_QUANTITY_OR_AMOUNT", " ".join(map(str, limits))
+        period = [row[c] for c in ("POCETAK_AKCIJE", "OD_VREMENA", "KRAJ_AKCIJE", "DO_VREMENA")]
+        if None in limits or None in period or dt.datetime.combine(*period[2:]) < dt.datetime.combine(*period[:2]):
+            return "REVIEW", never, "no valid period or an empty limit"
+        values = [number(row[c]) for c in ("CENA_BEZ_P", "CENA_SA_P", "RABAT", "RABAT_2", "RABAT_3", "RABAT_4", "RABAT_5")]
+        if min(values) < 0 or max(values[2:]) > 100 or header["DATUM"] is None:
+            return "BLOCK", "PROMOTION_VALUE_UNCLEAR", " ".join(map(str, values))
+        if not any(values):
+            return "REVIEW", never, "gives nothing"
+        who, what = header["NOSIOC_ID"] or 0, row["ID_ARTIKAL_PROIZ_DOB_GRUPA"]
+        if holder == 4 and who <= 1 or kind == 10 and what != 0:
+            return "REVIEW", never, f"holder {who}, key {what}"
+        wanted = [("OBJEKAT", header["OBJEKAT_ID"])]
+        if holder != 3:
+            wanted.append(({1: "POSLOVNI_PARTNER", 4: "PP_GRUPA"}[holder], who))
+        if kind != 10:
+            wanted.append(({1: "ARTIKAL", 5: "ARTIKAL_GRUPA"}[kind], what))
+        if condition["ID"] != 1:
+            wanted.append(("NACIN_PLACANJA", condition["USLOV_VREDNOST_ID"]))
+        for table, number_ in wanted:
+            if not self.known(table, number_):
+                return "BLOCK", "PROMOTION_REFERENCE_UNKNOWN", f"{table} {number_}"
+        return None
+
+    def promotion(self, header, row):
+        holder, kind = header["NOSIOC_AKCIJE"], header["VRSTA_AKCIJE_ID"]
+        what = row["ID_ARTIKAL_PROIZ_DOB_GRUPA"]
+        rule = {
+            "id": row["ID"], "site_id": header["OBJEKAT_ID"],
+            "audience": {1: "PARTNER", 3: "EVERYONE", 4: "PARTNER_GROUP"}[holder],
+            "partner_id": header["NOSIOC_ID"] if holder == 1 else None,
+            "partner_group_id": header["NOSIOC_ID"] if holder == 4 else None,
+            "scope": {1: "ITEM", 5: "ITEM_GROUP", 10: "ALL_ITEMS"}[kind],
+            "item_id": what if kind == 1 else None, "item_group_id": what if kind == 5 else None,
+            "payment_method_id": self.conditions[header["AKCIJA_USLOV_ID"]]["USLOV_VREDNOST_ID"]
+            if header["AKCIJA_USLOV_ID"] != 1 else None,
+            "decided_on": header["DATUM"],
+            "valid_from": dt.datetime.combine(row["POCETAK_AKCIJE"], row["OD_VREMENA"]),
+            "valid_to": dt.datetime.combine(row["KRAJ_AKCIJE"], row["DO_VREMENA"]),
+            "currency_code": self.crosswalk["foreign_price_list_currency"] if header["STRANA_VALUTA"] == 1
+            else self.crosswalk["company"]["base_currency"],
+            "price_net": number(row["CENA_BEZ_P"]) or None, "price_gross": number(row["CENA_SA_P"]) or None,
+            "note": text(header["NAPOMENA"])}
+        self.put("AKCIJA_IZLAZ_DNEVNIK", row["ID"], "price_rule", **rule)
+        for step in range(1, 6):
+            suffix = f"_{step}" if step > 1 else ""
+            if number(row["RABAT" + suffix]):
+                self.out["price_rule_discount"].append({
+                    "price_rule_id": row["ID"], "step_no": step, "percent": row["RABAT" + suffix],
+                    "on_gross": step > 1 and row[f"RABAT{suffix}_NA_BRUTO"] == 1})
+        return rule
 
     # -- documents and stock ---------------------------------------------------------------------
     def documents(self):
@@ -596,13 +713,15 @@ class Loader:
         self.masters()
         self.address_owner = {row["ID"]: row["PP_ID"] for row in self.data["PP_OBJEKAT"]}
         self.prices()
+        self.promotions()
         self.documents()
         self.look()
 
 
 ORDER = ("currency", "unit", "tax_category", "tax_rate", "payment_method", "company", "site", "item_group", "item",
-         "item_barcode", "item_tax", "item_packaging", "attribute_def", "item_attribute", "partner", "partner_address",
-         "price_list", "site_price_list", "partner_price_list", "price_list_entry", "document_kind", "document",
+         "item_barcode", "item_tax", "item_packaging", "attribute_def", "item_attribute", "partner_group", "partner", "partner_address",
+         "price_list", "site_price_list", "partner_price_list", "price_list_entry", "price_rule", "price_rule_discount",
+         "document_kind", "document",
          "document_line", "document_line_discount", "document_link", "stock_movement", "stock_reservation",
          "import_document_flags")
 BALANCE = """INSERT INTO stock_balance (site_id, item_id, quantity, cost_amount, retail_amount)

@@ -419,8 +419,8 @@ POSLOVNI_PARTNER,RABAT,later,,,"Pricing, rebates and promotions"
 POSLOVNI_PARTNER,U_PDVU,mapped,partner.is_vat_registered,flag,
 POSLOVNI_PARTNER,STRANI,mapped,partner.is_foreign,flag,
 POSLOVNI_PARTNER,DELATNOST_ID,later,,,Accounting and statutory books
-POSLOVNI_PARTNER,KONTO_DOB,later,,,Accounting and statutory books
-POSLOVNI_PARTNER,KONTO_KUP,later,,,Accounting and statutory books
+POSLOVNI_PARTNER,KONTO_DOB,opening,,,Opening state: an account of one partner alone tells whose amount it is
+POSLOVNI_PARTNER,KONTO_KUP,opening,,,Opening state: an account of one partner alone tells whose amount it is
 POSLOVNI_PARTNER,VLASNIK,later,,,"Addresses, contacts and people (personal data, R-15)"
 POSLOVNI_PARTNER,VRSTA_PRAVNOG_LICA_ID,open,,,Meaning or use in the firm is not known
 POSLOVNI_PARTNER,ROK_PLACANJA,later,,,Payments and advances
@@ -469,7 +469,7 @@ POSLOVNI_PARTNER,PREFIKS_DOB,open,,,Meaning or use in the firm is not known
 POSLOVNI_PARTNER,SUFIKS_DOB,later,,,Till and fiscal receipts
 POSLOVNI_PARTNER,PREFIKS_KUP,open,,,Meaning or use in the firm is not known
 POSLOVNI_PARTNER,SUFIKS_KUP,later,,,Till and fiscal receipts
-POSLOVNI_PARTNER,PP_GRUPA_ID,open,,,Meaning or use in the firm is not known
+POSLOVNI_PARTNER,PP_GRUPA_ID,mapped,partner.partner_group_id,ref,
 POSLOVNI_PARTNER,STARA_SIFRA,open,,,Meaning or use in the firm is not known
 POSLOVNI_PARTNER,NE_KORISTI_SE,mapped,partner.is_active,not_flag,
 POSLOVNI_PARTNER,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
@@ -723,12 +723,12 @@ ZAGLAVLJE,RADNI_NALOG_ID,later,,,Accounting and statutory books
 ZAGLAVLJE,STORNO,mapped,import_document_flags.reversed,same,
 ZAGLAVLJE,VALUTA_ID,mapped,document.currency_code,custom,Crosswalk; the default is 0 in the final and 1 in the initial set
 ZAGLAVLJE,PROKNJIZEN,mapped,import_document_flags.booked,same,
-ZAGLAVLJE,KONTAKT_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+ZAGLAVLJE,KONTAKT_ID,opening,,,Opening state: an order or amount of a contact without a partner is reported; contacts are not modelled
 ZAGLAVLJE,FIKSNA_MARZA,later,,,"Pricing, rebates and promotions"
 ZAGLAVLJE,ROK_PLACANJA,mapped,document.due_date,custom,Document date plus days
 ZAGLAVLJE,PDV_SE_PLACA,later,,,VAT and electronic documents
 ZAGLAVLJE,RELATIVNO,mapped,import_document_flags.is_relative,same,
-ZAGLAVLJE,OBRADJEN,open,,,Meaning or use in the firm is not known
+ZAGLAVLJE,OBRADJEN,opening,,,Opening state: an order is open when this is 0; empty is held back
 ZAGLAVLJE,CENOVNIK_ID,open,,,Meaning or use in the firm is not known
 ZAGLAVLJE,NACIN_ISPORUKE_ID,later,,,Delivery and routes
 ZAGLAVLJE,LINIJA_PRODAJE_ID,later,,,Delivery and routes
@@ -743,9 +743,9 @@ ZAGLAVLJE,VOZIO_ID,later,,,Delivery and routes
 ZAGLAVLJE,ZATVOREN,mapped,import_document_flags.closed,same,
 ZAGLAVLJE,OBELEZEN,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
 ZAGLAVLJE,ROK_ISPORUKE,later,,,Delivery and routes
-ZAGLAVLJE,AVANS_PROCENAT,later,,,"Pricing, rebates and promotions"
-ZAGLAVLJE,AVANS_IZNOS,later,,,Payments and advances
-ZAGLAVLJE,DATUM_ISPORUKE,later,,,Delivery and routes
+ZAGLAVLJE,AVANS_PROCENAT,opening,order_terms.advance_percent,,Opening state: agreed share of the advance
+ZAGLAVLJE,AVANS_IZNOS,opening,order_terms.advance_amount,,Opening state: agreed advance; compared with the booked one
+ZAGLAVLJE,DATUM_ISPORUKE,opening,order_terms.delivery_date,,Opening state: ACIS fills it with the day of entry when nobody enters it
 ZAGLAVLJE,MESTO_ISPORUKE_ID,later,,,Delivery and routes
 ZAGLAVLJE,ADRESA_ISPORUKE_ID,later,,,Delivery and routes
 ZAGLAVLJE,ADRESA_ISPORUKE_BROJ,later,,,Delivery and routes
@@ -962,8 +962,8 @@ TRENUTNO_STANJE,MINIMALNI_RABAT,later,,,Purchasing and stock limits
 TRENUTNO_STANJE,MAKSIMALNI_RABAT,later,,,Purchasing and stock limits
 TRENUTNO_STANJE,ROK_PLACANJA_OD_DOBAVLJACA,later,,,Payments and advances
 TRENUTNO_STANJE,ROK_PLACANJA_ZA_KUPCA,later,,,Payments and advances
-TRENUTNO_STANJE,NARUCENO_ULAZ,derived,,,ACIS calculates it from documents; not loaded
-TRENUTNO_STANJE,NARUCENO_IZLAZ,derived,,,ACIS calculates it from documents; not loaded
+TRENUTNO_STANJE,NARUCENO_ULAZ,compared,,,Opening state: compared with the open orders
+TRENUTNO_STANJE,NARUCENO_IZLAZ,compared,,,Opening state: compared with the open orders
 TRENUTNO_STANJE,NARUCENO_ULAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
 TRENUTNO_STANJE,NARUCENO_IZLAZ_IZNOS,derived,,,ACIS calculates it from documents; not loaded
 TRENUTNO_STANJE,CENOVNIK_CENA_BEZ_P,compared,price_list_entry,custom,Not loaded; compared by R6
@@ -987,3 +987,318 @@ TRENUTNO_STANJE,MIN_KOLICINA_ZA_NARUCIVANJE,later,,,Purchasing and stock limits
 TRENUTNO_STANJE,MAKS_KOLICINA_ZA_NARUCIVANJE,later,,,Purchasing and stock limits
 TRENUTNO_STANJE,REZERVISANO,compared,stock_reservation.quantity,custom,Not loaded; compared by R2
 TRENUTNO_STANJE,RASPOLOZIVO,compared,,custom,Balance less reserved; not stored
+PP_GRUPA,ID,mapped,partner_group.id,same,
+PP_GRUPA,NAZIV,mapped,partner_group.name,text,
+PP_GRUPA,TOLERANCIJA_KASNJENJA_KUP,later,,,Days of tolerance for late payment; receivables
+PP_GRUPA,TOLERANCIJA_KASNJENJA_DOB,later,,,Days of tolerance for late payment; payables
+PP_GRUPA,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+PP_GRUPA,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+PP_GRUPA,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+PP_GRUPA,PP_GRUPA_NAD_ID,open,,,Whether groups have a parent in the firm is not known
+AKCIJA_IZLAZ,ID,read,,,Joins the lines to their offer
+AKCIJA_IZLAZ,BROJ_AKCIJE,later,,,Number shown to people; not needed for the price
+AKCIJA_IZLAZ,DATUM,mapped,price_rule.decided_on,custom,The newest offer wins
+AKCIJA_IZLAZ,VRSTA_AKCIJE_ID,mapped,price_rule.scope,custom,"1 item, 5 item group, 10 all items; the others are held back"
+AKCIJA_IZLAZ,NOSIOC_AKCIJE,mapped,price_rule.audience,custom,"1 partner, 3 everyone, 4 partner group; the others are held back. NOSIOC_AKCIJE_ID in the initial set"
+AKCIJA_IZLAZ,OBJEKAT_ID,mapped,price_rule.site_id,custom,
+AKCIJA_IZLAZ,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ,NOSIOC_ID,mapped,price_rule.partner_id,custom,Or partner_group_id
+AKCIJA_IZLAZ,AKCIJA_USLOV_ID,mapped,price_rule.payment_method_id,custom,1 is the general condition
+AKCIJA_IZLAZ,NAPOMENA,mapped,price_rule.note,custom,
+AKCIJA_IZLAZ,PROKNJIZEN,open,,,ACIS does not look at it when it prices a sale
+AKCIJA_IZLAZ,ZAKLJUCAN,open,,,ACIS does not look at it when it prices a sale
+AKCIJA_IZLAZ,STRANA_VALUTA,mapped,price_rule.currency_code,custom,ACIS notes only that the currency is foreign
+AKCIJA_IZLAZ,NOSIOC_ID_NAZIV,derived,,,"Name of the holder, repeated"
+AKCIJA_IZLAZ_DNEVNIK,ID,mapped,price_rule.id,custom,
+AKCIJA_IZLAZ_DNEVNIK,AKCIJA_ID,read,,,Joins the line to its offer
+AKCIJA_IZLAZ_DNEVNIK,ID_ARTIKAL_PROIZ_DOB_GRUPA,mapped,price_rule.item_id,custom,Or item_group_id
+AKCIJA_IZLAZ_DNEVNIK,POCETAK_AKCIJE,mapped,price_rule.valid_from,custom,With OD_VREMENA
+AKCIJA_IZLAZ_DNEVNIK,KRAJ_AKCIJE,mapped,price_rule.valid_to,custom,With DO_VREMENA
+AKCIJA_IZLAZ_DNEVNIK,OD_KOLICINE,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,DO_KOLICINE,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,OD_IZNOSA,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,DO_IZNOSA,read,,,A line with a limit is held back
+AKCIJA_IZLAZ_DNEVNIK,CENA_BEZ_P,mapped,price_rule.price_net,custom,0 is stored as no price
+AKCIJA_IZLAZ_DNEVNIK,CENA_SA_P,mapped,price_rule.price_gross,custom,0 is stored as no price
+AKCIJA_IZLAZ_DNEVNIK,RABAT,mapped,price_rule_discount.percent,custom,Step 1
+AKCIJA_IZLAZ_DNEVNIK,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ_DNEVNIK,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ_DNEVNIK,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_IZLAZ_DNEVNIK,DOZVOLJENA_ISPRAVKA_U_DOKUMENTU,open,,,Whether a clerk may change the price; a permission in the new system
+AKCIJA_IZLAZ_DNEVNIK,RABAT_2,mapped,price_rule_discount.percent,custom,Step 2
+AKCIJA_IZLAZ_DNEVNIK,RABAT_2_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 2
+AKCIJA_IZLAZ_DNEVNIK,RABAT_3,mapped,price_rule_discount.percent,custom,Step 3
+AKCIJA_IZLAZ_DNEVNIK,RABAT_3_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 3
+AKCIJA_IZLAZ_DNEVNIK,RABAT_4,mapped,price_rule_discount.percent,custom,Step 4
+AKCIJA_IZLAZ_DNEVNIK,RABAT_4_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 4
+AKCIJA_IZLAZ_DNEVNIK,RABAT_5,mapped,price_rule_discount.percent,custom,Step 5
+AKCIJA_IZLAZ_DNEVNIK,RABAT_5_NA_BRUTO,mapped,price_rule_discount.on_gross,custom,Step 5
+AKCIJA_IZLAZ_DNEVNIK,OD_VREMENA,mapped,price_rule.valid_from,custom,
+AKCIJA_IZLAZ_DNEVNIK,DO_VREMENA,mapped,price_rule.valid_to,custom,
+AKCIJA_USLOV,ID,read,,,1 is the general condition
+AKCIJA_USLOV,NAZIV,derived,,,Name of the condition
+AKCIJA_USLOV,USLOV_VREDNOST_ID,read,,,Key of the payment method
+AKCIJA_USLOV,TABELA_ZA_USLOV,read,,,Only NACIN_PLACANJA is loaded
+AKCIJA_USLOV,NAPOMENA,open,,,Meaning or use in the firm is not known
+AKCIJA_USLOV,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_USLOV,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_USLOV,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+AKCIJA_USLOV,PRIORITET,open,,,Order of conditions when a document meets two; payment and delivery
+VRSTA_AKCIJE,ID,read,,,Kind of offer
+VRSTA_AKCIJE,NAZIV,derived,,,Name of the kind
+VRSTA_AKCIJE,PRIORITET,read,,,"Must be equal to ID, or the kind is held back"
+VRSTA_AKCIJE,KORISNIK_ID,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+VRSTA_AKCIJE,DATUM_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+VRSTA_AKCIJE,VREME_RADA,technical,,,Who and when wrote the row; the new audit trail starts with the new system
+DNEVNIK_PRIV,ID,opening,document_line.id,,Opening state: line of an open order
+DNEVNIK_PRIV,ZAGLAVLJE_ID,opening,document_line.document_id,,Opening state: line of an open order
+DNEVNIK_PRIV,ARTIKAL_ID,opening,document_line.item_id,,Opening state: line of an open order
+DNEVNIK_PRIV,ULAZ,opening,document_line.quantity,,Opening state: line of a purchase order
+DNEVNIK_PRIV,IZLAZ,opening,document_line.quantity,,Opening state: line of a sales order
+DNEVNIK_PRIV,FAK_CENA_BEZ_P,opening,document_line.list_price_net,,Opening state: line of a purchase order
+DNEVNIK_PRIV,FAK_CENA_SA_P,opening,document_line.list_price_gross,,Opening state: line of a purchase order
+DNEVNIK_PRIV,FAK_VRED_BEZ_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
+DNEVNIK_PRIV,FAK_VRED_SA_P,derived,,,Follows from a mapped price and quantity; for a stock count see question 17
+DNEVNIK_PRIV,PROC_RAB1,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,PROC_RAB2,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,PROC_RAB3,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB1,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB2,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB3,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,PROC_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,VRED_ZAVISNIH_TROSKOVA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,NAB_CENA_BEZ_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,NAB_CENA_SA_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,NAB_VRED_BEZ_P,opening,document_line.net_amount,,Opening state: line of a purchase order
+DNEVNIK_PRIV,NAB_VRED_SA_P,opening,document_line.gross_amount,,Opening state: line of a purchase order
+DNEVNIK_PRIV,MARZA,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PROD_CENA_BEZ_P,opening,document_line.list_price_net,,Opening state: line of a sales order
+DNEVNIK_PRIV,PROD_CENA_SA_P,opening,document_line.list_price_gross,,Opening state: line of a sales order
+DNEVNIK_PRIV,PROD_VRED_BEZ_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,PROD_VRED_SA_P,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,TARIFA_ID,opening,document_line.tax_category_id,,Opening state: line of a sales order
+DNEVNIK_PRIV,PLACENI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PLACENI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PLACENI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PLACENI_PDV_ZBIRNO,opening,document_line.vat_amount,,Opening state: line of a purchase order
+DNEVNIK_PRIV,PLACENI_PDV_POLJOP,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,OBRACUNATI_PDV1,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV2,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV3,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV_POLJ,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,OBRACUNATI_PDV_ZBIRNO,opening,document_line.vat_amount,,Opening state: line of a sales order
+DNEVNIK_PRIV,RACUN_PLACEN,later,,,Payments and advances
+DNEVNIK_PRIV,GOST_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+DNEVNIK_PRIV,STO_ID,drop_candidate,,,Another trade; confirm on the copy that it is empty
+DNEVNIK_PRIV,CENA_FORMIRANA,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,RABAT2_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,RABAT3_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,CARINSKA_OSNOVICA,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,CARINSKA_STOPA_ID,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,CARINSKI_TROSAK,later,,,"Import, foreign currency and landed cost"
+DNEVNIK_PRIV,PROC_CARINSKOG_TROSKA,later,,,Accounting and statutory books
+DNEVNIK_PRIV,RELATIVNO,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,FISKALNO,later,,,Till and fiscal receipts
+DNEVNIK_PRIV,DATUM_ISTEKA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,SERIJA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,PLANSKA_CENA_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,PLANSKA_CENA_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,FAKT_CENA_EURO_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,ROK_PLACANJA,later,,,Payments and advances
+DNEVNIK_PRIV,PLANIRANA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,ISPORUCENA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,VRACENA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,NARUCENA_KOL,open,,,No database code fills it; the client may (delivered quantity is worked out from linked documents)
+DNEVNIK_PRIV,VRED_RAZLIKA_U_CENI,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_C_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_C_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_V_BEZRAB_BEZP,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,FAK_V_BEZRAB_SAP,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,PROD_C_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PROD_C_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,PROD_V_BEZRAB_BEZP,opening,document_line.net_amount,,Opening state: line of a sales order
+DNEVNIK_PRIV,PROD_V_BEZRAB_SAP,opening,document_line.gross_amount,,Opening state: line of a sales order
+DNEVNIK_PRIV,KOLICINA,not_carried,,,Not needed for an open order
+DNEVNIK_PRIV,PROFITNI_CENTAR_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PROFITNI_CENTAR_POD_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,MESTO_TROSKA_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,MESTO_TROSKA_POD_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PORTFOLIO_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PORTFOLIO_POD_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,PROJEKAT_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,RADNA_JEDINICA_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,RADNA_JEDINICA_POD_ID,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,RADNI_NALOG_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,STORNO,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,ZATVOREN,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,ID_REDA_ZA_ZATVARANJE,open,,,Meaning or use in the firm is not known
+DNEVNIK_PRIV,RADNIK_ID,later,,,"Addresses, contacts and people (personal data, R-15)"
+DNEVNIK_PRIV,KOLICINA_U_PAKETIMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,KOLICINA_U_PALETAMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,KOLICINA_U_KOM_PAKOVANJIMA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ISKLJUCI_SVE_TRIGERE,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+DNEVNIK_PRIV,ARTIKAL_POD_ID,opening,,,Opening state: a line with a sub-item is held back
+DNEVNIK_PRIV,PROC_RAB4,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB4,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,RABAT4_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,PROC_RAB5,opening,document_line_discount.percent,,Opening state: line of an open order
+DNEVNIK_PRIV,VRED_RAB5,opening,document_line_discount.amount,,Opening state: line of an open order
+DNEVNIK_PRIV,RABAT5_NA_BRUTO,later,,,"Pricing, rebates and promotions"
+DNEVNIK_PRIV,FAKT_CENA_EURO_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,PROC_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
+DNEVNIK_PRIV,IZNOS_TROSKA_ZA_OBRACUN_PDV_A,later,,,Accounting and statutory books
+DNEVNIK_PRIV,MARZA_NA_FAK_CENU,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,TARIFA_ULAZ_ID,opening,document_line.tax_category_id,,Opening state: line of a purchase order
+DNEVNIK_PRIV,FAK_C_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_V_EURO_BEZRAB_BEZP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_C_EURO_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAK_V_EURO_BEZRAB_SAP,derived,,,"Follows from a mapped price, quantity and rate; R4 of the copy must confirm"
+DNEVNIK_PRIV,FAKT_VRED_EURO_BEZ_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,FAKT_VRED_EURO_SA_PDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,NAPOMENA,opening,document_line.note,,Opening state: line of an open order
+DNEVNIK_PRIV,OSL_PROMET_SA_PRAVOM_NA_ODBPDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,OSL_PROMET_BEZ_PRAVA_NA_ODBPDV,later,,,VAT and electronic documents
+DNEVNIK_PRIV,OSLOBODJEN_PROMET,later,,,VAT and electronic documents
+DNEVNIK_PRIV,NIJE_OSLOBODJEN_PROMET,later,,,VAT and electronic documents
+DNEVNIK_PRIV,PROMET_U_INOSTRANSTVU,later,,,VAT and electronic documents
+DNEVNIK_PRIV,NAPOMENE_ZA_PDV_U_KIR_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,NAPOMENE_ZA_PDV_U_KPR_ID,later,,,Accounting and statutory books
+DNEVNIK_PRIV,OZNACITI_KAO_POSEBAN_PROMET,later,,,VAT and electronic documents
+DNEVNIK_PRIV,OZNACENA_KOLICINA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,OZNAKA_PAKING_LISTE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,OZNAKA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,OZNAKA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,TEZINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,TEZINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,TEZINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ZAPREMINA_KOMADA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ZAPREMINA_PAKETA,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,ZAPREMINA_PALETE,later,,,"Warehouse, packaging and serial numbers"
+DNEVNIK_PRIV,PDV_IZUZECE_NAPOMENE_PDV_ID,later,,,VAT and electronic documents
+FIN_NALOG_DNEVNIK,ID,opening,open_item.id,,Opening state: the lowest number of the rows that make one amount
+FIN_NALOG_DNEVNIK,FIN_NALOG_ID,opening,,,"Opening state: leads to the journal, for its date"
+FIN_NALOG_DNEVNIK,DATUM,opening,open_item.item_date,,Opening state: rows from the day on do not count
+FIN_NALOG_DNEVNIK,KONTO_ID,opening,open_item.kind,,Opening state: by the crosswalk of accounts
+FIN_NALOG_DNEVNIK,OPIS,opening,open_item.reference,,Opening state: when there is no document
+FIN_NALOG_DNEVNIK,ZAGLAVLJE_ID,opening,open_item.reference,,"Opening state: number of the document, its partner and terms"
+FIN_NALOG_DNEVNIK,DUGUJE,opening,open_item.amount,,Opening state: debit
+FIN_NALOG_DNEVNIK,POTRAZUJE,opening,open_item.amount,,Opening state: credit
+FIN_NALOG_DNEVNIK,OBJEKAT_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,OBJEKAT_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KONTO_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DATUM_PLACANJA,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,KURS,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROFITNI_CENTAR_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROFITNI_CENTAR_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,MESTO_TROSKA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,MESTO_TROSKA_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,RADNA_JEDINICA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,RADNA_JEDINICA_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PORTFOLIO_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PORTFOLIO_POD_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROJEKAT_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,STORNO,opening,,,"Opening state: counted as in the sums of ACIS, and reported"
+FIN_NALOG_DNEVNIK,ZATVOREN,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,ID_REDA_ZA_ZATVARANJE,opening,,,Opening state: rows that close each other make one amount
+FIN_NALOG_DNEVNIK,IZNOS_ZATVOREN,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,IZNOS_PREOSTALO,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,RED_RUCNO_PROKNJIZEN,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,PROKNJIZITI_U_KEPU_KNJIGU,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PROKNJIZI_U_TRGOVACKU_KNJIGU,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KNJIZI_U_KNJIGU_PRIHODA_I_RASH,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DATUM_ZATVARANJA,open,,,Only the client fills it; its meaning has to be seen on the copy
+FIN_NALOG_DNEVNIK,ISKLJUCI_SVE_TRIGERE,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG_DNEVNIK,GOTOVINA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ARTIKAL_VRSTA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,VALUTA_ID,opening,open_item.foreign_currency,,Opening state: currency of the amount
+FIN_NALOG_DNEVNIK,BANKA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,NALOG_BANKE,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,NAPOMENA_UZ_KNJIZENJE,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KNJIZENJE_VARIJANTA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,TABELA_ZA_SPECIFICNA_KNJIZENJA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ID_U_TABELI_ZA_SPECIFICNA_KNJIZ,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,KONTAKT_ID,opening,,,Opening state: named when an amount has no partner
+FIN_NALOG_DNEVNIK,KONTO_GRUPA_PODKONTA_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DUGUJE_DRUGA_VALUTA,opening,open_item.foreign_amount,,Opening state: debit
+FIN_NALOG_DNEVNIK,POTRAZUJE_DRUGA_VALUTA,opening,open_item.foreign_amount,,Opening state: credit
+FIN_NALOG_DNEVNIK,PERIOD_POSMATRANJA_OD,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PERIOD_POSMATRANJA_DO,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PERIOD_INTERVAL_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PERIOD_KOLICINA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DUGUJE_ZA_JEDINICU_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,POTRAZUJE_ZA_JEDINICU_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,DUGUJE_DRUGA_VAL_JED_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,POTRAZUJE_DRUGA_VAL_JED_PERIODA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,RED_USLUGA,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ZAKUP_MESTO_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PP_OBJEKAT_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,PDA_UREDJAJ_ID,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG_DNEVNIK,ID_U_BAZI_NA_PDA_UREDJAJU,not_carried,,,The ledger stays in ACIS; only unpaid amounts and advances are taken over
+FIN_NALOG,ID,opening,,,Opening state: key of the journal
+FIN_NALOG,FIN_GRUPA_NALOGA_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,BROJ,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,DATUM,opening,,,Opening state: date of a row that has none
+FIN_NALOG,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+FIN_NALOG,ZAKLJUCAN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,STORNO,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,NAPOMENA,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,OTVOREN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,OBRADJEN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,ZATVOREN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,PROKNJIZEN,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,NACIN_PLACANJA_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,OBJEKAT_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,BANKA_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,IZVOD_BANKE,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,PDA_UREDJAJ_ID,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,BARKOD_DOKUMENTA,not_carried,,,The ledger stays in ACIS
+FIN_NALOG,VALUTA_ID,not_carried,,,The ledger stays in ACIS
+ZAGLAVLJE_VEZA,ID,opening,,,Opening state: which document was made from which order
+ZAGLAVLJE_VEZA,ZAGLAVLJE_ID,opening,,,Opening state: which document was made from which order
+ZAGLAVLJE_VEZA,KREIRAN_OD_ZAGLAVLJE_ID,opening,,,Opening state: which document was made from which order
+ZAGLAVLJE_VEZA,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE_VEZA,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE_VEZA,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+ZAGLAVLJE_VEZA,NAPOMENA,not_carried,,,The document that it explains stays in ACIS
+KONTO,ID,opening,,,Opening state: key of the account
+KONTO,OZNAKA,opening,,,Opening state: the crosswalk goes by its first digits
+KONTO,NAZIV,later,,,Chart of accounts: finance module
+KONTO,KONTO_NAD_ID,later,,,Chart of accounts: finance module
+KONTO,UVEK_SE_KNJIZI_NA_STRANI,later,,,Chart of accounts: finance module
+KONTO,PROTIV_KONTO_ID,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_PROFITNI_CENTAR,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_MESTO_TROSKA,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_PORTFOLIO,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_RADNA_JEDINICA,later,,,Chart of accounts: finance module
+KONTO,KNJIZI_SE_OBJEKAT,later,,,Chart of accounts: finance module
+KONTO,NE_KORISTI_SE,later,,,Chart of accounts: finance module
+KONTO,MODIFIKOVAN_ZAPIS,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,KORISNIK_ID,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,DATUM_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,VREME_RADA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,IZVRSENA_PROMENA,technical,,,"Who changed the row and when, order on screen, or a switch of the old program"
+KONTO,OZNAKA_PRE_IZMENE,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_PDV_U_KNJIZI_ID,later,,,Chart of accounts: finance module
+KONTO,STRANA_KNJIZENJA_ZA_POPDV,later,,,Chart of accounts: finance module
+KONTO,U_POPDV_SE_POPUNJAVA_OSNOVICA,later,,,Chart of accounts: finance module
+KONTO,U_POPDV_SE_POPUNJAVA_PDV,later,,,Chart of accounts: finance module
+KONTO,IZNOS_SE_ODNOSI_NA_NIZU_STOPU,later,,,Chart of accounts: finance module
+KONTO,ZA_POS,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_PDV_U_KPR_ID,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_PDV_U_KIR_ID,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_EEPP_U_KPR_ID,later,,,Chart of accounts: finance module
+KONTO,NAPOMENE_ZA_EEPP_U_KIR_ID,later,,,Chart of accounts: finance module
+KONTO,STRANA_KNJIZENJA_ZA_EEPP,later,,,Chart of accounts: finance module
+KONTO,U_EEPP_SE_POPUNJAVA_OSNOVICA,later,,,Chart of accounts: finance module
+KONTO,U_EEPP_SE_POPUNJAVA_PDV,later,,,Chart of accounts: finance module
+KONTO,IZNOS_ZA_EPPP_SE_ODNOSI_NA_NS,later,,,Chart of accounts: finance module

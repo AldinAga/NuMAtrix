@@ -28,7 +28,7 @@ PIECES = """(SELECT A.ARTIKAL_ID, CAST(A.U_JEDINICI_MERE AS INTEGER) AS N FROM A
                 AND CAST(A.U_JEDINICI_MERE AS INTEGER) > 1
                 AND A.ID = (SELECT MIN(B.ID) FROM ARTIKAL_PAKOVANJA B WHERE B.ARTIKAL_ID = A.ARTIKAL_ID))"""
 ACIS_LINES = f"""
-SELECT D.ID, D.ZAGLAVLJE_ID, Z.OBJEKAT_ID AS SITE, D.ARTIKAL_ID AS ITEM, Z.INT_OBJEKAT_ID AS COUNTER,
+SELECT D.ID, D.ZAGLAVLJE_ID, Z.DATUM_DOKUMENTA AS DOCUMENT_DAY, Z.OBJEKAT_ID AS SITE, D.ARTIKAL_ID AS ITEM, Z.INT_OBJEKAT_ID AS COUNTER,
        O.OBJEKAT_ID_01_ZA_REZERVACIJE AS RESERVED_AT,
        COALESCE(D.ULAZ, 0) - COALESCE(D.IZLAZ, 0) / COALESCE(P.N, 1) AS QUANTITY,
        CASE WHEN C.OBJEKAT_ID_01_ZA_REZERVACIJE = Z.OBJEKAT_ID
@@ -50,7 +50,7 @@ SIDES = {"FAK": ("D.FAK_CENA_BEZ_P", "D.FAK_CENA_SA_P", "D.FAK_V_BEZRAB_BEZP", "
          "PROD_CHANGE": ("D.PROD_CENA_BEZ_P", "D.PROD_CENA_SA_P", "D.PROD_VRED_BEZ_P - D.PROD_V_BEZRAB_BEZP",
                          "D.OBRACUNATI_PDV_ZBIRNO", "D.PROD_VRED_SA_P - D.PROD_V_BEZRAB_SAP")}
 # A reference may be lost only if the loader said so, with the code that belongs to that column.
-LOST = {"INT_OBJEKAT_ID": "COUNTER_SITE_UNUSABLE", "ADRESA_PP_ID": "ADDRESS_OF_ANOTHER_PARTNER",
+LOST = {"PP_GRUPA_ID": "PARTNER_GROUP_UNKNOWN", "INT_OBJEKAT_ID": "COUNTER_SITE_UNUSABLE", "ADRESA_PP_ID": "ADDRESS_OF_ANOTHER_PARTNER",
         "NACIN_PLACANJA_ID": "PAYMENT_METHOD_UNKNOWN", "ARTIKAL_GRUPA_NAD_ID": "GROUP_PARENT_BROKEN"}
 NATIVE = ("series_id", "series_number", "origin_node", "origin_number", "reverses_document_id")  # empty after migration
 AMOUNT_NAMES = ("list_price_net", "list_price_gross", "net_amount", "vat_amount", "gross_amount")
@@ -104,7 +104,9 @@ class Reconciliation:
         return self.source.rows(sql.format(header=self.source.name("ZAGLAVLJE"), line=self.source.name("DNEVNIK"),
                                            stock=self.source.name("TRENUTNO_STANJE"),
                                            prices=self.source.name("CENOVNIK"),
-                                           price_lines=self.source.name("CENOVNIK_DNEVNIK")))
+                                           price_lines=self.source.name("CENOVNIK_DNEVNIK"),
+                                           offers=self.source.name("AKCIJA_IZLAZ"),
+                                           offer_lines=self.source.name("AKCIJA_IZLAZ_DNEVNIK")))
 
     def find(self, check, kind, what, detail):
         self.findings.append({"check": check, "class": kind, "what": what, "detail": detail})
@@ -124,7 +126,7 @@ class Reconciliation:
                     self.find("R1", "LOAD", f"{name} {number}", label)
             for number in sorted(held):
                 self.find("R1", "HELD", f"{name} {number}", self.held[name][number])
-        for table in ("unit", "tax_category", "payment_method", "site", "item_group", "item", "partner",
+        for table in ("unit", "tax_category", "payment_method", "site", "item_group", "item", "partner_group", "partner",
                       "partner_address", "document_kind", "document", "document_line"):
             want = {i for rows in self.mapped.values() for where, i in rows.values() if where == table}
             have = {i for (i,) in self.new(f"SELECT id FROM {table}")}
@@ -540,8 +542,8 @@ class Reconciliation:
             self.same_set(table, set(self.new(f"SELECT id, code FROM {table}")),
                           {(n, str(n)) for (n,) in self.new(f"SELECT id FROM {table}")})
         self.same_set("document_series", set(self.new("SELECT id FROM document_series")), set())
-        self.same_set("import_run", {tuple(r) for r in self.new("SELECT source_name, posting_set, crosswalk_sha256 FROM import_run")},
-                      {("invented sample", self.source.set, self.crosswalk_hash)})
+        self.same_set("import_run", {tuple(r) for r in self.new("SELECT source_name, posting_set, crosswalk_sha256, opening_day FROM import_run")},
+                      {("invented sample", self.source.set, self.crosswalk_hash, None)})
         # tables without a key of their own: exactly the rows that ACIS has and that were not held back
         self.same_set("item_barcode", {(r["barcode"], r["item_id"]) for r in self.new_rows("item_barcode")},
                       {(clean(r["BARKOD"]), r["ARTIKAL_ID"]) for r in self.source.table("ARTIKAL_BARKOD", "ID, BARKOD, ARTIKAL_ID")
@@ -564,9 +566,9 @@ class Reconciliation:
         for place in sorted(set(old) | set(sizes)):
             expect("dimension", "ARTIKAL", place, sizes.get(place), old.get(place))
 
-    def same_set(self, table, have, wanted):
+    def same_set(self, table, have, wanted, check="R5"):
         for row in sorted(have ^ wanted, key=str):
-            self.find("R5", "LOAD", f"{table} {row}", "only in the new database" if row in have else "missing in the new database")
+            self.find(check, "LOAD", f"{table} {row}", "only in the new database" if row in have else "missing in the new database")
 
     def codes(self, table, rows, new):
         """A code may be changed only if ACIS repeats it or leaves it blank, and the change must be said."""
@@ -690,6 +692,79 @@ class Reconciliation:
         self.figures["prices"] = {"entries": len(new), "places": len(newest_loaded), "stock_rows_equal": same,
                                   "partner_rows": len(users)}
 
+    # -- R6 as well: special offers and prices per customer ------------------------------------------
+    # Per ACIS line: what the new rule must be, and every reason for which it may be held back.
+    OFFERS = """
+SELECT D.ID, D.AKCIJA_ID AS OFFER, H.OBJEKAT_ID AS SITE, H.{holder} AS HOLDER, H.NOSIOC_ID AS WHO, H.VRSTA_AKCIJE_ID AS KIND,
+       D.ID_ARTIKAL_PROIZ_DOB_GRUPA AS WHAT, K.PRIORITET AS TURN, H.AKCIJA_USLOV_ID AS TERM, U.ID AS TERM_ROW, U.USLOV_VREDNOST_ID AS TERM_VALUE,
+       TRIM(U.TABELA_ZA_USLOV) AS TERM_TABLE, H.DATUM AS DECIDED, D.POCETAK_AKCIJE + D.OD_VREMENA AS BEGINS,
+       D.KRAJ_AKCIJE + D.DO_VREMENA AS ENDS, H.STRANA_VALUTA AS FOREIGN_, D.OD_KOLICINE AS L1, D.DO_KOLICINE AS L2,
+       D.OD_IZNOSA AS L3, D.DO_IZNOSA AS L4, COALESCE(D.CENA_BEZ_P, 0) AS NET, COALESCE(D.CENA_SA_P, 0) AS GROSS,
+       COALESCE(D.RABAT, 0) AS R1, COALESCE(D.RABAT_2, 0) AS R2, COALESCE(D.RABAT_3, 0) AS R3, COALESCE(D.RABAT_4, 0) AS R4,
+       COALESCE(D.RABAT_5, 0) AS R5, D.RABAT_2_NA_BRUTO AS G2, D.RABAT_3_NA_BRUTO AS G3, D.RABAT_4_NA_BRUTO AS G4, D.RABAT_5_NA_BRUTO AS G5
+  FROM {{offer_lines}} D LEFT JOIN {{offers}} H ON H.ID = D.AKCIJA_ID LEFT JOIN VRSTA_AKCIJE K ON K.ID = H.VRSTA_AKCIJE_ID
+  LEFT JOIN AKCIJA_USLOV U ON U.ID = H.AKCIJA_USLOV_ID ORDER BY D.ID"""
+
+    def offers(self):
+        header, line = self.source.name("AKCIJA_IZLAZ"), self.source.name("AKCIJA_IZLAZ_DNEVNIK")
+        setting = {r["ID"]: r["VREDNOST"] for r in self.source.rows("SELECT ID, VREDNOST FROM PARAMETAR WHERE ID IN (122, 170, 520)")}
+        notes = {r["ID"]: clean(r["NAPOMENA"]) for r in self.source.table("AKCIJA_IZLAZ", "ID, NAPOMENA")}
+        rules, discounts, usable, seen = set(), set(), set(), []
+        for r in self.acis(self.OFFERS.format(holder="NOSIOC_AKCIJE_ID" if self.source.set == "INITIAL" else "NOSIOC_AKCIJE")):
+            why = self.offer_reasons(r, setting.get(122) == 1)
+            code = self.held[line].get(r["ID"])
+            if code or why:
+                if code not in why:
+                    self.find("R6", "LOAD", f"{line} {r['ID']}", f"held back as {code}, ACIS gives {sorted(why)}")
+                self.price_severity[line, r["ID"]] = "REVIEW" if code == "PROMOTION_NEVER_USED" else "BLOCK"
+                continue
+            usable.add(r["OFFER"])
+            method = None if r["TERM"] == 1 else r["TERM_VALUE"]
+            place = (r["SITE"], r["WHO"] if r["HOLDER"] == 1 else None, r["WHO"] if r["HOLDER"] == 4 else None, r["KIND"],
+                     r["WHAT"], method, r["DECIDED"])
+            self.must_say("AKCIJA_IZLAZ_DNEVNIK", r["ID"], {"PROMOTION_SAME_DAY": any(
+                p == place and b <= r["ENDS"] and r["BEGINS"] <= e for p, b, e in seen)})
+            seen.append((place, r["BEGINS"], r["ENDS"]))
+            rules.add((r["ID"], r["SITE"], {1: "PARTNER", 3: "EVERYONE", 4: "PARTNER_GROUP"}[r["HOLDER"]], place[1], place[2],
+                       {1: "ITEM", 5: "ITEM_GROUP", 10: "ALL_ITEMS"}[r["KIND"]], r["WHAT"] if r["KIND"] == 1 else None,
+                       r["WHAT"] if r["KIND"] == 5 else None, method, r["DECIDED"], r["BEGINS"], r["ENDS"],
+                       self.crosswalk["foreign_price_list_currency"] if r["FOREIGN_"] == 1 else self.crosswalk["company"]["base_currency"],
+                       r["NET"] or None, r["GROSS"] or None, notes[r["OFFER"]]))
+            discounts |= {(r["ID"], n, r[f"R{n}"], n > 1 and r[f"G{n}"] == 1) for n in range(1, 6) if r[f"R{n}"]}
+        self.same_set("price_rule", {tuple(r) for r in self.new(
+            "SELECT id, site_id, audience, partner_id, partner_group_id, scope, item_id, item_group_id, payment_method_id, decided_on, "
+            "valid_from, valid_to, currency_code, price_net, price_gross, note FROM price_rule")}, rules, "R6")
+        self.same_set("price_rule_discount", {tuple(r) for r in self.new(
+            "SELECT price_rule_id, step_no, percent, on_gross FROM price_rule_discount")}, discounts, "R6")
+        for number in notes:
+            if (number in usable) != (number in self.mapped[header]):
+                self.find("R6", "LOAD", f"{header} {number}", "loaded or held back unlike its lines")
+            self.price_severity[header, number] = "INFO"
+        for number, usual in ((170, 1), (520, 0)):
+            self.must_say("PARAMETAR", number, {"PROMOTION_ORDER_UNUSUAL": rules and number in setting and (setting[number] or 0) != usual})
+        self.figures["price_rules"] = {"loaded": len(rules), "held": len(self.held[line])}
+
+    def offer_reasons(self, r, terms_on):
+        if r["HOLDER"] is None and r["KIND"] is None:
+            return {"PROMOTION_REFERENCE_UNKNOWN"}
+        limits, values = [r[f"L{n}"] for n in range(1, 5)], [r["NET"], r["GROSS"], *(r[f"R{n}"] for n in range(1, 6))]
+        general, mapped = r["TERM"] == 1, self.mapped
+        never = (r["KIND"] in (7, 8, 9) or not general and r["TERM_ROW"] is not None and (not terms_on or (r["TERM_VALUE"] or 0) <= 0)
+                 or None in limits or r["BEGINS"] is None or r["ENDS"] is None or r["ENDS"] < r["BEGINS"] or not any(values)
+                 or r["HOLDER"] == 4 and (r["WHO"] or 0) <= 1 or r["KIND"] == 10 and r["WHAT"] != 0)
+        unknown = (r["SITE"] not in mapped["OBJEKAT"] or r["HOLDER"] == 1 and r["WHO"] not in mapped["POSLOVNI_PARTNER"]
+                   or r["HOLDER"] == 4 and r["WHO"] not in mapped["PP_GRUPA"] or r["KIND"] == 1 and r["WHAT"] not in mapped["ARTIKAL"]
+                   or r["KIND"] == 5 and r["WHAT"] not in mapped["ARTIKAL_GRUPA"]
+                   or not general and r["TERM_VALUE"] not in mapped["NACIN_PLACANJA"])
+        return {code for code, true in {
+            "PROMOTION_FOR_OTHER_HOLDER": r["HOLDER"] not in (1, 3, 4),
+            "PROMOTION_FOR_OTHER_ITEMS": r["KIND"] not in (1, 5, 7, 8, 9, 10) or r["TURN"] != r["KIND"],
+            "PROMOTION_CONDITION_UNCLEAR": r["TERM_ROW"] is None or bool(r["TERM_VALUE"]) if general else
+            r["TERM_ROW"] is None or r["TERM_TABLE"] != "NACIN_PLACANJA",
+            "PROMOTION_BY_QUANTITY_OR_AMOUNT": any(limits), "PROMOTION_NEVER_USED": never,
+            "PROMOTION_VALUE_UNCLEAR": min(values) < 0 or max(values[2:]) > 100 or r["DECIDED"] is None,
+            "PROMOTION_REFERENCE_UNKNOWN": unknown}.items() if true}
+
     # -- R7: the new database agrees with itself ---------------------------------------------------
     def inside(self):
         checks = {
@@ -760,6 +835,10 @@ class Reconciliation:
                 if table == "POSLOVNI_PARTNER":
                     for column in ("U_PDVU", "STRANI"):
                         self.must_say(table, row["ID"], {"PARTNER_FLAG_UNKNOWN": row[column] is None})
+        for row in self.source.table("POSLOVNI_PARTNER", "ID, PP_GRUPA_ID"):
+            if row["ID"] in self.mapped["POSLOVNI_PARTNER"]:
+                self.must_say("POSLOVNI_PARTNER", row["ID"], {
+                    "PARTNER_GROUP_UNKNOWN": row["PP_GRUPA_ID"] and row["PP_GRUPA_ID"] not in self.mapped["PP_GRUPA"]})
         parents = {r["ID"]: r["ARTIKAL_GRUPA_NAD_ID"] or 0 for r in self.source.table("ARTIKAL_GRUPA", "ID, ARTIKAL_GRUPA_NAD_ID")}
         for r in self.new_rows("item_group"):
             if r["id"] not in parents:  # R1 reports it
@@ -804,7 +883,7 @@ class Reconciliation:
             "ON F.RDB$FIELD_NAME = R.RDB$FIELD_SOURCE WHERE R.RDB$RELATION_NAME = ? AND F.RDB$FIELD_TYPE = 261", (table,))}
 
     def run(self):
-        for check in (self.rows, self.stock, self.totals, self.fields, self.masters, self.prices,
+        for check in (self.rows, self.stock, self.totals, self.fields, self.masters, self.prices, self.offers,
                       self.inside, self.marks, self.issues, self.unmapped):
             check()
         count = {c: sum(f["class"] == c for f in self.findings) for c in CLASSES}

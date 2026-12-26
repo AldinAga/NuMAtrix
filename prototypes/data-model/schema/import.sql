@@ -5,7 +5,8 @@ CREATE TABLE import_run (
     source_name    VARCHAR(50) NOT NULL,
     posting_set    VARCHAR(8) NOT NULL CHECK (posting_set IN ('INITIAL', 'FINAL')),
     started_at     TIMESTAMP NOT NULL,
-    crosswalk_sha256 CHAR(64) NOT NULL
+    crosswalk_sha256 CHAR(64) NOT NULL,
+    opening_day    DATE  -- empty in the staging database, which holds the history
 );
 
 -- Every source row that was read: where it went, or that it was held back.

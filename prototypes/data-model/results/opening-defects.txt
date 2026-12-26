@@ -1,0 +1,67 @@
+       2 currency
+       3 unit
+       3 tax_category
+       3 tax_rate
+       2 payment_method
+       1 company
+       6 site
+       5 item_group
+      60 item
+      59 item_barcode
+      59 item_tax
+       3 item_packaging
+       3 attribute_def
+      60 item_attribute
+       2 partner_group
+      20 partner
+       3 partner_address
+       4 price_list
+       3 site_price_list
+       4 partner_price_list
+     624 price_list_entry
+      15 price_rule
+      12 price_rule_discount
+      14 document_kind
+      13 document
+     238 document_line
+       2 document_line_discount
+       8 order_terms
+       1 order_opening
+     226 stock_movement
+       2 stock_reservation
+      13 open_item
+       1 left out: booked rows dated on or after the day
+       6 left out: booked rows of settled amounts
+       4 left out: counted quantities of services
+       1 left out: orders dated on or after the day
+       1 left out: orders that ACIS marks as processed
+     402 left out: prices that are no longer valid
+BLOCK  BALANCE_PARTNER_UNCLEAR: 1
+BLOCK  BALANCE_WITHOUT_DATE: 1
+BLOCK  BALANCE_WITHOUT_PARTNER: 1
+BLOCK  EXCHANGE_RATE_MISSING: 1
+BLOCK  ITEM_NOT_LOADED: 1
+BLOCK  ORDER_DELIVERY_SHARED: 2
+BLOCK  ORDER_KIND_NOT_IN_CROSSWALK: 1
+BLOCK  ORDER_QUANTITY_UNCLEAR: 1
+REVIEW ADVANCE_DIFFERS_FROM_ORDER: 1
+REVIEW ADVANCE_WITHOUT_ORDER: 2
+REVIEW BALANCE_CLOSES_UNKNOWN_ROW: 1
+REVIEW BALANCE_IN_FOREIGN_CURRENCY: 1
+REVIEW BALANCE_LINKS_IN_A_CIRCLE: 2
+REVIEW BALANCE_ON_OTHER_SIDE: 2
+REVIEW BALANCE_ROW_REVERSED: 1
+REVIEW OPENING_COST_UNUSABLE: 1
+REVIEW OPENING_NEGATIVE_STOCK: 21
+REVIEW OPENING_PRICE_PER_PIECE: 6
+REVIEW OPENING_VALUE_WITHOUT_QUANTITY: 1
+REVIEW OPENING_WITHOUT_PRICE: 3
+REVIEW ORDER_CUSTOMER_IS_CONTACT: 1
+REVIEW ORDER_DELIVERED_NOT_CLOSED: 1
+REVIEW ORDER_DELIVERY_DOES_NOT_FIT: 1
+REVIEW ORDER_MARKED_REVERSED: 1
+REVIEW ORDER_MARK_EMPTY: 2
+REVIEW ORDER_NOT_COUNTED_BY_ACIS: 1
+REVIEW ORDER_PARTLY_DELIVERED: 1
+REVIEW ORDER_WITHOUT_LINES: 1
+REVIEW ORDER_WITHOUT_PARTNER: 1

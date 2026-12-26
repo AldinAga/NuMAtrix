@@ -12,6 +12,7 @@
        3 item_packaging
        3 attribute_def
       60 item_attribute
+       2 partner_group
       20 partner
        3 partner_address
       10 document_kind
@@ -19,6 +20,8 @@
        3 site_price_list
        1 partner_price_list
     1020 price_list_entry
+      13 price_rule
+      10 price_rule_discount
      303 document
      303 import_document_flags
      853 document_line

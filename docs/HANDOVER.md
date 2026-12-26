@@ -13,7 +13,7 @@ Rewritten at the end of each session. State: **2026-12-26, batches 0002 to 0011 
 Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REPORT.md](batches/BATCH-0011-REPORT.md). `tasks/BOARD.md` is generated: resolve a conflict there with `validate.py --write`, never by hand. Next step: answers to U-40 to U-43, then a look at `POSLAT_MAIL` on the database copy.
 
 ## BATCH-0012, 2026-12-26
-Proposed data model, mapping of 988 ACIS columns, trial migration and reconciliation on an invented company. Report: [BATCH-0012-REPORT.md](batches/BATCH-0012-REPORT.md). The engine tests need the MAIN export and do not run on GitHub. Next step: answers to U-47 to U-52 and a run on the isolated copy, which needs the owner's approval because the loader refuses real data on purpose.
+Proposed data model, mapping of 1,303 ACIS columns, trial migration and reconciliation on an invented company. The owner decided to start blank in 2027, so the plan is an opening state on a chosen day (`docs/database/new-model/OPENING-STATE.md`), not a move of the history. Report: [BATCH-0012-REPORT.md](batches/BATCH-0012-REPORT.md). The engine tests need the MAIN export and do not run on GitHub. Next step: answers to U-47 to U-55 and a run on the isolated copy, which needs the owner's approval because the loader refuses real data on purpose.
 
 ## Unfinished
 1. TASK-0003-006 is in TESTING: the owner validates it, with the accountant's word on which settings lock.

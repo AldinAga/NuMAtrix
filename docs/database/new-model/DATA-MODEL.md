@@ -1,6 +1,6 @@
 # New data model: core
 
-BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0022](../../adr/0022-core-data-model-and-stock-movements.md)). The model covers what the first read-only pilot needs: items, prices, sites, partners, stock, documents and lines. It is a prototype. No production code depends on it.
+BATCH-0012, 2026-12-26. Status: `PROPOSED` ([ADR-0022](../../adr/0022-core-data-model-and-stock-movements.md)). The model covers what the first read-only pilot needs: items, prices and special offers, sites, partners, stock, documents and lines, and what the starting day needs: open orders and unpaid amounts ([OPENING-STATE.md](OPENING-STATE.md)). It is a prototype. No production code depends on it.
 
 The definition is the SQL itself: [core.sql](../../../prototypes/data-model/schema/core.sql), [import.sql](../../../prototypes/data-model/schema/import.sql) and the PostgreSQL additions in [postgres.sql](../../../prototypes/data-model/schema/postgres.sql). This page explains the choices.
 
@@ -18,6 +18,13 @@ erDiagram
     item ||--o{ price_list_entry : priced
     site ||--o| site_price_list : uses
     partner ||--o{ partner_price_list : "pays, by site"
+    site ||--o{ price_rule : "offers"
+    partner |o--o{ price_rule : "special price"
+    partner_group |o--o{ price_rule : "price of a group"
+    price_rule ||--o{ price_rule_discount : "up to 9 steps"
+    partner ||--o{ open_item : "owes or is owed"
+    document |o--o{ open_item : "advance on an order"
+    document ||--o| order_terms : "delivery, advance"
     document_kind ||--o{ document : "decides the effect"
     site ||--o{ document : issues
     partner |o--o{ document : "buyer or supplier"
@@ -42,6 +49,7 @@ erDiagram
 | Quantity in `ULAZ` or `IZLAZ`, about 60 amount columns | Direction, one quantity, and the document's own net, VAT and gross, plus cost and retail value | Which ACIS columns are "own" depends on the kind of document |
 | Up to five discount columns | One row for each discount step | |
 | Price list copied into the stock table | Prices with a date; the newest valid one is looked up | No copy that can go stale. A net price of 0 means "no price", as in ACIS |
+| Offers with a kind, a holder kind and a condition as codes, and a number whose meaning depends on the kind | `price_rule` says for whom (`PARTNER`, `PARTNER_GROUP`, `EVERYONE`) and on what (`ITEM`, `ITEM_GROUP`, `ALL_ITEMS`), with real keys; a price, discount steps or both | The database can check that the partner, item or group exists. The order in which offers are tried is a setting of the company, not part of the data |
 | 136 columns on an item, many for other trades | A small `item` and `item_attribute` for the rest | Another company adds a property without a new column |
 | `_ID` codes with a meaning in program code | `flow` and `stock_effect` on the document kind | The effect is visible in data |
 
@@ -73,11 +81,12 @@ The prototype loader and the reconciliation write to PostgreSQL only.
 
 ## Deliberately left for later
 
-Ledger and VAT books, payments and advances (the owner requires at least 30 % paid before delivery starts, so the sales module has to check it), fiscal receipts, SEF, retail customers (personal data, R-15), promotions, landed cost, foreign currency amounts on lines and the direction of the exchange rate, warehouse places, serial numbers, item variants, production, accounting periods, draft editing, audit trail (ADR-0018). The mapping lists which ACIS columns wait for them.
+Ledger and VAT books, payments (the owner requires at least 30 % paid before delivery starts, so the sales module has to check it; advances taken over from ACIS are in `open_item`), fiscal receipts, SEF, retail customers (personal data, R-15), offers by quantity or amount and offers for contacts, landed cost, foreign currency amounts on lines and the direction of the exchange rate, warehouse places, serial numbers, item variants, production, accounting periods, draft editing, audit trail (ADR-0018). The mapping lists which ACIS columns wait for them.
 
 ## Weak points
 
 - **Cost.** `unit_cost` is stored as ACIS wrote it. How the new system will calculate cost itself is not designed; it needs the accountant.
 - **Retail value.** `retail_amount` is quantity times retail price, plus price changes. It is not proven to equal the KEPU book.
-- **Services.** ACIS counts stock for a service if a line has a quantity. The migration keeps that, so the comparison is exact. The new system should not.
+- **Services.** ACIS counts stock for a service if a line has a quantity. The staging load keeps that, so the comparison is exact. The opening state leaves it out.
+- **Orders use the document tables.** An order has kind `ORDER` and moves no stock. How a delivery is tied to a line of an order in the new system is not designed; only what ACIS had delivered is stored.
 - **Kinds of goods** (`GOODS`, `MATERIAL`, …) and **kinds of site** are a first list.

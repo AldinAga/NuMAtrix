@@ -26,7 +26,7 @@
   ],
   "expected_output": "Mapping file, crosswalk example, sample generator, loader, questions",
   "acceptance_criteria": [
-    "Every column of 18 tables is listed once",
+    "Every column of 28 tables is listed once",
     "No unknown code is guessed; held rows are listed",
     "A failed load leaves nothing behind",
     "The loader refuses every database except its own sample"

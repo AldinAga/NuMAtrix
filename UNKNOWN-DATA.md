@@ -81,8 +81,11 @@ Puna pitanja sa predlozima: [PITANJA-BATCH-0012.md](docs/database/new-model/PITA
 | ID | Pitanje | Dok ne stigne odgovor |
 |---|---|---|
 | U-47 | Značenje šifara: vrste dokumenata, objekata i artikala, tarife, načini plaćanja, valuta 1 i valuta deviznih cenovnika | Prenos zadržava svaki red čija šifra nema značenje |
-| U-48 | Koliko istorije se prenosi i koji skup knjiženja prvi (dopuna U-04 i U-07) | Proba prenosi jedan skup jedne godine |
-| U-49 | Koje od 697 kolona bez odredišta u jezgru novog modela firma stvarno koristi ([spisak](prototypes/data-model/mapping/acis-to-nexoris.csv)) | Svaka proba ispisuje kolone u kojima ima podataka |
+| U-48 | Koji je dan početka i šta čini početno stanje. Vlasnik je 26.12.2026. odlučio da se istorija ne prenosi; koji skup knjiženja važi dopuna je U-04 i U-07 | Dan je podešavanje programa ([OPENING-STATE](docs/database/new-model/OPENING-STATE.md)) |
+| U-49 | Koje od 795 kolona bez odredišta u jezgru novog modela firma stvarno koristi ([spisak](prototypes/data-model/mapping/acis-to-nexoris.csv)) | Svaka proba ispisuje kolone u kojima ima podataka |
 | U-50 | Prodaja na komad, broj komada u jedinici, rezervacije preko objekta, jedinica dimenzija | Preneto po pravilima ACIS-a |
 | U-51 | Ko prihvata razlike između ACIS-a i nove baze i da li postoji dozvoljeno odstupanje | Bez odstupanja za količine, cene i iznose |
-| U-52 | Koriste li se akcije, posebne cene kupaca i cenovnici po načinu plaćanja ili adresi | Prenos ih ne obuhvata; nova baza zato ne daje cenu kupcu |
+| U-52 | Koje vrste akcija se koriste (vlasnik je potvrdio da se akcije koriste) i postoje li cenovnici po načinu plaćanja ili adresi | Prenose se akcije za kupca, grupu i sve; ostale vrste se zadržavaju |
+| U-53 | Konta potraživanja, obaveza i avansa, i da li se u ACIS-u uplate vežu za račune | Proba koristi 204, 435, 430 i 150 |
+| U-54 | Kako se označava završena porudžbina i jesu li kupci u prodavnicama partneri ili kontakti | Uzima se polje „obrađen"; kontakt se ne prenosi |
+| U-55 | Kako se u novom sistemu izdaje konačan račun za avans naplaćen u ACIS-u (PDV avansa i broj avansnog fiskalnog računa) | Ne prenosi se; predlog je završiti takve porudžbine u ACIS-u |

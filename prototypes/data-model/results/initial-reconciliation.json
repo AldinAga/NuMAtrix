@@ -61,6 +61,11 @@
     "loaded": 20,
     "held": 0
    },
+   "PP_GRUPA": {
+    "source": 2,
+    "loaded": 2,
+    "held": 0
+   },
    "POSLOVNI_PARTNER": {
     "source": 20,
     "loaded": 20,
@@ -84,6 +89,16 @@
    "RM_CENOVNIK_DNEVNIK": {
     "source": 310,
     "loaded": 310,
+    "held": 0
+   },
+   "RM_AKCIJA_IZLAZ": {
+    "source": 13,
+    "loaded": 13,
+    "held": 0
+   },
+   "RM_AKCIJA_IZLAZ_DNEVNIK": {
+    "source": 13,
+    "loaded": 13,
     "held": 0
    },
    "RM_ZAGLAVLJE": {
@@ -134,12 +149,16 @@
    "kind 90015, PROKNJIZEN 0, STORNO 0": 10
   },
   "lines_where_net_plus_vat_is_off_by_rounding": 0,
-  "fields_compared": 24232,
+  "fields_compared": 24256,
   "prices": {
    "entries": 1020,
    "places": 180,
    "stock_rows_equal": 243,
    "partner_rows": 1
+  },
+  "price_rules": {
+   "loaded": 13,
+   "held": 0
   },
   "issues": {
    "INFO PIECES_DO_NOT_DIVIDE": 8,
@@ -174,7 +193,6 @@
    "ZAGLAVLJE.MEHANIZACIJA_ID": 1,
    "ZAGLAVLJE.PROJEKAT_ID": 1,
    "ZAGLAVLJE.INTERNI_DOK": 2,
-   "ZAGLAVLJE.DATUM_ISPORUKE": 1,
    "ZAGLAVLJE.VREME_ISPORUKE": 303,
    "ZAGLAVLJE.DATUM_KONTROLE": 1,
    "ZAGLAVLJE.VREME_KONTROLE": 303,
@@ -190,7 +208,9 @@
    "DNEVNIK.PORTFOLIO_ID": 1,
    "DNEVNIK.PORTFOLIO_POD_ID": 1,
    "DNEVNIK.RADNA_JEDINICA_ID": 1,
-   "DNEVNIK.RADNA_JEDINICA_POD_ID": 1
+   "DNEVNIK.RADNA_JEDINICA_POD_ID": 1,
+   "AKCIJA_IZLAZ.BROJ_AKCIJE": 13,
+   "AKCIJA_USLOV.PRIORITET": 3
   }
  },
  "findings": [

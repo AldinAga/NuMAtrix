@@ -62,3 +62,8 @@ CREATE INDEX ix_document_link_to ON document_link (to_document_id);
 CREATE INDEX ix_stock_movement_document ON stock_movement (document_id);
 CREATE INDEX ix_stock_reservation_site ON stock_reservation (site_id, item_id);
 CREATE INDEX ix_price_list_entry_item ON price_list_entry (item_id);
+CREATE INDEX ix_price_rule_place ON price_rule (site_id, audience, scope, valid_to);
+CREATE INDEX ix_price_rule_partner ON price_rule (partner_id);
+CREATE INDEX ix_price_rule_item ON price_rule (item_id);
+CREATE INDEX ix_open_item_partner ON open_item (partner_id, kind);
+CREATE INDEX ix_open_item_order ON open_item (order_document_id);

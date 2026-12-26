@@ -19,7 +19,7 @@ The meaning of most ACIS codes is `UNKNOWN` until a copy arrives. Copying change
 - A load is repeatable and needs no undo.
 - The first runs on real data will hold back much. That is the list of questions.
 - Two programs must be kept in step with the mapping.
-- The final switch needs its own plan: documents written during the switch, number series, and the way back. It is not covered here.
+- The final switch needs its own plan: documents written during the switch, number series, and the way back. See [ADR-0024](0024-opening-state-instead-of-history.md): the owner decided on 2026-12-26 that no history is moved, so this load fills a staging database and may feed a pilot.
 
 ## Alternatives
 Triggers in ACIS that record changes: changes the production database. Copying changes by date: ACIS's date columns do not prove completeness. Loading with defaults for unknown codes: fast and wrong. Comparing sums only: tested, misses errors.

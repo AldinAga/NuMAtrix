@@ -13,7 +13,7 @@ from common import Refused, open_target  # noqa: E402
 from migrate import unique_codes  # noqa: E402
 
 RULES = {"same", "text", "flag", "not_flag", "ref", "custom", ""}
-DISPOSITIONS = {"mapped", "read", "compared", "derived", "technical", "later", "open", "drop_candidate", "not_carried"}
+DISPOSITIONS = {"mapped", "read", "compared", "derived", "technical", "opening", "later", "open", "drop_candidate", "not_carried"}
 
 
 def schema():
@@ -36,7 +36,7 @@ class Static(unittest.TestCase):
         for row in self.rows:
             self.assertIn(row["disposition"], DISPOSITIONS, row)
             self.assertIn(row["rule"], RULES, row)
-            if row["disposition"] == "mapped" and row["target"]:
+            if row["disposition"] in ("mapped", "opening") and row["target"]:
                 table, _, column = row["target"].partition(".")
                 self.assertIn(table, tables, row)
                 if table != "item_attribute" or column.islower():
@@ -73,10 +73,11 @@ class Static(unittest.TestCase):
 
     def test_crosswalk_is_complete_in_itself(self):
         walk = json.loads((HERE / "mapping" / "crosswalk.sample.json").read_text(encoding="utf-8"))
-        codes = [k["code"] for k in walk["document_kinds"].values()]
+        codes = [k["code"] for part in ("document_kinds", "order_kinds") for k in walk[part].values()]
         self.assertEqual(len(codes), len(set(codes)))
         self.assertLessEqual({walk["company"]["base_currency"], walk["foreign_price_list_currency"],
                               *walk["valuta"].values()}, set(walk["currencies"]))
+        self.assertFalse(set(walk["document_kinds"]) & set(walk["order_kinds"]))
 
 
 if __name__ == "__main__":
