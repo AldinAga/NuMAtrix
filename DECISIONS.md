@@ -25,5 +25,6 @@
 | [0019](docs/adr/0019-backup-and-recovery.md) | Drugi server, kopija na drugoj lokaciji, nedeljna proba vraćanja | Accepted | Odobrio vlasnik 26.12.2026. Ostaje proba na stvarnoj opremi |
 | [0020](docs/adr/0020-store-node-and-single-writer.md) | Mali računar u svakoj radnji vodi prodaju i bez veze | Accepted | Odobrio vlasnik 26.12.2026. Ostaje proba na računaru iz radnje; rok od 24 sata produžava samo vlasnik (U-14) |
 | [0021](docs/adr/0021-report-generation-and-delivery.md) | Izveštaj se čuva kao PDF i šalje kroz odlaznu listu sa dnevnikom | Proposed | Izabrana baza, pružalac pošte, odgovori U-40 do U-43 |
+| [0026](docs/adr/0026-sales-channel-adapter.md) | Sajt kao prodajni kanal: ERP vlada cenom i zalihom, sam čita porudžbine | Proposed | Odgovori U-60 do U-64 i proba na kopiji sajta |
 
 Novi ADR piše se prema [predlošku](docs/adr/0000-template.md).

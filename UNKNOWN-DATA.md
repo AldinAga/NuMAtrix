@@ -40,7 +40,7 @@
 | U-22 | Prima li firma robu ili radi promet van Srbije (baza ima polja za Crnu Goru i carinu) |
 | U-23 | Kako se vodi proizvodnja: normativi, radni nalozi, nedovršena proizvodnja |
 | U-24 | Vaga, POS štampači, PDA i ostali uređaji |
-| U-25 | Tok narudžbi sa numanovic.com danas |
+| U-25 | Tok narudžbi sa numanovic.com danas. Na pregledanim javnim stranama nema korpe, kupac zove ili šalje upit (26.12.2026); šta se dalje dešava nije poznato. [Pitanja](docs/integrations/web-shop/PITANJA.md) |
 | U-26 | Rokovi čuvanja dokumentacije po vrsti; potvrđuje računovođa |
 
 ## Proizvod i izdanje Numatrix
@@ -76,3 +76,15 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | U-70 | Zatvoreno 26.12.2026: firma **ne kupuje od poljoprivrednika** (odgovor vlasnika). Ranije pitanje za računovođu: otkupljuje li firma od poljoprivrednika, kada priznaje odbitak PDV nadoknade i šta znači `U_PDVU` = 1 kod poljoprivrednika ([Q-23](docs/business-rules/statutory-books/PITANJA-ZA-RACUNOVODJU.md)) | Pitanje više ne pogađa firmu; kartica BR-TAX-010 ostaje kao opis ACIS-a |
 | U-71 | Ministarstvo finansija: ulaze li u preliminarnu prijavu zbirna evidencija i prethodni porez uneti posle 12. zbog prekida rada SEF-a ([V](docs/integrations/sef/VAT-RECORDS.md#open-questions)) | Interni cilj je unos do 10. |
 | U-72 | Pravnik: važi li jednogodišnja zabrana rada zbog QR koda koji nije iz sistema eFiskalizacije, vodi na drugi račun ili je na naknadno menjanom dokumentu, za jednu radnju ili za celu firmu ([opis](docs/compliance/REGULATORY-BASELINE.md)) | Računa se sa težim ishodom |
+
+## Iz paketa 0013
+
+[Puna pitanja](docs/integrations/web-shop/PITANJA.md)
+
+| ID | Pitanje | Dok ne stigne odgovor |
+|---|---|---|
+| U-60 | Verzija WooCommerce-a, dodaci i probna kopija sajta; ko danas menja cene i kako. Rešeno 26.12.2026: posle povezivanja cene se menjaju samo u ERP-u | Samo lokalna proba |
+| U-61 | Rešeno 26.12.2026: vlasnik je izabrao katalog sa upitom, bez kupovine na sajtu | ERP šalje samo cene i dostupnost |
+| U-62 | Koji magacin, koje radnje i koja cena važe za sajt; izložbeni komadi | Prikaz „dostupno / proverite", bez broja komada |
+| U-63 | Rešeno 26.12.2026: vlasnik kaže da je šifra na sajtu ista kao u ACIS-u | Povezivanje po šifri; pre prvog upisa ipak poređenje |
+| U-64 | Pravnik: precrtana cena po članu 37 Zakona o trgovini, čuvanje podataka kupca sa sajta | ERP pamti istoriju ponuđenih cena |
