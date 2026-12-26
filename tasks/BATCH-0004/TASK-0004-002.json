@@ -27,9 +27,16 @@
     "Lost reply test on all engines"
   ],
   "risk": "MEDIUM",
-  "status": "IN_PROGRESS",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "Echo calibration and counted round trips: docs/benchmarks/BATCH-0004/results/summary.csv",
+    "Lost-reply test, 20 of 20 on each engine: docs/benchmarks/BATCH-0004/results/date-index.txt",
+    "Review by chief-software-architect: changes requested twice, applied; final check of ARCHITECTURE.md accepted by independent-code-reviewer"
+  ],
   "reviewer": "chief-software-architect",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "Simulated link without loss, jitter or encryption",
+    "Load of many clients on one backend and a stored-procedure client were not measured"
+  ]
 }

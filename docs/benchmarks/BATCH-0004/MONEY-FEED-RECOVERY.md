@@ -59,7 +59,7 @@ Ten years of invented data were backed up and restored on each engine, and broug
 
 The deliberate mistake emptied the table with document counters. On Firebird, all work after the last incremental copy is lost, so the time between copies sets the loss. PostgreSQL also keeps the log of changes and can stop at a chosen moment. Work after that moment is lost as well, in every database on that server. If the whole machine is lost, so are the changes whose log was not yet copied elsewhere; `archive_timeout` or a standby server limits that ([documentation](https://www.postgresql.org/docs/18/continuous-archiving.html)).
 
-The times are single measurements and not a race: an interrupted run two days earlier gave 78 s for the Firebird 3 restore. Firebird 5 and `pg_restore` used two workers, Firebird 3 and `pg_dump` one. `pg_dump` compresses more strongly than `gbak`. `pg_basebackup` copies the whole server, which held more than this database. `gbak` ran inside the server (`-se`).
+The times are single measurements and not a race: two earlier runs gave 78 and 108 s for the Firebird 3 restore (commits `6a5a27c` and `b49fd69`). Firebird 5 and `pg_restore` used two workers, Firebird 3 and `pg_dump` one. `pg_dump` compresses more strongly than `gbak`. `pg_basebackup` copies the whole server, which held more than this database. `gbak` ran inside the server (`-se`).
 
 ## Limits
 

@@ -28,9 +28,14 @@
     "Numbers in the report compared with the results files"
   ],
   "risk": "MEDIUM",
-  "status": "IN_PROGRESS",
-  "evidence": [],
+  "status": "REVIEW",
+  "evidence": [
+    "docs/batches/BATCH-0004-REPORT.md",
+    "Review by independent-code-reviewer: two last wording fixes requested and applied; waits for the owner"
+  ],
   "reviewer": "independent-code-reviewer",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "Updates to shared root documents are listed in the report, not made"
+  ]
 }

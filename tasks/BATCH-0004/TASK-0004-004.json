@@ -28,9 +28,18 @@
     "Reconciliation after a changed old line"
   ],
   "risk": "HIGH",
-  "status": "IN_PROGRESS",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "Restore and return checked value by value on three engines: docs/benchmarks/BATCH-0004/results/recovery.txt",
+    "Rounding counts and feed: docs/benchmarks/BATCH-0004/results/checks.txt; counts recomputed independently by the validator",
+    "Review by backup-dr-specialist: changes requested twice, applied; final check accepted by independent-code-reviewer",
+    "Validation by financial-reconciliation-specialist: accepted"
+  ],
   "reviewer": "backup-dr-specialist",
   "validator": "financial-reconciliation-specialist",
-  "known_limitations": []
+  "known_limitations": [
+    "Recovery is not proven for production",
+    "ACIS formulas were not tested",
+    "The VAT book in the invented data uses one rate"
+  ]
 }

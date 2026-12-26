@@ -41,7 +41,7 @@ Ograničenja svakog merenja su uz rezultate.
 | Izgubljen odgovor servera | 20 od 20 dokumenata sačuvano tačno jednom i isti dokument vraćen pri ponavljanju, na svakoj bazi |
 | Povratak iz rezervne kopije | Svaka vrednost u svakom redu 10 tabela ista kao u izvoru, na svakoj bazi |
 | Ponovljivost | **Delimično.** Plan traži razliku ispod 10%. Preko veze sa kašnjenjem to ispunjava 131 od 132 merenja, a u lokalnim merenjima 127 od 236. Uz svaki odnos baza prikazan je raspon iz oba kruga |
-| Nezavisan pregled | Šest pregleda u dva kruga. Brojevi su potvrđeni, a sve primedbe na zaključke su unete. Ispravke posle drugog kruga su samo u tekstu |
+| Nezavisan pregled | Šest nezavisnih pregleda u dva kruga, pa završna provera. Tražene su ispravke zaključaka, nekoliko brojeva i skripti, i sve su unete. Merenja nisu menjana, samo su dopunjena |
 
 ## Isporučeno
 

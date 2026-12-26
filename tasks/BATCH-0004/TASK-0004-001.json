@@ -37,9 +37,19 @@
     "Ledger, balance and numbering checks after concurrent load"
   ],
   "risk": "MEDIUM",
-  "status": "IN_PROGRESS",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "Two complete runs: docs/benchmarks/BATCH-0004/results/summary.csv, raw.csv",
+    "Same answers on all engines: docs/benchmarks/BATCH-0004/results/compare.txt",
+    "Balance, debit = credit and numbering after concurrent load: docs/benchmarks/BATCH-0004/results/checks.txt",
+    "Review by postgresql-specialist: changes requested twice, applied; final check of ENGINES.md accepted by independent-code-reviewer"
+  ],
   "reviewer": "postgresql-specialist",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "Invented data on a shared cloud machine",
+    "Only 127 of 236 local measurements repeat within 10% at p50",
+    "Equal tuning time per engine was not spent",
+    "Legacy-shaped times are not the speed of ACIS"
+  ]
 }

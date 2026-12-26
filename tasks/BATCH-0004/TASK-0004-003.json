@@ -24,9 +24,15 @@
     "Two runs in the CI job"
   ],
   "risk": "LOW",
-  "status": "IN_PROGRESS",
-  "evidence": [],
+  "status": "ACCEPTED",
+  "evidence": [
+    "Six runs on GitHub windows-latest: docs/benchmarks/BATCH-0004/results/grid-windows.txt",
+    "Review by wpf-desktop-specialist: accepted"
+  ],
   "reviewer": "wpf-desktop-specialist",
   "validator": null,
-  "known_limitations": []
+  "known_limitations": [
+    "No real keyboard input",
+    "Oldest workstation (U-17) not tested"
+  ]
 }
