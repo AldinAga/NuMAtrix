@@ -9,7 +9,9 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Inventar baze MAIN i SUF | Proveren prema DDL-u i Firebird kompajlerom na praznoj bazi |
 | Nasleđeni CSV katalozi | Struktura tačna; katalog zavisnosti zamenjen novim |
 | Mapa modula ACIS-a | Radna hipoteza, čeka potvrdu korisnika |
-| Poslovna pravila | Metodologija spremna; BATCH-0002 radi u posebnoj niti |
+| Poslovna pravila | Kartice iz [BATCH-0002, deo A](docs/batches/BATCH-0002-PART-A-REPORT.md) i [BATCH-0006](docs/batches/BATCH-0006-REPORT.md), izvedene samo iz definicija baze; čekaju kopiju i računovođu |
+| Poređenje sa ACIS-om | [Alat i referentni skup](docs/batches/BATCH-0008-REPORT.md) na praznoj bazi; čeka pravu kopiju |
+| Fiskalizacija, SEF, eOtpremnica | [Specifikacije i lokalne probe](docs/batches/BATCH-0005-REPORT.md); demo okruženje nije korišćeno |
 | Identitet proizvoda i izdanje Numatrix | Dokumenti, logotipi i podešavanja u repozitorijumu |
 | White-label prototip | Dva brenda iz istog programa, testovi prolaze; nije produkcijski kod |
 | Ekrani za svakodnevni rad | Prototip prodaje, narudžbina, zaliha i kartice artikla na izmišljenim podacima; čeka ocenu [vlasnika i zaposlenih](docs/ux/SVAKODNEVNI-RAD.md) |
@@ -17,7 +19,8 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Izolacija firmi, podešavanja, licence, propisi | Predlozi ADR-0012 do ADR-0016, čekaju odluku vlasnika |
 | Infrastruktura | Nema dokaza u dostavljenom paketu |
 | Izvorni kod ili binarni fajlovi starog klijenta | Nedostaju |
-| Arhitektura | Predlozi, performanse nisu merene |
+| Arhitektura | Izmereno na izmišljenim podacima ([BATCH-0004](docs/batches/BATCH-0004-REPORT.md)); čeka odluku vlasnika i potvrdu na kopiji |
+| Prijava, trag, backup, rad bez veze | [Predlozi ADR-0017 do ADR-0020](docs/batches/BATCH-0010-REPORT.md), čekaju odluku vlasnika |
 | Organizacija agenata | 58 definicija; delegiranje kroz tri nivoa i zaštita opsega isprobani na računaru vlasnika, čeka se potvrda recenzenta |
 | Produkcijski kod | Ne postoji, namerno |
 
@@ -29,7 +32,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 
 | # | Blokada | Šta zaustavlja | Ko rešava |
 |---|---|---|---|
-| B1 | Nema izolovane kopije baze | RDB$ proveru, stvarni obim, benchmark i testove pariteta | Vlasnik i administrator |
+| B1 | Nema izolovane kopije baze; [paket za administratora](docs/batches/BATCH-0007-REPORT.md) je spreman | RDB$ proveru, stvarni obim, benchmark i testove pariteta | Vlasnik i administrator |
 | B2 | Nema podataka iz konfiguracionih tabela | Tumačenje parametara, vrsta dokumenata i šema knjiženja | Vlasnik (izvoz iz kopije) |
 | B3 | Nema uvida u stari klijent | Pravila koja se izvršavaju van baze | Vlasnik, Art Computer |
 | B4 | Nejasna prava na analizu softvera Art Computera | Dekompilaciju i kopiranje koda, ne i posmatranje ponašanja | Vlasnik i pravnik |
@@ -37,6 +40,6 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 
 ## Sledeće
 
-1. Pregled i spajanje pull requesta za BATCH-0003.
+1. Administrator pokreće [paket za izolovanu kopiju](docs/batches/BATCH-0007-REPORT.md).
 2. Proba [ekrana za svakodnevni rad](docs/ux/SVAKODNEVNI-RAD.md) i odgovori na U-36.
-3. [BATCH-0002](docs/batches/BATCH-0002-PROPOSAL.md), deo A, ne traži kopiju baze. Deo B čeka B1.
+3. [BATCH-0002](docs/batches/BATCH-0002-PROPOSAL.md), deo B, čeka B1.

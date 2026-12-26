@@ -8,3 +8,4 @@ Object maps, difference lists, data profiles and the defect register. General fi
 | [document-numbering.md](document-numbering.md) | how document numbers are assigned, with the concurrency test |
 | [err-views.md](err-views.md) | meaning and limits of the 93 `ERR_*` check views |
 | [hard-coded-ids.md](hard-coded-ids.md) | parameter, kind and type IDs in the code, and the export request |
+| [regulatory-schema.md](regulatory-schema.md) | what the schema holds for fiscal, SEF and dispatch data |
