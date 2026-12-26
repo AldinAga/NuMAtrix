@@ -22,15 +22,15 @@
       15 price_rule
       12 price_rule_discount
       14 document_kind
-      20 document
-     247 document_line
+      22 document
+     249 document_line
        2 document_line_discount
-      15 order_terms
+      17 order_terms
        2 order_opening
      226 stock_movement
        3 stock_reservation
-      15 open_item
-       2 left out: booked rows dated on or after the day
+      16 open_item
+       3 left out: booked rows dated on or after the day
       10 left out: booked rows of settled amounts
        4 left out: counted quantities of services
        1 left out: orders dated on or after the day
@@ -72,10 +72,11 @@ REVIEW BALANCE_CLOSES_UNKNOWN_ROW: 1
 REVIEW BALANCE_FOREIGN_REST: 1
 REVIEW BALANCE_IN_FOREIGN_CURRENCY: 1
 REVIEW BALANCE_LINKS_IN_A_CIRCLE: 2
-REVIEW BALANCE_ON_OTHER_SIDE: 3
+REVIEW BALANCE_ON_OTHER_SIDE: 4
 REVIEW BALANCE_ROW_REVERSED: 1
 REVIEW DOCUMENTS_NOT_BOOKED: 4
-REVIEW DOCUMENT_BOOKED_LATER: 1
+REVIEW DOCUMENTS_WITHOUT_PARTNER: 1
+REVIEW DOCUMENT_BOOKED_LATER: 2
 REVIEW LINE_TAX_EMPTY: 1
 REVIEW NET_PLUS_VAT_IS_NOT_GROSS: 1
 REVIEW OPENING_COST_UNUSABLE: 1
@@ -86,8 +87,8 @@ REVIEW OPENING_WITHOUT_PRICE: 3
 REVIEW ORDER_CUSTOMER_IS_CONTACT: 1
 REVIEW ORDER_DELIVERED_NOT_CLOSED: 1
 REVIEW ORDER_DELIVERY_DOES_NOT_FIT: 1
-REVIEW ORDER_FOLLOWED_BY_ORDER: 1
-REVIEW ORDER_HAS_OTHER_DOCUMENTS: 1
+REVIEW ORDER_FOLLOWED_BY_ORDER: 2
+REVIEW ORDER_HAS_OTHER_DOCUMENTS: 2
 REVIEW ORDER_HAS_RETURN: 1
 REVIEW ORDER_MARKED_REVERSED: 1
 REVIEW ORDER_MARK_EMPTY: 2

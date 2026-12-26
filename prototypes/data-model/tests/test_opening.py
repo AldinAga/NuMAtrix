@@ -146,7 +146,7 @@ class Opening(unittest.TestCase):
             "OPENING_NEGATIVE_STOCK", "OPENING_VALUE_WITHOUT_QUANTITY", "OPENING_COST_UNUSABLE", "OPENING_WITHOUT_PRICE",
             "OPENING_PRICE_PER_PIECE", "ORDER_HAS_OTHER_DOCUMENTS", "ORDER_HAS_RETURN", "ORDER_FOLLOWED_BY_ORDER", "ORDER_PROCESSED_LATER",
             "ADDRESS_OF_ANOTHER_PARTNER", "TEXT_MAY_BE_DAMAGED", "LINE_TAX_EMPTY", "BALANCE_WITHOUT_ACCOUNT", "PARTNER_ACCOUNT_NOT_LISTED",
-            "BALANCE_CLOSES_LATER_ROW", "BALANCE_FOREIGN_REST", "DOCUMENT_BOOKED_LATER", "DOCUMENTS_NOT_BOOKED",
+            "BALANCE_CLOSES_LATER_ROW", "BALANCE_FOREIGN_REST", "DOCUMENT_BOOKED_LATER", "DOCUMENTS_NOT_BOOKED", "DOCUMENTS_WITHOUT_PARTNER",
             "ITEM_WITHOUT_UNIT", "PROMOTION_FOR_OTHER_HOLDER"}, {m.split()[1] for m in got["figures"]["messages"]})
         with self.checker.open_target(PORT, DATABASE + "o_defects") as target:
             amounts = dict(target.execute("SELECT partner_id, SUM(amount) FROM open_item WHERE partner_id IN (12, 13, 15, 16) GROUP BY 1").fetchall())
@@ -157,6 +157,8 @@ class Opening(unittest.TestCase):
                                             "USING (document_id) LEFT JOIN order_opening o ON o.document_line_id = l.id WHERE l.item_id IN (36, 37) "
                                             "AND l.quantity IN (2, 4) ORDER BY 1").fetchall(),
                              [(36, 2, 0), (37, 4, 2)])  # set aside is not delivered; 3 delivered and 1 returned
+            self.assertEqual(target.execute("SELECT COUNT(*) FROM import_issue WHERE code = 'DOCUMENT_BOOKED_LATER'").fetchone(), (2,))
+            self.assertEqual(target.execute("SELECT COUNT(*) FROM import_issue WHERE code = 'ORDER_FOLLOWED_BY_ORDER'").fetchone(), (2,))
             self.assertEqual(target.execute("SELECT foreign_currency, foreign_amount FROM open_item WHERE partner_id = 16").fetchall(), [("EUR", 10)])
 
     def test_every_planted_fault_is_noticed(self):
@@ -233,13 +235,14 @@ class Opening(unittest.TestCase):
             with self.checker.open_target(PORT, DATABASE + "o_2027") as target:
                 self.assertEqual(target.execute("SELECT COUNT(*) FROM price_rule").fetchone()[0], 0 if name == "clean" else mock.ANY)
 
-    def changed(self, name, sql):
-        """A copy of a sample in which one statement was run."""
+    def changed(self, name, *statements):
+        """A copy of a sample in which these statements were run."""
         from harness.bench import connect
         self.source[name] = str(Path(self.folder.name, f"{name}.fdb"))
         shutil.copyfile(self.source["clean"], self.source[name])
         connection = connect(Path(self.source[name]))
-        connection.cursor().execute(sql)
+        for sql in statements:
+            connection.cursor().execute(sql)
         connection.commit()
         connection.close()
 
@@ -262,12 +265,20 @@ class Opening(unittest.TestCase):
         self.assertFalse(got["nothing_blocked"])
 
     def test_a_closed_ledger_is_not_taken_for_a_settled_one(self):
-        self.changed("closed", "UPDATE FIN_NALOG_DNEVNIK SET DUGUJE = 0, POTRAZUJE = 0")
-        self.database("o_closed")
-        self.make("closed", staging="clean")
-        got = self.checker.check(self.source["closed"], DATABASE + "s_clean", DATABASE + "o_closed", PORT, WALK)
-        self.assertEqual((got["correct"], got["nothing_blocked"]), (True, False), got["findings"][:5])
-        self.assertIn("BLOCK LEDGER_HAS_NOTHING_OPEN", got["figures"]["messages"])
+        for what, *statements in (
+                ("all amounts 0", "UPDATE FIN_NALOG_DNEVNIK SET DUGUJE = 0, POTRAZUJE = 0"),
+                ("no ledger", "DELETE FROM FIN_NALOG_DNEVNIK"),
+                ("closed by one row that is linked to nothing",  # account 11 is that of partner 6, who owes 600
+                 "UPDATE FIN_NALOG_DNEVNIK SET KONTO_ID = 11, DUGUJE = 0, POTRAZUJE = 600, DATUM = '2026-06-14', ZAGLAVLJE_ID = 0, "
+                 "ID_REDA_ZA_ZATVARANJE = 0 WHERE ID = (SELECT MIN(ID) FROM FIN_NALOG_DNEVNIK WHERE KONTO_ID <> 11)",
+                 "DELETE FROM FIN_NALOG_DNEVNIK WHERE KONTO_ID <> 11")):
+            with self.subTest(what):
+                self.changed("closed", *statements)
+                self.database("o_closed")
+                self.make("closed", staging="clean")
+                got = self.checker.check(self.source["closed"], DATABASE + "s_clean", DATABASE + "o_closed", PORT, WALK)
+                self.assertEqual((got["correct"], got["nothing_blocked"]), (True, False), got["findings"][:5])
+                self.assertIn("BLOCK LEDGER_HAS_NOTHING_OPEN", got["figures"]["messages"])
 
     def test_a_wrong_staging_database_or_a_full_target_is_refused(self):
         self.database("o_refused")

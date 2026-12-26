@@ -597,6 +597,15 @@ def opening_defects(company, attempt):
         run.execute("UPDATE POSLOVNI_PARTNER SET KONTO_KUP = 80 WHERE ID = 19")
         company.entry(day, 80, debit=310, document=sale(19), against=60)
 
+    def bought_for_a_customer():
+        supply = company.order(7, day, 4, [{"ARTIKAL_ID": 40, "ULAZ": 1, "FAK_CENA_BEZ_P": 10}], ZAGLAVLJE_ID="@" + order(item=40, quantity=1))
+        sale_of(supply, 40, 1)
+
+    def paid_before_booked():  # not linked, and the invoice is booked on the day or later
+        sold = sale(2)
+        company.entry(day, 10, credit=40, document=sold)
+        company.entry("2026-06-20", 10, debit=100, document=sold, against=60)
+
     def paid_first():  # the payment is older than the invoice that it closes
         bill = company.entry("2026-06-10", 10, debit=200, against=60, document=company.document(
             2, 1, "2026-06-10", [{"ARTIKAL_ID": 33, "IZLAZ": 1}], POSLOVNI_PARTNER_ID=18, ROK_PLACANJA=10))
@@ -631,6 +640,7 @@ def opening_defects(company, attempt):
         "ORDER_RESERVED": reserved,
         "ORDER_RETURNED": returned,
         "ORDER_FOLLOWED": lambda: order(item=38, ZAGLAVLJE_ID="@" + order(item=38)),
+        "ORDER_OVER_A_SUPPLIER": bought_for_a_customer,
         "ORDER_PROCESSED_LATER": lambda: sale_of(order(item=39, OBRADJEN=1), 39, 2, "2026-06-20"),
         "ORDER_ADDRESS_UNKNOWN": lambda: order(partner=0, ADRESA_PP_ID=999),
         "ORDER_NOTE_DAMAGED": lambda: order(NAPOMENA="Monta?a"),
@@ -652,6 +662,8 @@ def opening_defects(company, attempt):
                                          run.update(f"journal{company.entries}", {"DATUM": None})),
         "BALANCE_WITHOUT_ACCOUNT": lambda: run.update(company.entry(day, 10, debit=12, document=sale(17), against=60), {"KONTO_ID": None}),
         "BALANCE_ON_AN_ACCOUNT_NOT_LISTED": partner_account_not_listed,
+        "SALE_WITHOUT_PARTNER": lambda: sale(0),
+        "BALANCE_PAID_BEFORE_BOOKED": paid_before_booked,
         "BALANCE_PAID_FIRST": paid_first,
         "BALANCE_SETTLED_WITHOUT_PARTNER": settled_without_partner,
         "BALANCE_BOOKED_LATER": booked_later,

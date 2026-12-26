@@ -73,7 +73,8 @@ class Opening(Loader):
                 self.issues.append(tuple(r.values()))
         held = {r["source_id"] for r in self.old("SELECT source_id FROM import_quarantine WHERE source_table LIKE '%%ZAGLAVLJE'")}
         self.incomplete = {(self.headers[r["ZAGLAVLJE_ID"]]["OBJEKAT_ID"], r["ARTIKAL_ID"])
-                           for r in self.source.table("DNEVNIK", "ID, ZAGLAVLJE_ID, ARTIKAL_ID") if r["ZAGLAVLJE_ID"] in held}
+                           for r in self.source.table("DNEVNIK", "ID, ZAGLAVLJE_ID, ARTIKAL_ID") if r["ZAGLAVLJE_ID"] in held
+                           and not (self.headers[r["ZAGLAVLJE_ID"]]["DATUM_DOKUMENTA"] or dt.date.min) >= self.day}
 
     def convert(self):
         self.headers = {r["ID"]: r for r in self.source.table("ZAGLAVLJE", (
@@ -250,12 +251,12 @@ class Opening(Loader):
             site, counter, day = row["OBJEKAT_ID"], key(row["INT_OBJEKAT_ID"]), row["DATUM_DOKUMENTA"]
             mine = kinds.get(row["VRSTA_DOKUMENTA_ID"])
             flow = mine["side"] if mine else self.crosswalk["document_kinds"].get(str(row["VRSTA_DOKUMENTA_ID"]), {}).get("flow")
-            sets_aside = counter and (reserved_at.get(counter) == site or reserved_at.get(site) == counter)
+            sets_aside = site and counter and (reserved_at.get(counter) == site or reserved_at.get(site) == counter)
             for order in self.orders_of(child, kinds):
                 entry = kinds[self.headers[order]["VRSTA_DOKUMENTA_ID"]]
                 same = entry and entry["side"] == flow and not sets_aside
                 if row["VRSTA_DOKUMENTA_ID"] in kinds:
-                    where = self.followed if same else None
+                    where = self.followed  # also an order to a supplier: goods may reach the customer over it
                 elif day is None or day >= self.day:
                     where = self.later if same else None
                 else:
@@ -407,7 +408,7 @@ class Opening(Loader):
                 owners[r[column]].add(r["ID"])
         journals = {r["ID"]: r["DATUM"] for r in self.source.table("FIN_NALOG", "ID, DATUM")}
         rows, elsewhere = {}, defaultdict(Decimal)
-        self.booked, self.booked_later, self.dates = set(), set(), {}
+        self.booked, self.booked_later, self.dates = set(), set(), {}  # documents, with the side: True is a debit
         for r in self.source.table("FIN_NALOG_DNEVNIK", (
                 "ID, FIN_NALOG_ID, DATUM, KONTO_ID, OPIS, ZAGLAVLJE_ID, DUGUJE, POTRAZUJE, STORNO, ID_REDA_ZA_ZATVARANJE, "
                 "VALUTA_ID, KONTAKT_ID, DUGUJE_DRUGA_VALUTA, POTRAZUJE_DRUGA_VALUTA")):
@@ -423,10 +424,10 @@ class Opening(Loader):
                 self.hold("FIN_NALOG_DNEVNIK", r["ID"], "BALANCE_WITHOUT_DATE", f"{r['DUGUJE']} {r['POTRAZUJE']}")
             elif r["DATUM"] >= self.day:
                 self.left_out["booked rows dated on or after the day"] += 1
-                self.booked_later.add(r["ZAGLAVLJE_ID"])
+                self.booked_later.add((r["ZAGLAVLJE_ID"], number(r["DUGUJE"]) > number(r["POTRAZUJE"])))
             else:
                 rows[r["ID"]] = r
-                self.booked.add(r["ZAGLAVLJE_ID"])
+                self.booked.add((r["ZAGLAVLJE_ID"], number(r["DUGUJE"]) > number(r["POTRAZUJE"])))
         for account, amount in elsewhere.items():  # the ledger is not taken over, but nobody may owe money without being listed
             if account in owners:
                 self.issue("BLOCK", "PARTNER_ACCOUNT_NOT_LISTED", "KONTO", account, f"{codes[account]}, balance {amount}")
@@ -453,12 +454,19 @@ class Opening(Loader):
                     self.hold("FIN_NALOG_DNEVNIK", r["ID"], "BALANCE_WITHOUT_PARTNER",
                               f"{r['DUGUJE']} {r['POTRAZUJE']}, contact {r['KONTAKT_ID'] or 0}")
             else:
-                self.left_out["booked rows of settled amounts"] += len(members)
+                self.settled(members, "without a partner")
         tied = defaultdict(Decimal)
         for (kind, partner, _), members in groups.items():
-            self.open_item(kind, partner, min((root for root, _ in members), key=lambda r: (r["DATUM"], r["ID"])), [r for _, r in members], tied)
-        if rows and not self.out["open_item"]:
-            self.issue("BLOCK", "LEDGER_HAS_NOTHING_OPEN", "FIN_NALOG_DNEVNIK", None, "every account is settled; perhaps the year was closed in the copy")
+            side = 1 if kind in ("RECEIVABLE", "ADVANCE_PAID") else -1  # the invoice rather than an older payment of the same document
+            first = min((root for root, _ in members), key=lambda r: (
+                side * (number(r["DUGUJE"]) - number(r["POTRAZUJE"])) <= 0, r["DATUM"], r["ID"]))
+            self.open_item(kind, partner, first, [r for _, r in members], tied)
+        sums = defaultdict(Decimal)
+        for item in self.out["open_item"]:
+            sums[item["kind"], item["partner_id"]] += item["amount"]
+        if not any(sums.values()):
+            self.issue("BLOCK", "LEDGER_HAS_NOTHING_OPEN", "FIN_NALOG_DNEVNIK", None,
+                       f"{len(rows)} rows before the day, no partner owes or is owed anything; perhaps the year was closed or is in another database")
         for terms in self.out["order_terms"]:
             if terms["advance_amount"] and terms["advance_amount"] != tied[terms["document_id"]]:
                 self.issue("REVIEW", "ADVANCE_DIFFERS_FROM_ORDER", "ZAGLAVLJE", terms["document_id"],
@@ -488,26 +496,37 @@ class Opening(Loader):
             self.said.add((code, row))
             self.issue("REVIEW", code, "FIN_NALOG_DNEVNIK", row, detail)
 
+    def settled(self, members, whose):
+        self.left_out["booked rows of settled amounts"] += len(members)
+        if rest := sum(number(r["DUGUJE_DRUGA_VALUTA"]) - number(r["POTRAZUJE_DRUGA_VALUTA"]) for r in members):
+            self.issue("REVIEW", "BALANCE_FOREIGN_REST", "FIN_NALOG_DNEVNIK", min(r["ID"] for r in members), f"{whose}, debit less credit {rest}")
+
     def not_booked(self):
-        """Goods of these documents are in the opening stock, but what is owed for them is not in the ledger of the day."""
+        """Goods of these documents are in the opening stock, but what is owed for them is not in the ledger of the day.
+        A document that takes goods out is booked by a debit, one that brings them in by a credit; a payment does not count."""
         waiting = defaultdict(list)
-        for r in self.old("SELECT d.id, d.document_kind_id AS kind, SUM(ABS(l.gross_amount)) AS gross FROM document d JOIN document_kind k ON "
+        for r in self.old("SELECT d.id, d.document_kind_id AS kind, d.partner_id, SUM(ABS(l.gross_amount)) AS gross, "
+                          "SUM(CASE l.direction WHEN 'OUT' THEN ABS(l.gross_amount) WHEN 'IN' THEN -ABS(l.gross_amount) ELSE 0 END) AS net FROM document d JOIN document_kind k ON "
                           "k.id = d.document_kind_id JOIN document_line l ON l.document_id = d.id WHERE k.flow IN ('SALE', 'PURCHASE') AND "
-                          "d.partner_id IS NOT NULL AND d.document_date < %(day)s GROUP BY 1, 2 HAVING SUM(ABS(l.gross_amount)) <> 0 ORDER BY 1"):
-            if r["id"] in self.booked_later - self.booked:
+                          "d.document_date < %(day)s GROUP BY 1, 2, 3 HAVING SUM(ABS(l.gross_amount)) <> 0 ORDER BY 1"):
+            sides = {(r["id"], side) for side in (True, False) if r["net"] == 0 or side == (r["net"] > 0)}
+            if self.booked & sides:
+                continue
+            if not r["partner_id"]:
+                waiting["DOCUMENTS_WITHOUT_PARTNER", r["kind"]].append(r)
+            elif self.booked_later & sides:
                 self.issue("REVIEW", "DOCUMENT_BOOKED_LATER", "ZAGLAVLJE", r["id"], f"gross {r['gross']}")
-            elif r["id"] not in self.booked:
-                waiting[r["kind"]].append(r["gross"])
-        for kind, amounts in waiting.items():
-            self.issue("REVIEW", "DOCUMENTS_NOT_BOOKED", "VRSTA_DOKUMENTA", kind, f"{len(amounts)} documents, gross {sum(amounts)}")
+            else:
+                waiting["DOCUMENTS_NOT_BOOKED", r["kind"]].append(r)
+        for (code, kind), found in waiting.items():
+            contacts = sum(1 for r in found if key(self.headers[r["id"]]["KONTAKT_ID"]))
+            self.issue("REVIEW", code, "VRSTA_DOKUMENTA", kind, f"{len(found)} documents, gross {sum(r['gross'] for r in found)}, {contacts} name a contact")
 
     def open_item(self, kind, partner, first, members, tied):
         sign = 1 if kind in ("RECEIVABLE", "ADVANCE_PAID") else -1
         amount = sign * sum(number(r["DUGUJE"]) - number(r["POTRAZUJE"]) for r in members)
         if not amount:
-            self.left_out["booked rows of settled amounts"] += len(members)
-            if rest := sum(number(r["DUGUJE_DRUGA_VALUTA"]) - number(r["POTRAZUJE_DRUGA_VALUTA"]) for r in members):
-                self.issue("REVIEW", "BALANCE_FOREIGN_REST", "FIN_NALOG_DNEVNIK", min(r["ID"] for r in members), f"partner {partner}, {sign * rest}")
+            self.settled(members, f"partner {partner}")
             return
         me = min(r["ID"] for r in members)
         if amount < 0:
@@ -609,3 +628,4 @@ if __name__ == "__main__":
         print(f"{count:8} left out: {what}")
     for (severity, code), count in sorted(Counter((s, c) for s, c, *_ in done.issues).items()):
         print(f"{severity:6} {code}: {count}")
+    raise SystemExit(1 if any(severity == "BLOCK" for severity, *_ in done.issues) else 0)

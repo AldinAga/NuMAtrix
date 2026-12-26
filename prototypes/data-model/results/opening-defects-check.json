@@ -7,13 +7,13 @@
   "LOAD": 0,
   "ACIS": 7,
   "HELD": 154,
-  "REVIEW": 70
+  "REVIEW": 75
  },
  "figures": {
   "stock": {
    "places": 226,
    "cost_by_site": {
-    "1": "253888.3565",
+    "1": "253374.3565",
     "2": "259761.4049",
     "3": "246220.9281",
     "4": "270568.8972"
@@ -40,7 +40,7 @@
    "equal_to_the_stock_record_of_acis": "244 of 251"
   },
   "orders": {
-   "taken over": 15,
+   "taken over": 17,
    "processed": 2,
    "after the day": 1,
    "held back": 11,
@@ -63,9 +63,9 @@
     "ledger": "960"
    },
    "RECEIVABLE": {
-    "taken over": "2225.55",
+    "taken over": "2185.55",
     "held back": "100",
-    "ledger": "2325.55"
+    "ledger": "2285.55"
    }
   },
   "messages": {
@@ -104,10 +104,11 @@
    "REVIEW BALANCE_FOREIGN_REST": 1,
    "REVIEW BALANCE_IN_FOREIGN_CURRENCY": 1,
    "REVIEW BALANCE_LINKS_IN_A_CIRCLE": 2,
-   "REVIEW BALANCE_ON_OTHER_SIDE": 3,
+   "REVIEW BALANCE_ON_OTHER_SIDE": 4,
    "REVIEW BALANCE_ROW_REVERSED": 1,
    "REVIEW DOCUMENTS_NOT_BOOKED": 4,
-   "REVIEW DOCUMENT_BOOKED_LATER": 1,
+   "REVIEW DOCUMENTS_WITHOUT_PARTNER": 1,
+   "REVIEW DOCUMENT_BOOKED_LATER": 2,
    "REVIEW LINE_TAX_EMPTY": 1,
    "REVIEW NET_PLUS_VAT_IS_NOT_GROSS": 1,
    "REVIEW OPENING_COST_UNUSABLE": 1,
@@ -118,8 +119,8 @@
    "REVIEW ORDER_CUSTOMER_IS_CONTACT": 1,
    "REVIEW ORDER_DELIVERED_NOT_CLOSED": 1,
    "REVIEW ORDER_DELIVERY_DOES_NOT_FIT": 1,
-   "REVIEW ORDER_FOLLOWED_BY_ORDER": 1,
-   "REVIEW ORDER_HAS_OTHER_DOCUMENTS": 1,
+   "REVIEW ORDER_FOLLOWED_BY_ORDER": 2,
+   "REVIEW ORDER_HAS_OTHER_DOCUMENTS": 2,
    "REVIEW ORDER_HAS_RETURN": 1,
    "REVIEW ORDER_MARKED_REVERSED": 1,
    "REVIEW ORDER_MARK_EMPTY": 2,
@@ -862,25 +863,25 @@
   {
    "check": "O7",
    "class": "HELD",
-   "what": "FIN_NALOG_DNEVNIK 100001866",
+   "what": "FIN_NALOG_DNEVNIK 100001872",
    "detail": "BALANCE_WITHOUT_PARTNER 55 0, contact 0"
   },
   {
    "check": "O7",
    "class": "HELD",
-   "what": "FIN_NALOG_DNEVNIK 100001871",
+   "what": "FIN_NALOG_DNEVNIK 100001877",
    "detail": "BALANCE_PARTNER_UNCLEAR document 12, account 6"
   },
   {
    "check": "O7",
    "class": "HELD",
-   "what": "FIN_NALOG_DNEVNIK 100001891",
+   "what": "FIN_NALOG_DNEVNIK 100001897",
    "detail": "BALANCE_WITHOUT_DATE 15 0"
   },
   {
    "check": "O7",
    "class": "HELD",
-   "what": "FIN_NALOG_DNEVNIK 100001896",
+   "what": "FIN_NALOG_DNEVNIK 100001902",
    "detail": "BALANCE_WITHOUT_ACCOUNT 12 0, account None"
   },
   {
@@ -1084,19 +1085,19 @@
   {
    "check": "O7",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001850",
+   "what": "ZAGLAVLJE 100001856",
    "detail": "ORDER_WITHOUT_LINES "
   },
   {
    "check": "O7",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001851",
+   "what": "ZAGLAVLJE 100001857",
    "detail": "EXCHANGE_RATE_MISSING 2, rate 0"
   },
   {
    "check": "O7",
    "class": "HELD",
-   "what": "ZAGLAVLJE 100001860",
+   "what": "ZAGLAVLJE 100001866",
    "detail": "ORDER_MARK_EMPTY ACIS does not count it as open"
   },
   {
@@ -1181,7 +1182,7 @@
    "check": "O7",
    "class": "REVIEW",
    "what": "ARTIKAL 51",
-   "detail": "OPENING_NEGATIVE_STOCK site 3, -4.0000 pieces or units, held documents are missing, value -936.0000"
+   "detail": "OPENING_NEGATIVE_STOCK site 1, -4.0000 pieces or units, held documents are missing, value -936.0000"
   },
   {
    "check": "O7",
@@ -1193,7 +1194,7 @@
    "check": "O7",
    "class": "REVIEW",
    "what": "ARTIKAL 51",
-   "detail": "OPENING_NEGATIVE_STOCK site 1, -4.0000 pieces or units, held documents are missing, value -936.0000"
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -4.0000 pieces or units, held documents are missing, value -936.0000"
   },
   {
    "check": "O7",
@@ -1217,7 +1218,7 @@
    "check": "O7",
    "class": "REVIEW",
    "what": "ARTIKAL 53",
-   "detail": "OPENING_NEGATIVE_STOCK site 3, -2.0000 pieces or units, held documents are missing, value -484.0000"
+   "detail": "OPENING_NEGATIVE_STOCK site 2, -1.0000 pieces or units, held documents are missing, value -242.0000"
   },
   {
    "check": "O7",
@@ -1229,7 +1230,7 @@
    "check": "O7",
    "class": "REVIEW",
    "what": "ARTIKAL 53",
-   "detail": "OPENING_NEGATIVE_STOCK site 2, -1.0000 pieces or units, held documents are missing, value -242.0000"
+   "detail": "OPENING_NEGATIVE_STOCK site 3, -2.0000 pieces or units, held documents are missing, value -484.0000"
   },
   {
    "check": "O7",
@@ -1312,86 +1313,92 @@
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "DNEVNIK_PRIV 100001849",
+   "what": "DNEVNIK_PRIV 100001855",
    "detail": "LINE_TAX_EMPTY 100 0 100"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001858",
+   "what": "FIN_NALOG_DNEVNIK 100001864",
    "detail": "ADVANCE_WITHOUT_ORDER partner 14, 60"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001863",
+   "what": "FIN_NALOG_DNEVNIK 100001869",
    "detail": "ADVANCE_WITHOUT_ORDER partner 3, 65"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001876",
+   "what": "FIN_NALOG_DNEVNIK 100001882",
    "detail": "BALANCE_ON_OTHER_SIDE RECEIVABLE -35"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001881",
+   "what": "FIN_NALOG_DNEVNIK 100001887",
    "detail": "BALANCE_IN_FOREIGN_CURRENCY EUR"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001886",
+   "what": "FIN_NALOG_DNEVNIK 100001892",
    "detail": "BALANCE_ROW_REVERSED counted, as in the sums of ACIS"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001925",
-   "detail": "BALANCE_CLOSES_LATER_ROW 100001922"
+   "what": "FIN_NALOG_DNEVNIK 100001914",
+   "detail": "BALANCE_ON_OTHER_SIDE RECEIVABLE -40"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001925",
+   "what": "FIN_NALOG_DNEVNIK 100001941",
+   "detail": "BALANCE_CLOSES_LATER_ROW 100001938"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "FIN_NALOG_DNEVNIK 100001941",
    "detail": "BALANCE_ON_OTHER_SIDE RECEIVABLE -20"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001930",
-   "detail": "BALANCE_FOREIGN_REST partner 20, 1"
+   "what": "FIN_NALOG_DNEVNIK 100001946",
+   "detail": "BALANCE_FOREIGN_REST partner 20, debit less credit 1"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001949",
-   "detail": "BALANCE_LINKS_IN_A_CIRCLE 100001949"
+   "what": "FIN_NALOG_DNEVNIK 100001965",
+   "detail": "BALANCE_LINKS_IN_A_CIRCLE 100001965"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001954",
-   "detail": "BALANCE_LINKS_IN_A_CIRCLE 100001954"
+   "what": "FIN_NALOG_DNEVNIK 100001970",
+   "detail": "BALANCE_LINKS_IN_A_CIRCLE 100001970"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001959",
+   "what": "FIN_NALOG_DNEVNIK 100001975",
    "detail": "BALANCE_CLOSES_UNKNOWN_ROW 123456"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "FIN_NALOG_DNEVNIK 100001959",
+   "what": "FIN_NALOG_DNEVNIK 100001975",
    "detail": "BALANCE_ON_OTHER_SIDE RECEIVABLE -5"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "KONTO 50",
-   "detail": "ACCOUNT_NOT_TAKEN_OVER 2410, balance 1427"
+   "detail": "ACCOUNT_NOT_TAKEN_OVER 2410, balance 1467"
   },
   {
    "check": "O7",
@@ -1409,25 +1416,31 @@
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90001",
-   "detail": "DOCUMENTS_NOT_BOOKED 43 documents, gross 1329304.2550"
+   "detail": "DOCUMENTS_NOT_BOOKED 43 documents, gross 1329304.2550, 0 name a contact"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90002",
-   "detail": "DOCUMENTS_NOT_BOOKED 103 documents, gross 159003.4520"
+   "detail": "DOCUMENTS_NOT_BOOKED 109 documents, gross 161189.5520, 0 name a contact"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "VRSTA_DOKUMENTA 90002",
+   "detail": "DOCUMENTS_WITHOUT_PARTNER 1 documents, gross 354.0600, 0 name a contact"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90003",
-   "detail": "DOCUMENTS_NOT_BOOKED 7 documents, gross 1356.0000"
+   "detail": "DOCUMENTS_NOT_BOOKED 7 documents, gross 1356.0000, 0 name a contact"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "VRSTA_DOKUMENTA 90004",
-   "detail": "DOCUMENTS_NOT_BOOKED 19 documents, gross 6720.5500"
+   "detail": "DOCUMENTS_NOT_BOOKED 19 documents, gross 6720.5500, 0 name a contact"
   },
   {
    "check": "O7",
@@ -1487,36 +1500,54 @@
    "check": "O7",
    "class": "REVIEW",
    "what": "ZAGLAVLJE 100001839",
-   "detail": "ORDER_PROCESSED_LATER by documents [100001841] of the day or later"
+   "detail": "ORDER_FOLLOWED_BY_ORDER documents [100001841]"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001843",
-   "detail": "ADDRESS_OF_ANOTHER_PARTNER 999"
-  },
-  {
-   "check": "O7",
-   "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001843",
-   "detail": "ORDER_WITHOUT_PARTNER "
+   "what": "ZAGLAVLJE 100001841",
+   "detail": "ORDER_HAS_OTHER_DOCUMENTS documents [100001843]"
   },
   {
    "check": "O7",
    "class": "REVIEW",
    "what": "ZAGLAVLJE 100001845",
+   "detail": "ORDER_PROCESSED_LATER by documents [100001847] of the day or later"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001849",
+   "detail": "ADDRESS_OF_ANOTHER_PARTNER 999"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001849",
+   "detail": "ORDER_WITHOUT_PARTNER "
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001851",
    "detail": "TEXT_MAY_BE_DAMAGED NAPOMENA"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001853",
+   "what": "ZAGLAVLJE 100001859",
    "detail": "ADVANCE_DIFFERS_FROM_ORDER agreed 77, booked 0"
   },
   {
    "check": "O7",
    "class": "REVIEW",
-   "what": "ZAGLAVLJE 100001919",
+   "what": "ZAGLAVLJE 100001911",
+   "detail": "DOCUMENT_BOOKED_LATER gross 354.0600"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ZAGLAVLJE 100001935",
    "detail": "DOCUMENT_BOOKED_LATER gross 354.0600"
   }
  ]
