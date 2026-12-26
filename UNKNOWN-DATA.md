@@ -13,7 +13,7 @@
 | U-05 | Verzija ACIS-a, spisak programa i servisa (glavni klijent, kasa, AcisSEF, DataSnap server, API) | Dio logike se izvršava tu | Snimci ekrana "O programu", spisak servisa |
 | U-06 | Gdje su SEF baza i baza otpremnica (SEO) | U MAIN bazi su svi SEF brojači 0, a treći SQL fajl je zapravo SUF baza | Spisak svih `.FDB` fajlova u ACIS direktoriju |
 | U-07 | Da li svaka godina ima svoju bazu i gdje su ranije godine | Putanja u eksportu sadrži `G_2026` | Isti spisak fajlova |
-| U-08 | Podrška ACIS-a za PDV režim od 1.1.2027. | Zakonski rok | Pisana potvrda Art Computera |
+| U-08 | Odgovoreno 26.12.2026: prema vlasniku, Art Computer je pisano potvrdio podršku za PDV režim od 1.1.2027 (`REPORTED`). Tekst potvrde nije viđen, pa nisu poznati verzija, datum nadogradnje i obuhvat | Zakonski rok | Tekst potvrde uz [šest pitanja](docs/compliance/VAT-2027.md#pitanja-za-art-computer) |
 | U-09 | Ugovor i licenca sa Art Computerom | Određuje šta je dozvoljeno analizirati | Kopija ugovora pravniku |
 
 ## P2
@@ -71,9 +71,9 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | ID | Pitanje | Dok ne stigne odgovor |
 |---|---|---|
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
-| U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada (Q-78). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
+| U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada danas (Q-78; za budući rad vlasnik je odlučio 26.12.2026, vidi [zarade](docs/business-rules/payroll/README.md#praviti-ili-kupiti)). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
 | U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge i granice, radnje sa jednom osobom, druga lokacija i drugi server. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su predlozi |
 | U-47 do U-69 | Brojevi rezervisani za pakete BATCH-0012 i BATCH-0013, koji idu u posebnim zahtevima | |
-| U-70 | Računovođa: otkupljuje li firma od poljoprivrednika, kada priznaje odbitak PDV nadoknade i šta znači `U_PDVU` = 1 kod poljoprivrednika ([Q-23](docs/business-rules/statutory-books/PITANJA-ZA-RACUNOVODJU.md)) | Kartica BR-TAX-010 opisuje samo šta ACIS radi |
+| U-70 | Zatvoreno 26.12.2026: firma **ne kupuje od poljoprivrednika** (odgovor vlasnika). Ranije pitanje za računovođu: otkupljuje li firma od poljoprivrednika, kada priznaje odbitak PDV nadoknade i šta znači `U_PDVU` = 1 kod poljoprivrednika ([Q-23](docs/business-rules/statutory-books/PITANJA-ZA-RACUNOVODJU.md)) | Pitanje više ne pogađa firmu; kartica BR-TAX-010 ostaje kao opis ACIS-a |
 | U-71 | Ministarstvo finansija: ulaze li u preliminarnu prijavu zbirna evidencija i prethodni porez uneti posle 12. zbog prekida rada SEF-a ([V](docs/integrations/sef/VAT-RECORDS.md#open-questions)) | Interni cilj je unos do 10. |
 | U-72 | Pravnik: važi li jednogodišnja zabrana rada zbog QR koda koji nije iz sistema eFiskalizacije, vodi na drugi račun ili je na naknadno menjanom dokumentu, za jednu radnju ili za celu firmu ([opis](docs/compliance/REGULATORY-BASELINE.md)) | Računa se sa težim ishodom |

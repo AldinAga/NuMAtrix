@@ -31,7 +31,8 @@
     "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
     "2026-12-26: first validation reproduced every number in both sets and asked for 7 corrections of causes and conditions; applied",
     "2026-12-26: second validation reproduced the corrected statements and asked for 4 more text changes; applied as written, without a further round",
-    "2026-12-26: parity.py verify by the validator: 211 of 211 cases identical, twice"
+    "2026-12-26: parity.py verify by the validator: 211 of 211 cases identical, twice",
+    "2026-12-26: answers of the owner recorded: no purchases from farmers; the statutory payroll calculation will be bought"
   ],
   "reviewer": "independent-code-reviewer",
   "validator": "financial-reconciliation-specialist",

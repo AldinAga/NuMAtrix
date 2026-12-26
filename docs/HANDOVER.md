@@ -10,7 +10,7 @@ Rewritten at the end of each session. State: **2026-12-26, batches 0002 to 0011 
 - **Changed areas:** `config/`, `assets/`, `prototypes/white-label/`, `docs/{product,architecture,branding}`, root documents, eight product specialists in `.claude/agents/product/`.
 
 ## BATCH-0014, 2026-12-26
-Corrections to regulatory documents and six rule cards, each checked in the official text or by running the entry on an empty database. Report: [BATCH-0014-REPORT.md](batches/BATCH-0014-REPORT.md). No reading of the law was chosen where the text leaves doubt: see U-70 to U-72. Batches 0012 and 0013 run in parallel in other pull requests. Next step: the accountant answers Q-16 and Q-23.
+Corrections to regulatory documents and six rule cards, each checked in the official text or by running the entry on an empty database. Report: [BATCH-0014-REPORT.md](batches/BATCH-0014-REPORT.md). No reading of the law was chosen where the text leaves doubt: see U-70 to U-72. Batches 0012 and 0013 run in parallel in other pull requests. The owner answered on 2026-12-26: no purchases from farmers (Q-23, U-70 closed); the vendor confirmed the 2027 VAT regime in writing, text not seen (U-08); the statutory payroll calculation will be bought, piecework and hours stay in Numatrix. Next step: the accountant answers Q-16.
 
 ## BATCH-0011, 2026-12-26
 Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REPORT.md](batches/BATCH-0011-REPORT.md). `tasks/BOARD.md` is generated: resolve a conflict there with `validate.py --write`, never by hand. Next step: answers to U-40 to U-43, then a look at `POSLAT_MAIL` on the database copy.
@@ -23,7 +23,7 @@ Daily reports by e-mail, built on the BATCH-0003 branch. Report: [BATCH-0011-REP
 
 ## Blockers and warnings
 - Blockers B1 to B5 are in `PROJECT-STATUS.md`. Data that only the owner has: U-27 to U-46 and U-70 to U-72 in `UNKNOWN-DATA.md`.
-- The VAT change of 1 January 2027 needs the vendor's written confirmation (R-01, U-08).
+- The vendor confirmed the VAT change of 1 January 2027 in writing, according to the owner. Version, date and scope are still to be read from that text (R-01, U-08).
 - The repository is public and is named `AldinAga/NuMAtrix`; the old address redirects. The product name is still NexORIS.
 - Do not add the Gotham Rounded font files, company data or credentials.
 - The prototype under `prototypes/` is disposable. `src/` stays closed until the owner approves the exit of Phase 2.

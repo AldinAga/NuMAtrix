@@ -26,7 +26,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 
 ## Hitno, nezavisno od razvoja
 
-**Novi PDV režim od 1.1.2027.** Vlasnik treba od Art Computera da dobije pisanu potvrdu da ACIS podržava preliminarnu PDV prijavu i nove evidencije. Detalji: [zakonski okvir](docs/compliance/REGULATORY-BASELINE.md).
+**Novi PDV režim od 1.1.2027.** Prema vlasniku, Art Computer je pisano potvrdio da ACIS podržava novi režim (26.12.2026). Tekst potvrde nije viđen; iz njega treba utvrditi verziju, datum nadogradnje i da li obuhvata zbirnu evidenciju i prethodni porez. Detalji: [zakonski okvir](docs/compliance/REGULATORY-BASELINE.md).
 
 ## Blokade
 

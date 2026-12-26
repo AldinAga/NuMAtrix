@@ -6,7 +6,7 @@
 
 1. **Knjižna odobrenja i storno po stopama 20 % i 10 % ne umanjuju sami preliminarnu PDV prijavu.** Unose se u zbirnu evidenciju. PDV se umanjuje za period samo ako su uslovi ispunjeni pre podnošenja prijave, a najkasnije 10. u narednom mesecu. Uslovi se razlikuju za knjižno odobrenje i za storno ([VAT-2027](../compliance/VAT-2027.md)). Ako su ispunjeni, a unosa nema, prijava prikazuje prevelik PDV.
 2. **SEF prima jednu zbirnu evidenciju po periodu**, pa se podaci prodavnica koje rade kao jedan korisnik SEF-a moraju spojiti pre slanja. To je provera u SEF-u, a ne tekst pravilnika.
-3. **Otkup od poljoprivrednika:** kada je parametar 246 = 0, ili uz napomenu `POLJOPRIVREDA-PDV`, a poljoprivrednik ima `U_PDVU` = 1, ACIS PDV nadoknadu odmah upisuje u odbitak. Podešavanje firme nije poznato. Zakon traži da su nadoknada i roba plaćene. Nije birano tumačenje; to je pitanje za računovođu.
+3. **Otkup od poljoprivrednika:** kada je parametar 246 = 0, ili uz napomenu `POLJOPRIVREDA-PDV`, a poljoprivrednik ima `U_PDVU` = 1, ACIS PDV nadoknadu odmah upisuje u odbitak. Podešavanje firme nije poznato. Zakon traži da su nadoknada i roba plaćene. Prema vlasniku firma ne kupuje od poljoprivrednika, pa je ovo samo opis ACIS-a.
 4. **Povraćaj** kome su polja `STORNO` ili „iz prošle godine“ prazna ACIS knjiži kao prodaju (povraćaj od kupca), odnosno kao nabavku (povraćaj dobavljaču), ako je količina uneta sa plusom.
 5. **Račun čiji QR kod nije iz sistema eFiskalizacije, vodi na drugi račun ili je naknadno menjan** povlači zabranu rada od godinu dana, koja se izriče odmah.
 
@@ -29,11 +29,18 @@
 
 | Za koga | Pitanje |
 |---|---|
-| Vlasnik, računovođa | Otkupljuje li firma od poljoprivrednika? Kada se priznaje odbitak? ([Q-23](../business-rules/statutory-books/PITANJA-ZA-RACUNOVODJU.md), U-70) |
 | Računovođa | Šta je dokument tipa 55? (Q-16) U koje polje idu fakture OE, N i SS sa šifrom koju čl. 29a ne pominje? |
 | Ministarstvo finansija | Ulazi li u prijavu evidencija uneta posle 12. zbog prekida rada SEF-a? (U-71) |
 | Podrška SEF | Je li zbirna evidencija jedna po PIB-u ili po korisniku SEF-a? |
 | Pravnik | Važi li zabrana rada za jednu radnju ili za celu firmu? (U-72) |
+
+## Odgovori vlasnika, 26.12.2026.
+
+| Tema | Odgovor | Gde je upisano |
+|---|---|---|
+| Otkup od poljoprivrednika | Ne | Q-23, U-70 zatvoreni |
+| PDV režim od 1.1.2027. | Art Computer je pisano potvrdio podršku. Tekst nismo videli | U-08, R-01 |
+| Zarade | Zakonski obračun se kupuje; učinak i sati se vode u Numatrixu | [Zarade](../business-rules/payroll/README.md#praviti-ili-kupiti) |
 
 ## Kako je provereno
 
@@ -55,4 +62,4 @@
 
 ## Sledeće
 
-Računovođa odgovara na Q-16 i Q-23. Kada stigne kopija baze, proveriti redove otkupa, tip 55 i povraćaje sa praznim oznakama.
+Računovođa odgovara na Q-16. Iz potvrde Art Computera utvrditi verziju, datum i obuhvat. Kada stigne kopija baze, proveriti tip 55 i povraćaje sa praznim oznakama.

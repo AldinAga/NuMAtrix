@@ -2,8 +2,8 @@
 
 - **Proces / tip dokumenta:** `POLJOPRIVREDNIK` = 1 i `U_PDVU` = 1
 - **Status:** HYPOTHESIS (pročitano iz tela procedure; primer izvršen na izolovanoj Firebird 3 bazi sa izmišljenim podacima; nije mereno na kopiji)
-- **Propis:** Zakon o PDV, čl. 34, pročitan 26.12.2026. kod izdavača [Paragraf](https://www.paragraf.rs/propisi/zakon-o-porezu-na-dodatu-vrednost.html); tumačenje čeka računovođu (Q-23)
-- **Odluka:** nema
+- **Propis:** Zakon o PDV, čl. 34, pročitan 26.12.2026. kod izdavača [Paragraf](https://www.paragraf.rs/propisi/zakon-o-porezu-na-dodatu-vrednost.html); tumačenje nije traženo, jer firma ne kupuje od poljoprivrednika
+- **Odluka:** nema. Prema vlasniku (26.12.2026) firma ne kupuje od poljoprivrednika, pa pravilo za nju nije u upotrebi
 
 Oznake su u [README](README.md#oznake). Dokazi navode liniju tela bez komentara.
 
@@ -25,7 +25,7 @@ Poljoprivrednik sa `U_PDVU` = 0 ide kao dobavljač van PDV (BR-TAX-009). Tada se
 
 ## Obična stavka i odbitak
 - U isprobanim unosima **na tipu 1** stavka ovog dobavljača nije dobila običan PDV: artikal sa stopom 20 % bez poljoprivredne stope daje PDV 0, a artikal sa obe stope daje samo poljoprivredni PDV. Na tipu 5 (ulaz iz magacina) oznaka poljoprivrednika se ne gleda i običan PDV se računa. Primeri sa običnim PDV 400 i 100 niže zato važe samo ako je PDV upisan direktno u stavku.
-- Knjiženje ne proverava da li je nadoknada plaćena. Zakon odbitak vezuje za to da su **i nadoknada i vrednost dobara plaćene** (čl. 34 st. 5). Da li je današnji način ispravan, odgovara računovođa (Q-23). Ovde se ne bira tumačenje.
+- Knjiženje ne proverava da li je nadoknada plaćena. Zakon odbitak vezuje za to da su **i nadoknada i vrednost dobara plaćene** (čl. 34 st. 5). Da li je način ACIS-a ispravan, ovde se ne tumači. Pitanje bi se otvorilo ponovo ako firma počne takav otkup (Q-23).
 - Pravila važe samo za poljoprivrednika kome je u ACIS-u upisano `U_PDVU` = 1. Zakon razlikuje poljoprivrednika sa nadoknadom od onog koji se opredelio za PDV (čl. 34 st. 7). Šta oznaka znači u firmi, nije poznato.
 
 ## Zaokruživanje
@@ -66,4 +66,4 @@ Drugi i treći dokument prve tabele zajedno daju osnovicu 1.000 i PDV 80, ali ra
 `P_UPIS_U_KPR` 290–340; poljoprivredna osnovica nije na spisku poništenih radnih promenljivih 307–314. Tačka 3: 316–341, gde plaćeni PDV i njegova kopija nisu na spisku; prodajna vrednost bez PDV je navedena dva puta (328–329), a sa PDV nijednom.
 
 ## Test na kopiji
-Pitati da li firma otkupljuje od poljoprivrednika. Ako da, uporediti `PDV_ODBITI` i `PDV_POLJ_STOPA` na tim redovima sa datumima isplate, naći parove dokumenata i proveriti da li se račun duplira u izveštaju.
+Proveriti da takvih redova nema. Ako ih ipak ima, uporediti `PDV_ODBITI` i `PDV_POLJ_STOPA` na tim redovima sa datumima isplate, naći parove dokumenata i proveriti da li se račun duplira u izveštaju.
