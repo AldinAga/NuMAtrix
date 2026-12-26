@@ -10,9 +10,7 @@
     "Results of tasks 001 to 003"
   ],
   "allowed_files": [
-    "docs/batches/",
-    "PROJECT-STATUS.md",
-    "docs/HANDOVER.md"
+    "docs/batches/BATCH-0013-REPORT.md"
   ],
   "dependencies": [],
   "expected_output": "BATCH-0013 report",
@@ -28,6 +26,6 @@
   "reviewer": "independent-code-reviewer",
   "validator": null,
   "known_limitations": [
-    "UNKNOWN-DATA.md, RISK-REGISTER.md and ROADMAP.md are edited by the orchestrator"
+    "The shared registers are edited by the orchestrator"
   ]
 }

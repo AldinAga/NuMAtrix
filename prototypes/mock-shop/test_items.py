@@ -176,7 +176,139 @@ class Items(ShopCase):
         self.client.put_item("A", web=1)
         self.go()
         self.assertEqual(self.product("A")["status"], "private")
-        self.assertIn("item A: back on the web, a person publishes it in the shop", self.client.alerts())
+        self.assertIn("item A: for the web, but private in the shop", self.client.alerts())
+
+    # --- found by the independent review ---
+
+    def alerted(self, text):
+        self.assertTrue(any(text in a for a in self.client.alerts()), self.client.alerts())
+
+    def test_reservations_of_the_stores_count(self):
+        self.client.put_item("A", on_hand=10, held_elsewhere=3)
+        self.go()
+        self.assertEqual(self.stock("A"), 7)
+
+    def test_held_price_does_not_hold_the_stock(self):
+        self.client.put_item("A", regular="200.00")
+        self.go()
+        self.client.put_item("A", on_hand=0)
+        self.go()
+        self.assertEqual((self.stock("A"), self.product("A")["regular_price"]), (0, "100.00"))
+        self.assertSame()
+
+    def test_approval_belongs_to_the_price(self):
+        self.client.put_item("A", regular="200.00")
+        self.go()
+        self.client.approve_price("A")
+        self.shop.order(("A", 1))
+        self.go()
+        self.assertEqual(self.product("A")["regular_price"], "200.00")
+        self.client.put_item("A", regular="900.00")
+        self.go()
+        self.assertEqual(self.product("A")["regular_price"], "200.00")
+
+    def test_struck_through_price_is_watched_too(self):
+        self.client.put_item("A", sale="80")
+        self.go()
+        self.client.put_item("A", regular="1000")
+        self.go()
+        self.assertEqual(self.product("A")["regular_price"], "100.00")
+        self.alerted("needs a person")
+
+    def test_rounding_comes_before_the_check(self):
+        self.client.put_item("A", regular="120.125")
+        self.client.put_item("B", regular="0.004")
+        self.go()
+        self.assertEqual((self.product("A")["regular_price"], self.product("B")["regular_price"]), ("120.13", "100.00"))
+        self.alerted("item B: no valid price")
+
+    def test_sale_dates_go_to_the_shop(self):
+        """Then a sale ends on time also when the ERP is down."""
+        self.client.put_item("A", sale="80", sale_to="2026-02-01T00:00:00")
+        self.go()
+        self.assertEqual(self.product("A")["date_on_sale_to_gmt"], "2026-02-01T00:00:00")
+        self.product("A")["date_on_sale_to_gmt"] = None
+        self.assertEqual(self.client.reconcile(), 1)
+
+    def test_strange_values_do_not_stop_the_others(self):
+        self.shop.product("Z", regular_price="0")
+        self.client.put_item("Z", regular="50", on_hand=1)
+        self.client.put_item("A", regular="abc")
+        self.client.put_item("B", on_hand=1)
+        self.go()
+        self.assertEqual((self.stock("B"), self.product("Z")["regular_price"]), (1, "50.00"))
+        self.alerted("item A:")
+
+    def test_comparison_sees_price_alone(self):
+        self.product("A")["regular_price"] = "90.00"
+        self.assertEqual(self.client.reconcile(), 1)
+        self.alerted("the shop had other values")
+
+    def test_hidden_item_made_public_again(self):
+        self.client.put_item("A", web=0)
+        self.go()
+        self.product("A")["status"] = "publish"
+        self.client.reconcile()
+        self.go()
+        self.assertEqual(self.product("A")["status"], "private")
+
+    def test_product_number_reused_after_a_restore(self):
+        a = self.product("A")
+        del self.shop.products[a["id"]]
+        self.shop.next_id, following = a["id"] - 1, self.shop.next_id
+        other = self.shop.product("X", regular_price="900.00")
+        self.shop.next_id = following
+        self.assertEqual(other["id"], a["id"])
+        self.client.put_item("X", regular="900.00", on_hand=2)
+        self.client.put_item("A", on_hand=4)
+        self.go()
+        self.assertEqual((other["regular_price"], other["stock_quantity"]), ("900.00", 2))
+        self.shop.product("A", regular_price="100.00")     # made again by a person
+        self.client.reconcile()
+        self.go()
+        self.assertEqual(self.stock("A"), 4)
+        self.assertSame()
+
+    def test_first_connection_with_an_empty_erp(self):
+        self.start([])
+        for n in range(30):
+            self.shop.product(f"S{n}", regular_price="100.00", manage_stock=True, stock_quantity=3)
+            self.client.put_item(f"S{n}", regular="100.00", on_hand=0)
+        self.go()
+        self.assertEqual(self.stock("S1"), 3)
+        self.alerted("would disappear at once")
+
+    def test_mass_withdrawal_is_stopped(self):
+        self.start([(f"S{n}", 3) for n in range(30)])
+        for n in range(30):
+            self.client.put_item(f"S{n}", web=0)
+        self.go()
+        self.assertEqual(self.product("S1")["status"], "publish")
+
+    def test_code_twice_in_the_shop(self):
+        first = self.shop.product("NEW", regular_price="50.00")
+        self.shop.products[999] = {**first, "id": 999}     # an import can do this
+        self.client.put_item("NEW", regular="50.00")
+        self.go()
+        self.alerted("item NEW: the shop has it 2 times")
+
+    def test_change_while_the_answer_is_on_its_way(self):
+        self.client.put_item("A", on_hand=4)
+        hook = self.client.hook
+
+        def change(point):
+            hook(point)
+            if point == "received" and self.shop.calls[-1][0] == "POST" and not changed:
+                changed.append(1)
+                self.client.put_item("A", on_hand=2)
+        changed, self.client.hook = [], change
+        self.go()
+        self.assertEqual(self.stock("A"), 2)
+
+    def test_quantity_needs_orders(self):
+        with self.assertRaises(ValueError):
+            self.start(orders_from=None)
+        self.settings["orders_from"] = "2026-01-01T00:00:00"
 
     def test_broken_client_that_does_not_publish_after_an_order_is_caught(self):
         self.start(client_class=StockFirst)

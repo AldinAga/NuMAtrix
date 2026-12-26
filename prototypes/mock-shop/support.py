@@ -7,7 +7,7 @@ import uuid
 from collections import Counter
 
 from mock_shop import REDUCES, Clock, MockShop, Webhook
-from sync_client import SyncClient
+from sync_client import SyncClient, differs
 
 SECRET = "hook-secret"
 
@@ -33,22 +33,20 @@ class PageNumbers(SyncClient):
 class RemembersOnly(SyncClient):
     """Broken on purpose: skips a stock value when it equals the last one sent, whatever happened in between."""
 
-    def _send(self, part):
-        def same(entry):
-            link = self.one("SELECT * FROM links WHERE sku=?", entry[0]["sku"])
-            return link["sent_stock"] == entry[4] and link["sent_price"] == entry[3]
-        for entry in filter(same, part):
-            self.db.execute("UPDATE items SET dirty=0 WHERE sku=?", (entry[0]["sku"],))
-        if left := [e for e in part if not same(e)]:
-            super()._send(left)
+    sent = {}
+
+    def _same(self, item, product, body):
+        key = (id(self), item["sku"])
+        old, self.sent[key] = self.sent.get(key), dict(body)
+        return old == body
 
 
 class StockFirst(SyncClient):
     """Broken on purpose: publishes stock before reading orders, and does not publish again after an order."""
 
-    def apply(self, order):
+    def apply(self, order, restored=False):
         dirty = {r["sku"] for r in self.rows("SELECT sku FROM items WHERE dirty=1")}
-        super().apply(order)
+        super().apply(order, restored)
         for row in self.rows("SELECT sku FROM items WHERE dirty=1"):
             if row["sku"] not in dirty:
                 self.db.execute("UPDATE items SET dirty=0 WHERE sku=?", (row["sku"],))
@@ -68,7 +66,8 @@ class ShopCase(unittest.TestCase):
         self.clock = Clock()
         self.shop = MockShop(self.clock, **(switches or {}))
         self.path = os.path.join(self.folder.name, f"{uuid.uuid4()}.db")
-        self.crash_point, self.settings = None, settings
+        self.crash_point = None
+        self.settings = {"stock_mode": "quantity", "orders_from": "2026-01-01T00:00:00", **settings}
         self.client_class = client_class or type(self).client_class
         self.client = self.connect()
         for sku, stock in items:
@@ -148,6 +147,14 @@ class ShopCase(unittest.TestCase):
                 continue
             if order["status"] in REDUCES and not row["erp_no"]:
                 bad.append(f"order {order['id']} has no ERP number")
+            if order["status"] in REDUCES and not row["decision"]:
+                held = Counter()
+                for line in order["line_items"]:
+                    held[line["sku"]] += line["quantity"]
+                ours = {r["sku"]: r["quantity"] for r in c.rows("SELECT sku, SUM(quantity) quantity FROM reserved "
+                                                                "WHERE order_id=? GROUP BY sku", row["id"])}
+                if ours != dict(held) and not row["settled_content"]:
+                    bad.append(f"order {order['id']} holds {ours}, not {dict(held)}")
             if row["status"] != order["status"] or row["total"] != order["total"]:
                 bad.append(f"order {order['id']} is out of date")
             if row["decision"] and order["status"] != c.set["status_map"][row["decision"]] and \
@@ -161,8 +168,17 @@ class ShopCase(unittest.TestCase):
                 if f"item {item['sku']}:" not in alerts:
                     bad.append(f"{item['sku']} silently refused")
                 continue
-            wanted, _ = c.desired(item)
-            bad += [f"{item['sku']} {k}: shop {product[k]}, ERP {v}" for k, v in wanted.items() if product[k] != v]
+            wanted = c.stock_body(item)
+            if item["held_price"]:
+                if not any(a.startswith(f"item {item['sku']}:") and "price" in a for a in c.alerts()):
+                    bad.append(f"{item['sku']} price silently held")
+            else:
+                wanted |= c.price_body(item)
+            bad += [f"{item['sku']} {k}: shop {product[k]}, ERP {v}" for k, v in wanted.items()
+                    if differs(product, {k: v})]
+        for item in c.rows("SELECT * FROM items i JOIN links l ON l.sku=i.sku WHERE web=0"):
+            if self.shop.products[item["remote_id"]]["status"] == "publish":
+                bad.append(f"{item['sku']} is not for the web, but public")
         return bad
 
     def assertSame(self):

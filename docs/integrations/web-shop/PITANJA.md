@@ -19,7 +19,7 @@ Samo ako je odgovor na 1 „kupuje se":
 
 | # | Pitanje |
 |---|---|
-| 7 | Kako se plaća? Kartica na sajtu traži fiskalni račun za avans odmah po uplati, pa se uvodi poslednja |
+| 7 | Kako se plaća? Kartica na sajtu verovatno traži fiskalni račun za avans odmah po uplati (potvrđuje računovođa), pa se uvodi poslednja |
 | 8 | Ko potvrđuje porudžbinu i u kom roku? Kako se računa prevoz i montaža? Važe li popusti od 3, 5 i 7 % i na sajtu? |
 | 9 | Šta sajt radi ako je ERP nedostupan nekoliko sati: prodaje dalje, ili sakrije dugme? |
 

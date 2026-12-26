@@ -36,7 +36,10 @@ class Random(ShopCase):
             else:
                 ready = self.client.rows("SELECT id FROM orders WHERE state='NEW'")
                 if ready:
-                    dice.choice([self.client.ship, self.client.cancel])(dice.choice(ready)["id"])
+                    try:
+                        dice.choice([self.client.ship, self.client.cancel])(dice.choice(ready)["id"])
+                    except ValueError:
+                        pass                               # a store has sold the goods in the meantime
             if self.hints and dice.random() < 0.5:
                 self.client.hint(*dice.choice(self.hints), "hook-secret")
             self.crash_point = dice.choice([None] * 9 + ["sent", "received", "in_transaction"])

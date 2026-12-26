@@ -199,6 +199,10 @@ class MockShop:
         if "sku" in query:
             wanted = [s.strip().lower() for s in query["sku"].split(",")]
             rows = [r for r in rows if r["sku"].lower() in wanted]
+        if "include" in query:
+            rows = [r for r in rows if str(r["id"]) in query["include"].split(",")]
+        if "after" in query:
+            rows = [r for r in rows if r["date_created_gmt"] > query["after"]]
         if "modified_after" in query:
             limit = seconds(query["modified_after"]) - self.switches["modified_after_inclusive"]
             rows = [r for r in rows if seconds(r["date_modified_gmt"]) > limit]
@@ -218,7 +222,8 @@ class MockShop:
         if sku and any(p["sku"].lower() == sku.lower() and p is not row for p in self.products.values()):
             raise Refusal(400, "product_invalid_sku")
         new = dict(row or {"id": self._id(), "name": "", "sku": "", "status": "publish", "regular_price": "",
-                           "sale_price": "", "manage_stock": False, "stock_quantity": None,
+                           "sale_price": "", "date_on_sale_from_gmt": None, "date_on_sale_to_gmt": None,
+                           "backorders": "no", "manage_stock": False, "stock_quantity": None,
                            "stock_status": "instock"})
         new.update(body)
         if new["sale_price"] and Decimal(new["sale_price"]) >= Decimal(new["regular_price"] or 0):
@@ -256,10 +261,12 @@ class MockShop:
             number = self._id()
             row = {"id": number, "number": str(number), "order_key": f"wc_order_{number}_{self.clock.now}",
                    "status": "pending", "currency": "RSD", "date_created_gmt": iso(self.clock.now),
-                   "shipping_total": "0.00", "total_tax": "0.00", "billing": {}, "line_items": [], "refunds": [],
+                   "shipping_total": "0.00", "shipping_tax": "0.00", "total_tax": "0.00", "fee_lines": [],
+                   "payment_method": "bacs", "date_paid_gmt": None, "billing": {}, "line_items": [], "refunds": [],
                    "total": "0.00", "_reduced": False}
             self.orders[number] = row
-        for name in ("status", "currency", "billing", "shipping_total"):
+        for name in ("status", "currency", "billing", "shipping_total", "shipping_tax", "fee_lines", "payment_method",
+                     "date_paid_gmt"):
             row[name] = body.get(name, row[name])
         if "line_items" in body:
             if row["_reduced"]:
@@ -267,7 +274,9 @@ class MockShop:
             row["line_items"] = [self._line(line) for line in body["line_items"]]
             if row["_reduced"]:
                 self._move_stock(row, -1)
-        row["total"] = money(sum(Decimal(l["total"]) for l in row["line_items"]) + Decimal(row["shipping_total"]))
+        row["total"] = money(sum(Decimal(l["total"]) + Decimal(l["total_tax"])
+                                 for l in row["line_items"] + row["fee_lines"])
+                             + Decimal(row["shipping_total"]) + Decimal(row["shipping_tax"]))
         reduce = row["status"] in REDUCES or row["_reduced"] and row["status"] not in RESTORES
         if reduce != row["_reduced"]:
             self._move_stock(row, -1 if reduce else +1)
@@ -287,7 +296,7 @@ class MockShop:
         product = self.products.get(line.get("product_id")) or {"id": 0, "sku": "", "name": line.get("name", "")}
         price = product.get("sale_price") or product.get("regular_price") or "0"
         return {"id": self._id(), "product_id": product["id"], "sku": product["sku"], "name": product["name"],
-                "quantity": line["quantity"], "total_tax": "0.00",
+                "quantity": line["quantity"], "total_tax": money(line.get("total_tax", 0)),
                 "total": money(line.get("total", Decimal(price) * line["quantity"]))}
 
     # What people do in the shop, without the network.

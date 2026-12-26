@@ -12,7 +12,8 @@ The ERP must later connect to the company's WooCommerce site, and NexORIS is mea
 - The ERP owns price, stock and the order after it is taken. The shop owns presentation and the order as placed.
 - The ERP publishes complete absolute states. It never sends differences.
 - The ERP reads orders by change time. Webhooks are optional hints that only trigger an earlier read.
-- An order is identified by channel, order ID and order key, enforced by the database.
+- An order is identified by channel, order ID and order key, enforced by the database. A product ID is checked against its code before every write.
+- Orders count from a stated moment. Money events (paid, refunded) are stored for the fiscal step.
 - A nightly comparison with the real content of the shop is part of the design, not an extra tool.
 - The adapter does not delete products and does not refund money.
 

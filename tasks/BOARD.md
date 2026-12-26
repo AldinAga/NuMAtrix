@@ -150,3 +150,12 @@ Generated from the task files by `tools/governance/validate.py --write`. Do not 
 | [TASK-0011-005](BATCH-0011/TASK-0011-005.json) | Open questions and risks of daily reports | knowledge-curator | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-006](BATCH-0011/TASK-0011-006.json) | Batch report, status and handover | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
 | [TASK-0011-007](BATCH-0011/TASK-0011-007.json) | Run the report tests in CI | automated-testing-specialist | independent-code-reviewer |  | LOW | REVIEW |
+
+## BATCH-0013
+
+| Task | Title | Agent | Reviewer | Validator | Risk | Status |
+|---|---|---|---|---|---|---|
+| [TASK-0013-001](BATCH-0013/TASK-0013-001.json) | Web shop connection: specification and questions | integration-architect | independent-code-reviewer | financial-reconciliation-specialist | HIGH | REVIEW |
+| [TASK-0013-002](BATCH-0013/TASK-0013-002.json) | Local mock shop with failure tests | api-backend-specialist | independent-code-reviewer | financial-reconciliation-specialist | HIGH | REVIEW |
+| [TASK-0013-003](BATCH-0013/TASK-0013-003.json) | ADR-0026: web shops as sales channels | adr-agent | independent-code-reviewer |  | MEDIUM | REVIEW |
+| [TASK-0013-004](BATCH-0013/TASK-0013-004.json) | Batch report and registers | documentation-agent | independent-code-reviewer |  | LOW | REVIEW |
