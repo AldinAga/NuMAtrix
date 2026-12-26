@@ -24,6 +24,8 @@ WALK = HERE / "mapping" / "crosswalk.sample.json"
 
 # (what breaks, SQL, the check that has to see it)
 SALE = "(SELECT MIN(l.id) FROM document_line l JOIN document d ON d.id = l.document_id WHERE l.direction = 'OUT')"
+PACK = ("source_table = 'ARTIKAL_PAKOVANJA' AND source_id = "  # the first row belongs to item 11
+        "(SELECT MIN(source_id) FROM import_map WHERE source_table = 'ARTIKAL_PAKOVANJA')")
 FAULTS = [
     ("line lost", f"DELETE FROM document_line_discount; DELETE FROM stock_movement WHERE document_line_id = {SALE}; "
                   f"DELETE FROM document_line WHERE id = {SALE}", "R1"),
@@ -76,6 +78,10 @@ FAULTS = [
     ("invented tax of an item", "INSERT INTO item_tax VALUES (1, '2026-06-01', 3)", "R5"),
     ("invented tax rate", "INSERT INTO tax_rate VALUES (1, '2026-06-01', 25)", "R5"),
     ("invented barcode", "INSERT INTO item_barcode VALUES ('999', 4, false)", "R5"),
+    ("pieces per unit held back for a false reason", f"DELETE FROM item_packaging WHERE item_id = 11; INSERT INTO import_quarantine "
+     f"SELECT source_table, source_id, 'PACKAGING_EMPTY' FROM import_map WHERE {PACK}; "
+     "INSERT INTO import_issue (severity, code, source_table, source_id, detail) SELECT 'INFO', 'PACKAGING_EMPTY', source_table, "
+     f"source_id, 'x' FROM import_map WHERE {PACK}; DELETE FROM import_map WHERE {PACK}", "R1"),
     ("invented pieces per unit", "INSERT INTO item_packaging VALUES (20, 12)", "R5"),
     ("lines in the other order", "UPDATE document_line SET line_no = -line_no; UPDATE document_line l SET line_no = 1 + line_no - "
      "(SELECT MIN(line_no) FROM document_line m WHERE m.document_id = l.document_id)", "R5"),
@@ -196,7 +202,8 @@ class Engines(unittest.TestCase):
             "FARMER_COMPENSATION", "GROUP_PARENT_BROKEN", "LINES_IN_ANOTHER_TABLE", "LINE_TAX_UNKNOWN", "PAYMENT_TERMS_UNUSUAL",
             "PARTNER_PRICE_RANK_UNCLEAR", "RESERVATION_FOR_UNKNOWN_SITE", "QUANTITY_EMPTY", "CORRECTION_NOT_COUNTED",
             "DOCUMENT_WITHOUT_LINES", "PIECES_DO_NOT_DIVIDE", "LINE_TAX_EMPTY", "LINE_AMOUNT_EMPTY", "VAT_DIFFERS_FROM_RATE",
-            "LINK_TO_MISSING_DOCUMENT", "DOCUMENT_MARKED_REVERSED", "NAME_BLANK", "FLAG_UNUSUAL"}, seen)
+            "LINK_TO_MISSING_DOCUMENT", "DOCUMENT_MARKED_REVERSED", "NAME_BLANK", "FLAG_UNUSUAL",
+            "COST_EMPTY", "DOCUMENT_NUMBER_DAMAGED"}, seen)
         stock = {f["what"]: f["detail"] for f in got["findings"] if f["class"] == "ACIS" and f["check"] == "R2"}
         self.assertIn("2 stock rows", stock["site 2, item 44"])     # the row that was entered twice
         self.assertIn("site 3, item 45", stock)                     # the row changed by hand
@@ -299,8 +306,9 @@ class Engines(unittest.TestCase):
     def test_a_sale_finds_the_same_price_as_in_acis(self):
         """Every partner, site and item on three days, against the procedure with which ACIS prices a sale.
 
-        One difference is known: where a partner's own list has no price, ACIS reads the copy of the current
-        price in its stock table and the model reads the list of the site. The test shows that it is the only one."""
+        Where the list has no net price for the partner on that day, ACIS reads the copy of the current price in
+        its stock table; the test shows that, and that every other price is the same. The model has no such copy.
+        Promotions, which ACIS looks at first, are not in the sample."""
         import fdb
         lookup = """
             WITH chosen AS (SELECT s.site_id, COALESCE(p.price_list_id, s.price_list_id) AS list, COALESCE(p.tier, 1) AS tier,

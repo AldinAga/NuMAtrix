@@ -37,6 +37,7 @@ Do odgovora program za prenos ne pogađa: dokument čije značenje ne zna zadrž
 | 13 | Koja je valuta u deviznim cenovnicima, i šta je valuta broj 1? | ACIS beleži samo „strana valuta" |
 | 14 | Dimenzije artikala: centimetri ili milimetri? | ACIS ne beleži jedinicu |
 | 15 | Vrednosti parametara 22, 79, 146, 171, 172 i 186 | Prodaja na komad, kurs, PDV kod promene cene, izbor cenovnika |
+| 21 | Koriste li se akcije i posebne cene za kupce (tabele `AKCIJA_IZLAZ`)? | ACIS ih gleda pre svakog cenovnika, a prenos ih još ne obuhvata |
 | 16 | Kada klijent preračunava trenutno stanje, i da li to neko pokreće ručno? | Objašnjava razlike između stanja i dokumenata |
 
 Odgovori na 12, 14 i 15 mogu delom da se pročitaju iz izolovane kopije baze, čim stigne (U-01).

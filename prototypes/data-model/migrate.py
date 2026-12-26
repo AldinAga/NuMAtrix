@@ -333,7 +333,8 @@ class Loader:
                 continue
             usable.append(row)
             place = header["OBJEKAT_ID"], row["ARTIKAL_ID"], header["DATUM"]
-            # when ACIS prices a sale, the higher list number wins on the same day; rows come in the order of their ID
+            # when ACIS prices a sale, the higher list number wins on the same day. It sets no order for equal
+            # numbers; in the trial it took the list with the lower ID
             if place not in newest or self.strength(good, row) > self.strength(good, newest[place]):
                 newest[place] = row
             if ("OWN", row["CENOVNIK_ID"]) in targets:
@@ -353,7 +354,7 @@ class Loader:
     @staticmethod
     def strength(lists, row):
         number_ = lists[row["CENOVNIK_ID"]]["BROJ_CENOVNIKA"]
-        return number_ is not None, number_ or 0, row["CENOVNIK_ID"]
+        return number_ is not None, number_ or 0, -row["CENOVNIK_ID"]
 
     def prices_of(self, row, header):
         currency = self.crosswalk["foreign_price_list_currency"] if header["STRANA_VALUTA"] == 1 \
@@ -468,7 +469,9 @@ class Loader:
         if payment and not self.known("NACIN_PLACANJA", payment):
             self.issue("REVIEW", "PAYMENT_METHOD_UNKNOWN", "ZAGLAVLJE", me, str(payment))
             payment = None
-        shown = "".join(str(row[c]).strip() for c in ("PREFIKS", "BROJ_DOKUMENTA", "SUFIKS") if row[c] is not None)
+        shown = "".join(text(str(row[c])) or "" for c in ("PREFIKS", "BROJ_DOKUMENTA", "SUFIKS") if row[c] is not None)
+        if LOSSY.search(f"{row['PREFIKS'] or ''} {row['SUFIKS'] or ''}"):
+            self.issue("REVIEW", "DOCUMENT_NUMBER_DAMAGED", "ZAGLAVLJE", me, shown)
         place = row["VRSTA_DOKUMENTA_ID"], row["OBJEKAT_ID"], row["DATUM_DOKUMENTA"].year, shown
         numbers[place] += 1
         if numbers[place] == 2:
@@ -517,7 +520,7 @@ class Loader:
             if abs(due - amounts[1]) > Decimal("0.05"):  # no VAT at all is usual when the partner is outside VAT
                 self.issue("REVIEW" if amounts[1] else "INFO", "VAT_DIFFERS_FROM_RATE", "DNEVNIK", me,
                            f"net {amounts[0]}, VAT {amounts[1]}, rate {self.percent[tax]}")
-        elif any(amounts):
+        if any(amounts) and not self.tax(header, row):
             self.issue("REVIEW", "LINE_TAX_EMPTY", "DNEVNIK", me, " ".join(map(str, amounts)))
         if entry["amounts"] in ("FAK", "COST") and number(row["PLACENI_PDV_POLJOP"]):
             self.issue("REVIEW", "FARMER_COMPENSATION", "DNEVNIK", me, f"{row['PLACENI_PDV_POLJOP']} is inside the VAT amount")
@@ -526,6 +529,8 @@ class Loader:
         cost = number(row["NAB_CENA_BEZ_P"])
         quantity = into or out or number(row["KOLICINA"])
         cost_amount = number(row["NAB_VRED_BEZ_P"])
+        if direction != "NONE" and None in (row["NAB_CENA_BEZ_P"], row["NAB_VRED_BEZ_P"]):
+            self.issue("REVIEW", "COST_EMPTY", "DNEVNIK", me, f"price {row['NAB_CENA_BEZ_P']}, value {row['NAB_VRED_BEZ_P']}")
         if direction != "NONE" and quantity * cost * cost_amount < 0:
             self.issue("REVIEW", "COST_SIGN_DIFFERS", "DNEVNIK", me, f"{quantity} x {cost}, value {cost_amount}")
         self.put("DNEVNIK", me, "document_line", id=me, document_id=header["ID"], line_no=position, item_id=item,

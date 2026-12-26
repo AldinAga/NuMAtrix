@@ -56,6 +56,11 @@ NATIVE = ("series_id", "series_number", "origin_node", "origin_number", "reverse
 AMOUNT_NAMES = ("list_price_net", "list_price_gross", "net_amount", "vat_amount", "gross_amount")
 
 
+def filled(sql):
+    """An empty amount counts as 0, also inside a difference of two columns."""
+    return " - ".join(f"COALESCE({part}, 0)" for part in sql.split(" - "))
+
+
 def two(value):
     return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
@@ -68,7 +73,7 @@ def damaged(value):
     """A question mark that touches a letter, or a sign that stands for an unknown byte."""
     if not value:
         return False
-    beside = any(c == "?" and (value[i - 1:i].isalnum() or value[i + 1:i + 2].isalnum()) for i, c in enumerate(value))
+    beside = any(c == "?" and any(n.isalnum() or n == "_" for n in (value[i - 1:i], value[i + 1:i + 2])) for i, c in enumerate(value))
     return beside or "\ufffd" in value or "\0" in value
 
 
@@ -148,7 +153,8 @@ class Reconciliation:
         lists = self.source.name("CENOVNIK")
         unused = {r["ID"] for r in self.acis("SELECT ID FROM {prices} WHERE NE_KORISTITI_SE_U_DOKUMENTU IS DISTINCT FROM 0")}
         quiet |= {(lists, n) for n, code in self.held[lists].items() if code == "PRICE_LIST_NOT_FOR_USE"}
-        for name, fine in ((header, other - lines), (barcode, retired), (lists, unused)):
+        packed = {r["ID"] for r in self.source.table("ARTIKAL_PAKOVANJA", "ID, U_JEDINICI_MERE") if (r["U_JEDINICI_MERE"] or 0) <= 0}
+        for name, fine in ((header, other - lines), (barcode, retired), (lists, unused), ("ARTIKAL_PAKOVANJA", packed)):
             for number in sorted(n for n in self.held[name] if (name, n) in quiet and n not in fine):
                 self.find("R1", "LOAD", f"{name} {number}", f"{self.held[name][number]} is not true")
         for number in sorted(other & set(self.mapped[header])):
@@ -257,7 +263,7 @@ class Reconciliation:
         sides = {k: v["amounts"] for k, v in self.crosswalk["document_kinds"].items()}
         out = self.held[self.source.name("ZAGLAVLJE")]
         for number, side in sides.items():
-            _, _, net, vat, gross = SIDES[side]
+            net, vat, gross = map(filled, SIDES[side][2:])
             for r in self.acis(f"SELECT Z.ID, EXTRACT(YEAR FROM Z.DATUM_DOKUMENTA) * 100 + EXTRACT(MONTH FROM "
                                f"Z.DATUM_DOKUMENTA) AS P, Z.OBJEKAT_ID AS S, COUNT(*) AS N, SUM({net}) AS A, "
                                f"SUM({vat}) AS B, SUM({gross}) AS C, SUM(D.NAB_VRED_BEZ_P) AS E, "
@@ -354,7 +360,7 @@ class Reconciliation:
             place[r["ID"]] = last[r["Z"]]
         count = self.rounding = 0
         for number, entry in self.crosswalk["document_kinds"].items():
-            wanted = ", ".join(f"{sql} AS A{i}" for i, sql in enumerate(SIDES[entry["amounts"]]))
+            wanted = ", ".join(f"{filled(sql)} AS A{i}" for i, sql in enumerate(SIDES[entry["amounts"]]))
             # one empty column makes the sum empty
             empty = f"IIF({' + '.join(SIDES[entry['amounts']][2:]).replace(' - ', ' + ')} IS NULL, 1, 0)"
             bought = entry["amounts"] in ("FAK", "COST")  # ACIS has a tariff of its own for input VAT
@@ -362,7 +368,9 @@ class Reconciliation:
             for r in self.acis(f"SELECT D.ID, D.ULAZ, D.IZLAZ, D.KOLICINA, Z.DATUM_DOKUMENTA AS DAY_, D.PROD_CENA_SA_P AS RP, "
                                f"{wanted}, {rebates}, {tariff} AS TAX, "
                                f"D.PLACENI_PDV_POLJOP AS FARMER, D.NAB_CENA_BEZ_P AS UC, D.NAB_VRED_BEZ_P AS CV, "
-                               f"Z.VRSTA_DOKUMENTA_ID AS K, {empty} AS EMPTY, T.STOPA1 + T.STOPA2 + T.STOPA3 AS RATE FROM {{line}} D JOIN {{header}} Z ON Z.ID = D.ZAGLAVLJE_ID "
+                               f"Z.VRSTA_DOKUMENTA_ID AS K, {empty} AS EMPTY, "
+                               "COALESCE(T.STOPA1, 0) + COALESCE(T.STOPA2, 0) + COALESCE(T.STOPA3, 0) AS RATE "
+                               f"FROM {{line}} D JOIN {{header}} Z ON Z.ID = D.ZAGLAVLJE_ID "
                                f"LEFT JOIN TARIFA T ON T.ID = {tariff} WHERE Z.VRSTA_DOKUMENTA_ID = {int(number)}"):
                 mine = new.get(r["ID"])
                 if mine is None:
@@ -396,7 +404,8 @@ class Reconciliation:
         self.must_say("DNEVNIK", r["ID"], {
             "NET_PLUS_VAT_IS_NOT_GROSS": gap > Decimal("0.05"),
             "VAT_DIFFERS_FROM_RATE": off and ("REVIEW" if vat else "INFO"),
-            "LINE_TAX_EMPTY": not r["TAX"] and gap <= Decimal("0.05") and any((net, vat, gross)),
+            "LINE_TAX_EMPTY": not r["TAX"] and any((net, vat, gross)),
+            "COST_EMPTY": bool(r["ULAZ"] or r["IZLAZ"]) and (r["UC"] is None or r["CV"] is None),
             "LINE_AMOUNT_EMPTY": r["EMPTY"] == 1,
             "FARMER_COMPENSATION": bought and (r["FARMER"] or 0) != 0,
             "QUANTITY_EMPTY": (r["ULAZ"] is None) != (r["IZLAZ"] is None),
@@ -449,7 +458,7 @@ class Reconciliation:
             mine = new.get(r["ID"])
             if mine is None:
                 continue
-            shown = "".join(str(r[c]).strip() for c in ("PREFIKS", "BROJ_DOKUMENTA", "SUFIKS") if r[c] is not None)
+            shown = "".join(clean(str(r[c])) or "" for c in ("PREFIKS", "BROJ_DOKUMENTA", "SUFIKS") if r[c] is not None)
             days = r["ROK_PLACANJA"] or 0
             unusual = days < 0 or days >= 3660
             due = mine["due_date"] and (mine["due_date"] - r["DATUM_DOKUMENTA"]).days
@@ -459,6 +468,7 @@ class Reconciliation:
             counter, address, payment, parent = (r[c] or 0 for c in (
                 "INT_OBJEKAT_ID", "ADRESA_PP_ID", "NACIN_PLACANJA_ID", "ZAGLAVLJE_ID"))
             self.must_say("ZAGLAVLJE", r["ID"], {
+                "DOCUMENT_NUMBER_DAMAGED": damaged(r["PREFIKS"]) or damaged(r["SUFIKS"]),
                 "PAYMENT_TERMS_UNUSUAL": unusual, "FOREIGN_CURRENCY": currency != base,
                 "EXCHANGE_RATE_IGNORED": currency == base and (r["KURS"] or 0) not in (0, 1),
                 "DOCUMENT_NUMBER_REPEATED": numbers[same] == 2, "DOCUMENT_MARKED_REVERSED": r["STORNO"] == 1,
@@ -591,8 +601,8 @@ class Reconciliation:
         for r in self.acis(f"SELECT C.OBJEKAT_ID, C.DATUM, C.STRANA_VALUTA AS F, P.ID AS LINE, P.CENOVNIK_ID, P.ARTIKAL_ID, "
                            f"{', '.join('P.' + c.removeprefix('CENOVNIK_') for c in columns)} FROM {{prices}} C "
                            "JOIN {price_lines} P ON P.CENOVNIK_ID = C.ID WHERE C.DATUM IS NOT NULL "
-                           # a sale takes the latest date, then the highest number of the list (BR-PRC-008)
-                           "ORDER BY C.DATUM, C.BROJ_CENOVNIKA NULLS FIRST, C.ID, P.ID DESC"):
+                           # a sale takes the latest date, then the highest number of the list (BR-PRC-008), then what the trial showed
+                           "ORDER BY C.DATUM, C.BROJ_CENOVNIKA NULLS FIRST, C.ID DESC, P.ID DESC"):
             place = r["OBJEKAT_ID"], r["ARTIKAL_ID"]
             price = {t + 1: (r[columns[2 * t].removeprefix("CENOVNIK_")] or ZERO,
                              r[columns[2 * t + 1].removeprefix("CENOVNIK_")] or ZERO, foreign if r["F"] == 1 else base)

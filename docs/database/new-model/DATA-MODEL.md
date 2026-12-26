@@ -41,7 +41,7 @@ erDiagram
 | 0 and NULL both mean "none" | Only NULL | Real foreign keys become possible everywhere |
 | Quantity in `ULAZ` or `IZLAZ`, about 60 amount columns | Direction, one quantity, and the document's own net, VAT and gross, plus cost and retail value | Which ACIS columns are "own" depends on the kind of document |
 | Up to five discount columns | One row for each discount step | |
-| Price list copied into the stock table | Prices with a date; the newest valid one is looked up | No copy that can go stale. A price of 0 means "no price", as in ACIS |
+| Price list copied into the stock table | Prices with a date; the newest valid one is looked up | No copy that can go stale. A net price of 0 means "no price", as in ACIS |
 | 136 columns on an item, many for other trades | A small `item` and `item_attribute` for the rest | Another company adds a property without a new column |
 | `_ID` codes with a meaning in program code | `flow` and `stock_effect` on the document kind | The effect is visible in data |
 

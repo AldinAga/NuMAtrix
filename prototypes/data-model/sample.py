@@ -263,7 +263,7 @@ def defects(company) -> list[str]:
     attempt("PRICE_NOT_FOR_USE", lambda: company.price_list(22, 3, "2026-05-01", "2", [6], NE_KORISTITI_SE_U_DOKUMENTU=1))
     attempt("PRICE_FOR_SUBITEM", lambda: company.price_list(23, 3, "2026-05-02", "2", [7], ZA_ARTIKAL_POD=1))
     attempt("PARTNER_FLAG_NULL", lambda: run.execute("UPDATE POSLOVNI_PARTNER SET U_PDVU = NULL WHERE ID = 18"))
-    unusual(company, attempt, on, raw_line, header)
+    unusual(company, attempt, on, raw_line, header, line)
     company.spread_prices()
     for item in (13, 30, 31, 34, 35, 40, 41, 42, 43):
         company.count(1, item)
@@ -274,7 +274,7 @@ def defects(company) -> list[str]:
     return refused
 
 
-def unusual(company, attempt, on, raw_line, header):
+def unusual(company, attempt, on, raw_line, header, line):
     """Rows that ACIS accepts and that a real copy may hold. None of them may stop the load."""
     run, day = company.run, "2026-06-26"
 
@@ -355,6 +355,21 @@ def unusual(company, attempt, on, raw_line, header):
                                                FAK_V_BEZRAB_BEZP=100, FAK_V_BEZRAB_SAP=100, PLACENI_PDV_ZBIRNO=None),
         "VAT_OF_ANOTHER_RATE": lambda: raw_line(buy(48), ARTIKAL_ID=48, ULAZ=1, TARIFA_ID=1, TARIFA_ULAZ_ID=1,
                                                 FAK_V_BEZRAB_BEZP=100, PLACENI_PDV_ZBIRNO=10, FAK_V_BEZRAB_SAP=110),
+        "TAX_EMPTY_AND_GROSS_OFF": lambda: raw_line(buy(48), ARTIKAL_ID=48, ULAZ=1, TARIFA_ID=1, TARIFA_ULAZ_ID=0,
+                                                    FAK_V_BEZRAB_BEZP=100, PLACENI_PDV_ZBIRNO=10, FAK_V_BEZRAB_SAP=120),
+        "COST_EMPTY": lambda: raw_line(buy(48), ARTIKAL_ID=48, ULAZ=1, TARIFA_ID=1, TARIFA_ULAZ_ID=1, NAB_CENA_BEZ_P=None,
+                                       NAB_VRED_BEZ_P=None, FAK_V_BEZRAB_BEZP=100, PLACENI_PDV_ZBIRNO=20, FAK_V_BEZRAB_SAP=120),
+        "PRICE_CHANGE_WITHOUT_OLD_VALUE": lambda: run.execute(
+            f"UPDATE {line} SET ISKLJUCI_SVE_TRIGERE = 1, PROD_V_BEZRAB_BEZP = NULL, PROD_V_BEZRAB_SAP = NULL WHERE ID = (SELECT MIN(D.ID) "
+            f"FROM {line} D JOIN {header} Z ON Z.ID = D.ZAGLAVLJE_ID WHERE Z.VRSTA_DOKUMENTA_ID = 90015)"),
+        "PREFIX_WITH_A_ZERO_BYTE": lambda: run.execute(
+            f"UPDATE {header} SET PREFIKS = _WIN1250 x'4100' WHERE ID = (SELECT MIN(ID) FROM {header})"),
+        "PREFIX_OUTSIDE_THE_SET": lambda: run.execute(
+            f"UPDATE {header} SET PREFIKS = _WIN1250 x'8141' WHERE ID = (SELECT MIN(ID) + 11 FROM {header})"),
+        "RATE_PART_EMPTY": lambda: run.execute("UPDATE TARIFA SET STOPA3 = NULL WHERE ID = 2"),
+        "SAME_DAY_AND_NUMBER": lambda: [company.price_list(n, 1, "2026-05-10", f, [16, 17], BROJ_CENOVNIKA=12)
+                                        for n, f in ((29, "1.31"), (30, "1.47"))],
+        "QUESTION_MARK_BY_UNDERSCORE": lambda: run.execute("UPDATE ARTIKAL SET NAZIV = 'SKU ?_1' WHERE ID = 49"),
         "RATE_ON_BASE_CURRENCY": lambda: on(buy(47), header, KURS="117.2"),
         "LINK_TO_HELD": lambda: on(buy(47), header, ZAGLAVLJE_ID=run.cursor.execute(
             f"SELECT MIN(ID) FROM {header} WHERE VALUTA_ID = 2 AND KURS = 0").fetchone()[0]),

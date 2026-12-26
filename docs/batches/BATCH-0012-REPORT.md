@@ -30,8 +30,8 @@ Predložena je baza za artikle, cene, objekte, partnere, stanje robe i dokumente
 |---|---|
 | Ispravni podaci, oba skupa knjiženja | 303 dokumenta i 853 stavke u svakom; 0 razlika; stanje ACIS-a ponovo izračunato iz dokumenata na sva 243 mesta (artikal i objekat). Novo stanje je isto na 240, a na 3 je ACIS istu rezervisanu robu brojao u dva objekta |
 | Podaci sa greškama i neobičnim redovima | Loši redovi su zadržani ili prijavljeni, nijedan od pripremljenih slučajeva ne prekida prenos, a ostatak se i dalje slaže. Tri vrste greške ACIS nije ni dozvolio da se unesu |
-| Namerno pokvarena nova baza | Otkrivena je svaka od 51 pripremljene izmene, i izmena vrednosti u svakoj koloni nove baze koja nosi prenete podatke, kao i svaka izbrisana, promenjena ili lažna poruka programa |
-| Prodajna cena | Ista kao u ACIS proceduri za 20 kupaca, 3 objekta, 60 artikala i 3 datuma. Poznato odstupanje: kada kupčev cenovnik nema cenu, ACIS uzima trenutnu, a model cenu objekta na dan dokumenta |
+| Namerno pokvarena nova baza | Otkrivena je svaka od 52 pripremljene izmene, i izmena vrednosti u svakoj koloni nove baze koja nosi prenete podatke, kao i nestala, lažna ili drugačije označena poruka za prenete redove, po jedna od svake vrste |
+| Prodajna cena | Ista kao u ACIS proceduri za 20 kupaca, 3 objekta, 60 artikala i 3 datuma. Važi kada cenovnik ima cenu za taj dan. Kada je nema, ACIS uzima trenutnu cenu iz tabele stanja, a model cenu objekta na dan dokumenta ili nijednu. Akcije, koje ACIS gleda pre cenovnika, nisu obuhvaćene |
 | Veći obim | 90.900 dokumenata i 255.900 stavki: prenos 53 sekunde, poređenje 106 sekundi, po jedno merenje na računaru u oblaku |
 | Kolone | Svih 988 kolona iz 18 tabela ima upisanu odredbu; 129 se prenosi, 11 odlučuje o postupku, a za 201 značenje nije poznato |
 | Nezavisna provera | PREGLED |
@@ -58,6 +58,7 @@ Ponovljeno na praznoj ACIS bazi sa izmišljenim podacima. Na stvarnim podacima n
 - Obračun nabavne cene u novom sistemu, knjiženje, plaćanja, fiskalni računi i kupci iz maloprodaje nisu obuhvaćeni.
 - Koji iznosi važe kod popisa, smer kursa i PDV na prenosnicama potvrđuje računovođa (pitanja 17 do 19).
 - Svi dokumenti se prenose kao proknjiženi, jer ih ACIS tako računa u stanje. Promet se zato ne sme čitati iz nove baze dok se ne objasne ACIS oznake (pitanje 7).
+- Akcije i posebne cene kupaca nisu prenete (pitanje 21), pa nova baza još ne sme da služi za davanje cene kupcu.
 - Ako firma vodi posebne cenovnike po načinu plaćanja ili po adresi kupca (pitanje 15), model mora da se dopuni. Program takve cenovnike po načinu plaćanja zadržava, a cenovnike po adresi ne čita.
 - Lista prihvaćenih razlika i plan konačnog prelaska nisu napravljeni.
 - Zaštita proknjiženih dokumenata postoji samo za PostgreSQL.
