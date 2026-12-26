@@ -1,4 +1,5 @@
 using System.Text;
+using NexORIS.Core;
 using UglyToad.PdfPig;
 
 namespace NexORIS.Reports.Tests;
@@ -38,18 +39,38 @@ public sealed class Bench : IDisposable
     public TestMailbox Mailbox { get; } = new();
     public DemoSource Source { get; } = new();
     public Store Store { get; }
-    public ScheduleBook Book { get; set; }
+    public MailSettings Mail { get; set; }
+    public Dictionary<string, (string Email, bool Active)> Users { get; } = [];
+    public ReportRecipients Recipients { get; }
     public string Database => Path.Combine(folder, "outbox.db");
+
+    private static readonly TenantId Company = new("demo");
+    private static readonly TenantSession Administrator = new(Company, "u-superadmin", new HashSet<string> { ReportRecipients.Manage });
+    private static readonly TenantSession Job = new(Company, "job:daily-reports", new HashSet<string> { ReportRecipients.Read });
 
     /// <summary>One report on every day at 20:30 local time, from 21 December 2026, for two people.</summary>
     public Bench()
     {
         Store = new(Database);
-        var schedule = new Schedule("vece", "Pregled", [ReportKind.Summary], [], Enum.GetValues<DayOfWeek>(), new(20, 30), new(2026, 12, 21), ["uprava"], WaitMinutes: 60);
-        Book = new("Europe/Belgrade", "izvestaji@numatrix.test", "127.0.0.1", Mailbox.Port, 7, new Dictionary<string, IReadOnlyList<string>> { ["uprava"] = ["a@numatrix.test", "b@numatrix.test"] }, [schedule]);
+        Mail = new("Europe/Belgrade", "izvestaji@numatrix.test", "127.0.0.1", Mailbox.Port, 7, 60);
+        var file = Path.Combine(folder, "company.db");
+        TenantDatabases.Create(file, Company);
+        Recipients = new(new TenantDatabases(new Dictionary<TenantId, string> { [Company] = file }), () => DemoSource.ShopIds, User);
+        Save(At(21, 8), Row("a"), Row("b"));
     }
 
-    public Dispatcher Dispatcher(ITransport? transport = null, IDaySource? source = null) => new(Book, source ?? Source, Store, paper, Setup.Brand("numanovic"), transport ?? new LocalSmtp("127.0.0.1", Mailbox.Port));
+    public static ReportRecipient Row(string id) => new(id, $"Primalac {id}", true, null, $"{id}@numatrix.test", [ReportRecipients.Summary], [], Enum.GetValues<DayOfWeek>(), new(20, 30), false);
+
+    public IReadOnlyList<ReportRecipient> Rows => Recipients.History(Job).Current.Rows;
+
+    public void Save(DateTimeOffset now, params ReportRecipient[] rows) => Recipients.Save(Administrator, Recipients.History(Job).Current.Version, rows, now);
+
+    /// <summary>The same list with one change in every line.</summary>
+    public void Change(DateTimeOffset now, Func<ReportRecipient, ReportRecipient> change) => Save(now, [.. Rows.Select(change)]);
+
+    private (string, bool)? User(string id) => Users.TryGetValue(id, out var user) ? user : null;
+
+    public Dispatcher Dispatcher(ITransport? transport = null, IDaySource? source = null) => new(Mail, () => Recipients.History(Job), User, source ?? Source, Store, paper, Setup.Brand("numanovic"), transport ?? new LocalSmtp("127.0.0.1", Mailbox.Port));
 
     public static DateTimeOffset At(int day, int hour, int minute = 0) => new(2026, 12, day, hour, minute, 0, TimeSpan.FromHours(1));
 

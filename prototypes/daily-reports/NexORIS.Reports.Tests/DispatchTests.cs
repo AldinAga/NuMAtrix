@@ -1,4 +1,5 @@
 using MimeKit;
+using NexORIS.Core;
 using static NexORIS.Reports.Tests.Bench;
 
 namespace NexORIS.Reports.Tests;
@@ -31,20 +32,20 @@ public class DispatchTests
             bench.Dispatcher().Tick(At(21, 20, minute));
         Assert.Equal(["a@numatrix.test", "b@numatrix.test"], bench.Mailbox.Messages.Select(m => m.To.ToString()));
         var message = bench.Mailbox.Messages.First();
-        Assert.Equal("Pregled, 21.12.2026.", message.Subject);
+        Assert.Equal("Zbirni dnevni pregled, sve prodavnice, 21.12.2026.", message.Subject);
         Assert.Contains("Sve prodavnice, 21.12.2026.", message.TextBody!);
         var pdf = (MimePart)Assert.Single(message.Attachments);
         Assert.Equal("zbirni-pregled_2026-12-21.pdf", pdf.FileName);
         using var content = new MemoryStream();
         pdf.Content!.DecodeTo(content);
-        Assert.Equal(bench.Store.Files(bench.Store.Runs().Single().Id).Single().Content, content.ToArray());
+        Assert.Equal(bench.Store.Files(bench.Store.Runs()[0].Id).Single().Content, content.ToArray());
     }
 
     [Fact]
     public void Buyers_are_not_named_in_the_text_of_the_message()
     {
         using var bench = new Bench();
-        bench.Book = bench.Book with { Schedules = [bench.Book.Schedules[0] with { Reports = [ReportKind.Contracts] }] };
+        bench.Change(At(21, 9), r => r with { Reports = [ReportRecipients.Contracts] });
         bench.Dispatcher().Tick(At(21, 20, 30));
         Assert.All(bench.Mailbox.Messages, m => Assert.DoesNotContain("Kupac", m.TextBody + m.HtmlBody));
     }
@@ -126,7 +127,7 @@ public class DispatchTests
     {
         using var bench = new Bench();
         await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => bench.Dispatcher().Tick(At(24, 20, 30)))));
-        Assert.Equal(4, bench.Store.Runs().Count);
+        Assert.Equal(8, bench.Store.Runs().Count);
         Assert.Equal(8, bench.Mailbox.Messages.Count);
         Assert.Equal(8, bench.Mailbox.Messages.Select(m => m.MessageId).Distinct().Count());
         Assert.Equal(8, bench.Store.Attempts().Count);
@@ -138,11 +139,11 @@ public class DispatchTests
         using var bench = new Bench();
         bench.Dispatcher().Tick(new DateTimeOffset(2026, 12, 31, 9, 0, 0, TimeSpan.FromHours(1)));
         var runs = bench.Store.Runs();
-        Assert.Equal(10, runs.Count);
-        Assert.Equal(["2026-12-21", "2026-12-22", "2026-12-23"], runs.Where(r => r.Skipped).Select(r => r.Day.ToString("O")));
+        Assert.Equal(20, runs.Count);
+        Assert.Equal(["2026-12-21", "2026-12-22", "2026-12-23"], runs.Where(r => r.Skipped && r.Schedule == "a").Select(r => r.Day.ToString("O")));
         Assert.Equal(14, bench.Mailbox.Messages.Count);
         Assert.All(bench.Mailbox.Messages, m => Assert.Contains("Izveštaj kasni", m.TextBody));
-        Assert.Equal(3, bench.Dispatcher().Problems(At(31, 9)).Count);
+        Assert.Equal(6, bench.Dispatcher().Problems(At(31, 9)).Count);
     }
 
     [Fact]
@@ -161,10 +162,10 @@ public class DispatchTests
         bench.Source.Close("prodavnica-2", new(2026, 12, 21));
         bench.Dispatcher().Tick(At(21, 22));
         bench.Dispatcher().Tick(At(21, 22, 1));
-        Assert.Equal([1, 2], bench.Store.Runs().Select(r => r.Version));
+        Assert.Equal([1, 2], bench.Store.Runs("a").Select(r => r.Version));
         Assert.Equal(4, bench.Mailbox.Messages.Count);
         Assert.EndsWith("(konačno)", bench.Mailbox.Messages.Last().Subject);
-        Assert.Contains("KONAČNO:", Given.TextOf(bench.Store.Files(2).Single().Content));
+        Assert.Contains("KONAČNO:", Given.TextOf(bench.Store.Files(bench.Store.Runs("a")[1].Id).Single().Content));
     }
 
     [Fact]
@@ -173,9 +174,10 @@ public class DispatchTests
         using var bench = new Bench();
         var problems = new List<string>();
         bench.Dispatcher(source: new Broken()).Tick(At(21, 20, 30), problems.Add);
-        Assert.Contains("the source is away", Assert.Single(problems));
+        Assert.Equal(2, problems.Count);
+        Assert.All(problems, p => Assert.Contains("the source is away", p));
         Assert.Empty(bench.Dispatcher().Problems(At(21, 21)));
-        Assert.Contains("izveštaj nije napravljen", Assert.Single(bench.Dispatcher().Problems(At(21, 22))));
+        Assert.Equal(2, bench.Dispatcher().Problems(At(21, 22)).Count(p => p.Contains("izveštaj nije napravljen")));
         bench.Dispatcher().Tick(At(21, 22));
         Assert.Equal(2, bench.Mailbox.Messages.Count);
     }
@@ -279,14 +281,14 @@ public class DispatchTests
     public void A_day_that_stays_provisional_is_listed_and_finished_however_late()
     {
         using var bench = new Bench();
-        bench.Book = bench.Book with { Schedules = [bench.Book.Schedules[0] with { To = new(2026, 12, 21) }] };
+        bench.Save(At(21, 9), bench.Rows[0] with { Days = [DayOfWeek.Monday] });
         bench.Source.LeaveOpen("prodavnica-2", new(2026, 12, 21));
         bench.Dispatcher().Tick(At(21, 21, 30));
-        Assert.Contains("samo privremeni", Assert.Single(bench.Dispatcher().Problems(At(29, 9))));
+        Assert.Contains("samo privremeni", Assert.Single(bench.Dispatcher().Problems(At(27, 9))));
         bench.Source.Close("prodavnica-2", new(2026, 12, 21));
-        bench.Dispatcher().Tick(At(29, 9));
+        bench.Dispatcher().Tick(At(27, 9));
         Assert.EndsWith("(konačno)", bench.Mailbox.Messages.Last().Subject);
-        Assert.Empty(bench.Dispatcher().Problems(At(29, 9)));
+        Assert.Empty(bench.Dispatcher().Problems(At(27, 9)));
     }
 
     [Fact]
@@ -303,7 +305,8 @@ public class DispatchTests
     public void A_morning_report_goes_out_also_with_the_shortest_catch_up()
     {
         using var bench = new Bench();
-        bench.Book = bench.Book with { CatchUpDays = 1, Schedules = [bench.Book.Schedules[0] with { PreviousDay = true, Time = new(7, 0) }] };
+        bench.Mail = bench.Mail with { CatchUpDays = 1 };
+        bench.Change(At(21, 9), r => r with { PreviousDay = true, Time = new(7, 0) });
         bench.Dispatcher().Tick(At(22, 7));
         Assert.Equal(2, bench.Mailbox.Messages.Count);
     }
