@@ -1,0 +1,26 @@
+{
+  "about": "Meaning of ACIS codes for the invented sample. For the real company every line here is a question for the owner, the accountant or the administrator (PITANJA-BATCH-0012.md). A code that is missing is never guessed: the loader holds the row back.",
+  "company": {"name": "INVENTED COMPANY", "base_currency": "RSD"},
+  "currencies": {"RSD": "Serbian dinar", "EUR": "Euro"},
+  "foreign_price_list_currency": "EUR",
+  "valuta": {"0": "RSD", "1": "RSD"},
+  "site_kinds": {"1": "RETAIL", "2": "WAREHOUSE", "3": "PRODUCTION"},
+  "item_kinds": {"1": "GOODS", "2": "MATERIAL", "9": "SERVICE"},
+  "tax": {
+    "1": {"code": "GENERAL", "name": "General rate", "percent": "20", "valid_from": "2010-01-01"},
+    "2": {"code": "REDUCED", "name": "Reduced rate", "percent": "10", "valid_from": "2010-01-01"},
+    "3": {"code": "ZERO", "name": "Zero or exempt", "percent": "0", "valid_from": "2010-01-01"}
+  },
+  "document_kinds": {
+    "90001": {"code": "PURCHASE", "name": "Purchase receipt", "flow": "PURCHASE", "amounts": "FAK"},
+    "90002": {"code": "SALE", "name": "Sales invoice", "flow": "SALE", "amounts": "PROD"},
+    "90003": {"code": "PURCHASE_RETURN", "name": "Return to supplier", "flow": "PURCHASE", "amounts": "FAK"},
+    "90004": {"code": "SALE_RETURN", "name": "Customer return", "flow": "SALE", "amounts": "PROD"},
+    "90005": {"code": "TRANSFER_IN", "name": "Internal receipt", "flow": "INTERNAL", "amounts": "FAK"},
+    "90006": {"code": "TRANSFER_OUT", "name": "Internal issue", "flow": "INTERNAL", "amounts": "PROD"},
+    "90010": {"code": "STOCKTAKE", "name": "Stock count difference", "flow": "STOCKTAKE", "amounts": "FAK_LIST"},
+    "90011": {"code": "WRITE_OFF", "name": "Write-off", "flow": "INTERNAL", "amounts": "PROD"},
+    "90015": {"code": "PRICE_CHANGE", "name": "Retail price change", "flow": "REVALUE", "amounts": "PROD_CHANGE"},
+    "875": {"code": "VALUE_CORRECTION", "name": "Value correction without quantity", "flow": "STOCKTAKE", "amounts": "FAK_LIST"}
+  }
+}

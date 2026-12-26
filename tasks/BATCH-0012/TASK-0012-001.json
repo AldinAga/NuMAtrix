@@ -1,0 +1,43 @@
+{
+  "id": "TASK-0012-001",
+  "title": "Core data model on two engines",
+  "batch": "BATCH-0012",
+  "parent": "BATCH-0012",
+  "agent": "postgresql-specialist",
+  "objective": "Propose tables for items, prices, sites, partners, stock and documents that do not depend on the undecided engine.",
+  "business_context": "The first read-only pilot needs a place to show ACIS data correctly.",
+  "inputs": [
+    "docs/database/rm-twins.md",
+    "docs/database/document-numbering.md",
+    "docs/business-rules/stock-valuation/",
+    "docs/adr/0005-database-engine.md",
+    "docs/adr/0020-store-node-and-single-writer.md"
+  ],
+  "allowed_files": [
+    "prototypes/data-model/schema/",
+    "prototypes/data-model/tests/test_firebird.py",
+    "docs/database/new-model/DATA-MODEL.md"
+  ],
+  "dependencies": [],
+  "expected_output": "SQL files and a page with the reasons",
+  "acceptance_criteria": [
+    "The core and import files load unchanged on PostgreSQL 18 and Firebird 5",
+    "Movements cannot disagree with their document and line",
+    "Open meanings are marked, not decided"
+  ],
+  "required_tests": [
+    "NXR_FB5=... python -m unittest test_firebird",
+    "test_schema_refuses_wrong_rows on PostgreSQL 18"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Cost calculation, ledger, payments, fiscal and SEF data are not designed",
+    "Protection of movements exists for PostgreSQL only"
+  ]
+}

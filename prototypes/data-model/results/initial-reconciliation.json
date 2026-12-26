@@ -1,0 +1,241 @@
+{
+ "posting_set": "INITIAL",
+ "count": {
+  "LOAD": 0,
+  "ACIS": 0,
+  "HELD": 0,
+  "REVIEW": 12
+ },
+ "blocked": 0,
+ "loaded_correctly": true,
+ "nothing_held_back": true,
+ "figures": {
+  "rows": {
+   "JEDINICA_MERE": {
+    "source": 2,
+    "loaded": 2,
+    "held": 0
+   },
+   "TARIFA": {
+    "source": 3,
+    "loaded": 3,
+    "held": 0
+   },
+   "NACIN_PLACANJA": {
+    "source": 2,
+    "loaded": 2,
+    "held": 0
+   },
+   "OBJEKAT": {
+    "source": 5,
+    "loaded": 5,
+    "held": 0
+   },
+   "ARTIKAL_GRUPA": {
+    "source": 2,
+    "loaded": 2,
+    "held": 0
+   },
+   "ARTIKAL": {
+    "source": 60,
+    "loaded": 60,
+    "held": 0
+   },
+   "ARTIKAL_BARKOD": {
+    "source": 60,
+    "loaded": 60,
+    "held": 0
+   },
+   "ARTIKAL_TARIFA": {
+    "source": 60,
+    "loaded": 60,
+    "held": 0
+   },
+   "ARTIKAL_PAKOVANJA": {
+    "source": 3,
+    "loaded": 3,
+    "held": 0
+   },
+   "ARTIKAL_DIMENZIJE": {
+    "source": 20,
+    "loaded": 20,
+    "held": 0
+   },
+   "POSLOVNI_PARTNER": {
+    "source": 20,
+    "loaded": 20,
+    "held": 0
+   },
+   "PP_OBJEKAT": {
+    "source": 3,
+    "loaded": 3,
+    "held": 0
+   },
+   "VRSTA_DOKUMENTA": {
+    "source": 10,
+    "loaded": 10,
+    "held": 0
+   },
+   "RM_CENOVNIK": {
+    "source": 6,
+    "loaded": 6,
+    "held": 0
+   },
+   "RM_CENOVNIK_DNEVNIK": {
+    "source": 310,
+    "loaded": 310,
+    "held": 0
+   },
+   "RM_ZAGLAVLJE": {
+    "source": 303,
+    "loaded": 303,
+    "held": 0
+   },
+   "RM_DNEVNIK": {
+    "source": 853,
+    "loaded": 853,
+    "held": 0
+   }
+  },
+  "stock": {
+   "places": 243,
+   "quantity_equal_in_acis_table": 243,
+   "average_cost_equal": 239
+  },
+  "totals": {
+   "groups": 135,
+   "gross": "2082725.4220"
+  },
+  "fields_compared": 21866,
+  "prices": {
+   "places": 180,
+   "stock_rows_equal": 243,
+   "partner_prices": 90
+  },
+  "issues": {
+   "INFO PIECES_DO_NOT_DIVIDE": 8,
+   "REVIEW NET_PLUS_VAT_IS_NOT_GROSS": 12
+  },
+  "columns_with_data_not_carried": {
+   "TARIFA.SIFRA": 3,
+   "TARIFA.DO_DATUMA": 1,
+   "TARIFA.VRSTA_TARIFE": 3,
+   "NACIN_PLACANJA.NEGOTOVINA": 2,
+   "OBJEKAT.BROJ_OBJEKTA": 2,
+   "OBJEKAT.GRUPA_NALOGA_ULAZ": 1,
+   "OBJEKAT.GRUPA_NALOGA_IZLAZ": 1,
+   "OBJEKAT.POCETNI_BROJ_DOKUMENTA": 1,
+   "OBJEKAT.VRSTA_DOKUMENTA_ID_PRVO_ZAD": 1,
+   "OBJEKAT.PROD_CENA_SAP_JE_PODRAZUMEVANA": 1,
+   "OBJEKAT.ZA_PRENOS_POSLEDNJA_FAK_CENA": 1,
+   "OBJEKAT.TREBA_STAMPATI_LOGO": 1,
+   "ARTIKAL.ARTIKAL_AKTIVAN": 1,
+   "ARTIKAL.PLANIRANI_KOEFICIJENT_PRODAJE": 1,
+   "ARTIKAL.DATUM_REVIZIJE_NORMATIVA": 1,
+   "ARTIKAL_TARIFA.DO_DATUMA": 1,
+   "POSLOVNI_PARTNER.PP_KATEGORIJA_ID": 1,
+   "POSLOVNI_PARTNER.KONTAKT_ID": 1,
+   "VRSTA_DOKUMENTA.MODUL_ID": 1,
+   "VRSTA_DOKUMENTA.LIMIT_ZA_PRIKAZ_DOK": 1,
+   "CENOVNIK.BROJ_CENOVNIKA": 6,
+   "ZAGLAVLJE.DATUM_OTPREMNICE": 1,
+   "ZAGLAVLJE.DATUM_PLACANJA": 1,
+   "ZAGLAVLJE.TRANSPORT_ID": 1,
+   "ZAGLAVLJE.MEHANIZACIJA_ID": 1,
+   "ZAGLAVLJE.PROJEKAT_ID": 1,
+   "ZAGLAVLJE.INTERNI_DOK": 2,
+   "ZAGLAVLJE.DATUM_ISPORUKE": 1,
+   "ZAGLAVLJE.VREME_ISPORUKE": 303,
+   "ZAGLAVLJE.DATUM_KONTROLE": 1,
+   "ZAGLAVLJE.VREME_KONTROLE": 303,
+   "ZAGLAVLJE.DATUM_UGOVORA": 1,
+   "ZAGLAVLJE.DATUM_NARUDZBENICE": 1,
+   "ZAGLAVLJE.DATUM_OKVIRNOG_SPORAZUMA": 1,
+   "DNEVNIK.CENA_FORMIRANA": 6,
+   "DNEVNIK.PROJEKAT_ID": 1,
+   "DNEVNIK.PROFITNI_CENTAR_ID": 1,
+   "DNEVNIK.PROFITNI_CENTAR_POD_ID": 1,
+   "DNEVNIK.MESTO_TROSKA_ID": 1,
+   "DNEVNIK.MESTO_TROSKA_POD_ID": 1,
+   "DNEVNIK.PORTFOLIO_ID": 1,
+   "DNEVNIK.PORTFOLIO_POD_ID": 1,
+   "DNEVNIK.RADNA_JEDINICA_ID": 1,
+   "DNEVNIK.RADNA_JEDINICA_POD_ID": 1,
+   "DNEVNIK.TARIFA_ULAZ_ID": 2
+  }
+ },
+ "findings": [
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100000642",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 16.667 4 20"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100000778",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 46.667 11.2 56"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100000841",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 82.667 19.84 99.2"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100000932",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 46.667 11.2 56"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100000939",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 350.727 38.58 385.8"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100000941",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 22.667 5.44 27.2"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100001112",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 84.667 20.32 101.6"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100001300",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 90.667 21.76 108.8"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100001302",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 38.667 9.28 46.4"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100001323",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 58 11.542 69.6"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100001407",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 151 29.8693 181.2"
+  },
+  {
+   "check": "R8",
+   "class": "REVIEW",
+   "what": "RM_DNEVNIK 100001478",
+   "detail": "NET_PLUS_VAT_IS_NOT_GROSS 16.667 4 20"
+  }
+ ]
+}

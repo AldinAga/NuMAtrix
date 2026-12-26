@@ -1,0 +1,48 @@
+{
+  "id": "TASK-0012-002",
+  "title": "Mapping from ACIS and trial migration",
+  "batch": "BATCH-0012",
+  "parent": "BATCH-0012",
+  "agent": "database-migration-specialist",
+  "objective": "State the fate of every column of the core ACIS tables and load an invented company into the model.",
+  "business_context": "A wrong or lost row in stock, price or VAT would be seen by customers and the tax office.",
+  "inputs": [
+    "TASK-0012-001",
+    "parity/ (BATCH-0008)",
+    "docs/business-rules/"
+  ],
+  "allowed_files": [
+    "prototypes/data-model/README.md",
+    "prototypes/data-model/common.py",
+    "prototypes/data-model/sample.py",
+    "prototypes/data-model/migrate.py",
+    "prototypes/data-model/mapping/",
+    "prototypes/data-model/tests/test_static.py",
+    "docs/database/new-model/MIGRATION-MAPPING.md",
+    "docs/database/new-model/PITANJA-BATCH-0012.md"
+  ],
+  "dependencies": [
+    "TASK-0012-001"
+  ],
+  "expected_output": "Mapping file, crosswalk example, sample generator, loader, questions",
+  "acceptance_criteria": [
+    "Every column of 18 tables is listed once",
+    "No unknown code is guessed; held rows are listed",
+    "A failed load leaves nothing behind",
+    "The loader refuses every database except its own sample"
+  ],
+  "required_tests": [
+    "python -m unittest discover -s prototypes/data-model/tests with engines"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Invented data only; real data needs U-01 and the owner's approval",
+    "Marks of unmapped columns were assigned by name"
+  ]
+}

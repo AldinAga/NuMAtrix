@@ -73,3 +73,15 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
 | U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada (Q-78). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
 | U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge i granice, radnje sa jednom osobom, druga lokacija i drugi server. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su predlozi |
+
+## Iz paketa 0012
+
+Puna pitanja sa predlozima: [PITANJA-BATCH-0012.md](docs/database/new-model/PITANJA-BATCH-0012.md).
+
+| ID | Pitanje | Dok ne stigne odgovor |
+|---|---|---|
+| U-47 | Značenje šifara: vrste dokumenata, objekata i artikala, tarife, načini plaćanja, valuta 1 i valuta deviznih cenovnika | Prenos zadržava svaki red čija šifra nema značenje |
+| U-48 | Koliko istorije se prenosi i koji skup knjiženja prvi (dopuna U-04 i U-07) | Proba prenosi jedan skup jedne godine |
+| U-49 | Koje od 699 kolona bez odredišta u jezgru novog modela firma stvarno koristi ([spisak](prototypes/data-model/mapping/acis-to-nexoris.csv)) | Svaka proba ispisuje kolone u kojima ima podataka |
+| U-50 | Prodaja na komad, broj komada u jedinici, rezervacije preko objekta, jedinica dimenzija | Preneto po pravilima ACIS-a |
+| U-51 | Ko prihvata razlike između ACIS-a i nove baze i da li postoji dozvoljeno odstupanje | Bez odstupanja za količine, cene i iznose |
