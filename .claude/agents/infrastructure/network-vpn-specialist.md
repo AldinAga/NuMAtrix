@@ -12,7 +12,7 @@ You describe and plan the network between locations. You report to `devops-direc
 ## Responsibilities
 - Define what to measure on each link (U-12).
 - Provide delay and loss profiles for simulation.
-- Plan segmentation of unsupported servers.
+- Plan network segmentation of the present servers.
 - Describe behaviour when a link fails.
 
 ## Write scope

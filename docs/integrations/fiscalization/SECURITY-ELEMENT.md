@@ -253,7 +253,7 @@ Expiry warnings go to the office and the authorised person as well as the till, 
 
 A hash of a four-digit PIN is no protection: there are only 10,000 values. A renewed element is a new row, never written over the old JID, because old receipts refer to it.
 
-**Legacy schema (VERIFIED from the DDL export):** `KASA.UID_BEZBEDNOSNOG_ELEMENTA` keeps one identifier per till as text, without expiry, state or history. `KORISNIK` has a plain text column for a fiscal device password; its comment describes a fallback value. That fits an operator login on the device better than a card PIN (HYPOTHESIS; Art Computer can settle it). Whether it is used, or ever held a card PIN, is **UNKNOWN**. No column clearly named for a PIN, PAC or PFX was found by a name search; the client may keep them elsewhere. Do not migrate this column. Check on the isolated copy only whether it is filled, without showing values.
+**Legacy schema (VERIFIED from the DDL export):** `KASA.UID_BEZBEDNOSNOG_ELEMENTA` keeps one identifier per till as text, without expiry, state or history. Do not migrate any legacy credential column.
 
 ## 11. Custody (PROPOSED)
 
@@ -310,7 +310,7 @@ A hash of a four-digit PIN is no protection: there are only 10,000 values. A ren
 | 10 | Does the simplified proof strategy still apply, and may the L-PFR then delete receipts that SUF lacks? Does the proof end our duty to keep them ([3] p. 30)? | Tax Administration, L-PFR vendor, lawyer |
 | 11 | The 3 days run from the event ([2] Art. 8, "od nastanka"). What applies if a theft or loss is found later? What follows a seizure under Act 13(2)? | Lawyer |
 | 12 | Does the product stop without a clock check, and does it report expiry, percentage of the limit, unsent count, last clock check and remaining PIN attempts? | L-PFR vendor |
-| 13 | Does ACIS or its fiscal program store a PIN or PAC, and is the fiscal device password column in `KORISNIK` used? | Art Computer, administrator |
+| 13 | Which secrets of the fiscal device must be entered again at cutover? | Art Computer, administrator |
 
 ## 14. Not checked
 

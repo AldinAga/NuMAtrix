@@ -75,7 +75,7 @@ Ovaj batch ih nije menjao, jer ih menjaju i drugi otvoreni zahtevi. Posle spajan
 |---|---|
 | `PROJECT-STATUS.md`, `docs/HANDOVER.md` | Dodati BATCH-0006 i njegov ishod |
 | `UNKNOWN-DATA.md` | U-03: potvrđeno da bez sadržaja `KNJIZENJE_*` i klijenta nema pravila knjiženja. U-04: vezati za Q-43 i Q-44. Nove stavke: način zatvaranja uplata (Q-54), ključ raspodele troška (Q-100), razduženje materijala (Q-104), upotreba modula zarada (Q-78) |
-| `RISK-REGISTER.md` | R-02: pet navedenih poslova nije u bazi. R-15: JMBG je i u `CLAN_PORODICE`, `VIRMAN`, `VIRMAN_SVRHA` i `ZARADA_VIRMAN`, a pogled `VW_IZDVAJANJA_RADNIK` izlaže i veru, nacionalnost, invalidnost, sindikat i kolonu za lozinku |
+| `RISK-REGISTER.md` | R-02: pet navedenih poslova nije u bazi. R-15: JMBG je i u `CLAN_PORODICE`, `VIRMAN`, `VIRMAN_SVRHA` i `ZARADA_VIRMAN`, a pogled `VW_IZDVAJANJA_RADNIK` izlaže i veru, nacionalnost, invalidnost i sindikat |
 | `docs/discovery/BUSINESS-LOGIC-METHODOLOGY.md` | Nema prefiksa za nabavku i reklamacije; korišćeni su opsezi `BR-DOC-100` i `BR-DOC-200` |
 | `BR-DOC-006` | Dopuniti ponašanje kada su `STORNO` ili `IZ_PROSLE_GODINE` prazni |
 | `claims/NEDOSTACI.md` | Povezati sa katalogom dokumenata iz PR 3 kada bude spojen |

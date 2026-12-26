@@ -9,8 +9,8 @@ Naslijeđeni popis strukture baze je tačan, ali njegov katalog zavisnosti nije 
 ## Traži pažnju odmah
 
 1. **PDV od 1.1.2027.** Uvodi se preliminarna prijava iz SEF-a i mijenjaju se evidencije. ACIS popunjava POPDV oznake na dokumentima. Od Art Computera tražiti pisanu potvrdu da je nadogradnja spremna. [Detalji i izvori](../compliance/REGULATORY-BASELINE.md)
-2. **Pristupni podaci u projektnom folderu.** `SefTabeleIzOsnovneBaze.sql` sadrži adresu servera i administratorski nalog baze. Zamijeniti ga redigovanom verzijom, a ako je lozinka još važeća, promijeniti je uz dogovor sa Art Computerom. [Detalji](../../SECURITY.md)
-3. **Serveri bez redovnih zakrpa.** CentOS 7 i Windows Server 2012, prema prijavljenim verzijama. Izolovati ih i isprobati vraćanje backupa. [R-03](../../RISK-REGISTER.md)
+2. **Dostavljeni SQL fajlovi.** Ostaju van repozitorijuma. [Pravila](../../SECURITY.md)
+3. **Serverska infrastruktura.** Isprobati vraćanje backupa i planirati zamjenu hostova. [R-03](../../RISK-REGISTER.md)
 
 ## Glavni nalazi
 

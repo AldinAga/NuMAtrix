@@ -11,7 +11,7 @@ Specifikacija za fiskalne račune, smart karticu, SEF i eOtpremnicu je napisana 
 1. **Rok kartica i sertifikata.** Prema obaveštenju o obnovi važe 3 godine, pa kartice izdate do 23.3.2024. ističu do 23.3.2027. Bez važeće kartice kasa ne izdaje račun. Stvarni datumi se vide u ePorezi > ESF > Administracija > Zahtev za obnovu. „Odbij“ ne pritiskati. [Detalji](../integrations/fiscalization/SECURITY-ELEMENT.md)
 2. **eOtpremnica već važi** ako firma snabdeva javni sektor, ili prima ili prevozi akciznu robu. Za ostale privatne firme, i za sopstvene prenose između magacina i radnji, važi od 1.10.2027. [Detalji](../integrations/eotpremnica/SPEC.md)
 3. **PDV od januara 2027.** Prijava se pravi iz SEF-a. Neke evidencije u nju ulaze samo preko zbirne evidencije, pa pogrešno storniranje može udvostručiti PDV. [Detalji](../integrations/sef/VAT-RECORDS.md)
-4. **Podrazumevane lozinke.** ACIS šema ih predviđa (S-02 u [SECURITY.md](../../SECURITY.md)). Proveriti sa administratorom i Art Computerom da ih nijedan nalog ne koristi.
+4. **Pristupni podaci.** Pri prelasku se svi zamenjuju novim. [Pravila](../../SECURITY.md)
 
 Pitanja po osobama: [PITANJA-ZA-POTVRDU](../integrations/PITANJA-ZA-POTVRDU.md).
 

@@ -1,8 +1,8 @@
 # ADR-0018: Audit row in the same transaction, sealed in blocks, seals kept elsewhere
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-26
-- Decider: owner
+- Decider: owner (approved 2026-12-26; buying equipment and going live are separate decisions)
 
 ## Context
 The Accounting Act requires software that prevents deletion of posted changes (Art. 8) and an unchangeable record (Art. 13), `VERIFIED`. A database administrator can switch off any protection inside the database. In the prototype the seals were useful against an administrator only when a copy was kept outside the database. A chain over every row was as fast as separate rows when written last, and about seven times slower when written early in the transaction.

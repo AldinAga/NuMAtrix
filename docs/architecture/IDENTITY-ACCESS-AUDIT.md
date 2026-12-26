@@ -1,11 +1,11 @@
 # Sign-in, permissions and audit trail
 
-**TASK-0010-001. Status: PROPOSED.** Decision records: [ADR-0017](../adr/0017-identity-and-access.md), [ADR-0018](../adr/0018-audit-trail.md). Builds on the requirements in [SECURITY.md](../../SECURITY.md). Windows versions are unknown (U-17). Real job roles, limits, a Windows domain and TPM chips are unknown too; they are asked in the [questions](PITANJA-BATCH-0010.md) and proposed for `UNKNOWN-DATA.md`.
+**TASK-0010-001. Status: accepted by the owner on 2026-12-26**, except details marked `PROPOSED`. Decision records: [ADR-0017](../adr/0017-identity-and-access.md), [ADR-0018](../adr/0018-audit-trail.md). Builds on the requirements in [SECURITY.md](../../SECURITY.md). Windows versions are unknown (U-17). Real job roles, limits, a Windows domain and TPM chips are unknown too; they are asked in the [questions](PITANJA-BATCH-0010.md) and proposed for `UNKNOWN-DATA.md`.
 
 ## Recommendation
 
 1. **Personal accounts in the ERP itself**, checked by the central backend. No shared accounts, no separate identity server for now.
-2. **Permission = action + place + limit.** Example: "approve a discount, shop 3, up to 10%". Roles are only named sets of permissions that the company can change.
+2. **Permission = action + place + limit.** Example: "give a discount, shop 3, up to 5%". Roles are only named packages of permissions. The owner switches a package or a single permission on and off for each user.
 3. **A short PIN only on a registered till**, and its check value is bound to a key in the hardware of that shop's computer, or to a weaker substitute where there is none. Without this a PIN protects nothing after a theft.
 4. **Every business change writes its audit row in the same transaction.** The application's database account can only add rows, cannot choose their time, and cannot post a document without one. In the test any audit row for that document in the same transaction was enough; the real schema must ask for the action `post`.
 5. **Audit rows are sealed in blocks every few minutes, and the seals go to a place that the database administrator cannot reach.** Without the second half the first one is worth little.
@@ -51,7 +51,7 @@ Graphics cards were not considered and may be faster. A slower hash (165 ms) mov
 
 ### Without the centre
 
-The node keeps check values only for users of its shop. New sales are possible up to the limit in [STORE-OFFLINE.md](STORE-OFFLINE.md), 24 hours. Owed work may be finished later, and the owner can extend the time. **A user blocked at the centre can continue in a shop without a link for as long as the shop is without it.** The manager can block a user locally at once, and after the 24 hours finishing work needs a manager.
+The node keeps check values only for users of its shop. New sales are possible up to the limit in [STORE-OFFLINE.md](STORE-OFFLINE.md), 24 hours. Owed work may be finished later, and only the owner can extend the time. **A user blocked at the centre can continue in a shop without a link for as long as the shop is without it.** The manager can block a user locally at once, and after the 24 hours finishing work needs a manager.
 
 **The spare computer has its own key and its own check values**, prepared while it is connected: the check values of the failed node are useless on it. A user gets them at the first sign-in after the spare was set up or the password was changed. Without this nobody could sign in on the spare; the takeover rehearsal must check it. Changed passwords and blocked users reach the spare too, and at a takeover it shows how old its list of users is.
 
@@ -69,37 +69,64 @@ The node keeps check values only for users of its shop. New sales are possible u
 - Seeing purchase prices, margins, payroll and personal data are separate permissions.
 - Exports to a file and mass printing are separate permissions and are recorded.
 
+### Switching permissions on and off
+
+Owner's decision, 2026-12-26: **the owner decides who may do what, with an on/off switch for each user, either for a whole package or for a single permission.** How it works is `PROPOSED`:
+
+- A package is a role from the table below. A user can have several.
+- A single switch has three positions: as in the package, on, off. **Off wins** over every package, so one permission can be taken from one person without changing the package for others.
+- The screen shows the result for the user and where each permission comes from. A change of a package lists the users that it affects before it is saved.
+- Only the owner's account may switch permissions, with a second factor. An administrator may create, block and unblock users, but not give them permissions.
+- Every switch is an audit row with old and new value. It applies at once at the centre, and in a shop at the next contact. A shop without a link keeps the old state until then.
+- Two steps that need two people stay separate, even when both switches are on for one person.
+
 ### Starting roles
 
-`HYPOTHESIS`: typical for this kind of company, not taken from NUMANOVIĆ. The owner names the real ones.
+`HYPOTHESIS`: typical for this kind of company, not taken from NUMANOVIĆ. The owner accepted this list as a starting point on 2026-12-26; the real jobs are checked with the staff. Rows about discounts, refunds, payroll and purchase prices follow the owner's answers of the same day.
 
 | Role | May | May not |
 |---|---|---|
-| Cashier, salesperson | Sale, order, advance, small discount | Approve own refund or larger discount, see purchase prices |
-| Shop manager | Refund, larger discount, cash count, block a user of the shop | Change prices, work of another shop |
+| Cashier, salesperson | Sale, order, advance; request a discount or refund | Give a discount or refund without approval, see purchase prices |
+| Shop manager | Discount up to 5%, cash count, block a user of the shop; request a refund | Approve a refund, change prices, work of another shop |
+| Retail manager | Discount up to 5%, in all shops; request a refund | Approve a refund |
 | Warehouse worker | Receipt, issue, count | See values, approve own difference |
 | Purchasing | Orders, supplier prices | Pay a supplier |
 | Wholesale | Quotes, invoices, within credit limit | Raise the limit |
 | Price manager | Price lists, promotions | Sell |
 | Accountant | Posting, books, SEF, period closing | Manage users |
 | Payroll | Payroll and staff data | Other finance |
-| Director | See everything except payroll details if so decided, approve | Technical administration |
-| Administrator | Users, devices, settings | Business documents, payroll contents |
+| Director, deputy director | See everything, payroll included (purchase prices for a deputy: `PROPOSED`); approve refunds and discounts | Technical administration; approve their own request |
+| Administrator | Create and block users, devices, settings | Give permissions, business documents, payroll contents |
 
 ### Two people for risky steps
 
-The system refuses when both steps are done by the same person, or asks for an approval. In a small shop the second person may be missing; then the step is allowed only if the owner agrees in advance, and it goes to a daily list.
+The system refuses when both steps are done by the same person, or asks for an approval. A shop with one person has no exception for refunds and discounts: the request goes to the director or a deputy (owner's decision, 2026-12-26, in place of the earlier "up to an amount"). The same for the other steps in the table is `PROPOSED`.
 
 | Step 1 | Step 2 |
 |---|---|
 | Enter a stocktaking difference | Approve it |
 | Change a supplier's bank account | Pay that supplier |
-| Refund in cash above the limit | Approve |
-| Give a permission | Confirm, for administrator, payroll and payment permissions |
+| Request a refund, of any amount | Director or deputy approves |
+| Request a discount that the user may not give | Director or deputy approves |
 | Open a closed period | Approve |
 | Decide an unclear fiscal receipt | Review in the daily check (PR 7, section 12) |
 
-An approval is bound to the exact content, once. If the amount changes afterwards, it no longer applies. The manager approves with their own PIN or from their own workplace; they never tell it to the cashier.
+An approval is bound to the exact content, once. If the amount changes afterwards, it no longer applies. Nobody tells their PIN to the cashier.
+
+### Refunds and discounts
+
+The owner's answers of 2026-12-26: one person in a shop may not approve a refund or discount alone without asking the director or a deputy; discounts are given by the shop manager and the retail manager. Read together (`HYPOTHESIS`, until the owner confirms):
+
+| Step | Who |
+|---|---|
+| Discount up to 5% | Shop manager, retail manager, without a request (owner, 2026-12-26) |
+| Discount by contract value, as published on the web site; **only in the Belgrade shops** (owner, 2026-12-26) | Nobody: the system calculates it from the value, so no request (`HYPOTHESIS`) |
+| Larger discount, or by anybody else | Request to the director or a deputy |
+| Refund, any amount | Request to the director or a deputy |
+
+The published discount, as read on [the site](https://numanovic.com/korisnicki-servis/) on 2026-12-26 (`REPORTED`): over 300,000 RSD 3%, over 600,000 RSD 5%, over 900,000 RSD 7%. It applies only in the Belgrade shops, and **discounts do not add up** (owner, 2026-12-26). An approval cannot combine them either. Where both are possible, the system applies the larger one (`PROPOSED`). The percentages, limits and shops are settings of the company, not program code.
+
+The request carries the receipt or order, items, amount, reason and the person asking. The director or deputy sees it on their own computer or telephone and approves or refuses that exact content. **Without a link between shop and centre** the request is made by telephone. The approver reads out a one-time code that is bound to the shop, document and amount, and the shop node checks it (`PROPOSED`, not tested). If nobody can be reached, the refund or discount waits; the sale at the full price does not.
 
 ### Exceptional access
 
@@ -149,7 +176,7 @@ Posted documents are never changed or deleted, only cancelled by a new document.
 
 ### Events from a shop without a link
 
-Events of 24 hours, or more if extended, lie on a computer in the shop. The number and hash in the journal show damage and gaps, but **a person with administrator rights on that computer can rewrite the journal and recalculate it** before the upload. Independent evidence is the second copy in the shop, if another person controls it, and above all the receipt numbers of the fiscal card, which must match without gaps. Therefore the node sends its last hash to the centre with every contact, and events without a receipt, such as a cancelled draft, a cash difference or a manager's approval, are marked as "made without a link" for later review.
+Events of 24 hours, or more if extended, lie on a computer in the shop. The number and hash in the journal show damage and gaps, but **a person with administrator rights on that computer can rewrite the journal and recalculate it** before the upload. Independent evidence is the second copy in the shop, if another person controls it, and above all the receipt numbers of the fiscal card, which must match without gaps. Therefore the node sends its last hash to the centre with every contact, and events without a receipt, such as a cancelled draft, a cash difference or an approval by code, are marked as "made without a link" for later review.
 
 ### Keeping and reading
 

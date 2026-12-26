@@ -4,7 +4,7 @@ Rewritten at the end of each session. State: **2026-12-26, batches 0002 to 0011 
 
 - **Combined state:** batches 0002 (part A) to 0011 are merged into one tree. Each has a report in [docs/batches](batches/).
 - **Corrections still to be made:** the reports of batches 0005, 0006 and 0008 list content corrections (`VAT-2027.md`, `REGULATORY-BASELINE.md`, ADR-0009, rule cards, methodology). They need a domain validator and were not made when the batches were combined.
-- **Decisions:** ADR-0011 and ADR-0013 to ADR-0021 are Proposed. Only the owner accepts them.
+- **Decisions:** ADR-0017 to ADR-0020 were accepted by the owner on 2026-12-26; their tests on real hardware are still to be done. ADR-0011, ADR-0013 to ADR-0016 and ADR-0021 are Proposed. Only the owner accepts them.
 - **Prototype on Linux:** the user interface tests run under Wine. The NexORIS profile uses Segoe UI or Arial, so the Wine prefix needs a font registered under that name, or the process stops with an unrecoverable error.
 - **Tests:** commands in [QUALITY-GATES.md](testing/QUALITY-GATES.md), results in the batch report.
 - **Changed areas:** `config/`, `assets/`, `prototypes/white-label/`, `docs/{product,architecture,branding}`, root documents, eight product specialists in `.claude/agents/product/`.
