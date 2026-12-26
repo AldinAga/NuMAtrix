@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0008-002",
+  "title": "Reference document set",
+  "batch": "BATCH-0008",
+  "parent": "BATCH-0008",
+  "agent": "automated-testing-specialist",
+  "objective": "Describe invented reference documents for every document type that ACIS code names, with the values of the rule cards, and record them.",
+  "business_context": "The reference set decides what a new system is measured against.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/business-rules (PR 4 and PR 5)",
+    "data/catalog/hard_coded_ids.csv"
+  ],
+  "allowed_files": [
+    "parity/cases/",
+    "parity/recorded/",
+    "parity/COVERAGE.md"
+  ],
+  "dependencies": [],
+  "expected_output": "Case files, recordings and a coverage table",
+  "acceptance_criteria": [
+    "All 57 document types have a case",
+    "Values printed in rule cards are checked in the case, not adjusted to the result",
+    "Cards without a case are listed",
+    "Only invented data"
+  ],
+  "required_tests": [
+    "verify on a bench built from the export",
+    "validator recomputes a sample from the cards independently"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Which types and settings the company really uses is unknown until the copy arrives",
+    "The order of procedure calls is chosen by the author, not recorded from the client"
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "PRD-001",
+    "title": "Cost of a finished product from its materials",
+    "rules": ["BR-PRD-001"],
+    "setup": [
+      ["doc", "m", {"type": 1, "DATUM_DOKUMENTA": "2025-03-01"}],
+      ["line", "ma", "m", {"ARTIKAL_ID": 2, "ULAZ": "100", "FAK_CENA_BEZ_P": "100"}],
+      ["line", "mb", "m", {"ARTIKAL_ID": 3, "ULAZ": "100", "FAK_CENA_BEZ_P": "50"}],
+      ["stock", 2],
+      ["stock", 3],
+      ["insert", "n1", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 2, "KOLICINA": "2", "OBJEKAT_ID": 1, "USLUGA": 0}],
+      ["insert", "n2", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 3, "KOLICINA": "3", "OBJEKAT_ID": 1, "USLUGA": 0}]
+    ],
+    "steps": [
+      ["read", "P_IZRAC_CENU_GOTOVOG_PROIZVODA", null, [1, "2025-06-15", "$rm", 1, 0, 1]],
+      ["check", {"result.OUT_CENA_GOT_PROIZVODA_BEZ_P": "350", "result.OUT_CENA_GOT_PROIZVODA_SA_P": "420"}],
+      ["read", "P_IZRAC_CENU_GOTOVOG_PROIZVODA", null, [1, "2025-02-28", "$rm", 1, 0, 1]],
+      ["read", "P_IZRAC_CENU_GOTOVOG_PROIZVODA", null, [1, "2025-06-15", "$rm", 1, 0, 2]],
+      ["read", "P_IZRAC_CENU_GOTOVOG_PROIZVODA", null, [1, "2025-06-15", "$rm", 1, 0, 3]]
+    ]
+  },
+  {
+    "id": "PRD-002",
+    "title": "The same material twice in a bill of materials",
+    "rules": ["BR-PRD-002"],
+    "setup": [
+      ["doc", "m", {"type": 1, "DATUM_DOKUMENTA": "2025-03-01"}],
+      ["line", "ma", "m", {"ARTIKAL_ID": 2, "ULAZ": "100", "FAK_CENA_BEZ_P": "100"}],
+      ["line", "mb", "m", {"ARTIKAL_ID": 3, "ULAZ": "100", "FAK_CENA_BEZ_P": "50"}],
+      ["stock", 2],
+      ["stock", 3],
+      ["insert", "n1", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 2, "KOLICINA": "2", "OBJEKAT_ID": 1, "USLUGA": 0}],
+      ["insert", "n2", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 3, "KOLICINA": "3", "OBJEKAT_ID": 1, "USLUGA": 0}]
+    ],
+    "steps": [
+      ["insert", "n3", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 2, "KOLICINA": "2", "OBJEKAT_ID": 1, "USLUGA": 0}],
+      ["read", "P_IZRAC_CENU_GOTOVOG_PROIZVODA", null, [1, "2025-06-15", "$rm", 1, 0, 1]],
+      ["check", {"result.OUT_CENA_GOT_PROIZVODA_BEZ_P": "350"}],
+      ["update", "n3", {"KOLICINA": "1"}],
+      ["read", "P_IZRAC_CENU_GOTOVOG_PROIZVODA", null, [1, "2025-06-15", "$rm", 1, 0, 1]],
+      ["check", {"result.OUT_CENA_GOT_PROIZVODA_BEZ_P": "450"}]
+    ]
+  },
+  {
+    "id": "PRD-003",
+    "title": "Bill of materials line: cost change does not arrive",
+    "rules": ["BR-PRD-005"],
+    "setup": [
+      ["insert", "stk", "RM_TRENUTNO_STANJE", {"ARTIKAL_ID": 2, "OBJEKAT_ID": 1, "KOLICINA": "100", "PROSECNA_NAB_CENA_BEZ_P": "100", "PROSECNA_NAB_CENA_SA_P": "120"}]
+    ],
+    "steps": [
+      ["insert", "n3", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 4, "MATERIJAL_ID": 2, "KOLICINA": "2", "OBJEKAT_ID": 1, "USLUGA": 0}],
+      ["check", {"n3.STVARNA_CENA_BEZ_P": "100", "n3.STVARNA_VRED_BEZ_P": "0"}],
+      ["update", "stk", {"PROSECNA_NAB_CENA_BEZ_P": "200"}],
+      ["update", "n3", {"KOLICINA": "3"}],
+      ["check", {"n3.STVARNA_CENA_BEZ_P": "100", "n3.STVARNA_VRED_BEZ_P": "300"}]
+    ]
+  },
+  {
+    "id": "PRD-004",
+    "title": "Production output priced from the bill of materials, parameter 264 = 0",
+    "rules": ["BR-PRD-009"],
+    "parameters": {"264": 0, "119": 0},
+    "kinds": {"59": {"TIP_DOKUMENTA": 5}},
+    "setup": [
+      ["doc", "m", {"type": 1, "DATUM_DOKUMENTA": "2025-03-01"}],
+      ["line", "ma", "m", {"ARTIKAL_ID": 2, "ULAZ": "100", "FAK_CENA_BEZ_P": "100"}],
+      ["line", "mb", "m", {"ARTIKAL_ID": 3, "ULAZ": "100", "FAK_CENA_BEZ_P": "50"}],
+      ["stock", 2],
+      ["stock", 3],
+      ["insert", "n1", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 2, "KOLICINA": "2", "OBJEKAT_ID": 1, "USLUGA": 0}],
+      ["insert", "n2", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 3, "KOLICINA": "3", "OBJEKAT_ID": 1, "USLUGA": 0}]
+    ],
+    "steps": [
+      ["doc", "o", {"VRSTA_DOKUMENTA_ID": 59}],
+      ["line", "ol", "o", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["check", {"ol.NAB_CENA_BEZ_P": "0"}],
+      ["stock", 1],
+      ["update", "ma", {"FAK_CENA_BEZ_P": "140"}],
+      ["update", "ol", {"ULAZ": "20"}],
+      ["check", {"count ~DNEVNIK[ZAGLAVLJE_ID=@o]": 1}]
+    ]
+  },
+  {
+    "id": "PRD-005",
+    "title": "Production output priced from the bill of materials, parameter 264 = 1",
+    "rules": ["BR-PRD-009"],
+    "parameters": {"264": 1, "119": 0},
+    "kinds": {"59": {"TIP_DOKUMENTA": 5}},
+    "setup": [
+      ["doc", "m", {"type": 1, "DATUM_DOKUMENTA": "2025-03-01"}],
+      ["line", "ma", "m", {"ARTIKAL_ID": 2, "ULAZ": "100", "FAK_CENA_BEZ_P": "100"}],
+      ["line", "mb", "m", {"ARTIKAL_ID": 3, "ULAZ": "100", "FAK_CENA_BEZ_P": "50"}],
+      ["stock", 2],
+      ["stock", 3],
+      ["insert", "n1", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 2, "KOLICINA": "2", "OBJEKAT_ID": 1, "USLUGA": 0}],
+      ["insert", "n2", "ARTIKAL_NORMATIV_PROIZVODNJA", {"ARTIKAL_ID": 1, "MATERIJAL_ID": 3, "KOLICINA": "3", "OBJEKAT_ID": 1, "USLUGA": 0}]
+    ],
+    "steps": [
+      ["doc", "o", {"VRSTA_DOKUMENTA_ID": 59}],
+      ["line", "ol", "o", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["check", {"ol.NAB_CENA_BEZ_P": "350"}],
+      ["stock", 1],
+      ["update", "ma", {"FAK_CENA_BEZ_P": "140"}],
+      ["update", "ol", {"ULAZ": "20"}],
+      ["check", {"count ~DNEVNIK[ZAGLAVLJE_ID=@o]": 1}]
+    ]
+  }
+]

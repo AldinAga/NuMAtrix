@@ -1,0 +1,22 @@
+{
+ "id": "PAY-002",
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "insert", "set": {"ID": "p", "RADNIK_ID": "w", "ZARADA_VRSTA_ID": 1, "IZNOS_UKUPNO": "160000", "IZNOS_ZA_SAT": "1000", "SATI_UKUPNO": "160", "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": "160"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"IZNOS_UKUPNO": "150000"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"IZNOS_UKUPNO": "160000", "NAPOMENA": "x"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"URADJEN_OBRACUN": 1}}]},
+  {"step": 8,
+   "changes": [
+    {"table": "~RADNIK_ZARADA_OSNOVNO", "row": "k", "op": "update", "set": {"UGOVORENA_CENA_RADA_ZA_SAT": "1200"}}]},
+  {"step": 10,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"IZNOS_UKUPNO": "192000", "IZNOS_ZA_SAT": "1200", "NAPOMENA": "y"}}]}]
+}

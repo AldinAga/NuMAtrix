@@ -1,0 +1,20 @@
+{
+ "id": "BOK-010",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90001, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 3, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l0", "op": "insert", "set": {"ID": "l0", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000", "FAK_CENA_SA_P": "1000", "FAK_VRED_BEZ_P": "1000", "FAK_VRED_SA_P": "1000", "NAB_CENA_BEZ_P": "1000", "NAB_CENA_SA_P": "1000", "NAB_VRED_BEZ_P": "1000", "NAB_VRED_SA_P": "1000", "PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROD_VRED_BEZ_P": "1000", "PROD_VRED_SA_P": "1200", "TARIFA_ID": 1, "OBRACUNATI_PDV1": "200", "OBRACUNATI_PDV_ZBIRNO": "200", "CENA_FORMIRANA": "Cena Iz Dokumenta", "CARINSKA_OSNOVICA": "1000", "FAK_C_BEZRAB_BEZP": "1000", "FAK_C_BEZRAB_SAP": "1000", "FAK_V_BEZRAB_BEZP": "1000", "FAK_V_BEZRAB_SAP": "1000", "PROD_C_BEZRAB_BEZP": "1000", "PROD_C_BEZRAB_SAP": "1200", "MARZA_NA_FAK_CENU": null, "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l0", "op": "update", "set": {"CARINSKA_OSNOVICA": "1100", "PROC_CARINSKOG_TROSKA": "10"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~KPR", "row": "~KPR#1", "op": "insert", "set": {"ID": "~KPR#1", "ZAGLAVLJE_ID": "d", "RACUN_BEZ_PDV_DOBUPDV": "1100", "RACUN_SA_PDV_DOBUPDV": "1100", "NABAVNA_VREDNOST_BEZ_P": "1000", "NABAVNA_VREDNOST_SA_P": "1000", "PRODAJNA_VREDNOST_BEZ_P": "1000", "PRODAJNA_VREDNOST_SA_P": "1200", "KONTO_TROSKA": "", "KURS": "0", "NAPOMENA": "", "KORISNIK_ID": 1}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~KPR", "row": "~KPR#1", "op": "update", "set": {"RACUN_BEZ_PDV_DOBUPDV": "1000", "RACUN_SA_PDV_DOBUPDV": "1000"}}]}],
+ "initial": "same as final"
+}

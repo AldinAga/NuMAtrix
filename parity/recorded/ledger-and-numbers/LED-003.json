@@ -1,0 +1,73 @@
+{
+ "id": "LED-003",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "insert", "set": {"ID": "n", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 1, "DATUM": "2025-06-15"}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s1", "op": "insert", "set": {"ID": "s1", "FIN_NALOG_ID": "n", "DATUM": "2025-06-15", "KONTO_ID": 1, "DUGUJE": "1200", "ZAKUP_MESTO_ID": null}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s2", "op": "insert", "set": {"ID": "s2", "FIN_NALOG_ID": "n", "DATUM": "2025-06-15", "KONTO_ID": 2, "POTRAZUJE": "1000", "ZAKUP_MESTO_ID": null}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s3", "op": "insert", "set": {"ID": "s3", "FIN_NALOG_ID": "n", "DATUM": "2025-06-15", "KONTO_ID": 3, "POTRAZUJE": "200", "ZAKUP_MESTO_ID": null}}]},
+  {"step": 5,
+   "result": [
+    {"UKDUGUJE": "1200", "UKPOTRAZUJE": "1200", "SALDO": "0"}],
+   "changes": []},
+  {"step": 6,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s3", "op": "update", "set": {"POTRAZUJE": "199.99"}}]},
+  {"step": 7,
+   "result": [
+    {"UKDUGUJE": "1200", "UKPOTRAZUJE": "1199.99", "SALDO": "0.01"}],
+   "changes": []},
+  {"step": 8,
+   "result": [
+    {"ID": "n", "DATUM": "2025-06-15", "GRUPANALOGA": 1, "BROJ": 1, "DUGUJE": "1200", "POTRAZUJE": "1199.99", "SALDONALOGA": "0.01"}],
+   "changes": []},
+  {"step": 10,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s3", "op": "delete"}]},
+  {"step": 11,
+   "result": [
+    {"UKDUGUJE": "1200", "UKPOTRAZUJE": "1000", "SALDO": "200"}],
+   "changes": []}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "insert", "set": {"ID": "n", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 1, "DATUM": "2025-06-15"}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s1", "op": "insert", "set": {"ID": "s1", "FIN_NALOG_ID": "n", "DATUM": "2025-06-15", "KONTO_ID": 1, "DUGUJE": "1200", "ZAKUP_MESTO_ID": null}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s2", "op": "insert", "set": {"ID": "s2", "FIN_NALOG_ID": "n", "DATUM": "2025-06-15", "KONTO_ID": 2, "POTRAZUJE": "1000", "ZAKUP_MESTO_ID": null}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s3", "op": "insert", "set": {"ID": "s3", "FIN_NALOG_ID": "n", "DATUM": "2025-06-15", "KONTO_ID": 3, "POTRAZUJE": "200", "ZAKUP_MESTO_ID": null}}]},
+  {"step": 5,
+   "result": [
+    {"UKDUGUJE": "1200", "UKPOTRAZUJE": "1200", "SALDO": "0"}],
+   "changes": []},
+  {"step": 6,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s3", "op": "update", "set": {"POTRAZUJE": "199.99"}}]},
+  {"step": 7,
+   "result": [
+    {"UKDUGUJE": "1200", "UKPOTRAZUJE": "1199.99", "SALDO": "0.01"}],
+   "changes": []},
+  {"step": 9,
+   "result": [
+    {"ID": "n", "DATUM": "2025-06-15", "GRUPANALOGA": 1, "BROJ": 1, "DUGUJE": "1200", "POTRAZUJE": "1199.99", "SALDONALOGA": "0.01"}],
+   "changes": []},
+  {"step": 10,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s3", "op": "delete"}]},
+  {"step": 11,
+   "result": [
+    {"UKDUGUJE": "1200", "UKPOTRAZUJE": "1000", "SALDO": "200"}],
+   "changes": []}]
+}

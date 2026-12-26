@@ -1,0 +1,1433 @@
+[
+  {
+    "id": "TYP-001",
+    "title": "Purchase receipt: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 1}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "80"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "FAK_CENA_BEZ_P": "150"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-002",
+    "title": "Sale: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 2}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-003",
+    "title": "Return to supplier: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 3}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-004",
+    "title": "Return from customer: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 4}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-005",
+    "title": "Internal receipt: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 5}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-006",
+    "title": "Internal issue: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 6}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-007",
+    "title": "Order to supplier: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001", "BR-DOC-105"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 7}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-008",
+    "title": "Order from customer: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001", "BR-DOC-105"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 8}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-009",
+    "title": "Price list document: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 9}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-010",
+    "title": "Stock count: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 10}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-011",
+    "title": "Write-off: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 11}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-012",
+    "title": "Pro-forma invoice: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 12}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-013",
+    "title": "Document type 13: entry, change, deletion and totals",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 13}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 5]],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["update", "l1", {"PROD_CENA_SA_P": "99.99"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 5]],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "TYP-014",
+    "title": "Document type 14: entry, change, deletion and totals",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 14}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 5]],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["update", "l1", {"PROD_CENA_SA_P": "99.99"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 5]],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "TYP-015",
+    "title": "Price revaluation: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001", "BR-PRC-071", "BR-PRC-072"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 15}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "KOLICINA": "10", "PROD_CENA_SA_P": "150"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["update", "l1", {"MARZA": "10"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-016",
+    "title": "Fixed asset document, type 16: full write-down of the present value",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}],
+      ["insert", null, "GRUPA_AMORTIZACIJE", {"ID": 1, "OZNAKA": "I", "STOPA": "10", "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_GRUPA_AMORTIZACIJE", {"ID": 1, "ARTIKAL_ID": 1, "GRUPA_AMORTIZACIJE_ID": 1, "AMORTIZACIJA_VRSTA_ID": 1, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_SERIJSKI_BROJ", {"ID": 1, "ARTIKAL_ID": 1, "SERIJSKI_BROJ": "SN-1"}],
+      ["doc", "in", {"type": 19, "DATUM_DOKUMENTA": "2024-12-31"}],
+      ["line", "in1", "in", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1, "ULAZ": "1", "IZNOS_PROMENE": "120000"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 16}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1}],
+      ["update", "l1", {"KOLICINA": "1"}],
+      ["update", "l1", {"PROCENAT_PROMENE": "5"}],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-017",
+    "title": "Fixed asset document, type 17: depreciation at 10 % a year",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}],
+      ["insert", null, "GRUPA_AMORTIZACIJE", {"ID": 1, "OZNAKA": "I", "STOPA": "10", "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_GRUPA_AMORTIZACIJE", {"ID": 1, "ARTIKAL_ID": 1, "GRUPA_AMORTIZACIJE_ID": 1, "AMORTIZACIJA_VRSTA_ID": 1, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_SERIJSKI_BROJ", {"ID": 1, "ARTIKAL_ID": 1, "SERIJSKI_BROJ": "SN-1"}],
+      ["doc", "in", {"type": 19, "DATUM_DOKUMENTA": "2024-12-31"}],
+      ["line", "in1", "in", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1, "ULAZ": "1", "IZNOS_PROMENE": "120000"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 17}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1}],
+      ["update", "l1", {"KOLICINA": "1"}],
+      ["update", "l1", {"PROCENAT_PROMENE": "5"}],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-018",
+    "title": "Fixed asset document, type 18: revaluation",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}],
+      ["insert", null, "GRUPA_AMORTIZACIJE", {"ID": 1, "OZNAKA": "I", "STOPA": "10", "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_GRUPA_AMORTIZACIJE", {"ID": 1, "ARTIKAL_ID": 1, "GRUPA_AMORTIZACIJE_ID": 1, "AMORTIZACIJA_VRSTA_ID": 1, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_SERIJSKI_BROJ", {"ID": 1, "ARTIKAL_ID": 1, "SERIJSKI_BROJ": "SN-1"}],
+      ["doc", "in", {"type": 19, "DATUM_DOKUMENTA": "2024-12-31"}],
+      ["line", "in1", "in", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1, "ULAZ": "1", "IZNOS_PROMENE": "120000"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 18}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1}],
+      ["update", "l1", {"KOLICINA": "1"}],
+      ["update", "l1", {"PROCENAT_PROMENE": "5"}],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-019",
+    "title": "Fixed asset document, type 19: correction of the purchase value",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}],
+      ["insert", null, "GRUPA_AMORTIZACIJE", {"ID": 1, "OZNAKA": "I", "STOPA": "10", "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_GRUPA_AMORTIZACIJE", {"ID": 1, "ARTIKAL_ID": 1, "GRUPA_AMORTIZACIJE_ID": 1, "AMORTIZACIJA_VRSTA_ID": 1, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_SERIJSKI_BROJ", {"ID": 1, "ARTIKAL_ID": 1, "SERIJSKI_BROJ": "SN-1"}],
+      ["doc", "in", {"type": 19, "DATUM_DOKUMENTA": "2024-12-31"}],
+      ["line", "in1", "in", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1, "ULAZ": "1", "IZNOS_PROMENE": "120000"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 19}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1}],
+      ["update", "l1", {"IZNOS_PROMENE": "5000"}],
+      ["update", "l1", {"KOLICINA": "1"}],
+      ["update", "l1", {"PROCENAT_PROMENE": "5"}],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-020",
+    "title": "Document type 20: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 20}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-023",
+    "title": "Document type 23: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 23}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "80"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "FAK_CENA_BEZ_P": "150"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-024",
+    "title": "Document type 24: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 24}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-025",
+    "title": "Document type 25: service or amount line, totals and books",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 25}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["update", "l1", {"ULAZ": "2"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-026",
+    "title": "Outgoing credit note: service or amount line, totals and books",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 26}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "1", "PROD_CENA_BEZ_P": "1000"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["update", "l1", {"IZLAZ": "2"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-027",
+    "title": "Document type 27: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 27}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "80"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "FAK_CENA_BEZ_P": "150"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-028",
+    "title": "Document type 28: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 28}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-029",
+    "title": "Document type 29: entry, change, deletion and totals",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 29}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 13]],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["update", "l1", {"PROD_CENA_SA_P": "99.99"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 13]],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "TYP-030",
+    "title": "Document type 30: entry, change, deletion and totals",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 30}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 13]],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["update", "l1", {"PROD_CENA_SA_P": "99.99"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 13]],
+      ["stock", 1]
+    ]
+  },
+  {
+    "id": "TYP-031",
+    "title": "Document type 31: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 31}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-032",
+    "title": "Document type 32: excluded from stock by serial number",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["insert", null, "ARTIKAL", {"ID": 9, "NAZIV": "ARTICLE 9", "PRATITI_ROK": 1, "IMA_SERIJSKE_BROJEVE": 1}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 32}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 9, "ULAZ": "5", "SERIJA": "S1", "DATUM_ISTEKA": "2027-01-31"}, "~DNEVNIK"],
+      ["read", "VW_SERIJA_I_DATUM_ISTEKA"],
+      ["check", {"count VW_SERIJA_I_DATUM_ISTEKA[]": 0}],
+      ["doc", "other", {"type": 1}],
+      ["line", "l2", "other", {"ARTIKAL_ID": 9, "ULAZ": "4", "SERIJA": "S1", "DATUM_ISTEKA": "2027-01-31"}],
+      ["read", "VW_SERIJA_I_DATUM_ISTEKA"]
+    ]
+  },
+  {
+    "id": "TYP-033",
+    "title": "Document type 33: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 33}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-034",
+    "title": "Document type 34: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 34}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-035",
+    "title": "Document type 35: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 35}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-036",
+    "title": "Document type 36: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 36}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-037",
+    "title": "Document type 37: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 37}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-040",
+    "title": "Posting report, amounts only: service or amount line, totals and books",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 40}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "1", "PROD_CENA_BEZ_P": "1000"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["update", "l1", {"IZLAZ": "2"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-043",
+    "title": "Document type 43: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 43}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-044",
+    "title": "Payroll document type 44: totals of two workers",
+    "rules": ["BR-PAY-008"],
+    "setup": [
+      ["insert", null, "ZARADA_VRSTA", {"ID": 1, "NAZIV": "WAGE"}],
+      ["insert", null, "ZARADA_RADNI_ODNOS", {"ID": 1, "NAZIV": "EMPLOYED"}],
+      ["insert", "w1", "RADNIK", {"IME": "WORKER", "PREZIME": "ONE"}],
+      ["insert", "w2", "RADNIK", {"IME": "WORKER", "PREZIME": "TWO"}],
+      ["doc", "doc", {"type": 44}],
+      ["insert", "h", "~ZARADA_OBRACUN_ZAGLAVLJE", {"ZAGLAVLJE_ID": "@doc", "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "ZARADA_RADNI_ODNOS_ID": 1, "DATUM_ZA_ISPLATU": "2025-06-15", "MESEC": 6, "GODINA": 2025}],
+      ["insert", "z1", "~ZARADA_DNEVNIK", {"RADNIK_ID": "@w1", "ZAGLAVLJE_ID": "@h", "ZARADA_VRSTA_ID": 1, "BRUTO": "1000", "NETO_ZARADA": "700", "POREZ": "100", "OBUSTAVE": "50", "ZA_ISPLATU": "650"}],
+      ["insert", "z2", "~ZARADA_DNEVNIK", {"RADNIK_ID": "@w2", "ZAGLAVLJE_ID": "@h", "ZARADA_VRSTA_ID": 1, "BRUTO": "2000", "NETO_ZARADA": "1400", "POREZ": "200", "OBUSTAVE": "50", "ZA_ISPLATU": "1350"}]
+    ],
+    "steps": [
+      ["read", "P_IZRACUNAJ_ZARADE_UKUPNO", null, ["@doc", "$rm", 0, 1, 1, "@h"]],
+      ["check", {"result.ZARADA_BRUTO_ZARADA": "3000"}],
+      ["read", "P_IZRAC_ZARADE_PO_RADNIKU", null, ["@doc", "$rm", 0, 1, "@w2", 1, "@h"]],
+      ["read", "P_IZRACUNAJ_ZARADE_PRIMANJA_UK", null, ["@doc", "$rm", 0, 1, 1, "@h"]],
+      ["delete", "z2"],
+      ["read", "P_IZRACUNAJ_ZARADE_UKUPNO", null, ["@doc", "$rm", 0, 1, 1, "@h"]]
+    ]
+  },
+  {
+    "id": "TYP-045",
+    "title": "Fixed asset document, type 45, preliminary line",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}],
+      ["insert", null, "GRUPA_AMORTIZACIJE", {"ID": 1, "OZNAKA": "I", "STOPA": "10", "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_GRUPA_AMORTIZACIJE", {"ID": 1, "ARTIKAL_ID": 1, "GRUPA_AMORTIZACIJE_ID": 1, "AMORTIZACIJA_VRSTA_ID": 1, "OD_DATUMA": "2010-01-01", "DO_DATUMA": "2999-12-31"}],
+      ["insert", null, "ARTIKAL_SERIJSKI_BROJ", {"ID": 1, "ARTIKAL_ID": 1, "SERIJSKI_BROJ": "SN-1"}],
+      ["doc", "in", {"type": 19, "DATUM_DOKUMENTA": "2024-12-31"}],
+      ["line", "in1", "in", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1, "ULAZ": "1", "IZNOS_PROMENE": "120000"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 45}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "SERIJSKI_BROJ_ID": 1}],
+      ["update", "l1", {"KOLICINA": "1"}],
+      ["update", "l1", {"NABAVNA_VREDNOST": "1000"}],
+      ["update", "l1", {"ISPRAVKA_VREDNOSTI": "100"}],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-047",
+    "title": "Document type 47: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 47}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-048",
+    "title": "Document type 48: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 48}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-049",
+    "title": "Document type 49: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 49}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-051",
+    "title": "Document type 51: price search treats it as an internal document",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 51}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["call", "P_NADJI_CENU_IZLAZ", ["@doc", "@l1", 1, "$rm", 1, "10"]],
+      ["call", "P_NADJI_CENU_ULAZ", ["@doc", "@l1", 1, "$rm", 1, "10"]],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["stock", 1],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-052",
+    "title": "Document type 52: price search treats it as an internal document",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 52}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["call", "P_NADJI_CENU_IZLAZ", ["@doc", "@l1", 1, "$rm", 1, "10"]],
+      ["call", "P_NADJI_CENU_ULAZ", ["@doc", "@l1", 1, "$rm", 1, "10"]],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["stock", 1],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-053",
+    "title": "Document type 53: price search treats it as an internal document",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 53}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["call", "P_NADJI_CENU_IZLAZ", ["@doc", "@l1", 1, "$rm", 1, "10"]],
+      ["call", "P_NADJI_CENU_ULAZ", ["@doc", "@l1", 1, "$rm", 1, "10"]],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["stock", 1],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-055",
+    "title": "Document type 55: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 55}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-056",
+    "title": "Document type 56: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 56}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-057",
+    "title": "Document type 57: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 57}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-058",
+    "title": "Document type 58: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 58}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["delete", "doc"]
+    ]
+  },
+  {
+    "id": "TYP-060",
+    "title": "Document type 60: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 60}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-062",
+    "title": "Advance invoice from supplier: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 62}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "80"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "ULAZ": "3", "FAK_CENA_BEZ_P": "150"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-063",
+    "title": "Advance invoice to customer: entry, change, deletion, totals, books and stock",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 63}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 3]],
+      ["call", "P_UPIS_U_KIR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KID", ["@doc", "$rm", 1]],
+      ["stock", 1],
+      ["stock", 7],
+      ["update", "doc", {"NAPOMENA": "changed"}],
+      ["delete", "l1"],
+      ["fails", ["delete", "doc"]]
+    ]
+  },
+  {
+    "id": "TYP-064",
+    "title": "Document type 64: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 64}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-065",
+    "title": "Document type 65: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 65}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-070",
+    "title": "Document type 70: service or amount line, totals and books",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 70}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "1", "FAK_CENA_BEZ_P": "1000"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["update", "l1", {"ULAZ": "2"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 15]],
+      ["call", "P_UPIS_U_KPR", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KPD", ["@doc", "$rm", 1]],
+      ["call", "P_UPIS_U_KEPU", ["@doc", "$rm", 1, 0]],
+      ["call", "P_UPIS_U_TRGOVACKU_KNJIGU", ["@doc", "$rm", 1, 0]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-077",
+    "title": "Document type 77: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 77}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"IZLAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  },
+  {
+    "id": "TYP-078",
+    "title": "Document type 78: entry, change, deletion, ordered and reserved quantity",
+    "rules": ["BR-DOC-001"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["price", 7, {"PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "220", "PROSECNA_NAB_CENA_BEZ_P": "150", "PROSECNA_NAB_CENA_SA_P": "165", "PROSECNA_FAK_CENA_BEZ_P": "150", "PROSECNA_FAK_CENA_SA_P": "165"}]
+    ],
+    "steps": [
+      ["doc", "doc", {"type": 78}],
+      ["line", "l1", "doc", {"ARTIKAL_ID": 1, "ULAZ": "10"}],
+      ["line", "l2", "doc", {"ARTIKAL_ID": 7, "IZLAZ": "3", "PROC_RAB1": "5"}],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["stock", 1],
+      ["update", "l1", {"ULAZ": "7"}],
+      ["delete", "l2"],
+      ["call", "P_IZRACUNAJ_UK_VREDNOSTI_DOK", ["@doc", "$rm", 4]],
+      ["update", "doc", {"OBRADJEN": 1}],
+      ["call", "P_AZURIRAJ_NARUCENE_KOLICINE", [1, 1, "$rm"]],
+      ["call", "P_AZURIRAJ_REZERVISANE_KOLICINE", [1, 1, "$rm"]],
+      ["delete", "l1"]
+    ]
+  }
+]

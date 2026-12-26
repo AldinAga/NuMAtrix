@@ -1,0 +1,32 @@
+{
+ "id": "INV-006",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "b1", "op": "insert", "set": {"ID": "b1", "VRSTA_DOKUMENTA_ID": 90001, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-01", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "bl1", "op": "insert", "set": {"ID": "bl1", "ZAGLAVLJE_ID": "b1", "ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100", "FAK_CENA_SA_P": "120", "FAK_VRED_BEZ_P": "1000", "FAK_VRED_SA_P": "1200", "NAB_CENA_BEZ_P": "100", "NAB_CENA_SA_P": "120", "NAB_VRED_BEZ_P": "1000", "NAB_VRED_SA_P": "1200", "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROD_VRED_BEZ_P": "1000", "PROD_VRED_SA_P": "1200", "TARIFA_ID": 1, "PLACENI_PDV1": "200", "PLACENI_PDV_ZBIRNO": "200", "OBRACUNATI_PDV1": "200", "OBRACUNATI_PDV_ZBIRNO": "200", "CENA_FORMIRANA": "Cena Iz Dokumenta", "FAK_C_BEZRAB_BEZP": "100", "FAK_C_BEZRAB_SAP": "120", "FAK_V_BEZRAB_BEZP": "1000", "FAK_V_BEZRAB_SAP": "1200", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "~TRENUTNO_STANJE#1", "op": "insert", "set": {"ID": "~TRENUTNO_STANJE#1", "ARTIKAL_ID": 1, "OBJEKAT_ID": 1, "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "NABAVNA_CENA_BEZ_P": "100", "NABAVNA_CENA_SA_P": "120", "FAKTURNA_CENA_BEZ_P": "100", "FAKTURNA_CENA_SA_P": "120", "PROSECNA_PROD_CENA_BEZ_P": "100", "PROSECNA_PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "100", "PROSECNA_NAB_CENA_SA_P": "120", "PROSECNA_FAK_CENA_BEZ_P": "100", "PROSECNA_FAK_CENA_SA_P": "120", "KOLICINA": "10", "UKUPAN_ULAZ": "10", "RASPOLOZIVO": "10"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "s1", "op": "insert", "set": {"ID": "s1", "VRSTA_DOKUMENTA_ID": 90006, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "sl1", "op": "insert", "set": {"ID": "sl1", "ZAGLAVLJE_ID": "s1", "ARTIKAL_ID": 1, "IZLAZ": "4", "FAK_CENA_BEZ_P": "100", "FAK_CENA_SA_P": "120", "FAK_VRED_BEZ_P": "400", "FAK_VRED_SA_P": "480", "NAB_CENA_BEZ_P": "100", "NAB_CENA_SA_P": "120", "NAB_VRED_BEZ_P": "400", "NAB_VRED_SA_P": "480", "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROD_VRED_BEZ_P": "400", "PROD_VRED_SA_P": "480", "TARIFA_ID": 1, "PLACENI_PDV1": "80", "PLACENI_PDV_ZBIRNO": "80", "OBRACUNATI_PDV1": "80", "OBRACUNATI_PDV_ZBIRNO": "80", "CENA_FORMIRANA": "Cena Iz Dokumenta", "FAK_C_BEZRAB_BEZP": "100", "FAK_C_BEZRAB_SAP": "120", "PROD_C_BEZRAB_BEZP": "100", "PROD_C_BEZRAB_SAP": "120", "PROD_V_BEZRAB_BEZP": "400", "PROD_V_BEZRAB_SAP": "480", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "r", "op": "insert", "set": {"ID": "r", "VRSTA_DOKUMENTA_ID": 90005, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 2, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "ZAGLAVLJE_ID": "s1", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "rl", "op": "insert", "set": {"ID": "rl", "ZAGLAVLJE_ID": "r", "ARTIKAL_ID": 1, "ULAZ": "4", "NAB_CENA_BEZ_P": "100", "NAB_CENA_SA_P": "120", "NAB_VRED_BEZ_P": "400", "NAB_VRED_SA_P": "480", "MARZA": "-100", "TARIFA_ID": 1, "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "-400", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 8,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "~TRENUTNO_STANJE#1", "op": "update", "set": {"KOLICINA": "6", "UKUPAN_IZLAZ": "4", "RASPOLOZIVO": "6"}}]},
+  {"step": 9,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "~TRENUTNO_STANJE#2", "op": "insert", "set": {"ID": "~TRENUTNO_STANJE#2", "ARTIKAL_ID": 1, "OBJEKAT_ID": 2, "NABAVNA_CENA_BEZ_P": "100", "NABAVNA_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "100", "PROSECNA_NAB_CENA_SA_P": "120", "KOLICINA": "4", "UKUPAN_ULAZ": "4", "POSLEDNJA_ULAZNA_MARZA": "-100", "PROSECNA_ULAZNA_MARZA": "-100", "RASPOLOZIVO": "4"}}]}],
+ "initial": "same as final"
+}

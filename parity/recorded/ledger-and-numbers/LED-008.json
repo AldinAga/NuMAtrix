@@ -1,0 +1,14 @@
+{
+ "id": "LED-008",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d1", "op": "insert", "set": {"ID": "d1", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d2", "op": "insert", "set": {"ID": "d2", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 2, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 2, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d3", "op": "insert", "set": {"ID": "d3", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 2, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]}],
+ "initial": "same as final"
+}

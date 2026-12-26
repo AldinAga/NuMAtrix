@@ -1,0 +1,63 @@
+{
+ "id": "TYP-029",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90029, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l1", "op": "insert", "set": {"ID": "l1", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 1, "ULAZ": "10", "TARIFA_ID": 1, "CENA_FORMIRANA": "Cena Iz Dokumenta", "ROK_PLACANJA": 0, "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l2", "op": "insert", "set": {"ID": "l2", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 7, "ULAZ": "3", "PROC_RAB1": "5", "TARIFA_ID": 2, "CENA_FORMIRANA": "Cena Iz Dokumenta", "ROK_PLACANJA": 0, "TARIFA_ULAZ_ID": 2}}]},
+  {"step": 4,
+   "result": [
+    {"KOLICINA": "13", "FAKTURNA_VR_BEZ_P": "0", "FAKTURNA_VR_SA_P": "0", "RABAT1": "0", "RABAT2": "0", "RABAT3": "0", "ZAVISNI_TROSKOVI": "0", "NABAVNA_VR_BEZ_P": "0", "NABAVNA_VR_SA_P": "0", "RAZLIKA_VREDNOST": "0", "PROC_RAZLIKE_U_CENI": "0", "PLACENI_PDV": "0", "OBRACUNATI_PDV": "0", "PROD_VR_BEZ_P": "0", "PROD_VR_SA_P": "0", "VRED_PO_FAK_DOB": "0", "RAZLIKA_KNJIZENJE": "0", "RABAT_ZBIRNO": "0", "PROD_VR_BEZ_P_SA_RABATOM": "0", "PROD_VR_SA_P_SA_RABATOM": "0", "EFEKAT_PRODAJE": "0", "RABAT4": "0", "RABAT5": "0", "OUT_FAK_V_BEZRAB_SAP": "0", "OUT_FAK_V_BEZRAB_BEZP": "0", "OUT_IZNOS_TROSKA_ZA_OBRAC_PDVA": "0", "OUT_CARINSKA_OSNOVICA": "0", "OUT_CARINSKI_TROSAK": "0"}],
+   "changes": []},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l1", "op": "update", "set": {"ULAZ": "7"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l1", "op": "update", "set": {"PROD_CENA_BEZ_P": "83.325", "PROD_CENA_SA_P": "99.99", "PROD_VRED_BEZ_P": "583.275", "PROD_VRED_SA_P": "699.93", "OBRACUNATI_PDV1": "116.655", "OBRACUNATI_PDV_ZBIRNO": "116.655", "VRED_RAZLIKA_U_CENI": "583.275"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l2", "op": "delete"}]},
+  {"step": 8,
+   "result": [
+    {"KOLICINA": "7", "FAKTURNA_VR_BEZ_P": "0", "FAKTURNA_VR_SA_P": "0", "RABAT1": "0", "RABAT2": "0", "RABAT3": "0", "ZAVISNI_TROSKOVI": "0", "NABAVNA_VR_BEZ_P": "0", "NABAVNA_VR_SA_P": "0", "RAZLIKA_VREDNOST": "583.275", "PROC_RAZLIKE_U_CENI": "0", "PLACENI_PDV": "0", "OBRACUNATI_PDV": "116.655", "PROD_VR_BEZ_P": "583.275", "PROD_VR_SA_P": "699.93", "VRED_PO_FAK_DOB": "0", "RAZLIKA_KNJIZENJE": "583.275", "RABAT_ZBIRNO": "0", "PROD_VR_BEZ_P_SA_RABATOM": "0", "PROD_VR_SA_P_SA_RABATOM": "0", "EFEKAT_PRODAJE": "0", "RABAT4": "0", "RABAT5": "0", "OUT_FAK_V_BEZRAB_SAP": "0", "OUT_FAK_V_BEZRAB_BEZP": "0", "OUT_IZNOS_TROSKA_ZA_OBRAC_PDVA": "0", "OUT_CARINSKA_OSNOVICA": "0", "OUT_CARINSKI_TROSAK": "0"}],
+   "changes": []},
+  {"step": 9,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "update", "set": {"PROD_CENA_BEZ_P": "0", "PROD_CENA_SA_P": "0", "PROSECNA_NAB_CENA_BEZ_P": "0", "PROSECNA_NAB_CENA_SA_P": "0", "PROSECNA_FAK_CENA_BEZ_P": "0", "PROSECNA_FAK_CENA_SA_P": "0", "POSLEDNJA_ULAZNA_MARZA": null, "RASPOLOZIVO": null}}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90029, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l1", "op": "insert", "set": {"ID": "l1", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 1, "ULAZ": "10", "TARIFA_ID": 1, "CENA_FORMIRANA": "002", "ROK_PLACANJA": 0, "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l2", "op": "insert", "set": {"ID": "l2", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 7, "ULAZ": "3", "PROC_RAB1": "5", "TARIFA_ID": 2, "CENA_FORMIRANA": "002", "ROK_PLACANJA": 0, "TARIFA_ULAZ_ID": 2}}]},
+  {"step": 4,
+   "result": [
+    {"KOLICINA": "13", "FAKTURNA_VR_BEZ_P": "0", "FAKTURNA_VR_SA_P": "0", "RABAT1": "0", "RABAT2": "0", "RABAT3": "0", "ZAVISNI_TROSKOVI": "0", "NABAVNA_VR_BEZ_P": "0", "NABAVNA_VR_SA_P": "0", "RAZLIKA_VREDNOST": "0", "PROC_RAZLIKE_U_CENI": "0", "PLACENI_PDV": "0", "OBRACUNATI_PDV": "0", "PROD_VR_BEZ_P": "0", "PROD_VR_SA_P": "0", "VRED_PO_FAK_DOB": "0", "RAZLIKA_KNJIZENJE": "0", "RABAT_ZBIRNO": "0", "PROD_VR_BEZ_P_SA_RABATOM": "0", "PROD_VR_SA_P_SA_RABATOM": "0", "EFEKAT_PRODAJE": "0", "RABAT4": "0", "RABAT5": "0", "OUT_FAK_V_BEZRAB_SAP": "0", "OUT_FAK_V_BEZRAB_BEZP": "0", "OUT_IZNOS_TROSKA_ZA_OBRAC_PDVA": "0", "OUT_CARINSKA_OSNOVICA": "0", "OUT_CARINSKI_TROSAK": "0"}],
+   "changes": []},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l1", "op": "update", "set": {"ULAZ": "7"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l1", "op": "update", "set": {"PROD_CENA_BEZ_P": "83.325", "PROD_CENA_SA_P": "99.99", "PROD_VRED_BEZ_P": "583.275", "PROD_VRED_SA_P": "699.93", "OBRACUNATI_PDV1": "116.655", "OBRACUNATI_PDV_ZBIRNO": "116.655", "VRED_RAZLIKA_U_CENI": "583.275"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~DNEVNIK_PONUDA", "row": "l2", "op": "delete"}]},
+  {"step": 8,
+   "result": [
+    {"KOLICINA": "7", "FAKTURNA_VR_BEZ_P": "0", "FAKTURNA_VR_SA_P": "0", "RABAT1": "0", "RABAT2": "0", "RABAT3": "0", "ZAVISNI_TROSKOVI": "0", "NABAVNA_VR_BEZ_P": "0", "NABAVNA_VR_SA_P": "0", "RAZLIKA_VREDNOST": "583.275", "PROC_RAZLIKE_U_CENI": "0", "PLACENI_PDV": "0", "OBRACUNATI_PDV": "116.655", "PROD_VR_BEZ_P": "583.275", "PROD_VR_SA_P": "699.93", "VRED_PO_FAK_DOB": "0", "RAZLIKA_KNJIZENJE": "583.275", "RABAT_ZBIRNO": "0", "PROD_VR_BEZ_P_SA_RABATOM": "0", "PROD_VR_SA_P_SA_RABATOM": "0", "EFEKAT_PRODAJE": "0", "RABAT4": "0", "RABAT5": "0", "OUT_FAK_V_BEZRAB_SAP": "0", "OUT_FAK_V_BEZRAB_BEZP": "0", "OUT_IZNOS_TROSKA_ZA_OBRAC_PDVA": "0", "OUT_CARINSKA_OSNOVICA": "0", "OUT_CARINSKI_TROSAK": "0"}],
+   "changes": []},
+  {"step": 9,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "stock1", "op": "update", "set": {"PROD_CENA_BEZ_P": "0", "PROD_CENA_SA_P": "0", "PROSECNA_NAB_CENA_BEZ_P": "0", "PROSECNA_NAB_CENA_SA_P": "0", "PROSECNA_FAK_CENA_BEZ_P": "0", "PROSECNA_FAK_CENA_SA_P": "0", "POSLEDNJA_ULAZNA_MARZA": null, "RASPOLOZIVO": null}}]}]
+}

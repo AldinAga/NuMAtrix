@@ -1,0 +1,41 @@
+{
+ "id": "TYP-019",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90019, "BROJ_DOKUMENTA": 2, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "insert", "set": {"ID": "l1", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 1, "TARIFA_ID": 1, "ULAZ": "1", "SERIJSKI_BROJ_ID": 1, "JED_MERE_ID": 2, "NABAVNA_VREDNOST": "120000", "SADASNJA_VREDNOST": "120000"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "update", "set": {"NAB_CENA_BEZ_P": "104166.6667", "NAB_CENA_SA_P": "125000", "NAB_VRED_BEZ_P": "104166.6667", "NAB_VRED_SA_P": "125000", "IZNOS_PROMENE": "5000", "SADASNJA_CENA_BEZ_P": "104166.6667", "SADASNJA_CENA_SA_P": "125000", "SADASNJA_VRED_BEZ_P": "104166.6667", "SADASNJA_VRED_SA_P": "125000", "PLACENI_PDV1": "20833.3333", "PLACENI_PDV_ZBIRNO": "20833.3333", "PROMENA_NABAVNE_VREDNOSTI": "5000", "PROMENA_SADASNJE_VREDNOSTI": "5000", "NOVA_NABAVNA_VREDNOST": "125000", "NOVA_SADASNJA_VREDNOST": "125000"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "update", "set": {"KOLICINA": "1"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "update", "set": {"NAB_CENA_BEZ_P": "600000", "NAB_CENA_SA_P": "720000", "NAB_VRED_BEZ_P": "600000", "NAB_VRED_SA_P": "720000", "SADASNJA_CENA_BEZ_P": "600000", "SADASNJA_CENA_SA_P": "720000", "SADASNJA_VRED_BEZ_P": "600000", "SADASNJA_VRED_SA_P": "720000", "PLACENI_PDV1": "120000", "PLACENI_PDV_ZBIRNO": "120000", "PROCENAT_PROMENE": "5", "PROMENA_NABAVNE_VREDNOSTI": "600000", "PROMENA_SADASNJE_VREDNOSTI": "600000", "NOVA_NABAVNA_VREDNOST": "720000", "NOVA_SADASNJA_VREDNOST": "720000"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "delete"}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90019, "BROJ_DOKUMENTA": 2, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "insert", "set": {"ID": "l1", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 1, "TARIFA_ID": 1, "SERIJSKI_BROJ_ID": 1, "JED_MERE_ID": null, "NABAVNA_VREDNOST": "120000", "SADASNJA_VREDNOST": "120000"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "update", "set": {"NAB_VRED_SA_P": "125000", "IZNOS_PROMENE": "5000", "SADASNJA_CENA_BEZ_P": "104166.6667", "SADASNJA_CENA_SA_P": "125000", "SADASNJA_VRED_SA_P": "125000", "PROMENA_NABAVNE_VREDNOSTI": "5000", "PROMENA_SADASNJE_VREDNOSTI": "5000", "NOVA_NABAVNA_VREDNOST": "125000", "NOVA_SADASNJA_VREDNOST": "125000"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "update", "set": {"KOLICINA": "1"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "update", "set": {"NAB_VRED_SA_P": "720000", "SADASNJA_CENA_BEZ_P": "600000", "SADASNJA_CENA_SA_P": "720000", "SADASNJA_VRED_SA_P": "720000", "PROCENAT_PROMENE": "5", "PROMENA_NABAVNE_VREDNOSTI": "600000", "PROMENA_SADASNJE_VREDNOSTI": "600000", "NOVA_NABAVNA_VREDNOST": "720000", "NOVA_SADASNJA_VREDNOST": "720000"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK_UPOTREBA", "row": "l1", "op": "delete"}]}]
+}

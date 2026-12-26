@@ -1,0 +1,35 @@
+{
+ "id": "PRD-002",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "insert", "set": {"ID": "n3", "ARTIKAL_ID": 1, "MATERIJAL_ID": 2, "KOLICINA": "2", "OD_DATUMA": "2009-01-01", "OBJEKAT_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#23", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#23", "NAZIV_TABELE": "ARTIKAL_NORMATIV_PROIZVODNJA", "IZMENJENI_ID_U_TABELI": "n3", "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}}]},
+  {"step": 2,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "350", "OUT_CENA_GOT_PROIZVODA_SA_P": "420", "OUT_VRSTA_CENE": 1, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []},
+  {"step": 4,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "update", "set": {"KOLICINA": "1"}}]},
+  {"step": 5,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "450", "OUT_CENA_GOT_PROIZVODA_SA_P": "540", "OUT_VRSTA_CENE": 1, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "insert", "set": {"ID": "n3", "ARTIKAL_ID": 1, "MATERIJAL_ID": 2, "KOLICINA": "2", "STVARNA_CENA_BEZ_P": "100", "STVARNA_CENA_SA_P": "120", "NABAVNA_CENA_BEZ_P": "100", "NABAVNA_CENA_SA_P": "120", "PRODAJNA_CENA_BEZ_P": "100", "PRODAJNA_CENA_SA_P": "120", "OD_DATUMA": "2009-01-01", "OBJEKAT_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#23", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#23", "NAZIV_TABELE": "ARTIKAL_NORMATIV_PROIZVODNJA", "IZMENJENI_ID_U_TABELI": "n3", "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}}]},
+  {"step": 2,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "350", "OUT_CENA_GOT_PROIZVODA_SA_P": "420", "OUT_VRSTA_CENE": 1, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []},
+  {"step": 4,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "update", "set": {"KOLICINA": "1", "STVARNA_VRED_BEZ_P": "100", "STVARNA_VRED_SA_P": "120", "NABAVNA_VRED_BEZ_P": "100", "NABAVNA_VRED_SA_P": "120", "PRODAJNA_VRED_BEZ_P": "100", "PRODAJNA_VRED_SA_P": "120"}}]},
+  {"step": 5,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "450", "OUT_CENA_GOT_PROIZVODA_SA_P": "540", "OUT_VRSTA_CENE": 1, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []}]
+}

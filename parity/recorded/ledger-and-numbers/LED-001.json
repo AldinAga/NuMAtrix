@@ -1,0 +1,26 @@
+{
+ "id": "LED-001",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n1", "op": "insert", "set": {"ID": "n1", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 1, "DATUM": "2025-06-15"}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n2", "op": "insert", "set": {"ID": "n2", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 2, "DATUM": "2025-06-15"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n3", "op": "insert", "set": {"ID": "n3", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 1, "DATUM": "2025-06-15", "OBJEKAT_ID": 1}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n4", "op": "insert", "set": {"ID": "n4", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 3, "DATUM": "2025-06-15"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n4", "op": "delete"}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n5", "op": "insert", "set": {"ID": "n5", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 3, "DATUM": "2025-06-15"}}]},
+  {"step": 9,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n6", "op": "insert", "set": {"ID": "n6", "FIN_GRUPA_NALOGA_ID": 2, "BROJ": 1, "DATUM": "2025-06-15"}}]}],
+ "initial": "same as final"
+}

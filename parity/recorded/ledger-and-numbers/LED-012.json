@@ -1,0 +1,29 @@
+{
+ "id": "LED-012",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 5, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "DATUM_DOK_PP": "2025-05-01", "NACIN_PLACANJA_ID": 1, "DATUM_PLACANJA": "2025-05-31", "KURS": "0", "PREFIKS": "", "SUFIKS": "", "ROK_PLACANJA": 21}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_PLACANJA": "2025-05-25", "ROK_PLACANJA": 15}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_PLACANJA": "2025-07-01", "ROK_PLACANJA": 52}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_DOKUMENTA": "2025-05-20", "DATUM_KNJIZENJA": "2025-05-20", "DATUM_PROMETA": "2025-05-20", "DATUM_DOK_PP": "2025-05-20", "DATUM_OTPREMNICE": "2025-05-20", "DATUM_PLACANJA": "2025-05-20", "ROK_PLACANJA": 0}}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 5, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "DATUM_DOK_PP": "2025-05-01", "NACIN_PLACANJA_ID": 1, "DATUM_PLACANJA": "2025-06-09", "KURS": "0", "PREFIKS": "", "SUFIKS": "", "ROK_PLACANJA": 30}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"ROK_PLACANJA": 15}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_PLACANJA": "2025-07-01"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "update", "set": {"DATUM_DOKUMENTA": "2025-05-20"}}]}]
+}

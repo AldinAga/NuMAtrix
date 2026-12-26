@@ -1,0 +1,461 @@
+[
+  {
+    "id": "LIN-001",
+    "title": "Sale with a rebate, prices taken from stock",
+    "rules": ["BR-PRC-058", "BR-PRC-074"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "83.3333", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "PROC_RAB1": "10", "IZLAZ": "7"}],
+      ["check", {"l.PROD_VRED_BEZ_P": "583.3331", "l.VRED_RAB1": "58.3333", "l.PROD_C_BEZRAB_BEZP": "75", "l.PROD_C_BEZRAB_SAP": "90", "l.PROD_V_BEZRAB_BEZP": "525", "l.PROD_V_BEZRAB_SAP": "630", "l.OBRACUNATI_PDV1": "105"}]
+    ]
+  },
+  {
+    "id": "LIN-002",
+    "title": "Two columns in one change: the price wins over the quantity",
+    "rules": ["BR-DOC-002"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["update", "l", {"IZLAZ": "5", "PROD_CENA_SA_P": "90"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "75", "l.PROD_VRED_BEZ_P": "375", "l.PROD_VRED_SA_P": "450", "l.NAB_VRED_BEZ_P": "600", "l.VRED_RAZLIKA_U_CENI": "-225"}]
+    ]
+  },
+  {
+    "id": "LIN-003",
+    "title": "ZATVOREN set together with a quantity stops the calculation once",
+    "rules": ["BR-DOC-003"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "10"}],
+      ["update", "l", {"ZATVOREN": 1, "IZLAZ": "2"}],
+      ["check", {"l.PROD_VRED_BEZ_P": "1000", "l.ZATVOREN": 0}],
+      ["update", "l", {"IZLAZ": "3"}],
+      ["check", {"l.PROD_VRED_BEZ_P": "300"}]
+    ]
+  },
+  {
+    "id": "LIN-004",
+    "title": "Switched off triggers keep old values",
+    "rules": ["BR-DOC-004"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "3"}],
+      ["update", "l", {"ISKLJUCI_SVE_TRIGERE": 1, "IZLAZ": "9"}],
+      ["check", {"l.PROD_VRED_BEZ_P": "300"}]
+    ]
+  },
+  {
+    "id": "LIN-005",
+    "title": "Insert with a quantity leaves rebate and output VAT uncalculated",
+    "rules": ["BR-DOC-005"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "83.3333", "PROD_CENA_SA_P": "100", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["insert", "l", "~DNEVNIK", {"ZAGLAVLJE_ID": "@d", "ARTIKAL_ID": 1, "IZLAZ": "3", "PROC_RAB1": "10"}],
+      ["check", {"l.PROD_VRED_BEZ_P": "249.9999", "l.PROD_VRED_SA_P": "300", "l.PROC_RAB1": "10", "l.VRED_RAB1": "0", "l.PROD_C_BEZRAB_BEZP": "83.3333", "l.OBRACUNATI_PDV1": "0"}],
+      ["update", "l", {"NAPOMENA": "any change"}],
+      ["update", "l", {"IZLAZ": "4"}]
+    ]
+  },
+  {
+    "id": "LIN-006",
+    "title": "Cancelled line gets no opening prices",
+    "rules": ["BR-DOC-005"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["insert", "l", "~DNEVNIK", {"ZAGLAVLJE_ID": "@d", "ARTIKAL_ID": 1, "IZLAZ": "10", "STORNO": 1}],
+      ["check", {"l.PROD_CENA_BEZ_P": "0", "l.PROD_VRED_BEZ_P": "0"}]
+    ]
+  },
+  {
+    "id": "LIN-007",
+    "title": "Customer return: sign of quantity and packages",
+    "rules": ["BR-DOC-006", "BR-DOC-008"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "ARTIKAL_PAKOVANJA", {"ARTIKAL_ID": 1, "U_PAKETU": "6", "U_PALETI": "60", "U_KOMERCIJALNOM_PAKOVANJU": "12"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 4}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "5"}],
+      ["check", {"l.IZLAZ": "-5", "l.PROD_VRED_BEZ_P": "-500", "l.OBRACUNATI_PDV1": "-100"}],
+      ["update", "l", {"KOLICINA_U_PAKETIMA": "2"}],
+      ["check", {"l.IZLAZ": "-12"}],
+      ["update", "l", {"KOLICINA_U_PAKETIMA": "-3"}],
+      ["check", {"l.IZLAZ": "18"}]
+    ]
+  },
+  {
+    "id": "LIN-008",
+    "title": "Packages, pallets and commercial packages",
+    "rules": ["BR-DOC-008"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}],
+      ["insert", null, "ARTIKAL_PAKOVANJA", {"ARTIKAL_ID": 1, "U_PAKETU": "6", "U_PALETI": "60", "U_KOMERCIJALNOM_PAKOVANJU": "12"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "7"}],
+      ["check", {"l.KOLICINA_U_PAKETIMA": "1.1667", "l.KOLICINA_U_PALETAMA": "0.1167", "l.KOLICINA_U_KOM_PAKOVANJIMA": "0.5833"}],
+      ["update", "l", {"KOLICINA_U_PAKETIMA": "2"}],
+      ["check", {"l.IZLAZ": "12"}]
+    ]
+  },
+  {
+    "id": "LIN-009",
+    "title": "Final and initial set calculate document type 56 differently",
+    "rules": ["BR-DOC-007"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 56}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "5"}],
+      ["update", "l", {"PROD_CENA_SA_P": "180"}]
+    ]
+  },
+  {
+    "id": "LIN-010",
+    "title": "Sale entered by value",
+    "rules": ["BR-PRC-051"],
+    "parameters": {"565": 4, "566": 4},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "3", "PROD_VRED_SA_P": "100"}],
+      ["check", {"l.PROD_CENA_SA_P": "33.3333", "l.PROD_VRED_BEZ_P": "83.3333", "l.PROD_CENA_BEZ_P": "27.7778"}],
+      ["update", "l", {"IZLAZ": "7"}],
+      ["update", "l", {"PROD_VRED_BEZ_P": "600"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "85.7143", "l.PROD_VRED_SA_P": "720", "l.PROD_CENA_SA_P": "102.8571"}],
+      ["update", "l", {"PROD_CENA_BEZ_P": "83.3333"}],
+      ["check", {"l.PROD_VRED_BEZ_P": "583.3331", "l.PROD_CENA_SA_P": "100", "l.PROD_VRED_SA_P": "700"}]
+    ]
+  },
+  {
+    "id": "LIN-011",
+    "title": "Four rebates in a row",
+    "rules": ["BR-PRC-052"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "10", "PROC_RAB1": "10", "PROC_RAB2": "5"}],
+      ["check", {"l.VRED_RAB1": "100", "l.VRED_RAB2": "45"}],
+      ["update", "l", {"PROC_RAB4": "10"}],
+      ["update", "l", {"PROC_RAB5": "10"}],
+      ["check", {"l.VRED_RAB4": "85.5", "l.VRED_RAB5": "85.5", "l.PROD_V_BEZRAB_BEZP": "692.55"}]
+    ]
+  },
+  {
+    "id": "LIN-012",
+    "title": "Rebate entered as an amount replaces the first rebate",
+    "rules": ["BR-PRC-053"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "10", "PROC_RAB1": "10"}],
+      ["update", "l", {"VRED_RAB2": "50"}],
+      ["check", {"l.PROC_RAB2": "5.56", "l.PROC_RAB1": "5.56", "l.PROD_C_BEZRAB_BEZP": "94.44", "l.VRED_RAB1": "100"}]
+    ]
+  },
+  {
+    "id": "LIN-013",
+    "title": "Net price from the gross price with a rebate of 7.5 %",
+    "rules": ["BR-PRC-054", "BR-PRC-057"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "7", "PROC_RAB1": "7.5", "PROD_CENA_SA_P": "99.99"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "83.325", "l.PROD_C_BEZRAB_BEZP": "77.0756", "l.PROD_V_BEZRAB_BEZP": "539.5292", "l.PROD_C_BEZRAB_SAP": "92.4907", "l.PROD_V_BEZRAB_SAP": "647.4349", "l.VRED_RAB1": "43.7456", "l.OBRACUNATI_PDV1": "107.9058"}]
+    ]
+  },
+  {
+    "id": "LIN-014",
+    "title": "Second rebate alone is applied twice after a price change",
+    "rules": ["BR-PRC-054"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "10", "PROC_RAB2": "10"}],
+      ["update", "l", {"PROD_CENA_BEZ_P": "110"}],
+      ["check", {"l.PROD_C_BEZRAB_BEZP": "99", "l.PROC_RAB1": "10"}],
+      ["update", "l", {"IZLAZ": "11"}],
+      ["check", {"l.PROD_C_BEZRAB_BEZP": "89.1", "l.PROD_V_BEZRAB_BEZP": "980.1"}]
+    ]
+  },
+  {
+    "id": "LIN-015",
+    "title": "Agreed net price turned into a rebate",
+    "rules": ["BR-PRC-055"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "7", "PROD_C_BEZRAB_SAP": "100"}],
+      ["check", {"l.PROD_C_BEZRAB_BEZP": "83.3333", "l.PROD_V_BEZRAB_BEZP": "583.3331", "l.PROD_V_BEZRAB_SAP": "700", "l.PROC_RAB1": "16.67", "l.VRED_RAB1": "116.69"}],
+      ["update", "l", {"IZLAZ": "8"}],
+      ["check", {"l.PROD_C_BEZRAB_BEZP": "83.33", "l.PROD_C_BEZRAB_SAP": "99.996", "l.PROD_V_BEZRAB_SAP": "799.968"}]
+    ]
+  },
+  {
+    "id": "LIN-016",
+    "title": "Retail kind (7 final, 30 initial) takes the rebate from the price with VAT",
+    "rules": ["BR-PRC-056"],
+    "kinds": {"7": {"TIP_DOKUMENTA": 2}, "30": {"TIP_DOKUMENTA": 2}},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["only", "final", ["doc", "d", {"VRSTA_DOKUMENTA_ID": 7}]],
+      ["only", "initial", ["doc", "d", {"VRSTA_DOKUMENTA_ID": 30}]],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "3", "PROC_RAB1": "7"}],
+      ["check", {"l.VRED_RAB1": "25.2", "l.PROD_C_BEZRAB_BEZP": "93", "l.PROD_C_BEZRAB_SAP": "111.6"}],
+      ["doc", "d2", {"type": 2}],
+      ["line", "m", "d2", {"ARTIKAL_ID": 1, "IZLAZ": "3", "PROC_RAB1": "7"}],
+      ["check", {"m.VRED_RAB1": "21", "m.PROD_C_BEZRAB_BEZP": "93"}]
+    ]
+  },
+  {
+    "id": "LIN-017",
+    "title": "Input VAT from the purchase value rounded to two decimals",
+    "rules": ["BR-PRC-057"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "7", "NAB_CENA_BEZ_P": "61.1111"}],
+      ["check", {"l.NAB_VRED_BEZ_P": "427.7777", "l.PLACENI_PDV1": "85.556"}]
+    ]
+  },
+  {
+    "id": "LIN-018",
+    "title": "Sale in a foreign currency, rate 117.2",
+    "rules": ["BR-PRC-060"],
+    "parameters": {"79": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "KURS": "117.2"}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "IZLAZ": "3"}],
+      ["check", {"l.FAKT_CENA_EURO_BEZ_PDV": "0.8532", "l.FAKT_CENA_EURO_SA_PDV": "1.0239", "l.FAKT_VRED_EURO_BEZ_PDV": "2.5596", "l.FAKT_VRED_EURO_SA_PDV": "3.0717"}],
+      ["update", "l", {"FAKT_CENA_EURO_BEZ_PDV": "1"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "117.2", "l.PROD_CENA_SA_P": "140.64", "l.PROD_VRED_BEZ_P": "351.6"}]
+    ]
+  },
+  {
+    "id": "LIN-019",
+    "title": "Purchase in a foreign currency",
+    "rules": ["BR-PRC-060", "BR-PRC-065", "BR-PRC-073"],
+    "parameters": {"79": 1},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1, "KURS": "117.2"}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "80"}],
+      ["check", {"l.FAKT_CENA_EURO_BEZ_PDV": "0.6826", "l.FAKT_VRED_EURO_BEZ_PDV": "6.8259"}]
+    ]
+  },
+  {
+    "id": "LIN-020",
+    "title": "Purchase price entered with VAT",
+    "rules": ["BR-PRC-061"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "120", "PROD_CENA_SA_P": "144", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_SA_P": "99.99"}],
+      ["check", {"l.FAK_CENA_BEZ_P": "83.325", "l.FAK_VRED_BEZ_P": "833.25", "l.FAK_VRED_SA_P": "999.9", "l.PLACENI_PDV1": "166.65", "l.MARZA": "44.01"}]
+    ]
+  },
+  {
+    "id": "LIN-021",
+    "title": "Purchase rebates, then a rebate amount and a new quantity",
+    "rules": ["BR-PRC-062"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100", "PROC_RAB1": "10", "PROC_RAB2": "5"}],
+      ["check", {"l.VRED_RAB1": "100", "l.VRED_RAB2": "45", "l.NAB_VRED_BEZ_P": "855"}],
+      ["update", "l", {"VRED_RAB1": "50"}],
+      ["check", {"l.PROC_RAB1": "5", "l.PROC_RAB2": "5", "l.VRED_RAB1": "0", "l.VRED_RAB2": "50", "l.NAB_VRED_BEZ_P": "950"}],
+      ["update", "l", {"ULAZ": "11"}],
+      ["check", {"l.VRED_RAB1": "55", "l.VRED_RAB2": "52.25", "l.NAB_VRED_BEZ_P": "992.75"}]
+    ]
+  },
+  {
+    "id": "LIN-022",
+    "title": "Extra cost grows when the quantity is changed back and forth",
+    "rules": ["BR-PRC-063"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100", "PROC_RAB1": "10", "PROC_ZAVISNIH_TROSKOVA": "5"}],
+      ["check", {"l.VRED_ZAVISNIH_TROSKOVA": "45", "l.PROC_ZAVISNIH_TROSKOVA": "5", "l.NAB_VRED_BEZ_P": "945"}],
+      ["update", "l", {"ULAZ": "10.0001"}],
+      ["check", {"l.VRED_ZAVISNIH_TROSKOVA": "50.0005", "l.PROC_ZAVISNIH_TROSKOVA": "5.5556", "l.NAB_VRED_BEZ_P": "950.0095"}],
+      ["update", "l", {"ULAZ": "10"}],
+      ["check", {"l.VRED_ZAVISNIH_TROSKOVA": "55.6", "l.PROC_ZAVISNIH_TROSKOVA": "6.1778", "l.NAB_VRED_BEZ_P": "955.6"}]
+    ]
+  },
+  {
+    "id": "LIN-023",
+    "title": "Margin, selling price and price difference on a purchase",
+    "rules": ["BR-PRC-067"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100", "MARZA": "25"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "125", "l.PROD_CENA_SA_P": "150", "l.VRED_RAZLIKA_U_CENI": "250", "l.OBRACUNATI_PDV1": "250"}],
+      ["update", "l", {"PROD_CENA_SA_P": "149.99"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "124.9917", "l.PROD_VRED_BEZ_P": "1249.917", "l.MARZA": "24.99", "l.OBRACUNATI_PDV1": "249.9834"}],
+      ["update", "l", {"VRED_RAZLIKA_U_CENI": "200"}],
+      ["check", {"l.MARZA": "20", "l.PROD_CENA_BEZ_P": "120", "l.PROD_CENA_SA_P": "144"}]
+    ]
+  },
+  {
+    "id": "LIN-024",
+    "title": "Input VAT from the invoice value after rebates",
+    "rules": ["BR-PRC-069"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "83.3333"}],
+      ["check", {"l.PLACENI_PDV1": "166.6666"}]
+    ]
+  },
+  {
+    "id": "LIN-025",
+    "title": "Stock count priced from both sides",
+    "rules": ["BR-PRC-070"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "120", "PROD_CENA_SA_P": "144", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 10}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "12", "NAB_CENA_BEZ_P": "80", "PROD_CENA_SA_P": "149.99"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "124.9917", "l.PROD_VRED_BEZ_P": "1499.9004", "l.PROD_VRED_SA_P": "1799.88", "l.OBRACUNATI_PDV1": "299.9801", "l.VRED_RAZLIKA_U_CENI": "539.9004"}]
+    ]
+  },
+  {
+    "id": "LIN-026",
+    "title": "Revaluation in module 1, parameter 146 = 0",
+    "rules": ["BR-PRC-071"],
+    "parameters": {"146": 0},
+    "kinds": {"90015": {"TIP_DOKUMENTA": 15, "MODUL_ID": 1}},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"VRSTA_DOKUMENTA_ID": 90015}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "KOLICINA": "10", "PROD_CENA_SA_P": "150"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "125", "l.OBRACUNATI_PDV1": "60", "l.VRED_RAZLIKA_U_CENI": "300", "l.MARZA": "25"}]
+    ]
+  },
+  {
+    "id": "LIN-027",
+    "title": "Revaluation in module 1, parameter 146 = 1",
+    "rules": ["BR-PRC-071"],
+    "parameters": {"146": 1},
+    "kinds": {"90015": {"TIP_DOKUMENTA": 15, "MODUL_ID": 1}},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"VRSTA_DOKUMENTA_ID": 90015}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "KOLICINA": "10", "PROD_CENA_SA_P": "150"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "125", "l.OBRACUNATI_PDV1": "50", "l.VRED_RAZLIKA_U_CENI": "300", "l.MARZA": "25"}]
+    ]
+  },
+  {
+    "id": "LIN-028",
+    "title": "Revaluation in module 2, parameter 146 = 0",
+    "rules": ["BR-PRC-071"],
+    "parameters": {"146": 0},
+    "kinds": {"90015": {"TIP_DOKUMENTA": 15, "MODUL_ID": 2}},
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"VRSTA_DOKUMENTA_ID": 90015}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "KOLICINA": "10", "PROD_CENA_SA_P": "150"}],
+      ["check", {"l.PROD_CENA_BEZ_P": "125", "l.OBRACUNATI_PDV1": "50", "l.VRED_RAZLIKA_U_CENI": "250", "l.MARZA": "25"}]
+    ]
+  },
+  {
+    "id": "LIN-029",
+    "title": "Customs base, customs percentage and a manual base",
+    "rules": ["BR-PRC-064"],
+    "note": "The supplier is foreign and also marked as a VAT payer. Without that mark ACIS puts no input VAT on the line.",
+    "parameters": {"491": 0},
+    "setup": [
+      ["insert", "supplier", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "NE_PLACA_PDV": 0, "U_PDVU": 1, "STRANI": 1}],
+      ["insert", null, "CARINSKA_STOPA", {"ID": 1, "SIFRA": "C1", "OD_DATUMA": "2025-01-01", "DO_DATUMA": "2999-12-31", "STOPA1": "10", "STOPA2": 0, "STOPA3": 0}],
+      ["insert", null, "ARTIKAL_CARINSKA_STOPA", {"ARTIKAL_ID": 1, "CARINSKA_STOPA_ID": 1, "OD_DATUMA": "2025-01-01", "DO_DATUMA": "2999-12-31"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 1, "POSLOVNI_PARTNER_ID": 5}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "FAK_CENA_BEZ_P": "100"}],
+      ["check", {"l.CARINSKA_OSNOVICA": "1000", "l.CARINSKI_TROSAK": "100", "l.PLACENI_PDV1": "220", "l.NAB_VRED_BEZ_P": "1100"}],
+      ["update", "l", {"PROC_CARINSKOG_TROSKA": "5"}],
+      ["check", {"l.CARINSKA_OSNOVICA": "1050", "l.CARINSKI_TROSAK": "105", "l.PLACENI_PDV1": "231", "l.NAB_VRED_BEZ_P": "1105"}],
+      ["update", "l", {"PROC_CARINSKOG_TROSKA": "0"}],
+      ["check", {"l.CARINSKA_OSNOVICA": "1105", "l.CARINSKI_TROSAK": "110.5", "l.NAB_VRED_BEZ_P": "1110.5"}],
+      ["update", "l", {"CARINSKA_OSNOVICA": "1100"}],
+      ["check", {"l.CARINSKI_TROSAK": "110", "l.PLACENI_PDV1": "242", "l.NAB_VRED_BEZ_P": "1110"}]
+    ]
+  },
+  {
+    "id": "LIN-030",
+    "title": "Purchase price entered on an internal receipt",
+    "rules": ["BR-PRC-068"],
+    "setup": [
+      ["price", 1, {"PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROSECNA_NAB_CENA_BEZ_P": "60", "PROSECNA_NAB_CENA_SA_P": "72", "PROSECNA_FAK_CENA_BEZ_P": "58", "PROSECNA_FAK_CENA_SA_P": "69.6"}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 5, "INTERNI_DOK": 1}],
+      ["line", "l", "d", {"ARTIKAL_ID": 1, "ULAZ": "10", "PROD_CENA_BEZ_P": "120", "NAB_CENA_BEZ_P": "90"}],
+      ["check", {"l.NAB_VRED_BEZ_P": "900", "l.NAB_VRED_SA_P": "1080", "l.VRED_RAZLIKA_U_CENI": "300", "l.MARZA": "33.33"}],
+      ["update", "l", {"NAB_VRED_SA_P": "1000"}],
+      ["check", {"l.NAB_CENA_BEZ_P": "83.3333", "l.NAB_VRED_BEZ_P": "833.333", "l.MARZA": "44"}]
+    ]
+  }
+]

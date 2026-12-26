@@ -1,0 +1,11 @@
+{
+ "id": "LIN-006",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "10", "TARIFA_ID": 1, "STORNO": 1, "TARIFA_ULAZ_ID": 1}}]}],
+ "initial": "same as final"
+}

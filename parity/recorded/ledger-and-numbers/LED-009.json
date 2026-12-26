@@ -1,0 +1,8 @@
+{
+ "id": "LED-009",
+ "final": [
+  {"step": 1,
+   "error": {"sqlcode": -802, "gdscode": 335544321},
+   "changes": []}],
+ "initial": "same as final"
+}

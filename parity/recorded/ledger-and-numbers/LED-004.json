@@ -1,0 +1,20 @@
+{
+ "id": "LED-004",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "insert", "set": {"ID": "n", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 1, "DATUM": "2025-06-15", "ZAKLJUCAN": 1, "ZATVOREN": 1, "PROKNJIZEN": 1}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s1", "op": "insert", "set": {"ID": "s1", "FIN_NALOG_ID": "n", "DATUM": "2025-06-15", "KONTO_ID": 1, "DUGUJE": "10", "ZAKUP_MESTO_ID": null}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s1", "op": "update", "set": {"DUGUJE": "11"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "update", "set": {"BROJ": 99, "DATUM": "2025-06-16"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~FIN_NALOG_DNEVNIK", "row": "s2", "op": "insert", "set": {"ID": "s2", "FIN_NALOG_ID": "n", "DATUM": "2010-01-01", "KONTO_ID": 1, "DUGUJE": "5", "ZAKUP_MESTO_ID": null}}]}],
+ "initial": "same as final"
+}

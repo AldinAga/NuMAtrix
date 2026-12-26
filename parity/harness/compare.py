@@ -1,0 +1,162 @@
+"""Compare two sets of recordings row by row, the way a stock or ledger check would.
+
+Both sides use the format of store.py. A new system does not have to repeat the changes
+ACIS made; it may give the full rows after a step under "state" instead of "changes".
+Numbers are compared as numbers, and every difference must be explained in
+differences.json before the result counts as accepted.
+"""
+import decimal
+import json
+from pathlib import Path
+
+from . import runner, store
+
+SCOPE = store.HERE / "scope.json"
+DIFFERENCES = store.HERE / "differences.json"
+REQUIRED = ("id", "cases", "table", "column", "values", "reason", "approved_by", "approved_on")
+MISSING = "<no row>"
+
+
+class BadRegister(Exception):
+    """differences.json holds an entry that explains nothing or that nobody approved."""
+
+
+def load_scope(path: Path = SCOPE) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_register(path: Path, scope: dict) -> list[dict]:
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    seen = set()
+    for entry in entries:
+        absent = [field for field in REQUIRED if not entry.get(field)]
+        if absent:
+            raise BadRegister(f"{entry.get('id', '?')}: missing {', '.join(absent)}")
+        if entry["id"] in seen:
+            raise BadRegister(f"{entry['id']}: used twice")
+        seen.add(entry["id"])
+        if entry["cases"] == "*" or "*" in entry["cases"]:
+            raise BadRegister(f"{entry['id']}: name the cases one by one")
+        if entry["table"] in scope["financial"] and not entry.get("accountant"):
+            raise BadRegister(f"{entry['id']}: {entry['table']} is financial, the accountant must be named")
+    return entries
+
+
+def states(steps: list[dict], defaults: dict):
+    """Yield (step number, rows after the step, result, error); rows are (table, row) -> columns."""
+    rows = {}
+    for step in steps:
+        if "state" in step:
+            rows = {(r["table"], r["row"]): dict(r["set"]) for r in step["state"]}
+        for change in step.get("changes", []):
+            key = change["table"], change["row"]
+            if change["op"] == "delete":
+                rows.pop(key, None)
+            elif change["op"] == "insert":
+                rows[key] = {**defaults.get(change["table"], {}), **change["set"]}
+            else:
+                # a row that existed before the case: only its changed columns are known
+                rows.setdefault(key, {}).update(change["set"])
+        yield step["step"], {k: dict(v) for k, v in rows.items()}, step.get("result", []), step.get("error")
+
+
+def compare(left: tuple, right: tuple, scope: dict | None) -> list[dict]:
+    """Differences between (recordings, defaults) pairs. Without a scope every column counts."""
+    found = []
+    for number in sorted(set(left[0]) | set(right[0])):
+        for which in runner.SETS:
+            sides = [store.steps_of(side[0].get(number, {}), which) for side in (left, right)]
+            if sides == [None, None]:
+                continue
+            if None in sides:
+                found.append(_entry(number, which, 0, "", "", "", *("recorded" if s else "not recorded" for s in sides)))
+                continue
+            found += _compare_set(number, which, sides, [_defaults(s[1], which) for s in (left, right)], scope)
+    return found
+
+
+def _defaults(defaults: dict, which: str) -> dict:
+    return defaults["final"] if which == "final" else {**defaults["final"], **defaults["initial"]}
+
+
+def _entry(case, which, step, table, row, column, left, right) -> dict:
+    return {"case": case, "set": which, "step": step, "table": table, "row": row, "column": column,
+            "left": left, "right": right}
+
+
+def _compare_set(number, which, sides, defaults, scope):
+    left, right = ({step: rest for step, *rest in states(s, d)} for s, d in zip(sides, defaults))
+    found, reported = [], set()
+    for step in sorted(set(left) | set(right)):
+        if step not in left or step not in right:
+            found.append(_entry(number, which, step, "", "", "", *("step" if step in s else "no step"
+                                                                    for s in (left, right))))
+            continue
+        (rows, result, error), (rows2, result2, error2) = left[step], right[step]
+        # The engine code of an error is an ACIS detail; that the step was refused is not.
+        if (error is None) != (error2 is None):
+            found.append(_entry(number, which, step, "", "", "refused", error is not None, error2 is not None))
+        for key in sorted(set(rows) | set(rows2)):
+            table, row = key
+            if scope and table not in scope["tables"]:
+                continue
+            for column, a, b in _columns(rows.get(key), rows2.get(key), scope):
+                mark = key, column, str(a), str(b)
+                if mark not in reported:  # a difference that stays is reported where it starts
+                    reported.add(mark)
+                    found.append(_entry(number, which, step, table, row, column, a, b))
+        found += _compare_results(number, which, step, result, result2, scope)
+    return found
+
+
+def _columns(a: dict | None, b: dict | None, scope: dict | None):
+    if a is None or b is None:
+        yield "", *("row" if side is not None else MISSING for side in (a, b))
+        return
+    for column in sorted(set(a) | set(b)):
+        if scope and column in scope["technical_columns"]:
+            continue
+        x, y = a.get(column), b.get(column)
+        if not equal(x, y, scope):
+            yield column, x, y
+
+
+def _compare_results(number, which, step, result, result2, scope):
+    if len(result) != len(result2):
+        yield _entry(number, which, step, "result", "", "", f"{len(result)} rows", f"{len(result2)} rows")
+        return
+    for position, (a, b) in enumerate(zip(result, result2), 1):
+        for column, x, y in _columns(a, b, scope):
+            yield _entry(number, which, step, "result", f"row {position}", column, x, y)
+
+
+def equal(x, y, scope: dict | None) -> bool:
+    if scope and scope["null_equals_zero"] and None in (x, y):
+        other = y if x is None else x
+        if other in (None, ""):
+            return True
+        try:
+            return decimal.Decimal(str(other)) == 0
+        except decimal.InvalidOperation:
+            return False
+    return runner.same(x, y)
+
+
+def explain(found: list[dict], register: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
+    """Split differences into (explained, open) and name the register entries nobody needed.
+
+    An entry covers only the value pairs it lists, so a later change of the same column is
+    a new difference.
+    """
+    explained, still_open, used = [], [], set()
+    for difference in found:
+        entry = next((e for e in register if difference["case"] in e["cases"]
+                      and e["table"] == difference["table"] and e["column"] == difference["column"]
+                      and any(runner.same(difference["left"], a) and runner.same(difference["right"], b)
+                              for a, b in e["values"])), None)
+        if entry:
+            used.add(entry["id"])
+            explained.append({**difference, "difference": entry["id"]})
+        else:
+            still_open.append(difference)
+    return explained, still_open, [e["id"] for e in register if e["id"] not in used]

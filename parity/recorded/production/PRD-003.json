@@ -1,0 +1,25 @@
+{
+ "id": "PRD-003",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "insert", "set": {"ID": "n3", "ARTIKAL_ID": 4, "MATERIJAL_ID": 2, "KOLICINA": "2", "STVARNA_CENA_BEZ_P": "100", "STVARNA_CENA_SA_P": "120", "OD_DATUMA": "2009-01-01", "OBJEKAT_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#21", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#21", "NAZIV_TABELE": "ARTIKAL_NORMATIV_PROIZVODNJA", "IZMENJENI_ID_U_TABELI": "n3", "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "other~TRENUTNO_STANJE", "row": "stk", "op": "update", "set": {"PROSECNA_NAB_CENA_BEZ_P": "200"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "update", "set": {"KOLICINA": "3", "STVARNA_VRED_BEZ_P": "300", "STVARNA_VRED_SA_P": "360"}}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "insert", "set": {"ID": "n3", "ARTIKAL_ID": 4, "MATERIJAL_ID": 2, "KOLICINA": "2", "STVARNA_CENA_BEZ_P": "100", "STVARNA_CENA_SA_P": "120", "OD_DATUMA": "2009-01-01", "OBJEKAT_ID": 1}},
+    {"table": "SINHRONIZACIJA_IZMENE", "row": "SINHRONIZACIJA_IZMENE#21", "op": "insert", "set": {"ID": "SINHRONIZACIJA_IZMENE#21", "NAZIV_TABELE": "ARTIKAL_NORMATIV_PROIZVODNJA", "IZMENJENI_ID_U_TABELI": "n3", "OPIS_IZMENE": "IZMENJEN_PODATAK", "KORISNIK_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~TRENUTNO_STANJE", "row": "stk", "op": "update", "set": {"PROSECNA_NAB_CENA_BEZ_P": "200"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "ARTIKAL_NORMATIV_PROIZVODNJA", "row": "n3", "op": "update", "set": {"KOLICINA": "3", "STVARNA_VRED_BEZ_P": "300", "STVARNA_VRED_SA_P": "360"}}]}]
+}

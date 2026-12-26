@@ -1,0 +1,16 @@
+{
+ "id": "PAY-001",
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "insert", "set": {"ID": "p", "RADNIK_ID": "w", "ZARADA_VRSTA_ID": 1, "IZNOS_UKUPNO": "120000", "SATI_UKUPNO": "120", "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": "160"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "q", "op": "insert", "set": {"ID": "q", "RADNIK_ID": "w", "ZARADA_VRSTA_ID": 90, "IZNOS_UKUPNO": "104000", "SATI_UKUPNO": "160", "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": "160"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"IZNOS_UKUPNO": "80000", "SATI_UKUPNO": "80"}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"SATI_UKUPNO": "0"}}]}]
+}

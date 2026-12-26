@@ -1,0 +1,10 @@
+{
+ "id": "PAY-004",
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "insert", "set": {"ID": "p", "RADNIK_ID": "w", "ZARADA_VRSTA_ID": 26, "IZNOS_UKUPNO": "100000", "IZNOS_ZA_SAT": "1000", "SATI_UKUPNO": "160", "OD_DATUMA": "2025-06-01", "DO_DATUMA": "2025-06-30", "SATI_U_MESECU": "160"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~RADNIK_ZARADA", "row": "p", "op": "update", "set": {"IZNOS_UKUPNO": "80000", "SATI_UKUPNO": "80"}}]}]
+}

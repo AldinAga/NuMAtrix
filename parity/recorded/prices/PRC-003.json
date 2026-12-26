@@ -1,0 +1,17 @@
+{
+ "id": "PRC-003",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "5", "FAK_CENA_BEZ_P": "58", "FAK_CENA_SA_P": "69.6", "FAK_VRED_BEZ_P": "290", "FAK_VRED_SA_P": "348", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "72", "NAB_VRED_BEZ_P": "300", "NAB_VRED_SA_P": "360", "PROD_CENA_BEZ_P": "90", "PROD_CENA_SA_P": "108", "PROD_VRED_BEZ_P": "450", "PROD_VRED_SA_P": "540", "TARIFA_ID": 1, "PLACENI_PDV1": "60", "PLACENI_PDV_ZBIRNO": "60", "OBRACUNATI_PDV1": "90", "OBRACUNATI_PDV_ZBIRNO": "90", "CENA_FORMIRANA": "Akcija PP-ART_1000", "VRED_RAZLIKA_U_CENI": "150", "FAK_C_BEZRAB_BEZP": "58", "FAK_C_BEZRAB_SAP": "69.6", "PROD_C_BEZRAB_BEZP": "90", "PROD_C_BEZRAB_SAP": "108", "PROD_V_BEZRAB_BEZP": "450", "PROD_V_BEZRAB_SAP": "540", "TARIFA_ULAZ_ID": 1}}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "5", "FAK_CENA_BEZ_P": "58", "FAK_CENA_SA_P": "69.6", "FAK_VRED_BEZ_P": "290", "FAK_VRED_SA_P": "348", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "72", "NAB_VRED_BEZ_P": "300", "NAB_VRED_SA_P": "360", "PROD_CENA_BEZ_P": "90", "PROD_CENA_SA_P": "108", "PROD_VRED_BEZ_P": "450", "PROD_VRED_SA_P": "540", "TARIFA_ID": 1, "PLACENI_PDV1": "60", "PLACENI_PDV_ZBIRNO": "60", "OBRACUNATI_PDV1": "90", "OBRACUNATI_PDV_ZBIRNO": "90", "CENA_FORMIRANA": "Akcija.PP-ART_1000", "VRED_RAZLIKA_U_CENI": "150", "FAK_C_BEZRAB_BEZP": "58", "FAK_C_BEZRAB_SAP": "69.6", "PROD_C_BEZRAB_BEZP": "90", "PROD_C_BEZRAB_SAP": "108", "PROD_V_BEZRAB_BEZP": "450", "PROD_V_BEZRAB_SAP": "540", "TARIFA_ULAZ_ID": 1}}]}]
+}

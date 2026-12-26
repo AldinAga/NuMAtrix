@@ -1,0 +1,259 @@
+[
+  {
+    "id": "LED-001",
+    "title": "Voucher numbering by group and site, number reused after deletion",
+    "rules": ["BR-FIN-100"],
+    "setup": [
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 1, "OZNAKA": 1, "NAZIV": "GROUP 1"}],
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 2, "OZNAKA": 2, "NAZIV": "GROUP 2"}],
+      ["insert", null, "VRSTA_KONTO_NAD", {"ID": 1, "NAZIV": "KIND"}],
+      ["insert", null, "KONTO_NAD", {"ID": 1, "OZNAKA": "204", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 2, "OZNAKA": "604", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 3, "OZNAKA": "470", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 1, "OZNAKA": "2040", "NAZIV": "ACCOUNT 2040", "KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 2, "OZNAKA": "6040", "NAZIV": "ACCOUNT 6040", "KONTO_NAD_ID": 2}],
+      ["insert", null, "KONTO", {"ID": 3, "OZNAKA": "4700", "NAZIV": "ACCOUNT 4700", "KONTO_NAD_ID": 3}]
+    ],
+    "steps": [
+      ["insert", "n1", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15"}],
+      ["insert", "n2", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15"}],
+      ["insert", "n3", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15", "OBJEKAT_ID": 1}],
+      ["insert", "n4", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15"}],
+      ["check", {"n1.BROJ": 1, "n2.BROJ": 2, "n3.BROJ": 1, "n4.BROJ": 3}],
+      ["delete", "n4"],
+      ["insert", "n5", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15"}],
+      ["check", {"n5.BROJ": 3}],
+      ["insert", "n6", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 2, "DATUM": "2025-06-15"}],
+      ["check", {"n6.BROJ": 1}]
+    ]
+  },
+  {
+    "id": "LED-002",
+    "title": "Initial voucher creates the final voucher, parameter 145",
+    "rules": ["BR-FIN-101"],
+    "parameters": {"145": 1},
+    "setup": [
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 1, "OZNAKA": 1, "NAZIV": "GROUP 1"}],
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 2, "OZNAKA": 2, "NAZIV": "GROUP 2"}],
+      ["insert", null, "VRSTA_KONTO_NAD", {"ID": 1, "NAZIV": "KIND"}],
+      ["insert", null, "KONTO_NAD", {"ID": 1, "OZNAKA": "204", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 2, "OZNAKA": "604", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 3, "OZNAKA": "470", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 1, "OZNAKA": "2040", "NAZIV": "ACCOUNT 2040", "KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 2, "OZNAKA": "6040", "NAZIV": "ACCOUNT 6040", "KONTO_NAD_ID": 2}],
+      ["insert", null, "KONTO", {"ID": 3, "OZNAKA": "4700", "NAZIV": "ACCOUNT 4700", "KONTO_NAD_ID": 3}]
+    ],
+    "steps": [
+      ["insert", "n", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15", "BROJ": 10, "OBJEKAT_ID": 1}],
+      ["update", "n", {"DATUM": "2025-06-20", "NAPOMENA": "changed"}],
+      ["update", "n", {"BROJ": 11}],
+      ["delete", "n"]
+    ]
+  },
+  {
+    "id": "LED-003",
+    "title": "Balanced invoice voucher, then an unbalanced change is accepted",
+    "rules": ["BR-FIN-102"],
+    "setup": [
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 1, "OZNAKA": 1, "NAZIV": "GROUP 1"}],
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 2, "OZNAKA": 2, "NAZIV": "GROUP 2"}],
+      ["insert", null, "VRSTA_KONTO_NAD", {"ID": 1, "NAZIV": "KIND"}],
+      ["insert", null, "KONTO_NAD", {"ID": 1, "OZNAKA": "204", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 2, "OZNAKA": "604", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 3, "OZNAKA": "470", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 1, "OZNAKA": "2040", "NAZIV": "ACCOUNT 2040", "KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 2, "OZNAKA": "6040", "NAZIV": "ACCOUNT 6040", "KONTO_NAD_ID": 2}],
+      ["insert", null, "KONTO", {"ID": 3, "OZNAKA": "4700", "NAZIV": "ACCOUNT 4700", "KONTO_NAD_ID": 3}]
+    ],
+    "steps": [
+      ["insert", "n", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15"}],
+      ["insert", "s1", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 1, "DATUM": "2025-06-15", "DUGUJE": "1200", "POTRAZUJE": "0"}],
+      ["insert", "s2", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 2, "DATUM": "2025-06-15", "DUGUJE": "0", "POTRAZUJE": "1000"}],
+      ["insert", "s3", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 3, "DATUM": "2025-06-15", "DUGUJE": "0", "POTRAZUJE": "200"}],
+      ["read", "P_IZRACUNAJ_UK_VREDNOSTI_NAL", null, ["@n", "$rm"]],
+      ["update", "s3", {"POTRAZUJE": "199.99"}],
+      ["read", "P_IZRACUNAJ_UK_VREDNOSTI_NAL", null, ["@n", "$rm"]],
+      ["only", "final", ["read", "ERR_NEZATVORENI_NALOZI_KON"]],
+      ["only", "initial", ["read", "ERR_NEZATVORENI_NALOZI"]],
+      ["delete", "s3"],
+      ["read", "P_IZRACUNAJ_UK_VREDNOSTI_NAL", null, ["@n", "$rm"]]
+    ]
+  },
+  {
+    "id": "LED-004",
+    "title": "Locked voucher can still be changed",
+    "rules": ["BR-FIN-103"],
+    "setup": [
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 1, "OZNAKA": 1, "NAZIV": "GROUP 1"}],
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 2, "OZNAKA": 2, "NAZIV": "GROUP 2"}],
+      ["insert", null, "VRSTA_KONTO_NAD", {"ID": 1, "NAZIV": "KIND"}],
+      ["insert", null, "KONTO_NAD", {"ID": 1, "OZNAKA": "204", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 2, "OZNAKA": "604", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 3, "OZNAKA": "470", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 1, "OZNAKA": "2040", "NAZIV": "ACCOUNT 2040", "KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 2, "OZNAKA": "6040", "NAZIV": "ACCOUNT 6040", "KONTO_NAD_ID": 2}],
+      ["insert", null, "KONTO", {"ID": 3, "OZNAKA": "4700", "NAZIV": "ACCOUNT 4700", "KONTO_NAD_ID": 3}]
+    ],
+    "steps": [
+      ["insert", "n", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15", "ZAKLJUCAN": 1, "PROKNJIZEN": 1, "ZATVOREN": 1}],
+      ["insert", "s1", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 1, "DATUM": "2025-06-15", "DUGUJE": "10", "POTRAZUJE": "0"}],
+      ["update", "s1", {"DUGUJE": "11"}],
+      ["update", "n", {"DATUM": "2025-06-16", "BROJ": 99}],
+      ["insert", "s2", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 1, "DATUM": "2010-01-01", "DUGUJE": "5", "POTRAZUJE": "0"}]
+    ]
+  },
+  {
+    "id": "LED-005",
+    "title": "Deleting a posted document leaves its voucher lines",
+    "rules": ["BR-FIN-111"],
+    "setup": [
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 1, "OZNAKA": 1, "NAZIV": "GROUP 1"}],
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 2, "OZNAKA": 2, "NAZIV": "GROUP 2"}],
+      ["insert", null, "VRSTA_KONTO_NAD", {"ID": 1, "NAZIV": "KIND"}],
+      ["insert", null, "KONTO_NAD", {"ID": 1, "OZNAKA": "204", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 2, "OZNAKA": "604", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 3, "OZNAKA": "470", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 1, "OZNAKA": "2040", "NAZIV": "ACCOUNT 2040", "KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 2, "OZNAKA": "6040", "NAZIV": "ACCOUNT 6040", "KONTO_NAD_ID": 2}],
+      ["insert", null, "KONTO", {"ID": 3, "OZNAKA": "4700", "NAZIV": "ACCOUNT 4700", "KONTO_NAD_ID": 3}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "PROKNJIZEN": 1}],
+      ["insert", "n", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15"}],
+      ["insert", "s1", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 1, "DATUM": "2025-06-15", "DUGUJE": "10", "POTRAZUJE": "0", "ZAGLAVLJE_ID": "@d"}],
+      ["insert", "s2", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 2, "DATUM": "2025-06-15", "DUGUJE": "0", "POTRAZUJE": "10", "ZAGLAVLJE_ID": "@d"}],
+      ["delete", "d"],
+      ["check", {"count ~FIN_NALOG_DNEVNIK[FIN_NALOG_ID=@n]": 2}]
+    ]
+  },
+  {
+    "id": "LED-006",
+    "title": "Payment linked to an invoice line does not close it",
+    "rules": ["BR-FIN-200"],
+    "setup": [
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 1, "OZNAKA": 1, "NAZIV": "GROUP 1"}],
+      ["insert", null, "FIN_NALOG_GRUPA", {"ID": 2, "OZNAKA": 2, "NAZIV": "GROUP 2"}],
+      ["insert", null, "VRSTA_KONTO_NAD", {"ID": 1, "NAZIV": "KIND"}],
+      ["insert", null, "KONTO_NAD", {"ID": 1, "OZNAKA": "204", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 2, "OZNAKA": "604", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO_NAD", {"ID": 3, "OZNAKA": "470", "VRSTA_KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 1, "OZNAKA": "2040", "NAZIV": "ACCOUNT 2040", "KONTO_NAD_ID": 1}],
+      ["insert", null, "KONTO", {"ID": 2, "OZNAKA": "6040", "NAZIV": "ACCOUNT 6040", "KONTO_NAD_ID": 2}],
+      ["insert", null, "KONTO", {"ID": 3, "OZNAKA": "4700", "NAZIV": "ACCOUNT 4700", "KONTO_NAD_ID": 3}]
+    ],
+    "steps": [
+      ["insert", "n", "~FIN_NALOG", {"FIN_GRUPA_NALOGA_ID": 1, "DATUM": "2025-06-15"}],
+      ["insert", "s1", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 1, "DATUM": "2025-06-15", "DUGUJE": "1200", "POTRAZUJE": "0"}],
+      ["insert", "s2", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 1, "DATUM": "2025-06-15", "DUGUJE": "0", "POTRAZUJE": "500", "ID_REDA_ZA_ZATVARANJE": "@s1", "IZNOS_ZATVOREN": "500"}],
+      ["insert", "s3", "~FIN_NALOG_DNEVNIK", {"FIN_NALOG_ID": "@n", "KONTO_ID": 1, "DATUM": "2025-06-15", "DUGUJE": "0", "POTRAZUJE": "900", "ID_REDA_ZA_ZATVARANJE": "@s1", "IZNOS_ZATVOREN": "900"}],
+      ["check", {"s1.IZNOS_ZATVOREN": "0", "s1.IZNOS_PREOSTALO": "0", "s1.ZATVOREN": 0}]
+    ]
+  },
+  {
+    "id": "LED-007",
+    "title": "Document numbers per site, for cash and with a parameter",
+    "rules": ["BR-DOC-001"],
+    "steps": [
+      ["doc", "d1", {"type": 2, "OBJEKAT_ID": 1}],
+      ["doc", "d2", {"type": 2}],
+      ["doc", "d3", {"type": 2, "OBJEKAT_ID": 2}],
+      ["doc", "d4", {"type": 6}],
+      ["check", {"d1.BROJ_DOKUMENTA": 1, "d2.BROJ_DOKUMENTA": 2, "d3.BROJ_DOKUMENTA": 1, "d4.BROJ_DOKUMENTA": 1}],
+      ["delete", "d2"],
+      ["doc", "d5", {"type": 2}],
+      ["check", {"d5.BROJ_DOKUMENTA": 2}],
+      ["doc", "d6", {"type": 2, "DATUM_DOKUMENTA": "2026-01-02"}],
+      ["check", {"d6.BROJ_DOKUMENTA": 3}]
+    ]
+  },
+  {
+    "id": "LED-008",
+    "title": "Company-wide numbers and separate cash numbers",
+    "rules": ["BR-DOC-001"],
+    "kinds": {"90002": {"NOMENKLATURA_NA_NIVOU_FIRME": 1, "NOMENKLATURA_ZA_KES_PLACANJE": 1}},
+    "steps": [
+      ["doc", "d1", {"type": 2}],
+      ["doc", "d2", {"type": 2, "OBJEKAT_ID": 2}],
+      ["check", {"d2.BROJ_DOKUMENTA": 2}],
+      ["doc", "d3", {"type": 2, "NACIN_PLACANJA_ID": 2}]
+    ]
+  },
+  {
+    "id": "LED-009",
+    "title": "Daily numbering overflows",
+    "rules": ["BR-DOC-001"],
+    "kinds": {"90002": {"NOMENKLATURA_NA_NIVOU_DANA": 1}},
+    "steps": [
+      ["fails", ["doc", "d1", {"type": 2}]]
+    ]
+  },
+  {
+    "id": "LED-010",
+    "title": "Exchange rate look-up",
+    "rules": ["BR-FIN-207"],
+    "setup": [
+      ["insert", null, "KURS", {"ID": 1, "DATUM": "2025-05-08", "KUPOVNI": "116.8", "PRODAJNI": "117.6", "SREDNJI": "117.2"}],
+      ["insert", null, "KURS", {"ID": 2, "DATUM": "2025-05-12", "KUPOVNI": "117", "PRODAJNI": "118", "SREDNJI": "117.5"}]
+    ],
+    "steps": [
+      ["read", "P_PRONADJI_KURS", null, ["2025-05-10", 1, 0]],
+      ["check", {"result.OUT_KURS": "116.8"}],
+      ["read", "P_PRONADJI_KURS", null, ["2025-05-10", 2, 0]],
+      ["check", {"result.OUT_KURS": "117.6"}],
+      ["read", "P_PRONADJI_KURS", null, ["2025-05-10", 3, 0]],
+      ["check", {"result.OUT_KURS": "117.2"}],
+      ["read", "P_PRONADJI_KURS", null, ["2025-12-31", 3, 0]],
+      ["check", {"result.OUT_KURS": "117.5"}],
+      ["read", "P_PRONADJI_KURS", null, ["2025-05-01", 3, 0]]
+    ]
+  },
+  {
+    "id": "LED-011",
+    "title": "Exchange rates of documents replaced over a period",
+    "rules": ["BR-FIN-208"],
+    "setup": [
+      ["insert", null, "KURS", {"ID": 1, "DATUM": "2025-05-08", "KUPOVNI": "116.8", "PRODAJNI": "117.6", "SREDNJI": "117.2"}],
+      ["insert", null, "KURS", {"ID": 2, "DATUM": "2025-05-12", "KUPOVNI": "117", "PRODAJNI": "118", "SREDNJI": "117.5"}]
+    ],
+    "steps": [
+      ["doc", "d0", {"type": 2, "DATUM_DOKUMENTA": "2025-05-10", "KURS": "110"}],
+      ["doc", "d1", {"type": 2, "DATUM_DOKUMENTA": "2025-05-10", "KURS": "114.3"}],
+      ["doc", "d2", {"type": 2, "DATUM_DOKUMENTA": "2025-05-10", "KURS": null}],
+      ["doc", "d3", {"type": 2, "DATUM_DOKUMENTA": "2025-05-10", "KURS": 0}],
+      ["call", "P_PREUREDI_KURS", [3, "$rm", "5", "2025-05-01", "2025-05-31"]],
+      ["check", {"d0.KURS": "117.2", "d1.KURS": "114.3", "d2.KURS": null, "d3.KURS": "117.2"}],
+      ["call", "P_PREUREDI_KURS", [3, "$rm", 0, "2025-05-01", "2025-05-31"]],
+      ["check", {"d2.KURS": "117.2"}]
+    ]
+  },
+  {
+    "id": "LED-012",
+    "title": "Due date and payment term differ between the sets",
+    "rules": ["BR-FIN-201"],
+    "setup": [
+      ["insert", "cust", "POSLOVNI_PARTNER", {"ID": 5, "NAZIV": "PARTNER 5", "KUPAC_ROK_PLACANJA": 30}]
+    ],
+    "steps": [
+      ["doc", "d", {"type": 2, "DATUM_DOKUMENTA": "2025-05-10", "DATUM_DOK_PP": "2025-05-01", "POSLOVNI_PARTNER_ID": 5}],
+      ["update", "d", {"ROK_PLACANJA": 15}],
+      ["update", "d", {"DATUM_PLACANJA": "2025-07-01"}],
+      ["update", "d", {"DATUM_DOKUMENTA": "2025-05-20"}]
+    ]
+  },
+  {
+    "id": "LED-013",
+    "title": "Advance linked to the final invoice",
+    "rules": ["BR-FIN-203"],
+    "steps": [
+      ["doc", "f", {"type": 2}],
+      ["doc", "p", {"type": 63}],
+      ["insert", "v", "~ZAGL_VEZA_KON_AVANS", {"ZAGLAVLJE_ID": "@f", "KREIRAN_OD_ZAGLAVLJE_ID": "@p", "IZNOS_VEZANOG_DOK_SA_PDV_OM": "0"}],
+      ["update", "v", {"IZNOS_VEZANOG_DOK_SA_PDV_OM": "1200"}],
+      ["check", {"v.IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1000", "v.IZNOS_VEZANOGDOK_PDV": "200"}],
+      ["update", "v", {"IZNOS_VEZANOG_DOK_SA_PDV_OM": "1250"}],
+      ["check", {"v.IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1041.66", "v.IZNOS_VEZANOGDOK_PDV": "208.34"}],
+      ["update", "v", {"IZNOS_VEZANOG_DOK_SA_PDV_OM": "1200.50"}],
+      ["check", {"v.IZNOS_VEZANOG_DOK_SA_PDV_OM": "1201", "v.IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1000.83"}]
+    ]
+  }
+]

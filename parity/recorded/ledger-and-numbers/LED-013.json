@@ -1,0 +1,41 @@
+{
+ "id": "LED-013",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "f", "op": "insert", "set": {"ID": "f", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "p", "op": "insert", "set": {"ID": "p", "VRSTA_DOKUMENTA_ID": 90063, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "insert", "set": {"ID": "v", "ZAGLAVLJE_ID": "f", "KREIRAN_OD_ZAGLAVLJE_ID": "p", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 0, "ID_ZAGLAVLJA_IZV_O_KNJIZENJU": null}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "update", "set": {"IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1000", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 1200, "IZNOS_VEZANOGDOK_PDV": "200", "IZNOS_VEZANOGDOK_OSN_VISASTOPA": "1000", "IZNOS_VEZANOGDOK_PDV_VISASTOPA": "200", "TARIFA_ID_VISA_STOPA": 1, "TARIFA_ID_NIZA_STOPA": 2, "TARIFA_ID_VISA_STOPA_PROC": "20", "TARIFA_ID_NIZA_STOPA_PROC": "10"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "update", "set": {"IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1041.66", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 1250, "IZNOS_VEZANOGDOK_PDV": "208.34", "IZNOS_VEZANOGDOK_OSN_VISASTOPA": "1041.66", "IZNOS_VEZANOGDOK_PDV_VISASTOPA": "208.34"}}]},
+  {"step": 8,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "update", "set": {"IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1000.83", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 1201, "IZNOS_VEZANOGDOK_PDV": "200.17", "IZNOS_VEZANOGDOK_OSN_VISASTOPA": "1000.83", "IZNOS_VEZANOGDOK_PDV_VISASTOPA": "200.17"}}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "f", "op": "insert", "set": {"ID": "f", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "p", "op": "insert", "set": {"ID": "p", "VRSTA_DOKUMENTA_ID": 90063, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "insert", "set": {"ID": "v", "ZAGLAVLJE_ID": "f", "KREIRAN_OD_ZAGLAVLJE_ID": "p", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 0}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "update", "set": {"IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1000", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 1200, "IZNOS_VEZANOGDOK_PDV": "200", "IZNOS_VEZANOGDOK_OSN_VISASTOPA": "1000", "IZNOS_VEZANOGDOK_PDV_VISASTOPA": "200", "TARIFA_ID_VISA_STOPA": 1, "TARIFA_ID_NIZA_STOPA": 2, "TARIFA_ID_VISA_STOPA_PROC": "20", "TARIFA_ID_NIZA_STOPA_PROC": "10"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "update", "set": {"IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1041.66", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 1250, "IZNOS_VEZANOGDOK_PDV": "208.34", "IZNOS_VEZANOGDOK_OSN_VISASTOPA": "1041.66", "IZNOS_VEZANOGDOK_PDV_VISASTOPA": "208.34"}}]},
+  {"step": 8,
+   "changes": [
+    {"table": "~ZAGL_VEZA_KON_AVANS", "row": "v", "op": "update", "set": {"IZNOS_VEZANOG_DOK_BEZ_PDV_A": "1000.83", "IZNOS_VEZANOG_DOK_SA_PDV_OM": 1201, "IZNOS_VEZANOGDOK_PDV": "200.17", "IZNOS_VEZANOGDOK_OSN_VISASTOPA": "1000.83", "IZNOS_VEZANOGDOK_PDV_VISASTOPA": "200.17"}}]}]
+}

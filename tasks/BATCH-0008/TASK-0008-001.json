@@ -1,0 +1,47 @@
+{
+  "id": "TASK-0008-001",
+  "title": "Characterization test harness",
+  "batch": "BATCH-0008",
+  "parent": "BATCH-0008",
+  "agent": "automated-testing-specialist",
+  "objective": "Record repeatably what the ACIS database does with a document, and compare two recordings with a register of approved differences.",
+  "business_context": "Without a recorded reference nobody can show that a replacement gives the same stock, VAT and books.",
+  "inputs": [
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "docs/adr/0008-characterization-tests-define-parity.md",
+    "tools/verification/engine_check.py",
+    "tools/verification/isolated-copy (PR 6), for the marker of an isolated copy"
+  ],
+  "allowed_files": [
+    "parity/harness/",
+    "parity/parity.py",
+    "parity/tests/",
+    "parity/scope.json",
+    "parity/differences.json",
+    "parity/README.md",
+    ".github/workflows/parity.yml"
+  ],
+  "dependencies": [],
+  "expected_output": "Command line tool with build, record, verify, compare, coverage and settings",
+  "acceptance_criteria": [
+    "The tool refuses server addresses, unmarked databases and writable copies",
+    "Two runs in different order on fresh files are identical",
+    "A difference of 0.01 is reported unless the owner's approval is registered for that value",
+    "The same tool runs on the structure of a restored copy without taking its rows"
+  ],
+  "required_tests": [
+    "python -m unittest discover -s parity/tests",
+    "verify on a bench built from the export"
+  ],
+  "risk": "HIGH",
+  "status": "REVIEW",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Tried on an invented copy only; no real copy has arrived (U-01)",
+    "Client behaviour and simultaneous users are not recorded"
+  ]
+}

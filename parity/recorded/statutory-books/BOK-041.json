@@ -1,0 +1,50 @@
+{
+ "id": "BOK-041",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "srv", "op": "insert", "set": {"ID": "srv", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 10, "IZLAZ": "1", "PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROD_VRED_BEZ_P": "200", "PROD_VRED_SA_P": "240", "TARIFA_ID": 1, "OBRACUNATI_PDV1": "40", "OBRACUNATI_PDV_ZBIRNO": "40", "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "200", "PROD_C_BEZRAB_BEZP": "200", "PROD_C_BEZRAB_SAP": "240", "PROD_V_BEZRAB_BEZP": "200", "PROD_V_BEZRAB_SAP": "240", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~KID", "row": "~KID#1", "op": "insert", "set": {"ID": "~KID#1", "ZAGLAVLJE_ID": "d", "KORISNIK_ID": 1}},
+    {"table": "~KID", "row": "~KID#2", "op": "insert", "set": {"ID": "~KID#2", "ZAGLAVLJE_ID": "d", "UK_NAKNADA_BEZ_P": "200", "UK_NAKNADA_SA_P": "240", "OSNOVICA_OPSTA_STOPA": "200", "PDV_OPSTA_STOPA": "40", "UK_PROMET_SA_PRAVOM_NA_ODBITAK": "200", "KORISNIK_ID": 1, "RED_USLUGA": 1}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "e", "op": "insert", "set": {"ID": "e", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 2, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 5, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "sre", "op": "insert", "set": {"ID": "sre", "ZAGLAVLJE_ID": "e", "ARTIKAL_ID": 10, "IZLAZ": "1", "PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROD_VRED_BEZ_P": "1000", "PROD_VRED_SA_P": "1200", "TARIFA_ID": 1, "OBRACUNATI_PDV1": "200", "OBRACUNATI_PDV_ZBIRNO": "200", "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "1000", "PROD_C_BEZRAB_BEZP": "1000", "PROD_C_BEZRAB_SAP": "1200", "PROD_V_BEZRAB_BEZP": "1000", "PROD_V_BEZRAB_SAP": "1200", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~KID", "row": "~KID#3", "op": "insert", "set": {"ID": "~KID#3", "ZAGLAVLJE_ID": "e", "KORISNIK_ID": 1}},
+    {"table": "~KID", "row": "~KID#4", "op": "insert", "set": {"ID": "~KID#4", "ZAGLAVLJE_ID": "e", "UK_NAKNADA_BEZ_P": "1000", "UK_NAKNADA_SA_P": "1000", "OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "1000", "INO_POSEDUJE_PRAVO": "1000", "UK_PROMET_SA_PRAVOM_NA_ODBITAK": "1000", "KORISNIK_ID": 1, "RED_USLUGA": 1}}]},
+  {"step": 9,
+   "changes": [
+    {"table": "~KID", "row": "~KID#4", "op": "update", "set": {"UK_NAKNADA_SA_P": "1200", "OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "1200"}}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "srv", "op": "insert", "set": {"ID": "srv", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 10, "IZLAZ": "1", "PROD_CENA_BEZ_P": "200", "PROD_CENA_SA_P": "240", "PROD_VRED_BEZ_P": "200", "PROD_VRED_SA_P": "240", "TARIFA_ID": 1, "OBRACUNATI_PDV1": "40", "OBRACUNATI_PDV_ZBIRNO": "40", "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "200", "PROD_C_BEZRAB_BEZP": "200", "PROD_C_BEZRAB_SAP": "240", "PROD_V_BEZRAB_BEZP": "200", "PROD_V_BEZRAB_SAP": "240", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~KID", "row": "~KID#1", "op": "insert", "set": {"ID": "~KID#1", "ZAGLAVLJE_ID": "d", "KORISNIK_ID": 1}},
+    {"table": "~KID", "row": "~KID#2", "op": "insert", "set": {"ID": "~KID#2", "ZAGLAVLJE_ID": "d", "UK_NAKNADA_BEZ_P": "200", "UK_NAKNADA_SA_P": "240", "OSNOVICA_OPSTA_STOPA": "200", "PDV_OPSTA_STOPA": "40", "UK_PROMET_SA_PRAVOM_NA_ODBITAK": "200", "KORISNIK_ID": 1, "RED_USLUGA": 1}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "e", "op": "insert", "set": {"ID": "e", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 2, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 5, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "sre", "op": "insert", "set": {"ID": "sre", "ZAGLAVLJE_ID": "e", "ARTIKAL_ID": 10, "IZLAZ": "1", "PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROD_VRED_BEZ_P": "1000", "PROD_VRED_SA_P": "1200", "TARIFA_ID": 1, "OBRACUNATI_PDV1": "200", "OBRACUNATI_PDV_ZBIRNO": "200", "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "1000", "PROD_C_BEZRAB_BEZP": "1000", "PROD_C_BEZRAB_SAP": "1200", "PROD_V_BEZRAB_BEZP": "1000", "PROD_V_BEZRAB_SAP": "1200", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~KID", "row": "~KID#3", "op": "insert", "set": {"ID": "~KID#3", "ZAGLAVLJE_ID": "e", "KORISNIK_ID": 1}},
+    {"table": "~KID", "row": "~KID#4", "op": "insert", "set": {"ID": "~KID#4", "ZAGLAVLJE_ID": "e", "UK_NAKNADA_BEZ_P": "1000", "UK_NAKNADA_SA_P": "1000", "OSLOB_PROMETA_SA_PRAVOM_NA_ODB": "1000", "INO_POSEDUJE_PRAVO": "1000", "UK_PROMET_SA_PRAVOM_NA_ODBITAK": "1000", "KORISNIK_ID": 1, "RED_USLUGA": 1}}]},
+  {"step": 9,
+   "changes": []}]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "PRD-001",
+ "final": [
+  {"step": 1,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "350", "OUT_CENA_GOT_PROIZVODA_SA_P": "420", "OUT_VRSTA_CENE": 1, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []},
+  {"step": 3,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "0", "OUT_CENA_GOT_PROIZVODA_SA_P": "0", "OUT_VRSTA_CENE": 1, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []},
+  {"step": 4,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "420", "OUT_CENA_GOT_PROIZVODA_SA_P": "420", "OUT_VRSTA_CENE": 2, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []},
+  {"step": 5,
+   "result": [
+    {"OUT_CENA_GOT_PROIZVODA_BEZ_P": "350", "OUT_CENA_GOT_PROIZVODA_SA_P": "420", "OUT_VRSTA_CENE": 3, "OUT_PO_PROSECNIM_CENAMA": 1}],
+   "changes": []}],
+ "initial": "same as final"
+}

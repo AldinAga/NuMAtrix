@@ -1,0 +1,25 @@
+{
+ "id": "LED-010",
+ "final": [
+  {"step": 1,
+   "result": [
+    {"OUT_KURS": "116.8"}],
+   "changes": []},
+  {"step": 3,
+   "result": [
+    {"OUT_KURS": "117.6"}],
+   "changes": []},
+  {"step": 5,
+   "result": [
+    {"OUT_KURS": "117.2"}],
+   "changes": []},
+  {"step": 7,
+   "result": [
+    {"OUT_KURS": "117.5"}],
+   "changes": []},
+  {"step": 9,
+   "result": [
+    {}],
+   "changes": []}],
+ "initial": "same as final"
+}

@@ -1,0 +1,39 @@
+{
+ "id": "TYP-032",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90032, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l1", "op": "insert", "set": {"ID": "l1", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 9, "ULAZ": "5", "DATUM_ISTEKA": "2027-01-31", "SERIJA": "S1", "TARIFA_ULAZ_ID": null}}]},
+  {"step": 3,
+   "changes": []},
+  {"step": 5,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "other", "op": "insert", "set": {"ID": "other", "VRSTA_DOKUMENTA_ID": 90001, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l2", "op": "insert", "set": {"ID": "l2", "ZAGLAVLJE_ID": "other", "ARTIKAL_ID": 9, "ULAZ": "4", "PLACENI_PDV1": null, "PLACENI_PDV2": null, "PLACENI_PDV3": null, "PLACENI_PDV_ZBIRNO": null, "CENA_FORMIRANA": "Cena Iz Dokumenta", "DATUM_ISTEKA": "2027-01-31", "SERIJA": "S1", "TARIFA_ULAZ_ID": null}}]},
+  {"step": 7,
+   "changes": []}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "doc", "op": "insert", "set": {"ID": "doc", "VRSTA_DOKUMENTA_ID": 90032, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l1", "op": "insert", "set": {"ID": "l1", "ZAGLAVLJE_ID": "doc", "ARTIKAL_ID": 9, "ULAZ": "5", "DATUM_ISTEKA": "2027-01-31", "SERIJA": "S1", "TARIFA_ULAZ_ID": null}}]},
+  {"step": 3,
+   "changes": []},
+  {"step": 5,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "other", "op": "insert", "set": {"ID": "other", "VRSTA_DOKUMENTA_ID": 90001, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l2", "op": "insert", "set": {"ID": "l2", "ZAGLAVLJE_ID": "other", "ARTIKAL_ID": 9, "ULAZ": "4", "PLACENI_PDV1": null, "PLACENI_PDV2": null, "PLACENI_PDV3": null, "PLACENI_PDV_ZBIRNO": null, "CENA_FORMIRANA": "Cena Iz Dokumenta", "DATUM_ISTEKA": "2027-01-31", "SERIJA": "S1", "TARIFA_ULAZ_ID": null}}]},
+  {"step": 7,
+   "result": [
+    {"ID": 1, "ARTIKAL_ID": 9, "STANJE": "4", "DATUM_ISTEKA": "2027-01-31", "SERIJA": "S1"}],
+   "changes": []}]
+}

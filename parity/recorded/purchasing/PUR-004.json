@@ -1,0 +1,23 @@
+{
+ "id": "PUR-004",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "r", "op": "insert", "set": {"ID": "r", "VRSTA_DOKUMENTA_ID": 90001, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK", "row": "c1", "op": "insert", "set": {"ID": "c1", "ZAGLAVLJE_ID": "r", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOK_PP": "2025-06-15", "PDV_SE_MOZE_ODBITI": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK", "row": "c1", "op": "update", "set": {"RACUN_BEZ_PDV_DOBUPDV": "400", "RACUN_SA_PDV_DOBUPDV": "480", "PDV_ODBITI": "80", "OSNOVICA_OPSTA_STOPA": "400", "PDV_OPSTA_STOPA": "80"}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK", "row": "c1", "op": "update", "set": {"RACUN_BEZ_PDV_DOBUPDV": "500", "PDV_ODBITI": "-20", "OSNOVICA_OPSTA_STOPA": "-100", "PDV_OPSTA_STOPA": "-20"}}]},
+  {"step": 6,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK", "row": "c2", "op": "insert", "set": {"ID": "c2", "ZAGLAVLJE_ID": "r", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOK_PP": "2025-06-15", "PDV_SE_MOZE_ODBITI": 1}}]},
+  {"step": 7,
+   "changes": [
+    {"table": "~ZAGLAVLJE_TROSAK", "row": "c2", "op": "update", "set": {"RACUN_BEZ_PDV_DOBUPDV": "83.33", "RACUN_SA_PDV_DOBUPDV": "100", "PDV_ODBITI": "16.67", "OSNOVICA_OPSTA_STOPA": "83.33", "PDV_OPSTA_STOPA": "16.67"}}]}],
+ "initial": "same as final"
+}

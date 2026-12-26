@@ -1,0 +1,17 @@
+{
+ "id": "LIN-014",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~ZAGLAVLJE", "row": "d", "op": "insert", "set": {"ID": "d", "VRSTA_DOKUMENTA_ID": 90002, "BROJ_DOKUMENTA": 1, "OZNAKA_DOK": "", "POSLOVNI_PARTNER_ID": 1, "OBJEKAT_ID": 1, "DATUM_DOKUMENTA": "2025-06-15", "DATUM_KNJIZENJA": "2025-06-15", "DATUM_PROMETA": "2025-06-15", "NACIN_PLACANJA_ID": 1, "KURS": "0", "PREFIKS": "", "SUFIKS": ""}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "insert", "set": {"ID": "l", "ZAGLAVLJE_ID": "d", "ARTIKAL_ID": 1, "IZLAZ": "10", "FAK_CENA_BEZ_P": "58", "FAK_CENA_SA_P": "69.6", "FAK_VRED_BEZ_P": "580", "FAK_VRED_SA_P": "696", "PROC_RAB2": "10", "VRED_RAB2": "100", "NAB_CENA_BEZ_P": "60", "NAB_CENA_SA_P": "72", "NAB_VRED_BEZ_P": "600", "NAB_VRED_SA_P": "720", "PROD_CENA_BEZ_P": "100", "PROD_CENA_SA_P": "120", "PROD_VRED_BEZ_P": "1000", "PROD_VRED_SA_P": "1200", "TARIFA_ID": 1, "PLACENI_PDV1": "120", "PLACENI_PDV_ZBIRNO": "120", "OBRACUNATI_PDV1": "180", "OBRACUNATI_PDV_ZBIRNO": "180", "CENA_FORMIRANA": "Cena Iz Dokumenta", "VRED_RAZLIKA_U_CENI": "400", "FAK_C_BEZRAB_BEZP": "58", "FAK_C_BEZRAB_SAP": "69.6", "PROD_C_BEZRAB_BEZP": "90", "PROD_C_BEZRAB_SAP": "108", "PROD_V_BEZRAB_BEZP": "900", "PROD_V_BEZRAB_SAP": "1080", "TARIFA_ULAZ_ID": 1}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"PROC_RAB1": "10", "VRED_RAB2": "110", "PROD_CENA_BEZ_P": "110", "PROD_CENA_SA_P": "132", "PROD_VRED_BEZ_P": "1100", "PROD_VRED_SA_P": "1320", "OBRACUNATI_PDV1": "198", "OBRACUNATI_PDV_ZBIRNO": "198", "VRED_RAZLIKA_U_CENI": "500", "PROD_C_BEZRAB_BEZP": "99", "PROD_C_BEZRAB_SAP": "118.8", "PROD_V_BEZRAB_BEZP": "990", "PROD_V_BEZRAB_SAP": "1188"}}]},
+  {"step": 5,
+   "changes": [
+    {"table": "~DNEVNIK", "row": "l", "op": "update", "set": {"IZLAZ": "11", "FAK_VRED_BEZ_P": "638", "FAK_VRED_SA_P": "765.6", "VRED_RAB1": "121", "VRED_RAB2": "108.9", "NAB_VRED_BEZ_P": "660", "NAB_VRED_SA_P": "792", "PROD_VRED_BEZ_P": "1210", "PROD_VRED_SA_P": "1452", "PLACENI_PDV1": "132", "PLACENI_PDV_ZBIRNO": "132", "OBRACUNATI_PDV1": "196.02", "OBRACUNATI_PDV_ZBIRNO": "196.02", "VRED_RAZLIKA_U_CENI": "550", "PROD_C_BEZRAB_BEZP": "89.1", "PROD_C_BEZRAB_SAP": "106.92", "PROD_V_BEZRAB_BEZP": "980.1", "PROD_V_BEZRAB_SAP": "1176.12"}}]}],
+ "initial": "same as final"
+}

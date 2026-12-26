@@ -1,0 +1,32 @@
+{
+ "id": "LED-002",
+ "final": [
+  {"step": 1,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "insert", "set": {"ID": "n", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 10, "DATUM": "2025-06-15", "OBJEKAT_ID": 1}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "update", "set": {"DATUM": "2025-06-20", "NAPOMENA": "changed"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "update", "set": {"BROJ": 11}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "delete"}]}],
+ "initial": [
+  {"step": 1,
+   "changes": [
+    {"table": "other~FIN_NALOG", "row": "other~FIN_NALOG#1", "op": "insert", "set": {"ID": "other~FIN_NALOG#1", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 10, "DATUM": "2025-06-15"}},
+    {"table": "~FIN_NALOG", "row": "n", "op": "insert", "set": {"ID": "n", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 10, "DATUM": "2025-06-15", "OBJEKAT_ID": 1}}]},
+  {"step": 2,
+   "changes": [
+    {"table": "other~FIN_NALOG", "row": "other~FIN_NALOG#1", "op": "update", "set": {"DATUM": "2025-06-20"}},
+    {"table": "~FIN_NALOG", "row": "n", "op": "update", "set": {"DATUM": "2025-06-20", "NAPOMENA": "changed"}}]},
+  {"step": 3,
+   "changes": [
+    {"table": "other~FIN_NALOG", "row": "other~FIN_NALOG#2", "op": "insert", "set": {"ID": "other~FIN_NALOG#2", "FIN_GRUPA_NALOGA_ID": 1, "BROJ": 11, "DATUM": "2025-06-20", "NAPOMENA": "changed"}},
+    {"table": "~FIN_NALOG", "row": "n", "op": "update", "set": {"BROJ": 11}}]},
+  {"step": 4,
+   "changes": [
+    {"table": "~FIN_NALOG", "row": "n", "op": "delete"}]}]
+}
