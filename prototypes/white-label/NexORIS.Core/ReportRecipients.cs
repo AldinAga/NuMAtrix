@@ -74,8 +74,11 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
     public DateTimeOffset? Owed(string id, DateOnly day, TimeZoneInfo zone)
     {
         (DateTimeOffset Due, DateTimeOffset Since)? owed = null;
-        foreach (var version in versions)
+        for (var i = 0; i < versions.Count; i++)
         {
+            var version = versions[i];
+            // Every version works no later than the one that followed it, also when it was saved with a clock running ahead.
+            var from = versions.Skip(i).Min(v => v.SavedAt);
             if (version.Row(id) is not { Active: true } row || !row.Days.Contains(day.DayOfWeek))
             {
                 owed = null;
@@ -83,9 +86,9 @@ public sealed class RecipientHistory(IReadOnlyList<RecipientList> versions)
             }
             var due = row.Due(day, zone);
             if (owed is not { } before)
-                owed = due >= version.SavedAt ? (due, due) : null;
+                owed = due >= from ? (due, due) : null;
             else if (before.Due != due)
-                owed = (due, before.Since < version.SavedAt ? before.Since : due > version.SavedAt ? due : version.SavedAt);
+                owed = (due, before.Since < from ? before.Since : due > from ? due : from);
         }
         return owed?.Since;
     }

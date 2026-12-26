@@ -213,7 +213,7 @@ public sealed class Dispatcher(MailSettings mail, Func<RecipientHistory> history
                     : $"{maybe}nije isporučeno za {failed.Recipient}: {failed.Error}");
             }
             foreach (var run in runs.GroupBy(r => r.Day).Select(g => g.MaxBy(r => r.Version)!).Where(r => r.Provisional && now - r.Due > TimeSpan.FromDays(1)))
-                Add(run.Day, address is null ? "konačni izveštaj čeka da primalac dobije adresu" : "dan ni posle 24 sata nije zaključen, poslat je samo privremeni izveštaj");
+                Add(run.Day, address is null ? "poslat je samo privremeni izveštaj; konačni čeka da primalac dobije adresu i da dan bude zaključen" : "dan ni posle 24 sata nije zaključen, poslat je samo privremeni izveštaj");
             for (var day = FirstDay(list, row); day <= today; day = day.AddDays(1))
                 if (address is not null && runs.All(r => r.Day != day) && list.Owed(row.Id, day, mail.Zone) is { } due && due.AddMinutes(mail.WaitMinutes) < now)
                     Add(day, "izveštaj nije napravljen");

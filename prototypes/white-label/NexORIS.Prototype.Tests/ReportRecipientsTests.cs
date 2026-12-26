@@ -52,8 +52,10 @@ public sealed class ReportRecipientsTests : IDisposable
         _recipients.Save(Administrator, 1, rows, Now.AddYears(1));
         DateTimeOffset? Owed(string id) => _recipients.History(Administrator).Owed(id, new(2026, 12, 21), Belgrade);
         Assert.Null(Owed("r2"));
+        Assert.Equal(new DateTimeOffset(2026, 12, 21, 20, 30, 0, TimeSpan.FromHours(1)), Owed("r1"));
         Assert.Equal(3, _recipients.Save(Administrator, 2, _recipients.History(Administrator).Current.Rows, Now.AddMinutes(1)).Version);
         Assert.Equal(new DateTimeOffset(2026, 12, 21, 20, 30, 0, TimeSpan.FromHours(1)), Owed("r2"));
+        Assert.Equal(new DateTimeOffset(2026, 12, 21, 21, 0, 0, TimeSpan.FromHours(1)), Owed("r1"));
         Assert.Equal(Now.AddMinutes(1), _recipients.History(Administrator).FirstSaved("r2"));
     }
 

@@ -204,7 +204,7 @@ public class RecipientTests
         bench.Source.Close("prodavnica-2", new(2026, 12, 21));
         bench.Dispatcher().Tick(At(21, 21, 50));
         Assert.DoesNotContain(Sent(bench), m => m.EndsWith("(konačno)"));
-        Assert.Contains(bench.Dispatcher().Problems(At(22, 21)), p => p.Contains("konačni izveštaj čeka da primalac dobije adresu"));
+        Assert.Contains(bench.Dispatcher().Problems(At(22, 21)), p => p.Contains("konačni čeka da primalac dobije adresu"));
         bench.Users["u-1"] = ("prva@numatrix.test", true);
         bench.Dispatcher().Tick(At(21, 22));
         Assert.EndsWith("(konačno)", Sent(bench).Last());
