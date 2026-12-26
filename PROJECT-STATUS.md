@@ -1,6 +1,6 @@
 # Status projekta
 
-**Ažurirano:** 26.12.2026. · **Faza:** 1, Discovery · **Poslednji batch:** [BATCH-0011](docs/batches/BATCH-0011-REPORT.md)
+**Ažurirano:** 26.12.2026. · **Faza:** 1, Discovery · **Poslednji batch:** [BATCH-0014](docs/batches/BATCH-0014-REPORT.md)
 
 Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANOVIĆ. ACIS je stari sistem koji se analizira i postepeno zamenjuje.
 
@@ -9,7 +9,7 @@ Proizvod je **NexORIS**, a **Numatrix** je njegovo prvo izdanje, za firmu NUMANO
 | Inventar baze MAIN i SUF | Proveren prema DDL-u i Firebird kompajlerom na praznoj bazi |
 | Nasleđeni CSV katalozi | Struktura tačna; katalog zavisnosti zamenjen novim |
 | Mapa modula ACIS-a | Radna hipoteza, čeka potvrdu korisnika |
-| Poslovna pravila | Kartice iz [BATCH-0002, deo A](docs/batches/BATCH-0002-PART-A-REPORT.md) i [BATCH-0006](docs/batches/BATCH-0006-REPORT.md), izvedene samo iz definicija baze; čekaju kopiju i računovođu |
+| Poslovna pravila | Kartice iz [BATCH-0002, deo A](docs/batches/BATCH-0002-PART-A-REPORT.md) i [BATCH-0006](docs/batches/BATCH-0006-REPORT.md), izvedene samo iz definicija baze; [šest ispravljeno](docs/batches/BATCH-0014-REPORT.md); čekaju kopiju i računovođu |
 | Poređenje sa ACIS-om | [Alat i referentni skup](docs/batches/BATCH-0008-REPORT.md) na praznoj bazi; čeka pravu kopiju |
 | Fiskalizacija, SEF, eOtpremnica | [Specifikacije i lokalne probe](docs/batches/BATCH-0005-REPORT.md); demo okruženje nije korišćeno |
 | Identitet proizvoda i izdanje Numatrix | Dokumenti, logotipi i podešavanja u repozitorijumu |

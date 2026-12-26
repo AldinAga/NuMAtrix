@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0014-002",
+  "title": "Correct six rule cards",
+  "batch": "BATCH-0014",
+  "parent": "BATCH-0014",
+  "agent": "financial-accounting-specialist",
+  "objective": "Correct BR-TAX-010, BR-TAX-013, BR-FIN-014, BR-PRC-013, BR-PRC-064 and BR-DOC-006 to what ACIS does when a line is entered.",
+  "business_context": "The cards are the specification from which the new system will be measured.",
+  "inputs": [
+    "docs/batches/BATCH-0006-REPORT.md",
+    "docs/batches/BATCH-0008-REPORT.md",
+    "ACIS_MAIN_2026_FULL_METADATA.sql in the project folder ACIS/02-Legacy-Database (not in Git)",
+    "parity/recorded"
+  ],
+  "allowed_files": [
+    "docs/business-rules/"
+  ],
+  "dependencies": [],
+  "expected_output": "Corrected cards, suspicions and questions for the accountant",
+  "acceptance_criteria": [
+    "Every new number was produced by ACIS code on an empty database with invented data",
+    "The card says which numbers need amounts written directly",
+    "The status stays HYPOTHESIS"
+  ],
+  "required_tests": [
+    "validator repeats the entries on a bench built from the export"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: first validation reproduced every number in both sets and asked for 7 corrections of causes and conditions; applied",
+    "2026-12-26: second validation reproduced the corrected statements and asked for 4 more text changes; applied as written, without a further round",
+    "2026-12-26: parity.py verify by the validator: 211 of 211 cases identical, twice"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "financial-reconciliation-specialist",
+  "known_limitations": [
+    "Which columns the client writes, and in which order, is unknown",
+    "Settings and master data of the company are unknown until the copy arrives"
+  ]
+}

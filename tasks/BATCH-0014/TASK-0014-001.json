@@ -1,0 +1,42 @@
+{
+  "id": "TASK-0014-001",
+  "title": "Correct the regulatory documents",
+  "batch": "BATCH-0014",
+  "parent": "BATCH-0014",
+  "agent": "security-compliance-director",
+  "objective": "Apply the corrections listed in the BATCH-0005 report to the VAT, SEF, eOtpremnica and fiscalization documents, after checking each in the official text.",
+  "business_context": "The preliminary VAT return of 2027 cannot be edited by hand, so a wrong rule in the documents becomes a wrong return.",
+  "inputs": [
+    "docs/batches/BATCH-0005-REPORT.md",
+    "official consolidated texts to 129/2026 and 80/2026 on efaktura.gov.rs",
+    "VAT Act and Fiscalization Act as published by Paragraf"
+  ],
+  "allowed_files": [
+    "docs/compliance/",
+    "docs/integrations/"
+  ],
+  "dependencies": [],
+  "expected_output": "Corrected documents with a source for each correction",
+  "acceptance_criteria": [
+    "Every correction names the article and the source",
+    "Where the text leaves doubt there is a question, not a reading",
+    "No claim is stronger than its source"
+  ],
+  "required_tests": [
+    "validator reads the cited articles in the official text"
+  ],
+  "risk": "HIGH",
+  "status": "ACCEPTED",
+  "evidence": [
+    "2026-12-26: the owner asked to continue everything that can go on without them (\"Nastavi razvoj svega što možeš do tad\"); the coordinator chose this scope",
+    "2026-12-26: first validation asked for 8 rewordings (conditions for reducing VAT, record numbers with several SEF users, scope of the QR ban); applied",
+    "2026-12-26: second validation confirmed all but the VAT reduction wording; its replacement text, based on VAT Act Art. 21 and 44, applied as written, without a further round"
+  ],
+  "reviewer": "independent-code-reviewer",
+  "validator": "legal-compliance-specialist",
+  "known_limitations": [
+    "The amending act 129/2026 itself was not found, only the consolidated text",
+    "The Official Gazette was not opened",
+    "The demo environments were not used"
+  ]
+}

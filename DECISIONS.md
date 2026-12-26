@@ -12,7 +12,7 @@
 | [0006](docs/adr/0006-incremental-replacement.md) | Postepena zamjena, jedan vlasnik po podatku | Proposed | Odobrenje vlasnika; način čitanja iz ACIS-a |
 | [0007](docs/adr/0007-legacy-material-outside-git.md) | Stari SQL i podaci van Gita | Proposed, već se primjenjuje | Pregled ugovora |
 | [0008](docs/adr/0008-characterization-tests-define-parity.md) | Paritet se definiše testovima na stvarnim rezultatima | Proposed | Izolovana kopija |
-| [0009](docs/adr/0009-isolated-regulatory-adapters.md) | Fiskalizacija i SEF kroz odvojene adaptere sa outbox redom | Proposed | Prototip u demo okruženjima |
+| [0009](docs/adr/0009-isolated-regulatory-adapters.md) | Fiskalizacija, SEF i eOtpremnica kroz odvojene adaptere; outbox red za e-dokumente, ne i za fiskalni račun | Proposed | Prototip u demo okruženjima |
 | [0010](docs/adr/0010-money-and-rounding.md) | Decimalni tipovi i eksplicitna pravila zaokruživanja | Proposed | Pravilo računovođe o zaokruživanju i provera na stvarnim dokumentima |
 | [0011](docs/adr/0011-agent-organization.md) | Organizacija agenata definisana u repozitorijumu | Proposed | Odobrenje vlasnika; iskustvo iz BATCH-0002 |
 | [0012](docs/adr/0012-product-identity-and-single-codebase.md) | NexORIS kao samostalan proizvod sa jednim kodom; Numatrix je izdanje | Accepted | Zahtev vlasnika, 23.12.2026. |

@@ -167,7 +167,7 @@
     "id": "BOK-009",
     "title": "Purchase from a farmer",
     "rules": ["BR-TAX-010"],
-    "note": "Card BR-TAX-010 and ACIS disagree with parameter 246 = 0: the card prints a gross account (RACUN_SA_PDV_DOBUPDV) of 1,000 and no farmer VAT in PDV_ODBITI, ACIS writes 1,080 and 80 when the line is entered column by column. Neither column is checked here; the recording shows what ACIS does.",
+    "note": "With parameter 246 = 0 ACIS writes a gross account (RACUN_SA_PDV_DOBUPDV) of 1,080 and a PDV_ODBITI of 80 when the line is entered column by column, as card BR-TAX-010 states since BATCH-0014. Neither column is checked here; the recording shows both.",
     "parameters": {"246": 0},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -986,7 +986,7 @@
     "id": "BOK-050",
     "title": "Purchase from a farmer with the remark POLJOPRIVREDA-PDV, parameter 246 = 1",
     "rules": ["BR-TAX-010"],
-    "note": "As in BOK-009 with parameter 246 = 0, ACIS writes a gross account of 1,080 and PDV_ODBITI of 80 for a line entered column by column. Card BR-TAX-010 gives 1,000 and only the ordinary VAT, here 0. Neither column is checked.",
+    "note": "As in BOK-009 with parameter 246 = 0, ACIS writes a gross account of 1,080 and PDV_ODBITI of 80 for a line entered column by column. Card BR-TAX-010 states the same since BATCH-0014. Neither column is checked.",
     "parameters": {"246": 1},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],
@@ -1009,7 +1009,7 @@
     "id": "BOK-051",
     "title": "Purchase from a farmer with the remark KNJIZENJE PDV-A U KPR, parameter 246 = 0",
     "rules": ["BR-TAX-010"],
-    "note": "As in BOK-009 with parameter 246 = 0, ACIS writes a gross account of 1,080 and PDV_ODBITI of 80 for a line entered column by column. Card BR-TAX-010 gives 1,000 and only the ordinary VAT, here 0. Neither column is checked.",
+    "note": "As in BOK-009 with parameter 246 = 0, ACIS writes a gross account of 1,080 and PDV_ODBITI of 80 for a line entered column by column. Card BR-TAX-010 states the same since BATCH-0014. Neither column is checked.",
     "parameters": {"246": 0},
     "setup": [
       ["price", 1, {"PROD_CENA_BEZ_P": "1000", "PROD_CENA_SA_P": "1200", "PROSECNA_NAB_CENA_BEZ_P": "600", "PROSECNA_NAB_CENA_SA_P": "720", "PROSECNA_FAK_CENA_BEZ_P": "600", "PROSECNA_FAK_CENA_SA_P": "720"}],

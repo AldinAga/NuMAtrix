@@ -9,9 +9,9 @@
 | U-01 | Izolovana kopija baza (backup vraćen na mašinu bez veze sa produkcijom) | Bez nje nema provjere, mjerenja ni testova | Administrator pokreće [paket za izolovanu kopiju](tools/verification/isolated-copy/); posle prijema i dva poređenja iz [uputstva](parity/README.md) |
 | U-02 | Sadržaj tabela `PARAMETAR`, `PARAMETAR_OBJEKAT`, `VRSTA_DOKUMENTA`, `TIP_DOKUMENTA`, `VRSTA_DOKUMENTA_POC_KON` | Kod koristi 94 parametra, 68 vrsta i 57 tipova dokumenata kao gole brojeve ([spisak i zahtev za izvoz](docs/database/hard-coded-ids.md)) | CSV izvoz iz kopije |
 | U-03 | Sadržaj `KNJIZENJE_*`, `FIN_NALOG_GRUPA`, `KONTO` | To su pravila automatskog knjiženja. Bez ovih tabela i klijenta ona se ne mogu utvrditi ([BATCH-0006](docs/batches/BATCH-0006-REPORT.md)) | CSV izvoz iz kopije |
-| U-04 | Šta tačno znače početna i konačna knjiženja u firmi, i koja dokumenta ne prelaze u konačna | Cijela baza je podijeljena na ta dva skupa | Razgovor sa računovođom, uz primjere |
+| U-04 | Šta tačno znače početna i konačna knjiženja u firmi, i koja dokumenta ne prelaze u konačna | Cijela baza je podijeljena na ta dva skupa | Razgovor sa računovođom, uz primjere; polazna su Q-43 i Q-44 u [pitanjima](docs/business-rules/PITANJA-BATCH-0006.md) |
 | U-05 | Verzija ACIS-a, spisak programa i servisa (glavni klijent, kasa, AcisSEF, DataSnap server, API) | Dio logike se izvršava tu | Snimci ekrana "O programu", spisak servisa |
-| U-06 | Gdje je SEF baza | U MAIN bazi su svi SEF brojači 0, a treći SQL fajl je zapravo SUF baza | Spisak svih `.FDB` fajlova u ACIS direktoriju |
+| U-06 | Gdje su SEF baza i baza otpremnica (SEO) | U MAIN bazi su svi SEF brojači 0, a treći SQL fajl je zapravo SUF baza | Spisak svih `.FDB` fajlova u ACIS direktoriju |
 | U-07 | Da li svaka godina ima svoju bazu i gdje su ranije godine | Putanja u eksportu sadrži `G_2026` | Isti spisak fajlova |
 | U-08 | Podrška ACIS-a za PDV režim od 1.1.2027. | Zakonski rok | Pisana potvrda Art Computera |
 | U-09 | Ugovor i licenca sa Art Computerom | Određuje šta je dozvoljeno analizirati | Kopija ugovora pravniku |
@@ -24,11 +24,11 @@
 | U-11 | Kako su raspoređeni CentOS 7, VirtualBox, Windows Server 2012 i R640; CPU, RAM, diskovi, RAID | Administrator |
 | U-12 | Lokacije, broj radnih stanica, broj istovremenih korisnika, VPN propusnost i kašnjenje | Administrator, mjerenje |
 | U-13 | Rade li poslovnice direktno na centralnoj bazi ili sa lokalnom kopijom; koristi li se sinhronizacija | Administrator, tabela `SINHRONIZACIJA_*` |
-| U-14 | Šta poslovnica mora moći raditi bez veze. Trajanje je odlučio vlasnik 26.12.2026: nove prodaje do 24 sata, duže samo kada vlasnik produži. Otvoreno: spisak poslova. Predlog: [ADR-0020](docs/adr/0020-store-node-and-single-writer.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
+| U-14 | Šta poslovnica mora moći raditi bez veze. Trajanje je odlučio vlasnik 26.12.2026: nove prodaje do 24 sata, duže samo kada vlasnik produži. Otvoreno: spisak poslova. L-PFR mora da proveri vreme preko interneta najmanje jednom u 48 sati ([pravilo](docs/integrations/fiscalization/SECURITY-ELEMENT.md)). Predlog: [ADR-0020](docs/adr/0020-store-node-and-single-writer.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
 | U-15 | Backup: učestalost, lokacija, zadnji uspješno isproban restore | Administrator |
 | U-16 | Prihvatljiv gubitak podataka (RPO) i prekid rada (RTO). Predlog: [ADR-0019](docs/adr/0019-backup-and-recovery.md) | Vlasnik, [pitanja](docs/architecture/PITANJA-BATCH-0010.md) |
 | U-17 | Windows verzije na radnim stanicama | Administrator |
-| U-18 | Odobreni ESIR i L-PFR u upotrebi, proizvođač i verzija, broj kasa i smart kartica | Vlasnik, registar Poreske uprave |
+| U-18 | Odobreni ESIR i L-PFR u upotrebi, proizvođač i verzija, broj kasa i smart kartica, datum isteka svake kartice, rezervni uređaji po radnji | Vlasnik, registar Poreske uprave |
 | U-19 | Jesu li tri SQL eksporta potpuna: nema sekcija za prava, uloge i izuzetke | RDB$ provjera |
 | U-20 | Najsporije radnje po mišljenju korisnika, sa primjerima | Razgovor sa 3 do 5 korisnika |
 
@@ -73,3 +73,7 @@ Dodato pri objedinjavanju otvorenih paketa. Puna pitanja su u navedenim dokument
 | U-44 | Fiskalizacija, SEF i eOtpremnica: odobrenje za ERP, pristup protokolu, povraćaj posle avansa, istek kartica, rezervni uređaji i gde je baza otpremnica (SEO). [Pitanja](docs/integrations/PITANJA-ZA-POTVRDU.md) | Specifikacije su `PROPOSED` |
 | U-45 | Zatvaranje uplata (Q-54), raspodela zavisnog troška (Q-100), razduženje materijala (Q-104) i upotreba modula zarada (Q-78). [Pitanja](docs/business-rules/PITANJA-BATCH-0006.md) | Kartice pravila su `HYPOTHESIS` |
 | U-46 | Windows domen, TPM i šifrovan disk na računarima, UPS, stvarne uloge i granice, radnje sa jednom osobom, druga lokacija i drugi server. [Pitanja](docs/architecture/PITANJA-BATCH-0010.md) | ADR-0017 do ADR-0020 su predlozi |
+| U-47 do U-69 | Brojevi rezervisani za pakete BATCH-0012 i BATCH-0013, koji idu u posebnim zahtevima | |
+| U-70 | Računovođa: otkupljuje li firma od poljoprivrednika, kada priznaje odbitak PDV nadoknade i šta znači `U_PDVU` = 1 kod poljoprivrednika ([Q-23](docs/business-rules/statutory-books/PITANJA-ZA-RACUNOVODJU.md)) | Kartica BR-TAX-010 opisuje samo šta ACIS radi |
+| U-71 | Ministarstvo finansija: ulaze li u preliminarnu prijavu zbirna evidencija i prethodni porez uneti posle 12. zbog prekida rada SEF-a ([V](docs/integrations/sef/VAT-RECORDS.md#open-questions)) | Interni cilj je unos do 10. |
+| U-72 | Pravnik: važi li jednogodišnja zabrana rada zbog QR koda koji nije iz sistema eFiskalizacije, vodi na drugi račun ili je na naknadno menjanom dokumentu, za jednu radnju ili za celu firmu ([opis](docs/compliance/REGULATORY-BASELINE.md)) | Računa se sa težim ishodom |
