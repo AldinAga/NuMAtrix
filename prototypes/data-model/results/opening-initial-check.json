@@ -1,0 +1,174 @@
+{
+ "day": "2026-06-15",
+ "posting_set": "INITIAL",
+ "correct": true,
+ "nothing_blocked": true,
+ "count": {
+  "LOAD": 0,
+  "ACIS": 0,
+  "HELD": 0,
+  "REVIEW": 16
+ },
+ "figures": {
+  "stock": {
+   "places": 236,
+   "cost_by_site": {
+    "1": "371588.0161",
+    "2": "363504.6549",
+    "3": "338634.9881",
+    "4": "370379.2435"
+   },
+   "retail_by_site": {
+    "2": {
+     "new, at the price of the day": "961762.0960",
+     "sum of the old documents": "750816.3300"
+    },
+    "3": {
+     "new, at the price of the day": "877458.5543",
+     "sum of the old documents": "696004.4600"
+    }
+   },
+   "set_aside_and_counted_twice_by_acis": {
+    "site 5, item 21": "2",
+    "site 5, item 22": "3",
+    "site 5, item 23": "1",
+    "site 5, item 24": "2",
+    "site 5, item 25": "1"
+   },
+   "equal_to_the_stock_record_of_acis": "245 of 245"
+  },
+  "orders": {
+   "taken over": 3,
+   "processed": 1,
+   "after the day": 1,
+   "equal_to_the_ordered_quantity_of_acis": "245 of 245"
+  },
+  "balances": {
+   "ADVANCE_PAID": {
+    "taken over": "500",
+    "held back": "0",
+    "ledger": "500"
+   },
+   "ADVANCE_RECEIVED": {
+    "taken over": "150",
+    "held back": "0",
+    "ledger": "150"
+   },
+   "PAYABLE": {
+    "taken over": "960",
+    "held back": "0",
+    "ledger": "960"
+   },
+   "RECEIVABLE": {
+    "taken over": "850.55",
+    "held back": "0",
+    "ledger": "850.55"
+   }
+  },
+  "messages": {
+   "INFO ACCOUNT_NOT_TAKEN_OVER": 3,
+   "REVIEW DOCUMENTS_NOT_BOOKED": 4,
+   "REVIEW OPENING_PRICE_PER_PIECE": 6,
+   "REVIEW ORDER_PARTLY_DELIVERED": 1,
+   "REVIEW TRANSFER_NOT_IN_BALANCE": 2
+  }
+ },
+ "findings": [
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 11",
+   "detail": "OPENING_PRICE_PER_PIECE site 3, 25.6667 pieces or units, 6.0000 pieces in a unit, each at 167.6400"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 11",
+   "detail": "OPENING_PRICE_PER_PIECE site 2, 34.1667 pieces or units, 6.0000 pieces in a unit, each at 175.2600"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 11",
+   "detail": "TRANSFER_NOT_IN_BALANCE sites 3 and 4, 1.6667"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 12",
+   "detail": "OPENING_PRICE_PER_PIECE site 3, 34.3334 pieces or units, 6.0000 pieces in a unit, each at 176.8800"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 12",
+   "detail": "OPENING_PRICE_PER_PIECE site 2, 47.1667 pieces or units, 6.0000 pieces in a unit, each at 184.9200"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 13",
+   "detail": "OPENING_PRICE_PER_PIECE site 2, 42.6667 pieces or units, 6.0000 pieces in a unit, each at 194.5800"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 13",
+   "detail": "OPENING_PRICE_PER_PIECE site 3, 60.5000 pieces or units, 6.0000 pieces in a unit, each at 186.1200"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "ARTIKAL 13",
+   "detail": "TRANSFER_NOT_IN_BALANCE sites 1 and 2, 1.6667"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "KONTO 50",
+   "detail": "ACCOUNT_NOT_TAKEN_OVER 2410, balance 1050"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "KONTO 60",
+   "detail": "ACCOUNT_NOT_TAKEN_OVER 6040, balance -2250.55"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "KONTO 70",
+   "detail": "ACCOUNT_NOT_TAKEN_OVER 5010, balance 960"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "RM_ZAGLAVLJE 100001624",
+   "detail": "ORDER_PARTLY_DELIVERED documents [100001627]"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "VRSTA_DOKUMENTA 90001",
+   "detail": "DOCUMENTS_NOT_BOOKED 50 documents, gross 1804727.4300, 0 name a contact"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "VRSTA_DOKUMENTA 90002",
+   "detail": "DOCUMENTS_NOT_BOOKED 102 documents, gross 167066.0120, 0 name a contact"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "VRSTA_DOKUMENTA 90003",
+   "detail": "DOCUMENTS_NOT_BOOKED 7 documents, gross 1356.0000, 0 name a contact"
+  },
+  {
+   "check": "O7",
+   "class": "REVIEW",
+   "what": "VRSTA_DOKUMENTA 90004",
+   "detail": "DOCUMENTS_NOT_BOOKED 19 documents, gross 6720.5500, 0 name a contact"
+  }
+ ]
+}

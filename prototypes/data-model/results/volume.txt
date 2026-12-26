@@ -1,0 +1,7 @@
+2026-12-26, cloud container with 4 cores, PostgreSQL 18.7 without tuning, Firebird 3 embedded, Python 3.13.
+Sample: sample.py --copies 300 (documents repeated with new keys, ACIS stock table not recalculated).
+
+Loaded: 90,900 documents, 255,900 lines, 254,100 movements, 33,900 discounts, 900 reservations.
+migrate.py    53 s, one run. A profiled run spent about two thirds of its time in the Python Firebird driver.
+reconcile.py  106 s, one run; 6,987,344 fields compared, LOAD 0, ACIS 893 (expected: the stock table was left as it was).
+Target database 186 MB.
