@@ -424,10 +424,10 @@ class Opening(Loader):
                 self.hold("FIN_NALOG_DNEVNIK", r["ID"], "BALANCE_WITHOUT_DATE", f"{r['DUGUJE']} {r['POTRAZUJE']}")
             elif r["DATUM"] >= self.day:
                 self.left_out["booked rows dated on or after the day"] += 1
-                self.booked_later.add((r["ZAGLAVLJE_ID"], number(r["DUGUJE"]) > number(r["POTRAZUJE"])))
+                self.mark(self.booked_later, accounts, r)
             else:
                 rows[r["ID"]] = r
-                self.booked.add((r["ZAGLAVLJE_ID"], number(r["DUGUJE"]) > number(r["POTRAZUJE"])))
+                self.mark(self.booked, accounts, r)
         for account, amount in elsewhere.items():  # the ledger is not taken over, but nobody may owe money without being listed
             if account in owners:
                 self.issue("BLOCK", "PARTNER_ACCOUNT_NOT_LISTED", "KONTO", account, f"{codes[account]}, balance {amount}")
@@ -496,6 +496,13 @@ class Opening(Loader):
             self.said.add((code, row))
             self.issue("REVIEW", code, "FIN_NALOG_DNEVNIK", row, detail)
 
+    @staticmethod
+    def mark(booked, accounts, row):
+        """An advance is not the booking of an invoice, and neither is a row without an amount."""
+        amount = number(row["DUGUJE"]) - number(row["POTRAZUJE"])
+        if amount and accounts[row["KONTO_ID"]] in ("RECEIVABLE", "PAYABLE"):
+            booked.add((row["ZAGLAVLJE_ID"], amount > 0))
+
     def settled(self, members, whose):
         self.left_out["booked rows of settled amounts"] += len(members)
         if rest := sum(number(r["DUGUJE_DRUGA_VALUTA"]) - number(r["POTRAZUJE_DRUGA_VALUTA"]) for r in members):
@@ -503,10 +510,11 @@ class Opening(Loader):
 
     def not_booked(self):
         """Goods of these documents are in the opening stock, but what is owed for them is not in the ledger of the day.
-        A document that takes goods out is booked by a debit, one that brings them in by a credit; a payment does not count."""
+        A document that takes goods out is booked by a debit, one that brings them in by a credit; a payment is on the other side.
+        ACIS writes a return as a negative quantity on the side of the sale or purchase."""
         waiting = defaultdict(list)
         for r in self.old("SELECT d.id, d.document_kind_id AS kind, d.partner_id, SUM(ABS(l.gross_amount)) AS gross, "
-                          "SUM(CASE l.direction WHEN 'OUT' THEN ABS(l.gross_amount) WHEN 'IN' THEN -ABS(l.gross_amount) ELSE 0 END) AS net FROM document d JOIN document_kind k ON "
+                          "SUM(CASE l.direction WHEN 'OUT' THEN 1 WHEN 'IN' THEN -1 ELSE 0 END * SIGN(l.quantity) * ABS(l.gross_amount)) AS net FROM document d JOIN document_kind k ON "
                           "k.id = d.document_kind_id JOIN document_line l ON l.document_id = d.id WHERE k.flow IN ('SALE', 'PURCHASE') AND "
                           "d.document_date < %(day)s GROUP BY 1, 2, 3 HAVING SUM(ABS(l.gross_amount)) <> 0 ORDER BY 1"):
             sides = {(r["id"], side) for side in (True, False) if r["net"] == 0 or side == (r["net"] > 0)}
@@ -546,7 +554,9 @@ class Opening(Loader):
         if kind.startswith("ADVANCE"):
             sources = {key(r["ZAGLAVLJE_ID"]) for r in members} - {None}
             sources |= {parent for s in sources for parent in self.parents.get(s, ())}
-            orders = {s for s in sources if ("ZAGLAVLJE", s) in self.map}
+            side = "SALE" if kind == "ADVANCE_RECEIVED" else "PURCHASE"
+            orders = {s for s in sources if ("ZAGLAVLJE", s) in self.map
+                      and self.crosswalk["order_kinds"][str(self.headers[s]["VRSTA_DOKUMENTA_ID"])]["side"] == side}
             if len(orders) == 1:
                 order = min(orders)
                 tied[order] += amount

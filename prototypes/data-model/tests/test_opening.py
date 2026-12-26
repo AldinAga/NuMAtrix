@@ -38,6 +38,7 @@ FAULTS = [
     ("an advance untied from its order", "UPDATE open_item SET order_document_id = NULL", "O6"),
     ("an amount moved to another partner", "UPDATE open_item SET partner_id = 7 WHERE partner_id = 6", "O6"),
     ("another day", "UPDATE import_run SET opening_day = opening_day - 14", "O3"),
+    ("a wrong count of what is not booked", "UPDATE import_issue SET detail = '9' || detail WHERE code = 'DOCUMENTS_NOT_BOOKED'", "O6"),
     ("messages lost", "DELETE FROM import_issue", "O7"),
     ("an item lost", "DELETE FROM item_attribute WHERE item_id = 5", "O1"),
 ]
@@ -157,8 +158,12 @@ class Opening(unittest.TestCase):
                                             "USING (document_id) LEFT JOIN order_opening o ON o.document_line_id = l.id WHERE l.item_id IN (36, 37) "
                                             "AND l.quantity IN (2, 4) ORDER BY 1").fetchall(),
                              [(36, 2, 0), (37, 4, 2)])  # set aside is not delivered; 3 delivered and 1 returned
-            self.assertEqual(target.execute("SELECT COUNT(*) FROM import_issue WHERE code = 'DOCUMENT_BOOKED_LATER'").fetchone(), (2,))
-            self.assertEqual(target.execute("SELECT COUNT(*) FROM import_issue WHERE code = 'ORDER_FOLLOWED_BY_ORDER'").fetchone(), (2,))
+            self.assertEqual(target.execute("SELECT COUNT(*) FROM import_issue WHERE code = 'DOCUMENT_BOOKED_LATER'").fetchone(), (4,))
+            self.assertEqual(target.execute("SELECT COUNT(*) FROM import_issue WHERE code = 'ORDER_FOLLOWED_BY_ORDER'").fetchone(), (3,))
+            self.assertEqual(target.execute("SELECT detail LIKE '2 documents%, 1 name a contact' FROM import_issue WHERE code = "
+                                            "'DOCUMENTS_WITHOUT_PARTNER'").fetchall(), [(True,)])
+            self.assertEqual(target.execute("SELECT COUNT(*) FROM open_item i JOIN document d ON d.id = i.order_document_id "
+                                            "WHERE d.partner_id <> i.partner_id").fetchone(), (0,))  # a supplier's advance on a customer's order
             self.assertEqual(target.execute("SELECT foreign_currency, foreign_amount FROM open_item WHERE partner_id = 16").fetchall(), [("EUR", 10)])
 
     def test_every_planted_fault_is_noticed(self):

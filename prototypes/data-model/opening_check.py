@@ -14,6 +14,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -508,30 +509,37 @@ class OpeningCheck:
             if not later and not (end and end < self.day):
                 self.said["BLOCK", code, table, number] += 1
 
-    def not_booked(self, rows, later):
+    def not_booked(self, rows, later, kind_of):
         """Documents with an amount and no ledger row on their own side: goods out ask for a debit, goods in for a credit."""
-        out, into, waiting = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO), set()
+        out, into, whole, waiting = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO), defaultdict(lambda: ZERO), defaultdict(list)
         for r in self.acis(f"SELECT ZAGLAVLJE_ID AS Z, COALESCE(IZLAZ, 0) - COALESCE(ULAZ, 0) AS Q, ABS(COALESCE(FAK_V_BEZRAB_SAP, 0)) AS F, "
                            f"ABS(COALESCE(PROD_V_BEZRAB_SAP, 0)) AS P FROM {self.name('DNEVNIK')}"):
             entry = self.walk["document_kinds"].get(str((self.headers.get(r["Z"]) or {}).get("KIND")), {})
-            (out if r["Q"] > 0 else into)[r["Z"]] += r["F" if entry.get("amounts") == "FAK" else "P"]
+            amount = r["F" if entry.get("amounts") == "FAK" else "P"]
+            whole[r["Z"]] += amount
+            if r["Q"]:  # a line without quantity is on neither side
+                (out if r["Q"] > 0 else into)[r["Z"]] += amount
 
         def has(ledger, number):
-            debit = {r["A"] > 0 for r in ledger.values() if r["Z"] == number}
+            debit = {r["A"] > 0 for r in ledger.values() if r["Z"] == number and r["A"] and kind_of[r["K"]] in ("RECEIVABLE", "PAYABLE")}
             return out[number] >= into[number] and True in debit or out[number] <= into[number] and False in debit
         for number, r in self.headers.items():
             entry = self.walk["document_kinds"].get(str(r["KIND"]), {})
-            if (entry.get("flow") in ("SALE", "PURCHASE") and r["D"] and r["D"] < self.day and (out[number] or into[number])
+            if (entry.get("flow") in ("SALE", "PURCHASE") and r["D"] and r["D"] < self.day and whole[number]
                     and (self.name("ZAGLAVLJE"), number) not in self.away
                     and not has(rows, number)):
                 if not r["PARTNER"]:
-                    waiting.add(("DOCUMENTS_WITHOUT_PARTNER", r["KIND"]))
+                    waiting["DOCUMENTS_WITHOUT_PARTNER", r["KIND"]].append(number)
                 elif has(later, number):
                     self.say("REVIEW", "DOCUMENT_BOOKED_LATER", "ZAGLAVLJE", number)
                 else:
-                    waiting.add(("DOCUMENTS_NOT_BOOKED", r["KIND"]))
-        for code, kind in waiting:
+                    waiting["DOCUMENTS_NOT_BOOKED", r["KIND"]].append(number)
+        for (code, kind), found in waiting.items():
             self.say("REVIEW", code, "VRSTA_DOKUMENTA", kind)
+            want = [Decimal(len(found)), sum(whole[n] for n in found), Decimal(sum(1 for n in found if self.headers[n]["CONTACT"]))]
+            for (detail,) in self.target.execute("SELECT detail FROM import_issue WHERE code = %s AND source_id = %s", (code, kind)):
+                if [Decimal(n) for n in re.findall(r"[\d.]+", detail)] != want:  # people use these figures
+                    self.find("O6", "LOAD", f"{code} {kind}", f"says {detail}, ACIS gives {' '.join(map(str, want))}")
 
     # -- O6: unpaid amounts and advances, from the ledger ----------------------------------------------
     def balances(self):
@@ -599,7 +607,7 @@ class OpeningCheck:
         self.items(groups, words, rows, start)
         if all(amount == 0 for amount in ledger_sum.values()):  # also when the ledger is empty
             self.say("BLOCK", "LEDGER_HAS_NOTHING_OPEN", "FIN_NALOG_DNEVNIK", None)
-        self.not_booked(rows, {r["ID"]: r for r in everything.values() if kind_of.get(r["K"]) and r["D"] and r["D"] >= self.day})
+        self.not_booked(rows, {r["ID"]: r for r in everything.values() if kind_of.get(r["K"]) and r["D"] and r["D"] >= self.day}, kind_of)
         new = {(k, p): a for k, p, a in self.target.execute("SELECT kind, partner_id, SUM(amount) FROM open_item GROUP BY 1, 2")}
         for place in sorted({p for p, a in ledger_sum.items() if a} | set(new)):
             if new.get(place, ZERO) != ledger_sum[place]:
@@ -652,6 +660,7 @@ class OpeningCheck:
             if kind in ("ADVANCE_RECEIVED", "ADVANCE_PAID"):
                 near = {r["Z"] for r in members if r["Z"]}
                 near = {o for z in near for o in (z, *self.parents.get(z, ()))} & self.taken
+                near = {o for o in near if (self.side(self.headers[o]) is SALE) == (kind == "ADVANCE_RECEIVED")}
                 if len(near) == 1:
                     (order,) = near
                     booked[order] += amount
