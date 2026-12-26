@@ -57,12 +57,12 @@
                 </DockPanel>
                 <TextBlock Text="{Binding Contact}" Style="{StaticResource Muted}" Margin="0,2,0,14" />
                 <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="{DynamicResource ControlCorner}" Padding="14,10">
-                  <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="18" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel><TextBlock Text="{Binding DataContext[ord.number], ElementName=Heading}" FontSize="12" /><TextBlock Text="{Binding Detail.Number}" Style="{StaticResource Strong}" /></StackPanel>
-                    <StackPanel Grid.Column="2"><TextBlock Text="{Binding DataContext[ord.taken], ElementName=Heading}" FontSize="12" /><TextBlock Text="{Binding Taken}" Style="{StaticResource Strong}" /><TextBlock Text="{Binding Seller}" FontSize="12" TextWrapping="Wrap" /></StackPanel>
-                    <StackPanel Grid.Column="3" Margin="12,0,0,0"><TextBlock Text="{Binding DataContext[ord.due], ElementName=Heading}" FontSize="12" /><TextBlock Text="{Binding Detail.Due}" Style="{StaticResource Strong}" /></StackPanel>
-                  </Grid>
+                  <WrapPanel>
+                    <StackPanel Margin="0,2,28,2"><TextBlock Text="{Binding DataContext[ord.number], ElementName=Heading}" FontSize="12" /><TextBlock Text="{Binding Detail.Number}" Style="{StaticResource Strong}" /></StackPanel>
+                    <StackPanel Margin="0,2,28,2"><TextBlock Text="{Binding DataContext[ord.taken], ElementName=Heading}" FontSize="12" /><TextBlock Text="{Binding Taken}" Style="{StaticResource Strong}" /></StackPanel>
+                    <StackPanel Margin="0,2,28,2"><TextBlock Text="{Binding DataContext[ord.due], ElementName=Heading}" FontSize="12" /><TextBlock Text="{Binding Detail.Due}" Style="{StaticResource Strong}" /></StackPanel>
+                    <StackPanel Margin="0,2,0,2"><TextBlock Text="{Binding DataContext[ord.seller], ElementName=Heading}" FontSize="12" /><TextBlock Text="{Binding Seller}" Style="{StaticResource Strong}" /></StackPanel>
+                  </WrapPanel>
                 </Border>
                 <ItemsControl ItemsSource="{Binding Lines}" Focusable="False" Margin="0,12,0,0">
                   <ItemsControl.ItemTemplate>

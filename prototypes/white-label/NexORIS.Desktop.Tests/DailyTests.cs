@@ -70,7 +70,8 @@ public class DailyTests(Ui ui)
         shell.Daily.OpenCard(item);
         Ui.Settle();
         Assert.Equal((shell["mv.Sale"], "1"), (shell.Daily.Card.Movements[0].Kind, shell.Daily.Card.Movements[0].Out));
-        Assert.True(Shows(window, shell.Daily.Card.Movements[0].Document));
+        // In a small window the number stands in one line with the date.
+        Assert.Contains(Ui.Visible<TextBlock>(window), t => t.Text.Contains(shell.Daily.Card.Movements[0].Document));
     });
 
     [Fact]
